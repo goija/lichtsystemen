@@ -168,6 +168,7 @@
     #canvas-harris-3d:active { cursor: grabbing; }
     #canvas-nd-rot { display: block; width: 100%; height: 390px; background: var(--fc-103); }
     #vp7-sirds-canvas { display: block; width: 100%; height: auto; background: var(--fc-103); }
+    #vp9-sim-canvas { display: block; width: 100%; height: auto; background: var(--fc-103); }
 
     .bit-btn {
       min-width: 48px; min-height: 48px; padding: 0.25rem 0.5rem;
@@ -1435,6 +1436,104 @@
         </div>
       </article>
 
+      <!-- 3A. LIVE C2PA v2 MANIFEST- & CRYPTO-SIMULATOR (WEB CRYPTO SHA-256) -->
+      <article class="card" id="vp9-crypto-sim-card" aria-labelledby="h-vp9-csim">
+        <div class="topbar">
+          <div>
+            <h3 id="h-vp9-csim" style="margin: 0;">3a. Live C2PA v2 Manifest- &amp; Crypto-Simulator (SHA-256, Soft Binding &amp; Tamper-Test)</h3>
+            <p class="subtitle">Bouw live het volledige <span class="mono">c2pa_ai_manifest_sjabloon-v2.json</span> met echte Base64 SHA-256 hashes, test 1-byte manipulatie, social-media strippen, spoofing en offline Trust List.</p>
+          </div>
+          <div class="btn-row no-print">
+            <span class="badge b-ok" id="vp9-csim-badge">VALID (ondertekend)</span>
+            <button type="button" class="btn btn-sm" id="vp9-csim-dl">Download live manifest (.json)</button>
+            <button type="button" class="btn btn-primary btn-sm" id="vp9-csim-save-vp6">Sla op in VP6 (Solid .ttl)</button>
+          </div>
+        </div>
+
+        <!-- Presets & Gebruiksdoel -->
+        <div class="btn-row no-print" role="group" aria-label="Kies C2PA v2 gebruiksdoel">
+          <button type="button" class="btn btn-sm is-active" data-csimpreset="ai_v2" aria-pressed="true">1. AI-beeld (sjabloon v2)</button>
+          <button type="button" class="btn btn-sm" data-csimpreset="eu_art50" aria-pressed="false">2. EU AI Act Art. 50 (Tweelaags)</button>
+          <button type="button" class="btn btn-sm" data-csimpreset="composite" aria-pressed="false">3. Samengesteld beeld (Composite)</button>
+          <button type="button" class="btn btn-sm" data-csimpreset="av_timespan" aria-pressed="false">4. Audio / Video (timespan)</button>
+        </div>
+
+        <!-- Configureerbare Manifestvelden -->
+        <div class="grid-3 no-print">
+          <label class="field">Claim Generator (ondertekenaar)
+            <input type="text" id="vp9-csim-gen" value="OpenAI Media Service API">
+          </label>
+          <label class="field">Software Agent (model / tool)
+            <input type="text" id="vp9-csim-agent" value="ChatGPT gpt-image">
+          </label>
+          <label class="field">Human Oversight (ai-disclosure)
+            <select id="vp9-csim-oversight">
+              <option value="prompt_only" selected>prompt_only (alleen prompt)</option>
+              <option value="human_edited">human_edited (menselijk bewerkt)</option>
+              <option value="human_reviewed">human_reviewed (redactioneel gecontroleerd)</option>
+            </select>
+          </label>
+          <label class="field">Digital Source Type (IPTC)
+            <select id="vp9-csim-dst">
+              <option value="http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia" selected>trainedAlgorithmicMedia (volledig AI)</option>
+              <option value="http://cv.iptc.org/newscodes/digitalsourcetype/compositeWithTrainedAlgorithmicMedia">compositeWithTrainedAlgorithmicMedia (deels AI)</option>
+              <option value="http://cv.iptc.org/newscodes/digitalsourcetype/digitalCapture">digitalCapture (camera-opname)</option>
+            </select>
+          </label>
+          <label class="field">Soft Binding Algoritme (c2pa.soft-binding)
+            <select id="vp9-csim-sbalg">
+              <option value="com.adobe.trustmark.Q" selected>com.adobe.trustmark.Q (TrustMark 100-bit WM)</option>
+              <option value="org.iscc.v0">org.iscc.v0 (ISCC ISO 24138 fingerprint)</option>
+              <option value="c2pa.soft-binding.dual">TrustMark + ISCC kruiscontrole (Durable)</option>
+            </select>
+          </label>
+          <label class="field">Eigen lokaal testbestand (optioneel, 100% lokaal)
+            <input type="file" id="vp9-csim-file" accept="image/*,audio/*,video/*">
+          </label>
+        </div>
+
+        <!-- Live Kanaal- & Aanvalssimulatie -->
+        <div class="card card-ivory no-print">
+          <div class="topbar">
+            <strong>Kanaal- &amp; Aanvalssimulatie (test Hard Binding vs. Soft Binding):</strong>
+            <button type="button" class="btn btn-sm is-active" id="vp9-csim-trust-btn" aria-pressed="true">C2PA Trust List: Online (Trusted)</button>
+          </div>
+          <div class="btn-row" role="group" aria-label="Simuleer kanaal of manipulatie">
+            <button type="button" class="btn btn-start btn-sm is-running" data-csimact="intact" aria-pressed="true">1. Origineel (Intact)</button>
+            <button type="button" class="btn btn-stop btn-sm" data-csimact="tamper1" aria-pressed="false">2. Wijzig 1 byte (Pixel-manipulatie)</button>
+            <button type="button" class="btn btn-sm" data-csimact="social" aria-pressed="false">3. Social Media (Strip JUMBF + Compressie)</button>
+            <button type="button" class="btn btn-stop btn-sm" data-csimact="spoof" aria-pressed="false">4. Spoofing (Watermerk op ander beeld)</button>
+          </div>
+          <div class="status-line" id="vp9-csim-verdict" aria-live="polite">Verifier-uitvoer wordt berekend...</div>
+        </div>
+
+        <!-- Visueel Canvas + Live Hash-vergelijking + Live JSON -->
+        <div class="grid-table-graph">
+          <div style="display: grid; gap: 0.65rem;">
+            <div class="canvas-wrap">
+              <canvas id="vp9-sim-canvas" width="440" height="220" aria-label="Gesimuleerd media-object met zichtbare status van 1-byte manipulatie, hercompressie of spoofing"></canvas>
+            </div>
+            <div class="telemetry-bar" aria-live="polite">
+              <div class="kpi-mini"><span class="kpi-mini-label">Hard Binding (SHA-256)</span><span class="kpi-mini-val" id="vp9-csim-hb-stat">MATCH</span></div>
+              <div class="kpi-mini"><span class="kpi-mini-label">Soft Binding (WM / ISCC)</span><span class="kpi-mini-val" id="vp9-csim-sb-stat">INTACT</span></div>
+              <div class="kpi-mini"><span class="kpi-mini-label">JUMBF Manifest</span><span class="kpi-mini-val" id="vp9-csim-jm-stat">INGEBED</span></div>
+              <div class="kpi-mini"><span class="kpi-mini-label">Trust List Status</span><span class="kpi-mini-val" id="vp9-csim-tl-stat">TRUSTED</span></div>
+            </div>
+            <div class="card" style="background: #ffffff; font-size: 0.82rem;">
+              <div class="mono"><strong>Verzegelde asset_data_hash:</strong> <span id="vp9-csim-hash-orig">—</span></div>
+              <div class="mono"><strong>Actuele bestands-SHA-256:</strong> <span id="vp9-csim-hash-cur">—</span></div>
+              <div class="mono"><strong>Soft-binding fingerprint:</strong> <span id="vp9-csim-fp-cur">—</span></div>
+            </div>
+          </div>
+
+          <div style="display: grid; gap: 0.55rem;">
+            <label class="field">Live Gegenereerd Manifest (<span class="mono">c2pa_ai_manifest_sjabloon-v2.json</span> met echte SHA-256 hashes)
+              <textarea id="vp9-csim-json" readonly style="min-height: 360px;"></textarea>
+            </label>
+          </div>
+        </div>
+      </article>
+
       <!-- 3B. DURABLE CONTENT CREDENTIALS, 83 ALGORITMEN & SPOOFING-KRUISCONTROLE -->
       <article class="card" id="vp9-durable-card" aria-labelledby="h-vp9-durable">
         <div class="topbar">
@@ -1545,6 +1644,120 @@
                   <td>Optionele tweede <span class="mono">c2pa.soft-binding</span> (bijv. ISCC / ISO 24138).</td>
                 </tr>
               </tbody>
+            </table>
+          </div>
+        </div>
+      </article>
+
+      <!-- 3D. VERDIEPING: ARCHITECTUUR (CBOR/JUMBF/COSE), CERTIFICATEN, IPTC & REGIONS OF INTEREST -->
+      <article class="card" id="vp9-deep-card" aria-labelledby="h-vp9-deep">
+        <div class="topbar">
+          <div>
+            <h3 id="h-vp9-deep" style="margin: 0;">3d. Technische Verdieping: JUMBF/COSE, Trust List &amp; Certificaten, IPTC-Codes en Regions of Interest (v2)</h3>
+            <p class="subtitle">CBOR + JUMBF (<span class="mono">0x63327061-0011-0010-8000-00AA00389B71</span>) · COSE_Sign1 (RFC 8152) · End-entity + EKU · 8 IPTC/C2PA-codes · <span class="mono">parentOf</span> vs. <span class="mono">componentOf</span> · Region-map.</p>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="legend-group-box">
+            <h3>1. Drie Verplichte Manifestlagen &amp; Foutcodes</h3>
+            <ul style="margin: 0; padding-left: 1.2rem; display: grid; gap: 0.3rem; font-size: 0.87rem;">
+              <li><strong>Assertion Store:</strong> CBOR in JUMBF-superbox (<span class="mono">c2pa</span>, JPEG APP11). Bevat o.a. <span class="mono">c2pa.actions</span> (v2 <span class="mono">softwareAgent</span> als generator-info-map), <span class="mono">c2pa.ingredient</span>, <span class="mono">c2pa.ai-disclosure</span> en <span class="mono">c2pa.hash.data</span>.</li>
+              <li><strong>Claim:</strong> verzegelde inhoudsopgave met gehashte JUMBF-URI’s (<span class="mono">sha256</span>), <span class="mono">claim_generator_info</span>, <span class="mono">dc:format</span> en eventueel <span class="mono">redacted_assertions</span>.</li>
+              <li><strong>Claim Signature:</strong> <span class="mono">COSE_Sign1_Tagged</span> (RFC 8152, context <span class="mono">Signature1</span>) met eindentiteitscertificaat (<span class="mono">cA=true</span> wordt afgewezen) en EKU (<span class="mono">id-kp-emailProtection</span> / <span class="mono">id-kp-documentSigning</span>).</li>
+              <li><strong>Foutcodes:</strong> <span class="mono">assertion.dataHash.mismatch</span>, <span class="mono">assertion.missing</span>, <span class="mono">assertion.undeclared</span>, <span class="mono">signingCredential.untrusted</span>, <span class="mono">manifest.multipleParents</span>, <span class="mono">assertion.action.ingredientMismatch</span>.</li>
+            </ul>
+          </div>
+
+          <div class="legend-group-box">
+            <h3>2. Verificatiestatussen &amp; Praktijk (VPRO / Browser / Camera’s)</h3>
+            <ul style="margin: 0; padding-left: 1.2rem; display: grid; gap: 0.3rem; font-size: 0.87rem;">
+              <li><strong>Trusted:</strong> byte-hash + handtekening kloppen én certificaatketen leidt naar trust-anker op de C2PA Trust List (plus Conforming Product List).</li>
+              <li><strong>Valid / Digitally signed (not verified):</strong> manifest intact, maar <span class="mono">signingCredential.untrusted</span> (bijv. offline, geen 70 KB PEM-bundel of buiten Trust List). <em>"A signature is evidence, not a verdict."</em></li>
+              <li><strong>Invalid:</strong> hash-/handtekeningfout of ingetrokken/verlopen certificaat (oude ITL-roots verlopen voor nieuwe content).</li>
+              <li><strong>Praktijk:</strong> lokaal in browser via Verify, Chrome-extensie &amp; Verifieermij.nl; camera’s (Leica, Sony, Canon, Fujifilm, Nikon, Pixel); VPRO (SIDN-fonds, TypeScript-signeertool — let op: automatische CMS-schaling breekt hard binding zonder herondertekening).</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- IPTC DIGITAL SOURCE TYPE TABEL (8 CODES) -->
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Code (digitalSourceType)</th><th>Herkomst</th><th>Betekenis</th><th>Praktijkvoorbeeld</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="mono">digitalCapture</td><td>IPTC (2008)</td><td>Direct uit de echte wereld met camera/recorder.</td><td>Onbewerkte foto uit spiegelreflexcamera.</td></tr>
+              <tr><td class="mono">computationalCapture</td><td>IPTC (2024)</td><td>Meerdere echte opnamen automatisch samengevoegd.</td><td>HDR-foto op een smartphone.</td></tr>
+              <tr><td class="mono">trainedAlgorithmicMedia</td><td>IPTC (2022)</td><td>Gehele bestand geproduceerd door getraind AI-model.</td><td>Beeld uit tekstprompt (ChatGPT gpt-image).</td></tr>
+              <tr><td class="mono">compositeWithTrainedAlgorithmicMedia</td><td>IPTC (2023)</td><td>Bestaand bestand plaatselijk bewerkt met generatieve AI (<span class="mono">parentOf</span> + <span class="mono">c2pa.edited</span>).</td><td>Echte foto met inpainting/outpainting.</td></tr>
+              <tr><td class="mono">compositeSynthetic</td><td>IPTC (2022)</td><td>Samengesteld werk met minstens één AI-element (<span class="mono">componentOf</span> + <span class="mono">c2pa.placed</span>).</td><td>Collage van eigen foto + los AI-element.</td></tr>
+              <tr><td class="mono">compositeCapture</td><td>IPTC (2022)</td><td>Samenstelling waarbij álle onderdelen echte opnamen zijn.</td><td>Fotocollage van twee echte persfoto’s.</td></tr>
+              <tr><td class="mono">c2pa.org/digitalsourcetype/empty</td><td>C2PA-specifiek</td><td>Leeg startcanvas of video van 0 seconden.</td><td>Beginpunt (<span class="mono">c2pa.created</span>) van nieuwe compositie.</td></tr>
+              <tr><td class="mono">c2pa.org/digitalsourcetype/trainedAlgorithmicData</td><td>C2PA-specifiek</td><td>Door getraind model gegenereerde data (geen media).</td><td>CSV-tabel of datamodel-uitvoer.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- INTERACTIEVE REGIONS OF INTEREST (REGION-MAP) VISUALIZER -->
+        <div class="card card-ivory">
+          <div class="topbar">
+            <div>
+              <h3 style="margin: 0;">Interactieve Regions of Interest (C2PA v2 region-map)</h3>
+              <p class="subtitle">Schakel tussen <span class="mono">unit: "pixel"</span> en schaalonafhankelijk <span class="mono">unit: "percent"</span> (bijv. <span class="mono">c2pa.placed</span> op (150, 80) met 320×240 px).</p>
+            </div>
+            <div class="btn-row no-print">
+              <button type="button" class="btn btn-sm is-active" id="vp9-roi-px" aria-pressed="true">unit: "pixel"</button>
+              <button type="button" class="btn btn-sm" id="vp9-roi-pct" aria-pressed="false">unit: "percent" (schaalonafhankelijk)</button>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="svg-box">
+              <svg id="vp9-svg-roi" viewBox="0 0 640 360" role="img" aria-label="Ruimtelijke Regions of Interest rechthoek van 320 bij 240 pixels op positie 150, 80"></svg>
+            </div>
+            <div class="card" style="background: #ffffff; font-size: 0.85rem;">
+              <div class="status-line" id="vp9-roi-out">unit: "pixel" → origin (150.0, 80.0), width 320.0, height 240.0 op canvas 640×360 px.</div>
+              <p style="margin: 0;"><strong>4 bereiktypen:</strong> <span class="mono">spatial</span>, <span class="mono">temporal</span>, <span class="mono">frame</span>, <span class="mono">textual</span>.</p>
+              <p style="margin: 0;"><strong>Rollen (IPTC ImageRegionRole):</strong> <span class="mono">c2pa.placed</span>, <span class="mono">c2pa.edited</span>, <span class="mono">c2pa.cropped</span>, <span class="mono">c2pa.redacted</span>, <span class="mono">c2pa.watermarked</span>.</p>
+              <p style="margin: 0;"><strong>Aanvullende lagen:</strong> Soft Binding discovery via <span class="mono">/.well-known/c2pa-soft-binding-resolution</span>; Solid (Vlaams datakluis-ecosysteem / EHDS); CAWG (W3C VC, DID, vLEI); rekenproces-verificatie (SynthID, TEEs, Proof of Sampling, zkML).</p>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 3E. 10 OPEN OEFENVRAGEN MET ANTWOORDMODEL + 5 SYNTHESEVRAGEN + BEGRIPPENLIJST -->
+      <article class="card card-ivory" id="vp9-open-card" aria-labelledby="h-vp9-open">
+        <div class="topbar">
+          <div>
+            <h3 id="h-vp9-open" style="margin: 0;">3e. Kennischeck: 10 Open Oefenvragen met Antwoordmodel &amp; 5 Synthesevragen</h3>
+            <p class="subtitle">Beantwoord eerst zelfstandig en klap per vraag het antwoordmodel open, of bewaar een eigen synthese-uitwerking in VP6.</p>
+          </div>
+          <div class="btn-row no-print">
+            <button type="button" class="btn btn-primary btn-sm" id="vp9-open-toggle-all" aria-pressed="false">Toon alle antwoorden</button>
+          </div>
+        </div>
+
+        <div class="grid-2" id="vp9-open-list"></div>
+
+        <div class="card" style="background: #ffffff;">
+          <h3>5 Verdiepings- &amp; Synthesevragen</h3>
+          <ol id="vp9-synth-list" style="margin: 0; padding-left: 1.3rem; display: grid; gap: 0.45rem; font-size: 0.88rem;"></ol>
+          <div class="btn-row no-print">
+            <button type="button" class="btn btn-primary btn-sm" id="vp9-synth-save-vp6">Kopieer synthesevragen naar VP6-notitie</button>
+          </div>
+        </div>
+
+        <div class="card" style="background: #ffffff;">
+          <div class="topbar">
+            <h3 style="margin: 0;">Begrippenlijst (15 kernbegrippen)</h3>
+            <label class="field no-print" style="min-width: 220px; margin: 0;">
+              <input type="text" id="vp9-gloss-filter" placeholder="Filter begrip (bijv. JUMBF, ISCC, Solid)...">
+            </label>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Begrip</th><th>Definitie</th></tr></thead>
+              <tbody id="vp9-gloss-tbody"></tbody>
             </table>
           </div>
         </div>
@@ -4520,6 +4733,451 @@
       document.getElementById("vp9-spoof-out").textContent = sc.msg;
     }
 
+    /* =====================================================================
+       VP9A: LIVE C2PA v2 MANIFEST- & CRYPTO-SIMULATOR (SHA-256 + FALLBACK)
+       ===================================================================== */
+    function sha256Pure(bytes) {
+      const K = [
+        0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+        0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+        0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+        0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+        0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+        0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+        0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+        0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+      ];
+      let H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+      const l = bytes.length, bitLen = l * 8;
+      const padLen = ((l + 9 + 63) >> 6) << 6;
+      const buf = new Uint8Array(padLen);
+      buf.set(bytes);
+      buf[l] = 0x80;
+      const hi = Math.floor(bitLen / 4294967296), lo = bitLen >>> 0;
+      buf[padLen - 8] = (hi >>> 24) & 255; buf[padLen - 7] = (hi >>> 16) & 255; buf[padLen - 6] = (hi >>> 8) & 255; buf[padLen - 5] = hi & 255;
+      buf[padLen - 4] = (lo >>> 24) & 255; buf[padLen - 3] = (lo >>> 16) & 255; buf[padLen - 2] = (lo >>> 8) & 255; buf[padLen - 1] = lo & 255;
+      const W = new Uint32Array(64);
+      for (let off = 0; off < padLen; off += 64) {
+        for (let i = 0; i < 16; i++) {
+          W[i] = ((buf[off + i * 4] << 24) | (buf[off + i * 4 + 1] << 16) | (buf[off + i * 4 + 2] << 8) | buf[off + i * 4 + 3]) >>> 0;
+        }
+        for (let i = 16; i < 64; i++) {
+          const s0 = ((W[i - 15] >>> 7) | (W[i - 15] << 25)) ^ ((W[i - 15] >>> 18) | (W[i - 15] << 14)) ^ (W[i - 15] >>> 3);
+          const s1 = ((W[i - 2] >>> 17) | (W[i - 2] << 15)) ^ ((W[i - 2] >>> 19) | (W[i - 2] << 13)) ^ (W[i - 2] >>> 10);
+          W[i] = (W[i - 16] + s0 + W[i - 7] + s1) >>> 0;
+        }
+        let a = H[0], b = H[1], c = H[2], d = H[3], e = H[4], f = H[5], g = H[6], h = H[7];
+        for (let i = 0; i < 64; i++) {
+          const S1 = ((e >>> 6) | (e << 26)) ^ ((e >>> 11) | (e << 21)) ^ ((e >>> 25) | (e << 7));
+          const ch = (e & f) ^ (~e & g);
+          const t1 = (h + S1 + ch + K[i] + W[i]) >>> 0;
+          const S0 = ((a >>> 2) | (a << 30)) ^ ((a >>> 13) | (a << 19)) ^ ((a >>> 22) | (a << 10));
+          const maj = (a & b) ^ (a & c) ^ (b & c);
+          const t2 = (S0 + maj) >>> 0;
+          h = g; g = f; f = e; e = (d + t1) >>> 0; d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+        }
+        H[0] = (H[0] + a) >>> 0; H[1] = (H[1] + b) >>> 0; H[2] = (H[2] + c) >>> 0; H[3] = (H[3] + d) >>> 0;
+        H[4] = (H[4] + e) >>> 0; H[5] = (H[5] + f) >>> 0; H[6] = (H[6] + g) >>> 0; H[7] = (H[7] + h) >>> 0;
+      }
+      const out = new Uint8Array(32);
+      for (let i = 0; i < 8; i++) {
+        out[i * 4] = (H[i] >>> 24) & 255; out[i * 4 + 1] = (H[i] >>> 16) & 255; out[i * 4 + 2] = (H[i] >>> 8) & 255; out[i * 4 + 3] = H[i] & 255;
+      }
+      return out;
+    }
+
+    function bytesToB64(u8) {
+      let s = "";
+      for (let i = 0; i < u8.length; i++) s += String.fromCharCode(u8[i]);
+      return btoa(s);
+    }
+
+    async function sha256B64(input) {
+      const u8 = (input instanceof Uint8Array) ? input : new TextEncoder().encode(String(input));
+      if (window.crypto && window.crypto.subtle) {
+        try {
+          const buf = await window.crypto.subtle.digest("SHA-256", u8);
+          return bytesToB64(new Uint8Array(buf));
+        } catch (_e) {}
+      }
+      return bytesToB64(sha256Pure(u8));
+    }
+
+    const csim = {
+      preset: "ai_v2",
+      action: "intact",
+      trustOnline: true,
+      uuid: "7f4a2c90-8b1e-4d5a-9c3f-20261225c2pa",
+      customBytes: null,
+      customMime: "image/png",
+      customName: "synthetisch_testbeeld.png",
+      lastManifestStr: ""
+    };
+
+    function drawCsimCanvas() {
+      const c = document.getElementById("vp9-sim-canvas");
+      if (!c) return new Uint8Array([1, 2, 3, 4]);
+      const ctx = c.getContext("2d");
+      const w = c.width, h = c.height;
+
+      /* Basis-scène (FC 103 Ivoor + geometrische C2PA-testvorm of spoofing-beeld) */
+      ctx.fillStyle = csim.action === "spoof" ? "#1d5fa8" : "#fff4d8";
+      ctx.fillRect(0, 0, w, h);
+
+      if (csim.action === "spoof") {
+        /* Geheel ander beeld waarop een gestolen watermerk is geplakt */
+        ctx.fillStyle = "#c9222b";
+        ctx.beginPath(); ctx.moveTo(40, 180); ctx.lineTo(220, 32); ctx.lineTo(400, 180); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 3; ctx.stroke();
+        ctx.fillStyle = "#ffffff"; ctx.font = "bold 13px ui-monospace, monospace";
+        ctx.fillText("ANDER BEELD + GEKOPIEERD WATERMERK", 66, 206);
+      } else {
+        /* Oorspronkelijk beeld (vuurtoren-geometrie op ivoor) */
+        ctx.strokeStyle = "#e2d8bd"; ctx.lineWidth = 1;
+        for (let gx = 20; gx < w; gx += 20) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke(); }
+        for (let gy = 20; gy < h; gy += 20) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke(); }
+
+        ctx.fillStyle = "#ffd100"; ctx.strokeStyle = "#1c1d1f"; ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.moveTo(220, 68); ctx.lineTo(410, 28); ctx.lineTo(410, 108); ctx.closePath(); ctx.fill(); ctx.stroke();
+
+        ctx.fillStyle = "#ffffff"; ctx.strokeStyle = "#1c1d1f"; ctx.lineWidth = 2.6;
+        ctx.beginPath(); ctx.moveTo(175, 192); ctx.lineTo(195, 76); ctx.lineTo(245, 76); ctx.lineTo(265, 192); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#1c1d1f";
+        ctx.beginPath(); ctx.moveTo(195, 76); ctx.lineTo(220, 42); ctx.lineTo(245, 76); ctx.closePath(); ctx.fill();
+
+        if (csim.action === "social") {
+          /* Simuleer JPG-blokjes / kwaliteitsverlies */
+          ctx.fillStyle = "rgba(255, 244, 216, 0.32)";
+          for (let y = 0; y < h; y += 16) for (let x = 0; x < w; x += 16) {
+            if (((x + y) / 16) % 2 === 0) ctx.fillRect(x, y, 16, 16);
+          }
+        }
+        if (csim.action === "tamper1") {
+          /* Markeer 1 gewijzigde pixel/byte met rode cirkel */
+          ctx.fillStyle = "#c9222b"; ctx.fillRect(220, 120, 3, 3);
+          ctx.strokeStyle = "#c9222b"; ctx.lineWidth = 2.2;
+          ctx.beginPath(); ctx.arc(221, 121, 14, 0, Math.PI * 2); ctx.stroke();
+          ctx.fillStyle = "#a31c1c"; ctx.font = "bold 11px ui-monospace, monospace";
+          ctx.fillText("← 1 byte gewijzigd!", 240, 125);
+        }
+      }
+
+      /* Label-badge linksboven op canvas */
+      ctx.fillStyle = "#1c1d1f"; ctx.fillRect(10, 10, 200, 24);
+      ctx.fillStyle = "#fff4d8"; ctx.font = "bold 11px ui-monospace, monospace";
+      const lbl = csim.customBytes ? csim.customName.slice(0, 24) : (csim.preset === "av_timespan" ? "video_sample.mp4 (0-15s)" : "synthetisch_testbeeld.png");
+      ctx.fillText(lbl, 18, 26);
+
+      return new Uint8Array(ctx.getImageData(0, 0, w, h).data.buffer);
+    }
+
+    function computePerceptualFp(u8) {
+      /* Compacte 64-bits gelijkenisbehoudende vingerafdruk (ISCC-stijl blokgemiddelden) */
+      let out = "";
+      const step = Math.max(1, Math.floor(u8.length / 16));
+      let total = 0;
+      const bins = [];
+      for (let i = 0; i < 16; i++) {
+        let s = 0, cnt = 0;
+        const start = i * step, end = Math.min(u8.length, start + step);
+        for (let j = start; j < end; j += 4) { s += u8[j]; cnt++; }
+        const avg = cnt ? s / cnt : 0;
+        bins.push(avg); total += avg;
+      }
+      const mean = total / 16;
+      for (let i = 0; i < 16; i += 4) {
+        const nib = (bins[i] >= mean ? 8 : 0) | (bins[i + 1] >= mean ? 4 : 0) | (bins[i + 2] >= mean ? 2 : 0) | (bins[i + 3] >= mean ? 1 : 0);
+        out += nib.toString(16).toUpperCase();
+      }
+      return "ISCC:ME-" + out + "-" + (csim.action === "spoof" ? "9F2A" : "4C81");
+    }
+
+    async function runC2paSimulator() {
+      const gen = (document.getElementById("vp9-csim-gen").value || "OpenAI Media Service API").trim();
+      const agent = (document.getElementById("vp9-csim-agent").value || "ChatGPT gpt-image").trim();
+      const oversight = document.getElementById("vp9-csim-oversight").value;
+      const dst = document.getElementById("vp9-csim-dst").value;
+      const sbAlg = document.getElementById("vp9-csim-sbalg").value;
+      const isAv = csim.preset === "av_timespan";
+      const fmt = csim.customBytes ? csim.customMime : (isAv ? "video/mp4" : "image/png");
+
+      /* 1. Bereken referentiebytes (origineel) en actuele bytes (na kanaal/aanval) */
+      const savedAction = csim.action;
+      csim.action = "intact";
+      const origCanvasBytes = drawCsimCanvas();
+      const origBytes = csim.customBytes ? csim.customBytes.slice() : origCanvasBytes;
+      const origFp = computePerceptualFp(origBytes);
+      const origHash = await sha256B64(origBytes);
+
+      csim.action = savedAction;
+      const curCanvasBytes = drawCsimCanvas();
+      let curBytes;
+      if (csim.customBytes) {
+        curBytes = csim.customBytes.slice();
+        if (csim.action === "tamper1" && curBytes.length > 0) curBytes[Math.floor(curBytes.length / 2)] ^= 0x01;
+        else if (csim.action === "social") curBytes = curBytes.slice(0, Math.max(16, Math.floor(curBytes.length * 0.85)));
+        else if (csim.action === "spoof") { curBytes = new Uint8Array(curBytes.length); for (let i = 0; i < curBytes.length; i++) curBytes[i] = (i * 37) & 255; }
+      } else {
+        curBytes = curCanvasBytes;
+      }
+      const curHash = await sha256B64(curBytes);
+      const curFp = csim.action === "spoof" ? computePerceptualFp(curBytes) : origFp;
+      const wmIdB64 = btoa("TM100:" + origHash.slice(0, 12));
+
+      /* 2. Bouw het volledige v2-manifest met echte Base64 SHA-256 assertion-hashes */
+      const actionsObj = {
+        actions: [{
+          action: csim.preset === "composite" ? "c2pa.edited" : "c2pa.created",
+          when: "2026-12-25T16:45:00Z",
+          softwareAgent: { name: agent },
+          digitalSourceType: dst
+        }]
+      };
+      const disclosureObj = {
+        _comment: "C2PA AI Disclosure-assertion voor modelherkomst, domein en mate van menselijk toezicht",
+        model_provenance: agent + " (" + gen + ")",
+        domain: isAv ? "generative_audio_video" : "generative_imaging",
+        human_oversight: oversight
+      };
+      const hashDataObj = {
+        alg: "sha256",
+        name: "asset_data_hash",
+        exclusions: [{ start: 0, length: 0 }],
+        hash: origHash,
+        pad: "0000000000000000"
+      };
+      const softBindingObj = {
+        _comment: "Herstellaag naast c2pa.hash.data; geen 'url'-veld (deprecated).",
+        alg: sbAlg,
+        name: "herstelbare_inhoudsbinding",
+        blocks: [{
+          scope: isAv ? { timespan: { start: 0, end: 15000 } } : { extent: btoa("full_frame_440x220") },
+          value: sbAlg === "org.iscc.v0" ? btoa(origFp) : wmIdB64
+        }],
+        pad: "0000000000000000"
+      };
+
+      const hActions = await sha256B64(JSON.stringify(actionsObj));
+      const hDisc = await sha256B64(JSON.stringify(disclosureObj));
+      const hData = await sha256B64(JSON.stringify(hashDataObj));
+      const hSoft = await sha256B64(JSON.stringify(softBindingObj));
+
+      const manifest = {
+        claim: {
+          alg: "sha256",
+          "dc:format": fmt,
+          claim_generator_info: [{ name: gen }],
+          signature: "self#jumbf=c2pa/urn:uuid:" + csim.uuid + "/c2pa.signature",
+          assertions: [
+            { url: "self#jumbf=c2pa/urn:uuid:" + csim.uuid + "/c2pa.assertions/c2pa.actions", hash: hActions },
+            { url: "self#jumbf=c2pa/urn:uuid:" + csim.uuid + "/c2pa.assertions/c2pa.ai-disclosure", hash: hDisc },
+            { url: "self#jumbf=c2pa/urn:uuid:" + csim.uuid + "/c2pa.assertions/c2pa.hash.data", hash: hData },
+            { url: "self#jumbf=c2pa/urn:uuid:" + csim.uuid + "/c2pa.assertions/c2pa.soft-binding", hash: hSoft }
+          ]
+        },
+        assertions: {
+          "c2pa.actions": actionsObj,
+          "c2pa.ai-disclosure": disclosureObj,
+          "c2pa.hash.data": hashDataObj,
+          "c2pa.soft-binding": softBindingObj
+        }
+      };
+
+      csim.lastManifestStr = JSON.stringify(manifest, null, 2);
+      document.getElementById("vp9-csim-json").value = csim.lastManifestStr;
+      document.getElementById("vp9-csim-hash-orig").textContent = origHash;
+      document.getElementById("vp9-csim-hash-cur").textContent = curHash;
+      document.getElementById("vp9-csim-fp-cur").textContent = curFp + " (WM: " + wmIdB64 + ")";
+
+      /* 3. Verifier-uitspraak & statusbadges bijwerken */
+      const badge = document.getElementById("vp9-csim-badge");
+      const hb = document.getElementById("vp9-csim-hb-stat");
+      const sb = document.getElementById("vp9-csim-sb-stat");
+      const jm = document.getElementById("vp9-csim-jm-stat");
+      const tl = document.getElementById("vp9-csim-tl-stat");
+      const verd = document.getElementById("vp9-csim-verdict");
+
+      tl.textContent = csim.trustOnline ? "TRUSTED" : "OFFLINE (NOT VERIFIED)";
+      tl.style.color = csim.trustOnline ? "#135c36" : "#8a4b00";
+
+      if (csim.action === "intact") {
+        hb.textContent = "MATCH (100%)"; hb.style.color = "#135c36";
+        sb.textContent = "INTACT"; sb.style.color = "#135c36";
+        jm.textContent = "INGEBED (JUMBF)"; jm.style.color = "#135c36";
+        if (csim.trustOnline) {
+          badge.className = "badge b-ok"; badge.textContent = "VALID (Trusted)";
+          verd.textContent = "VALID: Hard binding (SHA-256) komt exact overeen, JUMBF-handtekening is geldig en certificaatketen staat op de C2PA Trust List.";
+        } else {
+          badge.className = "badge b-warn"; badge.textContent = "Present, signed (not verified)";
+          verd.textContent = "Present, digitally signed (not verified): Cryptografische hashes en manifest kloppen, maar offline kan de certificaatketen niet tegen een C2PA Trust List worden bevestigd.";
+        }
+      } else if (csim.action === "tamper1") {
+        hb.textContent = "BROKEN (MISMATCH)"; hb.style.color = "#a31c1c";
+        sb.textContent = "NABIJ (LEAD)"; sb.style.color = "#8a4b00";
+        jm.textContent = "INGEBED (ONGELDIG)"; jm.style.color = "#a31c1c";
+        badge.className = "badge b-err"; badge.textContent = "MANIPULATIE (HASH BROKEN)";
+        verd.textContent = "MANIPULATIE GEDETECTEERD: Slechts 1 byte is gewijzigd, waardoor de actuele SHA-256 volledig afwijkt van c2pa.hash.data. De hard binding breekt direct.";
+      } else if (csim.action === "social") {
+        hb.textContent = "ONTBREEKT (GESTRIPT)"; hb.style.color = "#a31c1c";
+        sb.textContent = "HERSTELD VIA API"; sb.style.color = "#135c36";
+        jm.textContent = "GESTRIPT → REPO"; jm.style.color = "#8a4b00";
+        badge.className = "badge b-warn"; badge.textContent = "RECOVERED (Soft Binding)";
+        verd.textContent = "RECOVERED: Social media heeft het JUMBF-manifest gestript bij hercompressie. Via GET /matches/byBinding (alg=" + sbAlg + ") + fingerprint-kruiscontrole is het manifest uit de repository teruggevonden.";
+      } else {
+        hb.textContent = "ONTBREEKT / FOUT"; hb.style.color = "#a31c1c";
+        sb.textContent = "FP MISMATCH (SPOOF)"; sb.style.color = "#a31c1c";
+        jm.textContent = "VALSE KOPPELING"; jm.style.color = "#a31c1c";
+        badge.className = "badge b-err"; badge.textContent = "SPOOFING GEDETECTEERD";
+        verd.textContent = "SPOOFING ONTMASKERD: Het gekopieerde watermerk leverde een manifest op, maar de content fingerprint (" + curFp + ") wijkt volledig af van het origineel (" + origFp + ").";
+      }
+
+      document.querySelectorAll("[data-csimpreset]").forEach(function (b) {
+        const act = b.getAttribute("data-csimpreset") === csim.preset;
+        b.classList.toggle("is-active", act); b.setAttribute("aria-pressed", act ? "true" : "false");
+      });
+      document.querySelectorAll("[data-csimact]").forEach(function (b) {
+        const act = b.getAttribute("data-csimact") === csim.action;
+        b.classList.toggle("is-active", act); b.setAttribute("aria-pressed", act ? "true" : "false");
+      });
+    }
+
+    function applyCsimPreset(p) {
+      csim.preset = p;
+      if (p === "ai_v2") {
+        document.getElementById("vp9-csim-gen").value = "OpenAI Media Service API";
+        document.getElementById("vp9-csim-agent").value = "ChatGPT gpt-image";
+        document.getElementById("vp9-csim-oversight").value = "prompt_only";
+        document.getElementById("vp9-csim-dst").value = "http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia";
+        document.getElementById("vp9-csim-sbalg").value = "com.adobe.trustmark.Q";
+      } else if (p === "eu_art50") {
+        document.getElementById("vp9-csim-gen").value = "EU Art. 50 Compliant Signer";
+        document.getElementById("vp9-csim-agent").value = "Generative Model v2 (2-Layer)";
+        document.getElementById("vp9-csim-oversight").value = "prompt_only";
+        document.getElementById("vp9-csim-dst").value = "http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia";
+        document.getElementById("vp9-csim-sbalg").value = "c2pa.soft-binding.dual";
+      } else if (p === "composite") {
+        document.getElementById("vp9-csim-gen").value = "Adobe Photoshop / Open-Source Signer";
+        document.getElementById("vp9-csim-agent").value = "Composite Editor + GenFill";
+        document.getElementById("vp9-csim-oversight").value = "human_edited";
+        document.getElementById("vp9-csim-dst").value = "http://cv.iptc.org/newscodes/digitalsourcetype/compositeWithTrainedAlgorithmicMedia";
+        document.getElementById("vp9-csim-sbalg").value = "org.iscc.v0";
+      } else if (p === "av_timespan") {
+        document.getElementById("vp9-csim-gen").value = "VPRO / Open-Source Broadcast C2PA";
+        document.getElementById("vp9-csim-agent").value = "Audio/Video Encoder (timespan)";
+        document.getElementById("vp9-csim-oversight").value = "human_reviewed";
+        document.getElementById("vp9-csim-dst").value = "http://cv.iptc.org/newscodes/digitalsourcetype/digitalCapture";
+        document.getElementById("vp9-csim-sbalg").value = "c2pa.soft-binding.dual";
+      }
+      runC2paSimulator();
+    }
+
+    /* =====================================================================
+       VP9D/E: REGIONS OF INTEREST, 10 OPEN VRAGEN, SYNTHESE & BEGRIPPENLIJST
+       ===================================================================== */
+    let vp9RoiUnit = "pixel";
+
+    function renderVp9Roi() {
+      const bPx = document.getElementById("vp9-roi-px"), bPct = document.getElementById("vp9-roi-pct");
+      if (bPx && bPct) {
+        bPx.classList.toggle("is-active", vp9RoiUnit === "pixel"); bPx.setAttribute("aria-pressed", vp9RoiUnit === "pixel" ? "true" : "false");
+        bPct.classList.toggle("is-active", vp9RoiUnit === "percent"); bPct.setAttribute("aria-pressed", vp9RoiUnit === "percent" ? "true" : "false");
+      }
+      const svg = document.getElementById("vp9-svg-roi");
+      if (!svg) return;
+      svg.replaceChildren();
+      svg.appendChild(svgEl("rect", { x: 0, y: 0, width: 640, height: 360, fill: "#fff4d8", stroke: "#1c1d1f", "stroke-width": 2 }));
+      for (let gx = 40; gx < 640; gx += 40) svg.appendChild(svgEl("line", { x1: gx, y1: 0, x2: gx, y2: 360, stroke: "#e5dec8", "stroke-width": 1 }));
+      for (let gy = 40; gy < 360; gy += 40) svg.appendChild(svgEl("line", { x1: 0, y1: gy, x2: 640, y2: gy, stroke: "#e5dec8", "stroke-width": 1 }));
+
+      svg.appendChild(svgEl("rect", { x: 150, y: 80, width: 320, height: 240, fill: "rgba(201, 34, 43, 0.22)", stroke: "#c9222b", "stroke-width": 3, "stroke-dasharray": "8 4" }));
+      svg.appendChild(svgEl("circle", { cx: 150, cy: 80, r: 6, fill: "#ffd100", stroke: "#1c1d1f", "stroke-width": 2 }));
+
+      const lblOrigin = vp9RoiUnit === "pixel" ? "origin (150.0, 80.0) px" : "origin (23.4%, 22.2%)";
+      const lblDim = vp9RoiUnit === "pixel" ? "320.0 × 240.0 px (role: c2pa.placed)" : "50.0% × 66.7% (role: c2pa.placed)";
+      svg.appendChild(svgEl("text", { x: 162, y: 72, "font-size": 12, "font-weight": "700", "font-family": "ui-monospace, monospace", fill: "#1c1d1f" }, lblOrigin));
+      svg.appendChild(svgEl("text", { x: 310, y: 204, "text-anchor": "middle", "font-size": 13, "font-weight": "700", "font-family": "ui-monospace, monospace", fill: "#a31c1c" }, lblDim));
+      svg.appendChild(svgEl("text", { x: 14, y: 24, "font-size": 11, "font-weight": "700", "font-family": "ui-monospace, monospace", fill: "#3d4147" }, "Canvas 640 × 360 px · compositeSynthetic · identifier: ai-overlay-1"));
+
+      document.getElementById("vp9-roi-out").textContent = vp9RoiUnit === "pixel"
+        ? 'unit: "pixel" → origin (150.0, 80.0), width 320.0, height 240.0 op canvas 640×360 px.'
+        : 'unit: "percent" → origin (23.4%, 22.2%), width 50.0%, height 66.7% (blijft kloppen bij herschaling).';
+    }
+
+    const VP9_OPEN_QA = [
+      { q: "1. Definitie & Structuur: Uit welke drie verplichte hoofdonderdelen bestaat elk C2PA-manifest, en wat is de functie van elk onderdeel?", a: "(1) Assertion store (ten minste één assertion met concrete beweringen zoals acties, ingrediënten of hashes), (2) Claim (bindt alle assertions via gehashte JUMBF-URI’s aan het bestand en noemt de Claim Generator), en (3) Claim signature (COSE_Sign1_Tagged-handtekening over de claim)." },
+      { q: "2. Statusanalyse: Een ChatGPT-afbeelding toont Present, digitally signed (not verified). Betekent dit dat het beeld vervalst is?", a: "Nee. De digitale handtekening is aanwezig, maar de viewer kon de certificaatketen niet bevestigen tegen een C2PA Trust List (signingCredential.untrusted) — bijv. offline, geen trust-bundel geladen, of certificaat niet op de Trust List." },
+      { q: "3. Certificaten: Waarom weigert een validator een CA-certificaat (cA=true), en welke EKU-eis geldt standaard?", a: "Alleen end entity certificates mogen ondertekenen; CA-certificaten worden afgewezen. De standaard EKU-OID is id-kp-emailProtection of id-kp-documentSigning (id-kp-timeStamping voor tijdstempels, id-kp-OCSPSigning voor OCSP)." },
+      { q: "4. IPTC-classificatie: Een echte foto (digitalCapture) wordt met generatieve inpainting geretoucheerd. Welke code hoort daarbij en waarom niet trainedAlgorithmicMedia?", a: "compositeWithTrainedAlgorithmicMedia (bij c2pa.edited + parentOf-ingrediënt). trainedAlgorithmicMedia geldt alleen wanneer een AI-model het gehele beeld vanaf nul heeft geproduceerd." },
+      { q: "5. Validatiefout: Bij een c2pa.placed-actie in een collage geef je per ongeluk relationship: \"parentOf\" op i.p.v. \"componentOf\". Welke foutcode volgt?", a: "assertion.action.ingredientMismatch, omdat c2pa.placed verplicht verwijst naar een ingrediënt met relationship: \"componentOf\"." },
+      { q: "6. Regions of Interest: Hoe leg je een AI-bewerking van 320×240 px vast in C2PA v2, en wat pas je aan voor wisselende resoluties?", a: "Via changed met een region-map (type: \"spatial\", shape: \"rectangle\", origin, width: 320.0, height: 240.0, unit: \"pixel\"). Voor wisselende resoluties vervang je unit: \"pixel\" door unit: \"percent\"." },
+      { q: "7. Sociale media & WhatsApp: Leg ingest detection vs. distribution preservation uit, en hoe omzeil je WhatsApp-compressie?", a: "Ingest detection: platform leest C2PA bij upload uit voor een UI-label. Distribution preservation: manifest blijft behouden in het gedownloade bestand (mislukt meestal bij hercompressie). Op WhatsApp blijft het manifest intact door als Document te verzenden." },
+      { q: "8. Soft bindings: Waarom is de status na herstel via TrustMark of ISCC recovered en niet valid?", a: "Watermerk- en fingerprintmatches zijn bij benadering (watermerken kunnen worden gespooft, fingerprints kunnen botsen) en de harde byte-hash klopt niet meer met de gehercomprimeerde kopie." },
+      { q: "9. Nederlandse praktijk (VPRO): Welk technisch probleem trad op bij C2PA-afbeeldingen in het redactie-CMS?", a: "Automatische beeldschaling in het CMS wijzigt de bestandsbytes, waardoor de hard binding van het oorspronkelijke manifest breekt als het CMS niet opnieuw ondertekent." },
+      { q: "10. Architectuurkeuze: Waarin verschilt het Solid-protocol fundamenteel van C2PA?", a: "C2PA stuurt metadata mee in losse bestandskopieën (JUMBF). Solid houdt data, WebID-toegangscontrole (WAC/ACP) en semantische herkomst (RDF/SPARQL) aan de bron in een persoonlijke Pod." }
+    ];
+    const vp9OpenState = new Array(VP9_OPEN_QA.length).fill(false);
+
+    function renderVp9OpenQa() {
+      const box = document.getElementById("vp9-open-list");
+      if (!box) return;
+      box.replaceChildren();
+      VP9_OPEN_QA.forEach(function (item, idx) {
+        const card = document.createElement("article"); card.className = "quiz-card";
+        const h = document.createElement("h3"); h.textContent = item.q;
+        const btn = document.createElement("button"); btn.type = "button";
+        btn.className = "btn btn-sm" + (vp9OpenState[idx] ? " is-active" : "");
+        btn.textContent = vp9OpenState[idx] ? "Verberg antwoordmodel" : "Toon antwoordmodel";
+        btn.addEventListener("click", function () { vp9OpenState[idx] = !vp9OpenState[idx]; renderVp9OpenQa(); });
+        card.append(h, btn);
+        if (vp9OpenState[idx]) {
+          const ans = document.createElement("div"); ans.className = "quiz-feedback is-ok"; ans.textContent = item.a;
+          card.appendChild(ans);
+        }
+        box.appendChild(card);
+      });
+    }
+
+    const VP9_SYNTH_ITEMS = [
+      "Redundantie en misleiding: Hoe verhouden hard bindings (c2pa.hash.data) en soft bindings (TrustMark/ISCC) zich tot elkaar, welke aanvalsrisico’s ontstaan en hoe beperken cross-checks dat risico?",
+      "Waarheid versus herkomst: Waarom is een geldige C2PA-handtekening 'evidence, not a verdict', en wat kan een kwaadwillende of slordige ondertekenaar nog steeds verhullen?",
+      "Labeling van hybride journalistiek: Wat gebeurt er met het publieksvertrouwen als platforms trainedAlgorithmicMedia, compositeWithTrainedAlgorithmicMedia en compositeSynthetic onder één generiek 'AI-gegenereerd'-label samenvatten?",
+      "C2PA versus Solid en PID’s in een ecosysteem: Schets een architectuur voor een publieke omroep of uitgever waarin C2PA, Solid Pods, ISCC-ID’s en W3C Verifiable Credentials (CAWG) elkaar aanvullen.",
+      "Van bestand naar rekenproces: Waarom blijft C2PA beperkt tot wat een systeem claimt over de uitvoer, en welke rol spelen TEE-attestaties of zkML in de toekomst?"
+    ];
+
+    const VP9_GLOSSARY = [
+      ["Assertion", "Gestructureerde bewering binnen een C2PA-manifest (bijv. c2pa.actions, c2pa.ingredient, c2pa.hash.data)."],
+      ["C2PA (Content Credentials)", "Open standaard voor het cryptografisch vastleggen en verifiëren van herkomst en bewerkingsgeschiedenis van digitale media."],
+      ["C2PA Trust List", "Gepubliceerde lijst van erkende root-certificaten (trust anchors) voor verificatie van de ondertekenaar."],
+      ["CBOR & JUMBF", "Binaire datarepresentatie (CBOR) en containerstructuur (JUMBF) waarin C2PA-manifesten in mediabestanden worden opgeslagen."],
+      ["Claim & Claim Generator", "Claim = ondertekende opsomming met gehashte URI’s naar alle assertions; Claim Generator = dienst/software die de claim opstelt en ondertekent."],
+      ["Hard Binding", "Cryptografische hash over ruwe bestandsbytes (c2pa.hash.data); breekt direct bij 1 gewijzigde byte."],
+      ["Ingredient (parentOf / componentOf)", "Verwijzing naar bronbestand: parentOf bij directe bewerking (c2pa.opened), componentOf bij samenstelling (c2pa.placed)."],
+      ["IPTC Digital Source Type", "Gecontroleerde woordenlijst van 20 herkomstcodes (17 actief, 3 met pensioen), o.a. trainedAlgorithmicMedia en compositeSynthetic."],
+      ["ISCC (ISO 24138)", "International Standard Content Code: deterministische, gelijkenisbehoudende inhoudsvingerafdruk (C2PA soft binding én oplosbare PID)."],
+      ["Persistent Identifier (PID)", "Langdurig stabiele identificatiecode via register/resolver, zoals DOI, ORCID, ROR en RAiD."],
+      ["Regions of Interest (region-map)", "C2PA v2-mechanisme (via changed) voor ruimtelijke, temporele, frame- of tekstuele deelgebieden."],
+      ["Soft Binding", "Herstellaag in of afgeleid van de inhoud (TrustMark-watermerk of ISCC-fingerprint) om gestripte manifesten als recovered op te halen."],
+      ["Software Agent", "Specifiek model of applicatie (bijv. ChatGPT gpt-image) waarmee de inhoud daadwerkelijk is gemaakt."],
+      ["Solid Protocol", "Decentrale webarchitectuur met persoonlijke Pods, WebID-authenticatie en WAC/ACP-toegangscontrole."],
+      ["W3C Verifiable Credentials & DID’s", "Standaarden voor zelfbeheerde, cryptografisch verifieerbare identiteits- en toestemmingsbewijzen (o.a. via CAWG)."]
+    ];
+
+    function renderVp9Glossary() {
+      const q = (document.getElementById("vp9-gloss-filter").value || "").trim().toLowerCase();
+      const tb = document.getElementById("vp9-gloss-tbody");
+      if (!tb) return;
+      tb.replaceChildren();
+      VP9_GLOSSARY.filter(function (g) {
+        return !q || g[0].toLowerCase().includes(q) || g[1].toLowerCase().includes(q);
+      }).forEach(function (g) {
+        const tr = document.createElement("tr");
+        const td1 = document.createElement("td"); const st = document.createElement("strong"); st.textContent = g[0]; td1.appendChild(st);
+        const td2 = document.createElement("td"); td2.textContent = g[1];
+        tr.append(td1, td2); tb.appendChild(tr);
+      });
+    }
+
     const vp9Eu = { l1: true, l2: true, l3: false };
 
     function renderVp9Eu() {
@@ -5169,6 +5827,69 @@
         downloadText("c2pa_ai_manifest_sjabloon-v2_" + vp9Prof + ".json", txt, "application/json;charset=utf-8");
         setGlobalStatus("Manifest-sjabloon (.json) gedownload.");
       });
+
+      /* 10d. VP9 Live C2PA v2 Crypto-Simulator */
+      document.querySelectorAll("[data-csimpreset]").forEach(function (b) {
+        b.addEventListener("click", function () { applyCsimPreset(b.getAttribute("data-csimpreset")); });
+      });
+      document.querySelectorAll("[data-csimact]").forEach(function (b) {
+        b.addEventListener("click", function () { csim.action = b.getAttribute("data-csimact"); runC2paSimulator(); });
+      });
+      ["vp9-csim-gen", "vp9-csim-agent", "vp9-csim-oversight", "vp9-csim-dst", "vp9-csim-sbalg"].forEach(function (id) {
+        document.getElementById(id).addEventListener("input", runC2paSimulator);
+        document.getElementById(id).addEventListener("change", runC2paSimulator);
+      });
+      document.getElementById("vp9-csim-trust-btn").addEventListener("click", function (ev) {
+        csim.trustOnline = !csim.trustOnline;
+        ev.currentTarget.classList.toggle("is-active", csim.trustOnline);
+        ev.currentTarget.setAttribute("aria-pressed", csim.trustOnline ? "true" : "false");
+        ev.currentTarget.textContent = csim.trustOnline ? "C2PA Trust List: Online (Trusted)" : "C2PA Trust List: Offline (Not Verified)";
+        runC2paSimulator();
+      });
+      document.getElementById("vp9-csim-file").addEventListener("change", function (ev) {
+        const f = ev.target.files && ev.target.files[0];
+        if (!f) { csim.customBytes = null; runC2paSimulator(); return; }
+        const rd = new FileReader();
+        rd.onload = function () {
+          csim.customBytes = new Uint8Array(rd.result);
+          csim.customMime = f.type || "application/octet-stream";
+          csim.customName = f.name;
+          runC2paSimulator();
+        };
+        rd.readAsArrayBuffer(f);
+      });
+      document.getElementById("vp9-csim-dl").addEventListener("click", function () {
+        downloadText("c2pa_ai_manifest_sjabloon-v2_live.json", csim.lastManifestStr, "application/json;charset=utf-8");
+        setGlobalStatus("Live C2PA v2 manifest (.json) gedownload.");
+      });
+      document.getElementById("vp9-csim-save-vp6").addEventListener("click", async function () {
+        const body = [
+          "Live C2PA v2 Manifest- & Crypto-Simulator (VP9)",
+          "Verdict: " + document.getElementById("vp9-csim-verdict").textContent,
+          "Originele SHA-256: " + document.getElementById("vp9-csim-hash-orig").textContent,
+          "Actuele SHA-256: " + document.getElementById("vp9-csim-hash-cur").textContent,
+          "Soft Binding: " + document.getElementById("vp9-csim-fp-cur").textContent
+        ].join("\n");
+        await addNote("C2PA v2 Live Simulatie (" + csim.preset + " / " + csim.action + ")", "Autostereogram & Redundantie", body);
+        setGlobalStatus("C2PA v2 simulatieresultaat opgeslagen in VP6 (Solid/LWS .ttl).");
+      });
+      /* 10e. VP9 Verdieping: ROI, 10 Open Q&A, Synthese & Begrippenlijst */
+      document.getElementById("vp9-roi-px").addEventListener("click", function () { vp9RoiUnit = "pixel"; renderVp9Roi(); });
+      document.getElementById("vp9-roi-pct").addEventListener("click", function () { vp9RoiUnit = "percent"; renderVp9Roi(); });
+      document.getElementById("vp9-open-toggle-all").addEventListener("click", function (ev) {
+        const allOpen = vp9OpenState.every(Boolean);
+        vp9OpenState.fill(!allOpen);
+        ev.currentTarget.classList.toggle("is-active", !allOpen);
+        ev.currentTarget.setAttribute("aria-pressed", !allOpen ? "true" : "false");
+        ev.currentTarget.textContent = !allOpen ? "Verberg alle antwoorden" : "Toon alle antwoorden";
+        renderVp9OpenQa();
+      });
+      document.getElementById("vp9-synth-save-vp6").addEventListener("click", async function () {
+        const body = VP9_SYNTH_ITEMS.map(function (s, i) { return (i + 1) + ". " + s + "\nAntwoord: "; }).join("\n\n");
+        await addNote("Uitwerking 5 Synthesevragen C2PA & Solid", "Autostereogram & Redundantie", body);
+        setGlobalStatus("5 synthesevragen gekopieerd naar een nieuwe notitie in VP6.");
+      });
+      document.getElementById("vp9-gloss-filter").addEventListener("input", renderVp9Glossary);
       document.getElementById("vp9-quiz-check").addEventListener("click", function () {
         const s = updateVp9QuizScore();
         document.getElementById("vp9-quiz-status").textContent = "Gecontroleerd: " + s.ok + " van " + VP9_QUIZ_ITEMS.length + " goed (" + s.pct + "%).";
@@ -5240,6 +5961,18 @@
       renderVp9SoftBinding();
       renderVp9Spoof();
       renderVp9Eu();
+      runC2paSimulator();
+      renderVp9Roi();
+      renderVp9OpenQa();
+      (function () {
+        const ol = document.getElementById("vp9-synth-list");
+        if (!ol) return;
+        ol.replaceChildren();
+        VP9_SYNTH_ITEMS.forEach(function (s) {
+          const li = document.createElement("li"); li.textContent = s; ol.appendChild(li);
+        });
+      })();
+      renderVp9Glossary();
       renderVp9Quiz();
       refreshNotesUI();
 
