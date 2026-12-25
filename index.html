@@ -164,6 +164,9 @@
     #canvas-gyro { display: block; width: 100%; height: 360px; background: var(--fc-103); }
     #canvas-gyro-plot { display: block; width: 100%; height: 115px; background: var(--fc-103); border-top: 2px solid var(--border); }
     #canvas-strobo { display: block; width: 100%; height: 320px; background: var(--fc-103); }
+    #canvas-harris-3d { display: block; width: 100%; height: 420px; background: var(--fc-103); cursor: grab; }
+    #canvas-harris-3d:active { cursor: grabbing; }
+    #canvas-nd-rot { display: block; width: 100%; height: 390px; background: var(--fc-103); }
     #vp7-sirds-canvas { display: block; width: 100%; height: auto; background: var(--fc-103); }
 
     .bit-btn {
@@ -437,6 +440,7 @@
           </div>
           <div class="btn-row no-print">
             <button type="button" class="btn btn-primary" id="btn-vp1-print-harris">Print Harris 2065 (A4 1:1)</button>
+            <button type="button" class="btn" id="btn-vp1-harris-preset66">Preset E=66, D=400, s=2</button>
             <button type="button" class="btn" id="btn-vp1-harris-reset">Reset E=63, D=400</button>
           </div>
         </div>
@@ -444,8 +448,8 @@
         <div class="card no-print" style="background: #ffffff;">
           <div class="btn-row" id="vp1-harris-slot-btns" role="group" aria-label="Kies Harris 2065 sleuf"></div>
           <div class="grid-3">
-            <label class="field">Oogafstand E (54–74 mm): <span class="mono" id="lbl-vp1-he">63,0 mm</span>
-              <input type="range" id="sl-vp1-he" min="54" max="74" step="0.5" value="63">
+            <label class="field">Oogafstand E (54–74 mm): <span class="mono" id="lbl-vp1-he">66,0 mm</span>
+              <input type="range" id="sl-vp1-he" min="54" max="74" step="0.5" value="66">
             </label>
             <label class="field">Kijkafstand D (250–800 mm): <span class="mono" id="lbl-vp1-hd">400 mm</span>
               <input type="range" id="sl-vp1-hd" min="250" max="800" step="10" value="400">
@@ -479,6 +483,40 @@
           </div>
           <div class="svg-box svg-box-ivory">
             <svg id="svg-vp1-harris-graph" viewBox="0 0 560 320" role="img" aria-label="Niet-lineaire grafiek van z(s), Δz en dz/ds"></svg>
+          </div>
+        </div>
+
+        <!-- INTERACTIEVE 3D-RUIMTE VOOR HARRIS 2065 & STEREOGRAM-GEOMETRIE -->
+        <div class="card no-print" id="vp1-harris-3d-card" style="background: #ffffff;">
+          <div class="topbar">
+            <div>
+              <h3 style="margin: 0;">Interactieve 3D-Ruimte — Optische Kijkruimte &amp; Dieptelagen (E, D, s → z(s))</h3>
+              <p class="subtitle">Sleep om te draaien · Scroll om te zoomen · Kijklijnen vanuit O_L en O_R door het tekenvlak (z = D) naar het virtuele 3D-snijpunt op D + z(s).</p>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn btn-start btn-sm" id="btn-h3d-start" aria-pressed="false">START 3D-draai</button>
+              <button type="button" class="btn btn-stop btn-sm is-stopped" id="btn-h3d-stop" aria-pressed="true" disabled>STOP 3D-draai</button>
+            </div>
+          </div>
+
+          <div class="btn-row" role="group" aria-label="3D-Ruimte camerastandpunten">
+            <button type="button" class="btn btn-sm is-active" data-h3dcam="iso">Perspectief 3D</button>
+            <button type="button" class="btn btn-sm" data-h3dcam="top">Bovenaanzicht (XZ)</button>
+            <button type="button" class="btn btn-sm" data-h3dcam="side">Zijaanzicht (YZ)</button>
+            <button type="button" class="btn btn-sm" data-h3dcam="eye">Oogperspectief</button>
+            <button type="button" class="btn btn-sm is-active" id="btn-h3d-layers" aria-pressed="true">Alle 6 sleuflagen: Aan</button>
+          </div>
+
+          <div class="canvas-wrap">
+            <canvas id="canvas-harris-3d" aria-label="Interactieve 3D-ruimte met twee ogen op afstand E, tekenvlak op afstand D, kijklijnen en virtueel 3D-snijpunt op D plus z(s)"></canvas>
+          </div>
+
+          <div class="telemetry-bar" aria-live="polite">
+            <div class="kpi-mini"><span class="kpi-mini-label">Oogafstand E</span><span class="kpi-mini-val" id="h3d-tel-e">66,0 mm</span></div>
+            <div class="kpi-mini"><span class="kpi-mini-label">Kijkafstand D</span><span class="kpi-mini-val" id="h3d-tel-d">400 mm</span></div>
+            <div class="kpi-mini"><span class="kpi-mini-label">Sleuf s &amp; Diepte z(s)</span><span class="kpi-mini-val" id="h3d-tel-z">s=2 mm → 12,50 mm</span></div>
+            <div class="kpi-mini"><span class="kpi-mini-label">Totale afstand D + z</span><span class="kpi-mini-val" id="h3d-tel-dz">412,50 mm</span></div>
+            <div class="kpi-mini"><span class="kpi-mini-label">ΔH (1:166,67) &amp; dz/ds</span><span class="kpi-mini-val" id="h3d-tel-dh">0,33 m · 6,45</span></div>
           </div>
         </div>
       </article>
@@ -625,6 +663,72 @@
           </div>
         </div>
       </div>
+
+      <!-- nD-ROTATIEVLAKKEN & ORTHOGONALE ONTBINDING SIMULATOR (2D t/m 6D · SO(n)) -->
+      <article class="card card-ivory" id="vp3-nd-rot-card" aria-labelledby="h-vp3-nd">
+        <div class="topbar">
+          <div>
+            <h3 id="h-vp3-nd" style="margin: 0; font-size: 1.15rem;">nD-Rotatievlakken &amp; Orthogonale Ontbinding — SO(n) Simulator (2D t/m 6D)</h3>
+            <p class="subtitle">Bivector-rotatievlakken C(n,2) = ½n(n−1) · Gelijktijdige orthogonale vlakken ⌊n/2⌋ · Enkelvoudig, Dubbel, Isoklien &amp; Drievoudig.</p>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-start btn-sm is-running" id="btn-nd-start" aria-pressed="true">START nD-rotatie</button>
+            <button type="button" class="btn btn-stop btn-sm" id="btn-nd-stop" aria-pressed="false">STOP nD-rotatie <span class="formula-pill">ω = 0</span></button>
+            <button type="button" class="btn btn-sm" id="btn-nd-reset">Reset baan</button>
+          </div>
+        </div>
+
+        <div class="grid-6d">
+          <div style="display: grid; gap: 0.65rem;">
+            <div class="canvas-wrap">
+              <canvas id="canvas-nd-rot" aria-label="Interactieve simulatie van rotatievlakken in 2D tot en met 6D met n-kubus, bivectoren en baanspoor"></canvas>
+            </div>
+            <div class="telemetry-bar" aria-live="polite">
+              <div class="kpi-mini"><span class="kpi-mini-label">Groep &amp; Dimensie</span><span class="kpi-mini-val" id="nd-tel-dim">SO(4) · 4D</span></div>
+              <div class="kpi-mini"><span class="kpi-mini-label">Vrijheidsgraden C(n,2)</span><span class="kpi-mini-val" id="nd-tel-dof">6 basisvlakken</span></div>
+              <div class="kpi-mini"><span class="kpi-mini-label">Max. orthogonale vlakken</span><span class="kpi-mini-val" id="nd-tel-planes">⌊4/2⌋ = 2 vlakken</span></div>
+              <div class="kpi-mini"><span class="kpi-mini-label">Vaste deelruimte</span><span class="kpi-mini-val" id="nd-tel-fixed">Alleen oorsprong (0)</span></div>
+              <div class="kpi-mini"><span class="kpi-mini-label">Actief rotatietype</span><span class="kpi-mini-val" id="nd-tel-type">Dubbele rotatie</span></div>
+            </div>
+          </div>
+
+          <div class="card" style="background: #ffffff;">
+            <h3>Dimensie n &amp; Rotatietype</h3>
+            <div class="btn-row" role="group" aria-label="Kies dimensie n">
+              <button type="button" class="btn btn-sm" data-nddim="2">2D</button>
+              <button type="button" class="btn btn-sm" data-nddim="3">3D</button>
+              <button type="button" class="btn btn-sm is-active" data-nddim="4">4D</button>
+              <button type="button" class="btn btn-sm" data-nddim="5">5D</button>
+              <button type="button" class="btn btn-sm" data-nddim="6">6D</button>
+            </div>
+            <div class="btn-row" role="group" aria-label="Kies rotatietype">
+              <button type="button" class="btn btn-sm" data-ndtype="simple">Enkelvoudig (1 vlak)</button>
+              <button type="button" class="btn btn-sm is-active" data-ndtype="double">Dubbel (2 vlakken)</button>
+              <button type="button" class="btn btn-sm" data-ndtype="isoclinic">Isoklien (ω₁ = ω₂)</button>
+              <button type="button" class="btn btn-sm" data-ndtype="triple">Drievoudig (3 vlakken)</button>
+            </div>
+            <label class="field">Vlak 1 (XY · bivector e₁∧e₂) ω₁: <span class="mono" id="lbl-nd-w1">1,00 rad/s</span>
+              <input type="range" id="sl-nd-w1" min="0" max="2.5" step="0.05" value="1.00">
+            </label>
+            <label class="field">Vlak 2 (ZW · bivector e₃∧e₄) ω₂: <span class="mono" id="lbl-nd-w2">0,60 rad/s</span>
+              <input type="range" id="sl-nd-w2" min="0" max="2.5" step="0.05" value="0.60">
+            </label>
+            <label class="field">Vlak 3 (UV · bivector e₅∧e₆) ω₃: <span class="mono" id="lbl-nd-w3">0,00 rad/s</span>
+              <input type="range" id="sl-nd-w3" min="0" max="2.5" step="0.05" value="0.00">
+            </label>
+            <div class="status-line" id="nd-explain-out" aria-live="polite">4D (even): twee volledig orthogonale vlakken (XY en ZW) draaien tegelijk; alleen de oorsprong blijft vast.</div>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Dimensie n</th><th>Groep</th><th>Vrijheidsgraden C(n,2)</th><th>Orthogonale vlakken ⌊n/2⌋</th><th>Vaste deelruimte (algemeen)</th><th>Bijzonderheid</th></tr>
+            </thead>
+            <tbody id="nd-ref-tbody"></tbody>
+          </table>
+        </div>
+      </article>
     </section>
 
     <!-- ===================================================================
@@ -1201,7 +1305,8 @@
         b.classList.toggle("is-active", act);
         b.setAttribute("aria-pressed", act ? "true" : "false");
       });
-      if (activeVp === "vp3") draw6DFrame();
+      if (activeVp === "vp1") drawHarris3D();
+      if (activeVp === "vp3") { draw6DFrame(); drawNdRotFrame(); }
       if (activeVp === "vp4") { drawGyroFrame(); drawStroboFrame(); }
       if (activeVp === "vp7") { renderVp7Stress(); renderVp7Chain(); renderVp7Sirds(false); renderVp7Coding(); updateVp7Shannon(); }
       if (scrollId) {
@@ -1481,7 +1586,7 @@
       { s: 6, level: "Ankertitel (1,00 m schaal)", sample: "6 mm = 1,00 m · Schaal 1:166,6667" },
       { s: 8, level: "Hoofdtitel Tekenblad", sample: "WEYL-KANDINSKY VUURTOREN" }
     ];
-    let harrisSlot = 6, harrisE = 63.0, harrisD = 400.0, harrisInvZ = 6.0;
+    let harrisSlot = 2, harrisE = 66.0, harrisD = 400.0, harrisInvZ = 6.0;
 
     function renderHarrisStencil() {
       const svg = document.getElementById("svg-vp1-harris-stencil");
@@ -1611,6 +1716,230 @@
         });
         tbody.appendChild(tr);
       });
+      drawHarris3D();
+    }
+
+    /* =====================================================================
+       VP1B: INTERACTIEVE 3D-RUIMTE (OPTISCHE KIJKRUIMTE HARRIS 2065)
+       ===================================================================== */
+    const h3d = {
+      yaw: -0.58, pitch: 0.34, zoom: 1.0,
+      showAllLayers: true, autoSpin: false, animId: null
+    };
+
+    function projH3D(x, y, z, cw, ch) {
+      const zPivot = harrisD * 0.62;
+      const px = x, py = y, pz = z - zPivot;
+      const cy = Math.cos(h3d.yaw), sy = Math.sin(h3d.yaw);
+      const rx = px * cy - pz * sy;
+      const rz1 = px * sy + pz * cy;
+      const cp = Math.cos(h3d.pitch), sp = Math.sin(h3d.pitch);
+      const ry = py * cp - rz1 * sp;
+      const rz = py * sp + rz1 * cp;
+      const camD = 760 / h3d.zoom;
+      const denom = Math.max(80, camD - rz);
+      const f = Math.min(cw, ch) * 1.18;
+      return { x: cw * 0.5 + (rx * f) / denom, y: ch * 0.53 - (ry * f) / denom, depth: rz };
+    }
+
+    function drawH3DLine(ctx, a, b, col, lw, dash) {
+      ctx.save();
+      ctx.strokeStyle = col;
+      ctx.lineWidth = lw || 1.6;
+      if (dash) ctx.setLineDash(dash);
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawH3DPoly(ctx, pts, fill, stroke, lw) {
+      ctx.save();
+      ctx.beginPath();
+      pts.forEach(function (p, i) { if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y); });
+      ctx.closePath();
+      if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+      if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw || 1.8; ctx.stroke(); }
+      ctx.restore();
+    }
+
+    function drawHarris3D() {
+      const c = document.getElementById("canvas-harris-3d");
+      if (!c) return;
+      const dpr = window.devicePixelRatio || 1;
+      const cw = c.clientWidth || 720, ch = c.clientHeight || 420;
+      if (c.width !== Math.round(cw * dpr) || c.height !== Math.round(ch * dpr)) {
+        c.width = Math.round(cw * dpr); c.height = Math.round(ch * dpr);
+      }
+      const ctx = c.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const zCur = (harrisSlot * harrisD) / Math.max(0.1, harrisE - harrisSlot);
+      const dzds = (harrisE * harrisD) / Math.pow(Math.max(0.1, harrisE - harrisSlot), 2);
+      const zMaxRoom = Math.max(harrisD + zCur + 50, harrisD + (8 * harrisD) / Math.max(1, harrisE - 8) + 30);
+
+      /* Achtergrond FC 103 Ivoor */
+      ctx.fillStyle = "#fff4d8";
+      ctx.fillRect(0, 0, cw, ch);
+
+      /* 1. 3D-vloerraster (y = -58 mm) van z = 0 tot zMaxRoom */
+      const floorY = -58;
+      const xHalf = 110;
+      for (let gx = -xHalf; gx <= xHalf; gx += 22) {
+        drawH3DLine(ctx, projH3D(gx, floorY, 0, cw, ch), projH3D(gx, floorY, zMaxRoom, cw, ch), "#dfd5bc", 1);
+      }
+      for (let gz = 0; gz <= zMaxRoom; gz += 50) {
+        drawH3DLine(ctx, projH3D(-xHalf, floorY, gz, cw, ch), projH3D(xHalf, floorY, gz, cw, ch), "#dfd5bc", 1);
+      }
+      /* Hoofdas (optische z-as) op de vloer */
+      drawH3DLine(ctx, projH3D(0, floorY, 0, cw, ch), projH3D(0, floorY, zMaxRoom, cw, ch), "#727982", 1.5, [6, 4]);
+
+      /* 2. Achterste 3D-dieptelagen voor alle 6 Harris-sleuven (2..8 mm) */
+      if (h3d.showAllLayers) {
+        HARRIS_SLOTS.slice().reverse().forEach(function (sl) {
+          const zi = (sl.s * harrisD) / Math.max(0.1, harrisE - sl.s);
+          const zPos = harrisD + zi;
+          const isAct = sl.s === harrisSlot;
+          const hw = isAct ? 56 : 44, hh = isAct ? 36 : 28;
+          const pts = [
+            projH3D(-hw, -hh, zPos, cw, ch), projH3D(hw, -hh, zPos, cw, ch),
+            projH3D(hw, hh, zPos, cw, ch), projH3D(-hw, hh, zPos, cw, ch)
+          ];
+          drawH3DPoly(
+            ctx, pts,
+            isAct ? "rgba(255, 209, 0, 0.28)" : "rgba(29, 95, 168, 0.07)",
+            isAct ? "#1c1d1f" : "rgba(29, 95, 168, 0.55)",
+            isAct ? 2.4 : 1.2
+          );
+          if (!isAct) {
+            const pLbl = projH3D(hw + 4, hh, zPos, cw, ch);
+            ctx.fillStyle = "#1d5fa8";
+            ctx.font = "bold 10px ui-monospace, monospace";
+            ctx.fillText("s=" + sl.s + " (" + fmtNL(zi, 1) + ")", pLbl.x, pLbl.y);
+          }
+        });
+      }
+
+      /* 3. Virtueel 3D-object (zwevende ring + schaalhoogte-kubus) op z = D + z(s) */
+      const zVirt = harrisD + zCur;
+      const ringR = 14 + (harrisSlot * 2.2);
+      const ringPts = [];
+      for (let i = 0; i <= 32; i++) {
+        const a = (i / 32) * Math.PI * 2;
+        ringPts.push(projH3D(Math.cos(a) * ringR, Math.sin(a) * ringR, zVirt, cw, ch));
+      }
+      ctx.save();
+      ctx.strokeStyle = "#1c1d1f"; ctx.lineWidth = 4.2;
+      ctx.beginPath();
+      ringPts.forEach(function (p, i) { if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y); });
+      ctx.stroke();
+      ctx.strokeStyle = "#ffd100"; ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ringPts.forEach(function (p, i) { if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y); });
+      ctx.stroke();
+      ctx.restore();
+
+      /* Loodlijn van virtueel 3D-punt naar de vloer */
+      const pVirt = projH3D(0, 0, zVirt, cw, ch);
+      const pVirtFloor = projH3D(0, floorY, zVirt, cw, ch);
+      drawH3DLine(ctx, pVirt, pVirtFloor, "#c9222b", 1.8, [4, 3]);
+
+      /* 4. Tekenvlak / Papiervlak (FC 103 Ivoor + FC 199 contour) op z = D */
+      const pW = 72, pH = 44;
+      const paperPts = [
+        projH3D(-pW, -pH, harrisD, cw, ch), projH3D(pW, -pH, harrisD, cw, ch),
+        projH3D(pW, pH, harrisD, cw, ch), projH3D(-pW, pH, harrisD, cw, ch)
+      ];
+      drawH3DPoly(ctx, paperPts, "rgba(255, 244, 216, 0.72)", "#1c1d1f", 2.5);
+      /* Middenkruis op tekenvlak */
+      drawH3DLine(ctx, projH3D(-pW, 0, harrisD, cw, ch), projH3D(pW, 0, harrisD, cw, ch), "rgba(28,29,31,0.28)", 1);
+      drawH3DLine(ctx, projH3D(0, -pH, harrisD, cw, ch), projH3D(0, pH, harrisD, cw, ch), "rgba(28,29,31,0.28)", 1);
+
+      /* 5. Ogen (O_L, O_R op z = 0) & Gekoppelde stippen op papier (x = ±s/2, z = D) */
+      const eyeL = projH3D(-harrisE / 2, 0, 0, cw, ch);
+      const eyeR = projH3D(harrisE / 2, 0, 0, cw, ch);
+      const dotL = projH3D(-harrisSlot / 2, 0, harrisD, cw, ch);
+      const dotR = projH3D(harrisSlot / 2, 0, harrisD, cw, ch);
+
+      /* Oogafstand-lijn E */
+      drawH3DLine(ctx, eyeL, eyeR, "#1c1d1f", 2.2);
+      /* Kijklijnen van ogen door papierstippen naar het virtuele snijpunt */
+      drawH3DLine(ctx, eyeL, dotL, "#1d5fa8", 2.4);
+      drawH3DLine(ctx, eyeR, dotR, "#1d5fa8", 2.4);
+      drawH3DLine(ctx, dotL, pVirt, "#c9222b", 2.4, [6, 4]);
+      drawH3DLine(ctx, dotR, pVirt, "#c9222b", 2.4, [6, 4]);
+
+      /* Stipafstand s op het tekenvlak */
+      drawH3DLine(ctx, dotL, dotR, "#c9222b", 3.4);
+
+      /* Oogbollen tekenen */
+      [
+        { p: eyeL, lbl: "O_L" },
+        { p: eyeR, lbl: "O_R" }
+      ].forEach(function (o) {
+        ctx.fillStyle = "#ffffff"; ctx.strokeStyle = "#1c1d1f"; ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.arc(o.p.x, o.p.y, 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#1d5fa8";
+        ctx.beginPath(); ctx.arc(o.p.x, o.p.y, 3, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#1c1d1f"; ctx.font = "bold 11px ui-monospace, monospace";
+        ctx.fillText(o.lbl, o.p.x - 10, o.p.y - 11);
+      });
+
+      /* Papierstippen & Virtueel snijpunt */
+      [dotL, dotR].forEach(function (d) {
+        ctx.fillStyle = "#1c1d1f";
+        ctx.beginPath(); ctx.arc(d.x, d.y, 3.8, 0, Math.PI * 2); ctx.fill();
+      });
+      ctx.fillStyle = "#c9222b"; ctx.strokeStyle = "#1c1d1f"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(pVirt.x, pVirt.y, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+      /* 6. Duidelijke 3D-labels */
+      const pEyeMid = projH3D(0, -14, 0, cw, ch);
+      const pPaperTop = projH3D(-pW, pH + 8, harrisD, cw, ch);
+      ctx.font = "bold 11px ui-monospace, monospace";
+      ctx.fillStyle = "#1c1d1f";
+      ctx.fillText("E = " + fmtNL(harrisE, 1) + " mm", pEyeMid.x - 38, pEyeMid.y + 12);
+      ctx.fillText("Tekenblad (D = " + Math.round(harrisD) + " mm · s = " + harrisSlot + " mm)", pPaperTop.x, pPaperTop.y);
+      ctx.fillStyle = "#a31c1c";
+      ctx.fillText("Virtueel 3D-punt: z = " + fmtNL(zCur, 2) + " mm (D+z = " + fmtNL(harrisD + zCur, 2) + " mm)", pVirt.x + 10, pVirt.y - 10);
+
+      /* 7. Telemetrie bijwerken */
+      document.getElementById("h3d-tel-e").textContent = fmtNL(harrisE, 1) + " mm";
+      document.getElementById("h3d-tel-d").textContent = Math.round(harrisD) + " mm";
+      document.getElementById("h3d-tel-z").textContent = "s=" + harrisSlot + " mm → " + fmtNL(zCur, 2) + " mm";
+      document.getElementById("h3d-tel-dz").textContent = fmtNL(harrisD + zCur, 2) + " mm";
+      document.getElementById("h3d-tel-dh").textContent = fmtNL(harrisSlot / 6, 2) + " m · " + fmtNL(dzds, 2);
+    }
+
+    function updateH3DButtons() {
+      const bS = document.getElementById("btn-h3d-start"), bP = document.getElementById("btn-h3d-stop");
+      if (!bS || !bP) return;
+      bS.setAttribute("aria-pressed", h3d.autoSpin ? "true" : "false");
+      bS.classList.toggle("is-running", h3d.autoSpin);
+      bS.disabled = h3d.autoSpin;
+      bP.setAttribute("aria-pressed", !h3d.autoSpin ? "true" : "false");
+      bP.classList.toggle("is-stopped", !h3d.autoSpin);
+      bP.disabled = !h3d.autoSpin;
+    }
+
+    function animateHarris3D() {
+      if (!h3d.autoSpin) { h3d.animId = null; return; }
+      if (activeVp === "vp1") {
+        h3d.yaw += 0.008;
+        drawHarris3D();
+      }
+      h3d.animId = requestAnimationFrame(animateHarris3D);
+    }
+
+    function startHarris3D() {
+      if (h3d.animId !== null) { cancelAnimationFrame(h3d.animId); h3d.animId = null; }
+      h3d.autoSpin = true; updateH3DButtons();
+      h3d.animId = requestAnimationFrame(animateHarris3D);
+      setGlobalStatus("START 3D-ruimte rotatie (VP1) actief.");
+    }
+
+    function stopHarris3D() {
+      h3d.autoSpin = false;
+      if (h3d.animId !== null) { cancelAnimationFrame(h3d.animId); h3d.animId = null; }
+      updateH3DButtons(); drawHarris3D();
     }
 
     /* =====================================================================
@@ -1997,6 +2326,276 @@
     }
 
     /* =====================================================================
+       VP3B: nD-ROTATIEVLAKKEN & ORTHOGONALE ONTBINDING (2D t/m 6D · SO(n))
+       ===================================================================== */
+    const ND_REF_ROWS = [
+      { n: 2, grp: "SO(2)", dof: 1, planes: 1, fixed: "Oorsprong (punt 0)", note: "Enkelvoudige rotatie in één vlak (XY)." },
+      { n: 3, grp: "SO(3)", dof: 3, planes: 1, fixed: "Vaste lijn (rotatie-as)", note: "3D-uitzondering: C(3,2) = 3 = n → vlak uniek gekoppeld aan één as." },
+      { n: 4, grp: "SO(4)", dof: 6, planes: 2, fixed: "Oorsprong (punt 0)", note: "Dubbele rotatie (XY ⊥ ZW) & isokliene rotatie (ω₁ = ω₂)." },
+      { n: 5, grp: "SO(5)", dof: 10, planes: 2, fixed: "Vaste lijn (5e as)", note: "Maximaal 2 orthogonale vlakken + 1 invariante as." },
+      { n: 6, grp: "SO(6)", dof: 15, planes: 3, fixed: "Oorsprong (punt 0)", note: "Drievoudige rotatie (XY ⊥ ZW ⊥ UV) & 6D-isoklien." },
+      { n: 7, grp: "SO(7)", dof: 21, planes: 3, fixed: "Vaste lijn (7e as)", note: "Maximaal 3 orthogonale vlakken + 1 invariante as." }
+    ];
+
+    const ndSim = {
+      n: 4, type: "double", playing: true, animId: null,
+      w1: 1.00, w2: 0.60, w3: 0.00,
+      a1: 0, a2: 0, a3: 0,
+      trail: [], verts: [], edges: []
+    };
+
+    function buildNCube(n) {
+      const count = 1 << n;
+      const verts = [], edges = [];
+      const sc = n <= 3 ? 1.0 : (n === 4 ? 0.85 : (n === 5 ? 0.72 : 0.64));
+      for (let i = 0; i < count; i++) {
+        const v = [0, 0, 0, 0, 0, 0];
+        for (let d = 0; d < n; d++) v[d] = ((i >> d) & 1) ? sc : -sc;
+        verts.push(v);
+      }
+      for (let i = 0; i < count; i++) {
+        for (let d = 0; d < n; d++) {
+          const j = i ^ (1 << d);
+          if (i < j) edges.push([i, j]);
+        }
+      }
+      ndSim.verts = verts;
+      ndSim.edges = edges;
+    }
+
+    function applyNdRot(p) {
+      const v = p.slice();
+      /* Vlak 1: XY (0, 1) */
+      if (ndSim.n >= 2 && ndSim.a1) {
+        const c = Math.cos(ndSim.a1), s = Math.sin(ndSim.a1), x = v[0], y = v[1];
+        v[0] = x * c - y * s; v[1] = x * s + y * c;
+      }
+      /* Vlak 2: ZW (2, 3) */
+      if (ndSim.n >= 4 && ndSim.a2) {
+        const c = Math.cos(ndSim.a2), s = Math.sin(ndSim.a2), z = v[2], w = v[3];
+        v[2] = z * c - w * s; v[3] = z * s + w * c;
+      }
+      /* Vlak 3: UV (4, 5) */
+      if (ndSim.n >= 6 && ndSim.a3) {
+        const c = Math.cos(ndSim.a3), s = Math.sin(ndSim.a3), u = v[4], vv = v[5];
+        v[4] = u * c - vv * s; v[5] = u * s + vv * c;
+      }
+      return v;
+    }
+
+    function projNdPoint(p, cw, ch) {
+      /* Vaste kijkhoek zodat alle dimensies zichtbaar blijven in 2D */
+      const v = p.slice();
+      if (ndSim.n >= 3) {
+        const cy = Math.cos(0.45), sy = Math.sin(0.45), x = v[0], z = v[2];
+        v[0] = x * cy - z * sy; v[2] = x * sy + z * cy;
+        const cp = Math.cos(0.32), sp = Math.sin(0.32), y = v[1], z2 = v[2];
+        v[1] = y * cp - z2 * sp; v[2] = y * sp + z2 * cp;
+      }
+      const s6 = ndSim.n >= 6 ? 3.8 / Math.max(1.2, 3.8 - v[5]) : 1;
+      const s5 = ndSim.n >= 5 ? 3.6 / Math.max(1.2, 3.6 - v[4]) : 1;
+      const s4 = ndSim.n >= 4 ? 3.4 / Math.max(1.2, 3.4 - v[3]) : 1;
+      const s3 = ndSim.n >= 3 ? 3.6 / Math.max(1.2, 3.6 - v[2]) : 1;
+      const sc = Math.min(cw, ch) * 0.24 * s6 * s5 * s4 * s3;
+      /* Kleine offset voor hogere assen zodat ze niet op elkaar klappen */
+      const hx = (ndSim.n >= 4 ? v[3] * 0.18 : 0) + (ndSim.n >= 5 ? v[4] * 0.14 : 0) + (ndSim.n >= 6 ? v[5] * 0.12 : 0);
+      const hy = (ndSim.n >= 4 ? v[3] * 0.12 : 0) - (ndSim.n >= 5 ? v[4] * 0.16 : 0) + (ndSim.n >= 6 ? v[5] * 0.10 : 0);
+      return { x: cw * 0.5 + (v[0] + hx) * sc, y: ch * 0.52 - (v[1] + hy) * sc };
+    }
+
+    function updateNdControls() {
+      const maxP = Math.floor(ndSim.n / 2);
+      if (ndSim.type === "triple" && maxP < 3) ndSim.type = maxP >= 2 ? "double" : "simple";
+      if ((ndSim.type === "double" || ndSim.type === "isoclinic") && maxP < 2) ndSim.type = "simple";
+
+      if (ndSim.type === "simple") { ndSim.w2 = 0; ndSim.w3 = 0; }
+      else if (ndSim.type === "double") { if (ndSim.w2 === 0) ndSim.w2 = 0.6; ndSim.w3 = 0; }
+      else if (ndSim.type === "isoclinic") { ndSim.w2 = ndSim.w1; ndSim.w3 = maxP >= 3 ? ndSim.w1 : 0; }
+      else if (ndSim.type === "triple") { if (ndSim.w2 === 0) ndSim.w2 = 0.65; if (ndSim.w3 === 0) ndSim.w3 = 0.40; }
+
+      document.getElementById("sl-nd-w1").value = ndSim.w1.toFixed(2);
+      document.getElementById("sl-nd-w2").value = ndSim.w2.toFixed(2);
+      document.getElementById("sl-nd-w3").value = ndSim.w3.toFixed(2);
+      document.getElementById("sl-nd-w2").disabled = maxP < 2 || ndSim.type === "simple" || ndSim.type === "isoclinic";
+      document.getElementById("sl-nd-w3").disabled = maxP < 3 || ndSim.type !== "triple";
+
+      document.getElementById("lbl-nd-w1").textContent = fmtNL(ndSim.w1, 2) + " rad/s";
+      document.getElementById("lbl-nd-w2").textContent = maxP >= 2 ? fmtNL(ndSim.w2, 2) + " rad/s" : "niet in " + ndSim.n + "D";
+      document.getElementById("lbl-nd-w3").textContent = maxP >= 3 ? fmtNL(ndSim.w3, 2) + " rad/s" : "niet in " + ndSim.n + "D";
+
+      document.querySelectorAll("[data-nddim]").forEach(function (b) {
+        b.classList.toggle("is-active", parseInt(b.getAttribute("data-nddim"), 10) === ndSim.n);
+      });
+      document.querySelectorAll("[data-ndtype]").forEach(function (b) {
+        const t = b.getAttribute("data-ndtype");
+        const dis = (t === "triple" && maxP < 3) || ((t === "double" || t === "isoclinic") && maxP < 2);
+        b.disabled = dis;
+        b.classList.toggle("is-active", t === ndSim.type);
+      });
+
+      const dof = (ndSim.n * (ndSim.n - 1)) / 2;
+      const isOdd = ndSim.n % 2 === 1;
+      document.getElementById("nd-tel-dim").textContent = "SO(" + ndSim.n + ") · " + ndSim.n + "D";
+      document.getElementById("nd-tel-dof").textContent = dof + (ndSim.n === 3 ? " (3D: as = vlak)" : " basisvlakken");
+      document.getElementById("nd-tel-planes").textContent = "⌊" + ndSim.n + "/2⌋ = " + maxP + (maxP === 1 ? " vlak" : " vlakken");
+      document.getElementById("nd-tel-fixed").textContent = isOdd ? "Vaste lijn (as e" + ndSim.n + ")" : "Alleen oorsprong (0)";
+
+      const typeNames = { simple: "Enkelvoudig (1 vlak)", double: "Dubbele rotatie (2 vlakken)", isoclinic: "Isoklien (gelijke hoeken)", triple: "Drievoudige rotatie (3 vlakken)" };
+      document.getElementById("nd-tel-type").textContent = typeNames[ndSim.type];
+
+      const rowInfo = ND_REF_ROWS.find(function (r) { return r.n === ndSim.n; });
+      document.getElementById("nd-explain-out").textContent =
+        ndSim.n + "D (" + (isOdd ? "oneven" : "even") + "): " + (rowInfo ? rowInfo.note : "");
+
+      const tbody = document.getElementById("nd-ref-tbody");
+      if (tbody) {
+        tbody.replaceChildren();
+        ND_REF_ROWS.forEach(function (r) {
+          const tr = document.createElement("tr");
+          if (r.n === ndSim.n) tr.className = "is-highlight";
+          [r.n + "D", r.grp, String(r.dof), String(r.planes), r.fixed, r.note].forEach(function (val, ci) {
+            const td = document.createElement("td");
+            if (ci < 4) td.className = "mono";
+            td.textContent = val;
+            tr.appendChild(td);
+          });
+          tbody.appendChild(tr);
+        });
+      }
+    }
+
+    function drawNdRotFrame() {
+      const c = document.getElementById("canvas-nd-rot");
+      if (!c) return;
+      const dpr = window.devicePixelRatio || 1;
+      const cw = c.clientWidth || 680, ch = c.clientHeight || 390;
+      if (c.width !== Math.round(cw * dpr) || c.height !== Math.round(ch * dpr)) {
+        c.width = Math.round(cw * dpr); c.height = Math.round(ch * dpr);
+      }
+      const ctx = c.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      ctx.fillStyle = "#fff4d8";
+      ctx.fillRect(0, 0, cw, ch);
+
+      /* Raster */
+      ctx.strokeStyle = "#e5dec8"; ctx.lineWidth = 1;
+      for (let gx = 0; gx < cw; gx += 28) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, ch); ctx.stroke(); }
+      for (let gy = 0; gy < ch; gy += 28) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(cw, gy); ctx.stroke(); }
+
+      /* Schematische bivector-rotatievlakken (cirkels in de actieve orthogonale vlakken) */
+      const planes = [
+        { active: ndSim.w1 > 0, i: 0, j: 1, col: "rgba(29, 95, 168, 0.55)", lbl: "XY (e₁∧e₂)" },
+        { active: ndSim.n >= 4 && ndSim.w2 > 0, i: 2, j: 3, col: "rgba(201, 34, 43, 0.55)", lbl: "ZW (e₃∧e₄)" },
+        { active: ndSim.n >= 6 && ndSim.w3 > 0, i: 4, j: 5, col: "rgba(11, 110, 79, 0.55)", lbl: "UV (e₅∧e₆)" }
+      ];
+      planes.forEach(function (pl) {
+        if (!pl.active) return;
+        ctx.strokeStyle = pl.col; ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        for (let k = 0; k <= 36; k++) {
+          const a = (k / 36) * Math.PI * 2;
+          const pt = [0, 0, 0, 0, 0, 0];
+          pt[pl.i] = Math.cos(a) * 1.15;
+          pt[pl.j] = Math.sin(a) * 1.15;
+          const p2 = projNdPoint(pt, cw, ch);
+          if (k === 0) ctx.moveTo(p2.x, p2.y); else ctx.lineTo(p2.x, p2.y);
+        }
+        ctx.stroke();
+      });
+
+      /* Vaste deelruimte: bij oneven dimensie (3D, 5D) een vaste invariante lijn; bij even dimensie alleen de oorsprong */
+      const p0 = projNdPoint([0, 0, 0, 0, 0, 0], cw, ch);
+      if (ndSim.n % 2 === 1) {
+        const axIdx = ndSim.n - 1;
+        const aNeg = [0, 0, 0, 0, 0, 0], aPos = [0, 0, 0, 0, 0, 0];
+        aNeg[axIdx] = -1.55; aPos[axIdx] = 1.55;
+        const pA = projNdPoint(aNeg, cw, ch), pB = projNdPoint(aPos, cw, ch);
+        ctx.save();
+        ctx.strokeStyle = "#1c1d1f"; ctx.lineWidth = 2.8; ctx.setLineDash([7, 4]);
+        ctx.beginPath(); ctx.moveTo(pA.x, pA.y); ctx.lineTo(pB.x, pB.y); ctx.stroke();
+        ctx.restore();
+        ctx.fillStyle = "#1c1d1f"; ctx.font = "bold 11px ui-monospace, monospace";
+        ctx.fillText("Vaste as (e" + ndSim.n + ")", pB.x + 6, pB.y);
+      }
+
+      /* n-kubus projecteren */
+      const rotVerts = ndSim.verts.map(applyNdRot);
+      const projVerts = rotVerts.map(function (v) { return projNdPoint(v, cw, ch); });
+
+      ctx.strokeStyle = ndSim.n >= 5 ? "rgba(28, 29, 31, 0.42)" : "#1c1d1f";
+      ctx.lineWidth = ndSim.n >= 5 ? 1.2 : 2.1;
+      ndSim.edges.forEach(function (e) {
+        const a = projVerts[e[0]], b = projVerts[e[1]];
+        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+      });
+
+      /* Spoor (trail) van het gemarkeerde hoekpunt (laatste vertex) */
+      const trackPt = projVerts[projVerts.length - 1];
+      if (ndSim.trail.length > 1) {
+        ctx.strokeStyle = "#c9222b"; ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ndSim.trail.forEach(function (pt, idx) {
+          if (idx === 0) ctx.moveTo(pt.x, pt.y); else ctx.lineTo(pt.x, pt.y);
+        });
+        ctx.stroke();
+      }
+      ctx.fillStyle = "#ffd100"; ctx.strokeStyle = "#1c1d1f"; ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.arc(trackPt.x, trackPt.y, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+      /* Oorsprong (0) markeren */
+      ctx.fillStyle = "#1c1d1f";
+      ctx.beginPath(); ctx.arc(p0.x, p0.y, 4.5, 0, Math.PI * 2); ctx.fill();
+
+      /* Legenda-balk linksboven */
+      ctx.fillStyle = "#1c1d1f"; ctx.font = "bold 11px ui-monospace, monospace";
+      ctx.fillText(ndSim.n + "D-kubus (" + ndSim.verts.length + " hoekpunten, " + ndSim.edges.length + " ribben) · Rood = baanspoor", 12, 20);
+    }
+
+    function updateNdButtons() {
+      const bS = document.getElementById("btn-nd-start"), bP = document.getElementById("btn-nd-stop");
+      if (!bS || !bP) return;
+      bS.setAttribute("aria-pressed", ndSim.playing ? "true" : "false");
+      bS.classList.toggle("is-running", ndSim.playing);
+      bS.disabled = ndSim.playing;
+      bP.setAttribute("aria-pressed", !ndSim.playing ? "true" : "false");
+      bP.classList.toggle("is-stopped", !ndSim.playing);
+      bP.disabled = !ndSim.playing;
+    }
+
+    function animateNdRot() {
+      if (!ndSim.playing) { ndSim.animId = null; return; }
+      if (activeVp === "vp3") {
+        const dt = 0.018;
+        ndSim.a1 = (ndSim.a1 + ndSim.w1 * dt) % (Math.PI * 2);
+        ndSim.a2 = (ndSim.a2 + ndSim.w2 * dt) % (Math.PI * 2);
+        ndSim.a3 = (ndSim.a3 + ndSim.w3 * dt) % (Math.PI * 2);
+        const c = document.getElementById("canvas-nd-rot");
+        if (c && ndSim.verts.length) {
+          const cw = c.clientWidth || 680, ch = c.clientHeight || 390;
+          const pt = projNdPoint(applyNdRot(ndSim.verts[ndSim.verts.length - 1]), cw, ch);
+          ndSim.trail.push(pt);
+          if (ndSim.trail.length > 220) ndSim.trail.shift();
+        }
+        drawNdRotFrame();
+      }
+      ndSim.animId = requestAnimationFrame(animateNdRot);
+    }
+
+    function startNdRot() {
+      if (ndSim.animId !== null) { cancelAnimationFrame(ndSim.animId); ndSim.animId = null; }
+      ndSim.playing = true; updateNdButtons();
+      ndSim.animId = requestAnimationFrame(animateNdRot);
+      setGlobalStatus("START nD-rotatievlakken (" + ndSim.n + "D) actief.");
+    }
+
+    function stopNdRot() {
+      ndSim.playing = false;
+      if (ndSim.animId !== null) { cancelAnimationFrame(ndSim.animId); ndSim.animId = null; }
+      updateNdButtons(); drawNdRotFrame();
+    }
+
+    /* =====================================================================
        VP4: GYROSCOOP (RK4) + STROBOSCOOP (WIJNGLAS) + STRALINGSTRANSPORT
        ===================================================================== */
     const gyro = {
@@ -2366,7 +2965,9 @@
       stop6D();
       stopGyro();
       stopStrobo();
-      setGlobalStatus("STOP ALLES · ω = dθ/dt = 0 (6D-rotatie, Gyroscoop en Stroboscoop direct gestopt).");
+      stopHarris3D();
+      stopNdRot();
+      setGlobalStatus("STOP ALLES · ω = dθ/dt = 0 (6D, nD-rotatie, 3D-ruimte, Gyroscoop en Stroboscoop gestopt).");
     }
 
     const RT_CODES = [
@@ -2943,6 +3544,13 @@
       document.getElementById("sl-vp1-he").addEventListener("input", function (ev) { harrisE = parseFloat(ev.target.value); renderHarrisAll(); });
       document.getElementById("sl-vp1-hd").addEventListener("input", function (ev) { harrisD = parseFloat(ev.target.value); renderHarrisAll(); });
       document.getElementById("vp1-inv-z-inp").addEventListener("input", function (ev) { harrisInvZ = Math.max(0.5, parseFloat(ev.target.value) || 0.5); renderHarrisAll(); });
+      document.getElementById("btn-vp1-harris-preset66").addEventListener("click", function () {
+        harrisE = 66.0; harrisD = 400.0; harrisSlot = 2; harrisInvZ = 12.5;
+        document.getElementById("sl-vp1-he").value = "66";
+        document.getElementById("sl-vp1-hd").value = "400";
+        document.getElementById("vp1-inv-z-inp").value = "12.5";
+        renderHarrisAll();
+      });
       document.getElementById("btn-vp1-harris-reset").addEventListener("click", function () {
         harrisE = 63.0; harrisD = 400.0; harrisSlot = 6; harrisInvZ = 6.0;
         document.getElementById("sl-vp1-he").value = "63";
@@ -2951,6 +3559,44 @@
         renderHarrisAll();
       });
       document.getElementById("btn-vp1-print-harris").addEventListener("click", function () { triggerPrintMode("print-mode-harris", "vp1"); });
+
+      /* 4b. VP1 Interactieve 3D-Ruimte besturing */
+      document.getElementById("btn-h3d-start").addEventListener("click", startHarris3D);
+      document.getElementById("btn-h3d-stop").addEventListener("click", stopHarris3D);
+      document.getElementById("btn-h3d-layers").addEventListener("click", function (ev) {
+        h3d.showAllLayers = !h3d.showAllLayers;
+        ev.currentTarget.classList.toggle("is-active", h3d.showAllLayers);
+        ev.currentTarget.setAttribute("aria-pressed", h3d.showAllLayers ? "true" : "false");
+        ev.currentTarget.textContent = h3d.showAllLayers ? "Alle 6 sleuflagen: Aan" : "Alle 6 sleuflagen: Uit";
+        drawHarris3D();
+      });
+      document.querySelectorAll("[data-h3dcam]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          const cam = b.getAttribute("data-h3dcam");
+          document.querySelectorAll("[data-h3dcam]").forEach(function (x) { x.classList.toggle("is-active", x === b); });
+          if (cam === "iso") { h3d.yaw = -0.58; h3d.pitch = 0.34; h3d.zoom = 1.0; }
+          else if (cam === "top") { h3d.yaw = 0.0; h3d.pitch = 1.48; h3d.zoom = 0.92; }
+          else if (cam === "side") { h3d.yaw = -1.57; h3d.pitch = 0.08; h3d.zoom = 0.95; }
+          else if (cam === "eye") { h3d.yaw = 0.0; h3d.pitch = 0.06; h3d.zoom = 1.25; }
+          drawHarris3D();
+        });
+      });
+      const cH3d = document.getElementById("canvas-harris-3d");
+      let dragH3d = null;
+      cH3d.addEventListener("pointerdown", function (e) { dragH3d = { x: e.clientX, y: e.clientY }; cH3d.setPointerCapture(e.pointerId); });
+      cH3d.addEventListener("pointermove", function (e) {
+        if (!dragH3d) return;
+        h3d.yaw += (e.clientX - dragH3d.x) * 0.008;
+        h3d.pitch = Math.max(-1.45, Math.min(1.52, h3d.pitch + (e.clientY - dragH3d.y) * 0.008));
+        dragH3d = { x: e.clientX, y: e.clientY };
+        drawHarris3D();
+      });
+      cH3d.addEventListener("pointerup", function () { dragH3d = null; });
+      cH3d.addEventListener("wheel", function (e) {
+        e.preventDefault();
+        h3d.zoom = Math.max(0.55, Math.min(2.2, h3d.zoom + (e.deltaY < 0 ? 0.08 : -0.08)));
+        drawHarris3D();
+      }, { passive: false });
 
       /* 5. VP2: Legenda */
       document.getElementById("btn-print-legend").addEventListener("click", function () { triggerPrintMode("print-mode-legenda", "vp2"); });
@@ -3038,6 +3684,46 @@
       });
       c6.addEventListener("pointerup", function () { drag6D = null; });
       c6.addEventListener("wheel", function (e) { e.preventDefault(); syncZoom(zoomPct + (e.deltaY < 0 ? 5 : -5)); }, { passive: false });
+
+      /* 6b. VP3 nD-Rotatievlakken simulator */
+      document.getElementById("btn-nd-start").addEventListener("click", startNdRot);
+      document.getElementById("btn-nd-stop").addEventListener("click", stopNdRot);
+      document.getElementById("btn-nd-reset").addEventListener("click", function () {
+        ndSim.a1 = 0; ndSim.a2 = 0; ndSim.a3 = 0; ndSim.trail = []; drawNdRotFrame();
+      });
+      document.querySelectorAll("[data-nddim]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          ndSim.n = parseInt(b.getAttribute("data-nddim"), 10);
+          ndSim.a1 = 0; ndSim.a2 = 0; ndSim.a3 = 0; ndSim.trail = [];
+          buildNCube(ndSim.n);
+          updateNdControls();
+          drawNdRotFrame();
+        });
+      });
+      document.querySelectorAll("[data-ndtype]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          ndSim.type = b.getAttribute("data-ndtype");
+          ndSim.trail = [];
+          updateNdControls();
+          drawNdRotFrame();
+        });
+      });
+      document.getElementById("sl-nd-w1").addEventListener("input", function (e) {
+        ndSim.w1 = parseFloat(e.target.value);
+        if (ndSim.type === "isoclinic") {
+          ndSim.w2 = ndSim.w1;
+          if (ndSim.n >= 6) ndSim.w3 = ndSim.w1;
+        }
+        updateNdControls();
+      });
+      document.getElementById("sl-nd-w2").addEventListener("input", function (e) {
+        ndSim.w2 = parseFloat(e.target.value);
+        updateNdControls();
+      });
+      document.getElementById("sl-nd-w3").addEventListener("input", function (e) {
+        ndSim.w3 = parseFloat(e.target.value);
+        updateNdControls();
+      });
 
       /* 7. VP4: Gyroscoop, Stroboscoop & Stralingstransport */
       document.getElementById("btn-gyro-start").addEventListener("click", startGyro);
@@ -3169,7 +3855,8 @@
         }
       });
       window.addEventListener("resize", function () {
-        if (activeVp === "vp3" || activeFsStageId) draw6DFrame();
+        if (activeVp === "vp1") drawHarris3D();
+        if (activeVp === "vp3" || activeFsStageId) { draw6DFrame(); drawNdRotFrame(); }
         if (activeVp === "vp4") { drawGyroFrame(); drawStroboFrame(); }
       });
 
@@ -3197,9 +3884,15 @@
       updateVp7Shannon();
       refreshNotesUI();
 
+      buildNCube(ndSim.n);
+      updateNdControls();
+      updateNdButtons();
+      drawNdRotFrame();
+
       anim6DId = requestAnimationFrame(animate6D);
       animGyroId = requestAnimationFrame(animateGyro);
       animStroboId = requestAnimationFrame(animateStrobo);
+      ndSim.animId = requestAnimationFrame(animateNdRot);
     }
 
     initApp();
