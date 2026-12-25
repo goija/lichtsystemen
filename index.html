@@ -179,6 +179,15 @@
     .bit-btn.is-one { background: var(--fc-143); color: #ffffff; border-color: var(--fc-199); }
     .bit-btn.is-err { background: var(--err); color: #ffffff; border-color: var(--fc-199); }
     .bit-sub { font-size: 0.7rem; font-weight: 600; opacity: 0.9; }
+    .checksum-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.35rem; }
+    .cs-cell {
+      min-height: 46px; border: 2px solid var(--border); border-radius: var(--radius);
+      background: var(--bg); color: var(--ink); font-family: var(--font-mono); font-weight: 700;
+      display: flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+    .cs-cell.cs-sum { background: var(--surface); cursor: default; font-size: 0.82rem; }
+    .cs-cell.cs-err { background: var(--err); color: #ffffff; }
+    .cs-cell.cs-corrupted { background: var(--fc-107); color: #1c1d1f; }
 
     .stage-fullscreen { position: fixed !important; inset: 0 !important; width: 100vw !important; height: 100vh !important; z-index: 250 !important; margin: 0 !important; border: none !important; border-radius: 0 !important; background: var(--fc-103); }
     .stage-fullscreen #canvas-6d { width: 100vw !important; height: 100vh !important; }
@@ -285,7 +294,7 @@
         </div>
       </div>
 
-      <div class="status-line" id="global-status" aria-live="polite">Systeem actief · Alle 7 Viewports en Overlay Werkbank gereed.</div>
+      <div class="status-line" id="global-status" aria-live="polite">Systeem actief · Alle 8 Viewports (incl. Redundantie-Atlas) en Overlay Werkbank gereed.</div>
 
       <div class="nav-row-split">
         <nav class="vp-nav" aria-label="Hoofd-viewports">
@@ -296,6 +305,7 @@
           <button type="button" class="btn" data-vp="vp5" aria-pressed="false">VP5 · OKLCH &amp; 10× Atlas</button>
           <button type="button" class="btn" data-vp="vp6" aria-pressed="false">VP6 · Notities &amp; Solid/LWS</button>
           <button type="button" class="btn" data-vp="vp7" aria-pressed="false">VP7 · Autostereogram &amp; Redundantie</button>
+          <button type="button" class="btn" data-vp="vp8" aria-pressed="false">VP8 · Redundantie-Atlas (Mondriaan, Eclips &amp; Topologie)</button>
         </nav>
         <button type="button" class="btn btn-primary" id="btn-open-overlay" aria-expanded="false" aria-controls="werkbank-drawer">Werkbank (Overlay)</button>
       </div>
@@ -316,6 +326,7 @@
         <button type="button" class="btn" id="ov-open-harris">Open Papiermetriek &amp; Harris 2065 (VP1)</button>
         <button type="button" class="btn" id="ov-open-strobo">Open Stroboscoop &amp; Gyroscoop (VP4)</button>
         <button type="button" class="btn" id="ov-open-vp7">Open Autostereogram &amp; Redundantie (VP7)</button>
+        <button type="button" class="btn" id="ov-open-vp8">Open Redundantie-Atlas (VP8)</button>
       </div>
 
       <div class="card">
@@ -1117,6 +1128,162 @@
             <div class="kpi-mini"><span class="kpi-mini-label">Entropie H (max 2,00)</span><span class="kpi-mini-val" id="vp7-sh-h">1,75 bits</span></div>
             <div class="kpi-mini"><span class="kpi-mini-label">Redundantie R = 1 − H/H_max</span><span class="kpi-mini-val" id="vp7-sh-r">12,5%</span></div>
           </div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ===================================================================
+         VP8: REDUNDANTIE-ATLAS (MONDRIAAN 45°, TOPOLOGIE, ECLIPS 2026 & 2D-CHECKSUM)
+         =================================================================== -->
+    <section id="vp8" class="vp-panel" aria-labelledby="h-vp8">
+      <div class="topbar">
+        <div>
+          <h2 id="h-vp8">VP8 · De Architectuur van Redundantie (Mondriaan 45°, Topologie, Eclips 2026 &amp; 2D-Checksum)</h2>
+          <p class="subtitle">Vier lagen van overbepaling uit de uitgebreide analyse — 100% offline-first, zonder externe CDN’s of innerHTML.</p>
+        </div>
+      </div>
+
+      <!-- 1. 2D-TABELREDUNDANTIE (3x3 CHECKSUM) -->
+      <div class="card card-ivory">
+        <div class="topbar">
+          <h3>1. 2D-Tabelredundantie: Directe Foutlokalisatie via Rij- en Kolomsommen</h3>
+          <button type="button" class="btn btn-sm" id="vp8-cs-reset">Herstel tabel</button>
+        </div>
+        <div class="grid-2">
+          <div style="display: grid; gap: 0.5rem;">
+            <p style="margin: 0; font-size: 0.9rem;">Klik op een wit getal in de 3×3-tabel om een invoerfout (+3) te injecteren. Het kruispunt van de afwijkende rijsom en kolomsom wijst direct de beschadigde cel aan en berekent de oorspronkelijke waarde terug.</p>
+            <div class="status-line" id="vp8-cs-status" aria-live="polite">Alle rijsommen en kolomsommen kloppen.</div>
+          </div>
+          <div class="checksum-grid" id="vp8-cs-grid"></div>
+        </div>
+      </div>
+
+      <!-- 2. MONDRIAAN-CONSTRUCTIE (45°, φ=137,5°, 108°, 36/53) -->
+      <div class="card">
+        <div class="topbar">
+          <h3>2. Mondriaan-Constructie onder 45° (√2-koppeling, 108°, 137,5° &amp; 36/53)</h3>
+          <span class="badge b-ok" id="vp8-m-badge">45° vergrendeld · r = 4√2 ≈ 5,66 cm</span>
+        </div>
+        <div class="grid-table-graph">
+          <div style="display: grid; gap: 0.6rem;">
+            <div class="btn-row" role="group" aria-label="Mondriaan lagen">
+              <button type="button" class="btn btn-sm is-active" id="vp8-m-ortho" aria-pressed="true">Orthogonaal 8×8</button>
+              <button type="button" class="btn btn-sm is-active" id="vp8-m-loz" aria-pressed="true">45°-ruit &amp; cirkels</button>
+              <button type="button" class="btn btn-sm is-active" id="vp8-m-ang" aria-pressed="true">Hoeken 108° / 137,5° / 36/53</button>
+            </div>
+            <div class="grid-2">
+              <label class="field">Rotatie binnenvierkant: <span class="mono" id="vp8-m-rot-lbl">45°</span>
+                <input type="range" id="vp8-m-rot" min="0" max="45" step="1" value="45">
+              </label>
+              <label class="field">Verticale rasterlijn x: <span class="mono" id="vp8-m-split-lbl">5,0 cm</span>
+                <input type="range" id="vp8-m-split" min="2.0" max="6.5" step="0.5" value="5.0">
+              </label>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Kleurvak</th><th>Oppervlakte (cm²)</th><th>Aandeel</th></tr></thead>
+                <tbody id="vp8-m-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="svg-box svg-box-ivory">
+            <svg id="vp8-svg-mondrian" viewBox="-120 -120 240 240" role="img" aria-label="Interactieve Mondriaan 45 graden ruitconstructie"></svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. TOPOLOGIE (KAT DUALE GRAAF & EULER) + BOTANISCH L-SYSTEEM -->
+      <div class="grid-2">
+        <div class="card card-ivory">
+          <div class="topbar">
+            <h3>3. Triangulatie, Duale Graaf &amp; Euler-Invariant</h3>
+            <span class="badge b-ok" id="vp8-euler-badge">χ = V − E + F = 1</span>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-sm is-active" id="vp8-cat-dual" aria-pressed="true">Duale graaf</button>
+            <button type="button" class="btn btn-sm is-active" id="vp8-cat-sym" aria-pressed="true">Symmetrie-as</button>
+            <button type="button" class="btn btn-sm" id="vp8-cat-subdiv">Voeg punt + 3 ribben toe</button>
+          </div>
+          <div class="svg-box">
+            <svg id="vp8-svg-cat" viewBox="0 0 360 280" role="img" aria-label="Kat triangulatie met duale graaf en symmetrie-as"></svg>
+          </div>
+          <div class="status-line" id="vp8-euler-out" aria-live="polite"></div>
+        </div>
+
+        <div class="card">
+          <div class="topbar">
+            <h3>4. Botanische Herhaling (L-systeem: F → F[+F]F[-F]F)</h3>
+            <span class="badge" id="vp8-lsys-badge">64 segmenten</span>
+          </div>
+          <div class="grid-2">
+            <label class="field">Iteraties (n): <span class="mono" id="vp8-lsys-iter-lbl">3</span>
+              <input type="range" id="vp8-lsys-iter" min="1" max="4" step="1" value="3">
+            </label>
+            <label class="field">Vertakkingshoek: <span class="mono" id="vp8-lsys-ang-lbl">25°</span>
+              <input type="range" id="vp8-lsys-ang" min="12" max="138" step="1" value="25">
+            </label>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-sm" data-lsysang="25">Klassiek (25°)</button>
+            <button type="button" class="btn btn-sm" data-lsysang="36">Pentagonaal (36°)</button>
+            <button type="button" class="btn btn-sm" data-lsysang="138">Gouden hoek (~137,5°)</button>
+          </div>
+          <div class="svg-box svg-box-ivory">
+            <svg id="vp8-svg-lsys" viewBox="0 0 360 280" role="img" aria-label="L-systeem recursieve boomkruin"></svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. ZONSVERDUISTERING 12 AUG 2026 (CARTESISCH VS POLAIR) -->
+      <div class="card card-ivory">
+        <div class="topbar">
+          <h3>5. Zonsverduistering 12 aug 2026 — Cartesisch (x,y) vs. Polair (r,θ)</h3>
+          <button type="button" class="btn btn-primary btn-sm" id="vp8-ec-tz">21:11:32 CEST (UTC+2)</button>
+        </div>
+        <div class="grid-table-graph">
+          <div style="display: grid; gap: 0.55rem;">
+            <div class="btn-row" role="group" aria-label="Zonsverduistering lagen">
+              <button type="button" class="btn btn-sm is-active" id="vp8-ec-cart" aria-pressed="true">Cartesisch 8×8</button>
+              <button type="button" class="btn btn-sm is-active" id="vp8-ec-polar" aria-pressed="true">Polair (r,θ)</button>
+              <button type="button" class="btn btn-sm is-active" id="vp8-ec-rays" aria-pressed="true">Windrichtingen</button>
+            </div>
+            <p style="margin: 0; font-size: 0.88rem;">Klik op een knooppunt in het 8×8-raster om de dubbele verankering in Cartesisch (x, y) en Polair (r, θ) te inspecteren. Schakel een raster uit: het punt blijft volledig reconstrueerbaar via het andere stelsel.</p>
+            <div class="status-line" id="vp8-ec-out" aria-live="polite"></div>
+          </div>
+          <div class="svg-box">
+            <svg id="vp8-svg-eclipse" viewBox="-165 -155 330 310" role="img" aria-label="Zonsverduistering 12 aug 2026 dubbel coördinatenstelsel"></svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5. SCHAAKBORDRASTER & CONTINU VS DISCREET -->
+      <div class="grid-2">
+        <div class="card">
+          <div class="topbar">
+            <h3>6. Schaakbordraster als 2D-Referentiesignaal</h3>
+            <span class="badge" id="vp8-chk-badge">0% vervorming</span>
+          </div>
+          <label class="field">Simuleer lokale vervorming: <span class="mono" id="vp8-warp-lbl">0%</span>
+            <input type="range" id="vp8-warp-sl" min="0" max="100" step="5" value="0">
+          </label>
+          <div class="svg-box">
+            <svg id="vp8-svg-checker" viewBox="0 0 320 220" role="img" aria-label="Schaakbordraster met vervormingsdetectie"></svg>
+          </div>
+        </div>
+
+        <div class="card card-ivory">
+          <div class="topbar">
+            <h3>7. Continu vs. Discreet (Integraal &amp; Riemann-bemonstering)</h3>
+            <button type="button" class="btn btn-sm" id="vp8-cd-hide" aria-pressed="false">Verberg continue lijn</button>
+          </div>
+          <label class="field">Aantal discrete samples (N): <span class="mono" id="vp8-cd-lbl">8</span>
+            <input type="range" id="vp8-cd-sl" min="3" max="24" step="1" value="8">
+          </label>
+          <div class="svg-box">
+            <svg id="vp8-svg-contdisc" viewBox="0 0 360 220" role="img" aria-label="Continue integraal versus discrete bemonstering"></svg>
+          </div>
+          <div class="status-line" id="vp8-cd-out" aria-live="polite"></div>
         </div>
       </div>
     </section>
@@ -3414,11 +3581,312 @@
         document.getElementById(id).classList.toggle("is-active", id === activeId);
       });
       updateVp7Shannon();
+      renderVp8Checksum();
+      renderVp8Mondrian();
+      renderVp8Cat();
+      renderVp8LSys();
+      renderVp8Eclipse();
+      renderVp8Checker();
+      renderVp8ContDisc();
     }
 
     /* =====================================================================
        OVERLAY DRAWER, EVENT LISTENERS & INITIALISATIE
        ===================================================================== */
+    /* =====================================================================
+       VP8: REDUNDANTIE-ATLAS (2D-CHECKSUM, MONDRIAAN, TOPOLOGIE, ECLIPS)
+       ===================================================================== */
+    const VP8_BASE_TBL = [[4, 7, 2], [1, 5, 8], [6, 3, 9]];
+    let vp8Tbl = VP8_BASE_TBL.map(function (r) { return r.slice(); });
+    let vp8Corr = null;
+
+    function renderVp8Checksum() {
+      const grid = document.getElementById("vp8-cs-grid");
+      const status = document.getElementById("vp8-cs-status");
+      if (!grid || !status) return;
+      grid.replaceChildren();
+      const origR = VP8_BASE_TBL.map(function (r) { return r[0] + r[1] + r[2]; });
+      const origC = [0, 1, 2].map(function (c) { return VP8_BASE_TBL[0][c] + VP8_BASE_TBL[1][c] + VP8_BASE_TBL[2][c]; });
+      const curR = vp8Tbl.map(function (r) { return r[0] + r[1] + r[2]; });
+      const curC = [0, 1, 2].map(function (c) { return vp8Tbl[0][c] + vp8Tbl[1][c] + vp8Tbl[2][c]; });
+
+      for (let r = 0; r < 3; r++) {
+        for (let c = 0; c < 3; c++) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          const isC = vp8Corr && vp8Corr[0] === r && vp8Corr[1] === c;
+          btn.className = "cs-cell" + (isC ? " cs-corrupted" : "");
+          btn.textContent = String(vp8Tbl[r][c]);
+          btn.addEventListener("click", (function (rr, cc) {
+            return function () {
+              vp8Tbl = VP8_BASE_TBL.map(function (row) { return row.slice(); });
+              vp8Tbl[rr][cc] += 3; vp8Corr = [rr, cc]; renderVp8Checksum();
+            };
+          })(r, c));
+          grid.appendChild(btn);
+        }
+        const div = document.createElement("div");
+        const diff = curR[r] !== origR[r];
+        div.className = "cs-cell cs-sum" + (diff ? " cs-err" : "");
+        div.textContent = "Σ=" + origR[r] + (diff ? " (" + curR[r] + ")" : "");
+        grid.appendChild(div);
+      }
+      for (let c = 0; c < 3; c++) {
+        const div = document.createElement("div");
+        const diff = curC[c] !== origC[c];
+        div.className = "cs-cell cs-sum" + (diff ? " cs-err" : "");
+        div.textContent = "Σ=" + origC[c] + (diff ? " (" + curC[c] + ")" : "");
+        grid.appendChild(div);
+      }
+      const tot = document.createElement("div");
+      tot.className = "cs-cell cs-sum";
+      tot.textContent = "Σ=" + (origR[0] + origR[1] + origR[2]);
+      grid.appendChild(tot);
+
+      if (!vp8Corr) status.textContent = "Alle rijsommen en kolomsommen kloppen. Klik op een wit getal om een fout (+3) te injecteren.";
+      else {
+        const cr = vp8Corr[0], cc = vp8Corr[1], d = curR[cr] - origR[cr];
+        status.textContent = "Fout gelokaliseerd op rij " + (cr + 1) + ", kolom " + (cc + 1) + " (afwijking +" + d + "). Herstelde waarde: " + vp8Tbl[cr][cc] + " − " + d + " = " + VP8_BASE_TBL[cr][cc] + ".";
+      }
+    }
+
+    const vp8Mon = { ortho: true, loz: true, ang: true };
+    function renderVp8Mondrian() {
+      const svg = document.getElementById("vp8-svg-mondrian");
+      if (!svg) return;
+      svg.replaceChildren();
+      const rot = parseFloat(document.getElementById("vp8-m-rot").value);
+      const splitCm = parseFloat(document.getElementById("vp8-m-split").value);
+      document.getElementById("vp8-m-rot-lbl").textContent = rot + "°";
+      document.getElementById("vp8-m-split-lbl").textContent = fmtNL(splitCm, 1) + " cm";
+      document.getElementById("vp8-m-badge").textContent = rot === 45 ? "45° vergrendeld · r = 4√2 ≈ 5,66 cm" : "Rotatie " + rot + "° · uitlijning verschoven";
+
+      const half = 50, rC = half * Math.SQRT2, xSp = -half + splitCm * 12.5, ySp = -half + 3.5 * 12.5;
+      if (vp8Mon.loz) {
+        svg.appendChild(svgEl("circle", { cx: 0, cy: 0, r: rC.toFixed(1), fill: "none", stroke: "#1c1d1f", "stroke-width": 1.3, "stroke-dasharray": "4 3" }));
+        svg.appendChild(svgEl("circle", { cx: 0, cy: 0, r: (rC * 0.65).toFixed(1), fill: "none", stroke: "#8d939b", "stroke-width": 1 }));
+        svg.appendChild(svgEl("polygon", { points: "0," + (-rC * 1.15).toFixed(1) + " " + (rC * 1.15).toFixed(1) + ",0 0," + (rC * 1.15).toFixed(1) + " " + (-rC * 1.15).toFixed(1) + ",0", fill: "none", stroke: "#1c1d1f", "stroke-width": 2.2 }));
+        svg.appendChild(svgEl("line", { x1: -100, y1: 0, x2: 100, y2: 0, stroke: "#8d939b", "stroke-width": 1 }));
+        svg.appendChild(svgEl("line", { x1: 0, y1: -100, x2: 0, y2: 100, stroke: "#8d939b", "stroke-width": 1 }));
+        svg.appendChild(svgEl("rect", { x: -50, y: 96, width: 100, height: 5, fill: "#1c1d1f" }));
+        svg.appendChild(svgEl("text", { x: 0, y: 112, "text-anchor": "middle", "font-family": "ui-monospace, monospace", "font-size": 8, "font-weight": "700", fill: "#1c1d1f" }, "8 cm referentiebalk"));
+      }
+      if (vp8Mon.ortho) {
+        const g = svgEl("g", { transform: "rotate(" + (rot - 45) + ")" });
+        g.appendChild(svgEl("rect", { x: -half, y: -half, width: (xSp + half).toFixed(1), height: (ySp + half).toFixed(1), fill: "#ffffff" }));
+        g.appendChild(svgEl("rect", { x: xSp.toFixed(1), y: -half, width: (half - xSp).toFixed(1), height: (ySp + half).toFixed(1), fill: "#007d94" }));
+        g.appendChild(svgEl("rect", { x: -half, y: ySp.toFixed(1), width: (xSp + half).toFixed(1), height: (half - ySp).toFixed(1), fill: "#c9222b" }));
+        g.appendChild(svgEl("rect", { x: xSp.toFixed(1), y: ySp.toFixed(1), width: (half - xSp).toFixed(1), height: (half - ySp).toFixed(1), fill: "#ffd100" }));
+        g.appendChild(svgEl("rect", { x: -half, y: -half, width: 100, height: 100, fill: "none", stroke: "#1c1d1f", "stroke-width": 3 }));
+        g.appendChild(svgEl("line", { x1: xSp.toFixed(1), y1: -half, x2: xSp.toFixed(1), y2: half, stroke: "#1c1d1f", "stroke-width": 2.4 }));
+        g.appendChild(svgEl("line", { x1: -half, y1: ySp.toFixed(1), x2: half, y2: ySp.toFixed(1), stroke: "#1c1d1f", "stroke-width": 2.4 }));
+        svg.appendChild(g);
+      }
+      if (vp8Mon.ang) {
+        svg.appendChild(svgEl("text", { x: -108, y: -88, "font-family": "ui-monospace, monospace", "font-size": 8.5, "font-weight": "700", fill: "#1d5fa8" }, "108°"));
+        svg.appendChild(svgEl("text", { x: 74, y: 96, "font-family": "ui-monospace, monospace", "font-size": 8.5, "font-weight": "700", fill: "#1d5fa8" }, "108°"));
+        svg.appendChild(svgEl("text", { x: 76, y: -96, "font-family": "ui-monospace, monospace", "font-size": 8.5, "font-weight": "700", fill: "#1c1d1f" }, "90°"));
+        svg.appendChild(svgEl("text", { x: -112, y: 88, "font-family": "ui-monospace, monospace", "font-size": 8.5, "font-weight": "700", fill: "#c9222b" }, "137,5° (φ)"));
+        [[94, 0], [0, -94]].forEach(function (pt) {
+          svg.appendChild(svgEl("circle", { cx: pt[0], cy: pt[1], r: 14, fill: "#ffffff", stroke: "#1c1d1f", "stroke-width": 1.6 }));
+          svg.appendChild(svgEl("text", { x: pt[0], y: pt[1] + 3, "text-anchor": "middle", "font-family": "ui-monospace, monospace", "font-size": 7.5, "font-weight": "700", fill: "#1c1d1f" }, "36/53"));
+        });
+      }
+      const tb = document.getElementById("vp8-m-tbody"); tb.replaceChildren();
+      const rows = [["Wit", splitCm * 3.5], ["Cyaan", (8 - splitCm) * 3.5], ["Rood", splitCm * 4.5], ["Geel", (8 - splitCm) * 4.5], ["Totaal Σ Aᵢ", 64]];
+      rows.forEach(function (r, idx) {
+        const tr = document.createElement("tr"); if (idx === 4) tr.className = "is-highlight";
+        [r[0], fmtNL(r[1], 1) + " cm²", fmtNL((r[1] / 64) * 100, 1) + "%"].forEach(function (v, ci) {
+          const td = document.createElement("td"); if (ci > 0) td.className = "mono"; td.textContent = v; tr.appendChild(td);
+        });
+        tb.appendChild(tr);
+      });
+    }
+
+    const vp8Cat = { dual: true, sym: true, sub: false };
+    function renderVp8Cat() {
+      const svg = document.getElementById("vp8-svg-cat");
+      if (!svg) return;
+      svg.replaceChildren();
+      const pts = [[180, 75], [125, 32], [100, 105], [235, 32], [260, 105], [180, 150], [125, 225], [235, 225], [180, 248]];
+      let tris = [[0, 1, 2], [0, 3, 4], [0, 2, 5], [0, 4, 5], [2, 5, 6], [4, 5, 7], [5, 6, 8], [5, 7, 8]];
+      if (vp8Cat.sub) {
+        pts.push([(pts[0][0] + pts[2][0] + pts[5][0]) / 3, (pts[0][1] + pts[2][1] + pts[5][1]) / 3]);
+        tris = tris.filter(function (_, i) { return i !== 2; });
+        tris.push([0, 2, 9], [2, 5, 9], [5, 0, 9]);
+      }
+      const edgeSet = {}, edgeAdj = {};
+      tris.forEach(function (t, ti) {
+        svg.appendChild(svgEl("polygon", { points: t.map(function (i) { return pts[i][0] + "," + pts[i][1]; }).join(" "), fill: "#fff4d8", stroke: "#1c1d1f", "stroke-width": 2 }));
+        for (let k = 0; k < 3; k++) {
+          const a = t[k], b = t[(k + 1) % 3], key = a < b ? a + "-" + b : b + "-" + a;
+          edgeSet[key] = true;
+          if (!edgeAdj[key]) edgeAdj[key] = [];
+          edgeAdj[key].push(ti);
+        }
+      });
+      if (vp8Cat.dual) {
+        const ctrs = tris.map(function (t) { return [(pts[t[0]][0] + pts[t[1]][0] + pts[t[2]][0]) / 3, (pts[t[0]][1] + pts[t[1]][1] + pts[t[2]][1]) / 3]; });
+        Object.keys(edgeAdj).forEach(function (k) {
+          if (edgeAdj[k].length === 2) {
+            const c1 = ctrs[edgeAdj[k][0]], c2 = ctrs[edgeAdj[k][1]];
+            svg.appendChild(svgEl("line", { x1: c1[0].toFixed(1), y1: c1[1].toFixed(1), x2: c2[0].toFixed(1), y2: c2[1].toFixed(1), stroke: "#1d5fa8", "stroke-width": 2.2, "stroke-dasharray": "4 3" }));
+          }
+        });
+        ctrs.forEach(function (c) { svg.appendChild(svgEl("rect", { x: (c[0] - 3.5).toFixed(1), y: (c[1] - 3.5).toFixed(1), width: 7, height: 7, fill: "#1d5fa8", stroke: "#ffffff", "stroke-width": 1 })); });
+      }
+      if (vp8Cat.sym) {
+        svg.appendChild(svgEl("line", { x1: 180, y1: 15, x2: 180, y2: 265, stroke: "#c9222b", "stroke-width": 2, "stroke-dasharray": "6 4" }));
+      }
+      pts.forEach(function (p, i) {
+        const isNew = vp8Cat.sub && i === pts.length - 1;
+        svg.appendChild(svgEl("circle", { cx: p[0].toFixed(1), cy: p[1].toFixed(1), r: isNew ? 5.5 : 4, fill: isNew ? "#ffd100" : "#1c1d1f", stroke: "#1c1d1f", "stroke-width": 1.5 }));
+      });
+      const V = pts.length, E = Object.keys(edgeSet).length, F = tris.length, chi = V - E + F;
+      document.getElementById("vp8-euler-badge").textContent = "χ = " + V + " − " + E + " + " + F + " = " + chi;
+      document.getElementById("vp8-euler-out").textContent = "Euler-controlegetal: V=" + V + ", E=" + E + ", F=" + F + " → χ = " + chi + " (invariant voor samenhangende mesh zonder gaten).";
+    }
+
+    function renderVp8LSys() {
+      const svg = document.getElementById("vp8-svg-lsys");
+      if (!svg) return;
+      svg.replaceChildren();
+      const iter = parseInt(document.getElementById("vp8-lsys-iter").value, 10);
+      const ang = parseFloat(document.getElementById("vp8-lsys-ang").value);
+      document.getElementById("vp8-lsys-iter-lbl").textContent = String(iter);
+      document.getElementById("vp8-lsys-ang-lbl").textContent = ang + "°";
+
+      let str = "F";
+      for (let i = 0; i < iter; i++) {
+        let nx = "";
+        for (let k = 0; k < str.length; k++) nx += str[k] === "F" ? "F[+F]F[-F]F" : str[k];
+        str = nx;
+      }
+      const rad = (ang * Math.PI) / 180, step = iter === 1 ? 58 : iter === 2 ? 22 : iter === 3 ? 8.2 : 3.2;
+      let x = 180, y = 264, dir = -Math.PI / 2, segs = 0;
+      const st = [];
+      for (let i = 0; i < str.length; i++) {
+        const ch = str[i];
+        if (ch === "F") {
+          const nx = x + Math.cos(dir) * step, ny = y + Math.sin(dir) * step;
+          svg.appendChild(svgEl("line", { x1: x.toFixed(1), y1: y.toFixed(1), x2: nx.toFixed(1), y2: ny.toFixed(1), stroke: "#1c1d1f", "stroke-width": Math.max(0.8, 2.6 - st.length * 0.45).toFixed(1) }));
+          x = nx; y = ny; segs++;
+        } else if (ch === "+") dir += rad;
+        else if (ch === "-") dir -= rad;
+        else if (ch === "[") st.push([x, y, dir]);
+        else if (ch === "]") {
+          svg.appendChild(svgEl("circle", { cx: x.toFixed(1), cy: y.toFixed(1), r: 2, fill: "#0b6e4f" }));
+          const p = st.pop(); if (p) { x = p[0]; y = p[1]; dir = p[2]; }
+        }
+      }
+      document.getElementById("vp8-lsys-badge").textContent = segs + " segmenten uit 1 regel";
+    }
+
+    const vp8Ec = { tz: "CEST", cart: true, polar: true, rays: true, node: [5, 2] };
+    function renderVp8Eclipse() {
+      const svg = document.getElementById("vp8-svg-eclipse");
+      if (!svg) return;
+      svg.replaceChildren();
+      if (vp8Ec.polar) {
+        [30, 56, 82, 108, 134].forEach(function (r, i) {
+          svg.appendChild(svgEl("circle", { cx: 0, cy: 0, r: r, fill: "none", stroke: "#8d939b", "stroke-width": i === 2 ? 1.8 : 1.1, "stroke-dasharray": i % 2 === 1 ? "4 3" : "none" }));
+        });
+      }
+      if (vp8Ec.rays) {
+        [
+          ["Noord", -90, "#c9222b"], ["Noordoost", -45, "#1c1d1f"], ["Oost", 0, "#0b6e4f"],
+          ["Zuid", 90, "#1c1d1f"], ["Zuidwest", 135, "#ffd100"], ["West", 180, "#1d5fa8"]
+        ].forEach(function (ry) {
+          const rad = (ry[1] * Math.PI) / 180, x2 = Math.cos(rad) * 124, y2 = Math.sin(rad) * 124;
+          svg.appendChild(svgEl("line", { x1: 0, y1: 0, x2: x2.toFixed(1), y2: y2.toFixed(1), stroke: ry[2], "stroke-width": 2.8 }));
+          svg.appendChild(svgEl("text", { x: (Math.cos(rad) * 140).toFixed(1), y: (Math.sin(rad) * 138 + 3).toFixed(1), "text-anchor": "middle", "font-size": 8.5, "font-weight": "700", fill: "#1c1d1f" }, ry[0]));
+        });
+      }
+      const cell = 16, start = -64;
+      if (vp8Ec.cart) {
+        svg.appendChild(svgEl("rect", { x: -32, y: -64, width: 32, height: 32, fill: "#c9222b", "fill-opacity": 0.3 }));
+        svg.appendChild(svgEl("rect", { x: 32, y: -16, width: 32, height: 32, fill: "#0b6e4f", "fill-opacity": 0.3 }));
+        svg.appendChild(svgEl("rect", { x: -64, y: -16, width: 32, height: 32, fill: "#1d5fa8", "fill-opacity": 0.3 }));
+        svg.appendChild(svgEl("rect", { x: -48, y: 32, width: 32, height: 32, fill: "#ffd100", "fill-opacity": 0.5 }));
+        for (let i = 0; i <= 8; i++) {
+          const p = start + i * cell, w = (i === 0 || i === 4 || i === 8) ? 1.8 : 0.9;
+          svg.appendChild(svgEl("line", { x1: p, y1: start, x2: p, y2: -start, stroke: "#1c1d1f", "stroke-width": w }));
+          svg.appendChild(svgEl("line", { x1: start, y1: p, x2: -start, y2: p, stroke: "#1c1d1f", "stroke-width": w }));
+        }
+      }
+      for (let r = 0; r <= 8; r += 2) {
+        for (let c = 0; c <= 8; c += 2) {
+          const isSel = vp8Ec.node[0] === c && vp8Ec.node[1] === r;
+          const dot = svgEl("circle", { cx: start + c * cell, cy: start + r * cell, r: isSel ? 6 : 3.8, fill: isSel ? "#ffd100" : "#ffffff", stroke: "#1c1d1f", "stroke-width": isSel ? 2.4 : 1.4, style: "cursor:pointer;" });
+          dot.addEventListener("click", (function (cc, rr) { return function () { vp8Ec.node = [cc, rr]; renderVp8Eclipse(); }; })(c, r));
+          svg.appendChild(dot);
+        }
+      }
+      const xV = vp8Ec.node[0] - 4, yV = 4 - vp8Ec.node[1], rD = Math.hypot(xV, yV);
+      let th = Math.atan2(xV, yV) * (180 / Math.PI); if (th < 0) th += 360;
+      if (vp8Ec.polar && rD > 0) {
+        svg.appendChild(svgEl("circle", { cx: 0, cy: 0, r: (rD * cell).toFixed(1), fill: "none", stroke: "#1d5fa8", "stroke-width": 2 }));
+        svg.appendChild(svgEl("line", { x1: 0, y1: 0, x2: start + vp8Ec.node[0] * cell, y2: start + vp8Ec.node[1] * cell, stroke: "#1d5fa8", "stroke-width": 2 }));
+      }
+      document.getElementById("vp8-ec-out").textContent =
+        "Knooppunt: Cartesisch (x, y) = (" + xV + ", " + yV + ") ⇔ Polair (r, θ) = (" + fmtNL(rD, 2) + ", " + fmtNL(th, 1) + "°) · " +
+        (vp8Ec.tz === "CEST" ? "21:11:32 CEST (= 19:11:32 UTC)" : "19:11:32 UTC (= 21:11:32 CEST)");
+    }
+
+    function renderVp8Checker() {
+      const svg = document.getElementById("vp8-svg-checker");
+      if (!svg) return;
+      svg.replaceChildren();
+      const warp = parseFloat(document.getElementById("vp8-warp-sl").value);
+      document.getElementById("vp8-warp-lbl").textContent = warp + "%";
+      document.getElementById("vp8-chk-badge").textContent = warp === 0 ? "0% vervorming" : warp + "% afwijking zichtbaar";
+      const amp = (warp / 100) * 16;
+      function wp(x, y) {
+        const dx = x - 160, dy = y - 110, d = Math.hypot(dx, dy), f = Math.exp(-(d * d) / 4200);
+        return [(x + (dx / (d + 1)) * amp * f).toFixed(1), (y + (dy / (d + 1)) * amp * f).toFixed(1)];
+      }
+      for (let r = 0; r < 7; r++) {
+        for (let c = 0; c < 10; c++) {
+          const x0 = c * 32, y0 = r * 31;
+          const pts = [wp(x0, y0), wp(x0 + 32, y0), wp(x0 + 32, y0 + 31), wp(x0, y0 + 31)].map(function (p) { return p.join(","); }).join(" ");
+          svg.appendChild(svgEl("polygon", { points: pts, fill: (r + c) % 2 === 0 ? "#1c1d1f" : "#ffffff", stroke: "#d0cbc3", "stroke-width": 0.5 }));
+        }
+      }
+    }
+
+    let vp8HideCont = false;
+    function renderVp8ContDisc() {
+      const svg = document.getElementById("vp8-svg-contdisc");
+      if (!svg) return;
+      svg.replaceChildren();
+      const N = parseInt(document.getElementById("vp8-cd-sl").value, 10);
+      document.getElementById("vp8-cd-lbl").textContent = String(N);
+      function fC(x) { return 0.45 * Math.sin(x * Math.PI * 1.4) + 0.55 + 0.15 * Math.cos(x * Math.PI * 2.2); }
+      const padL = 32, padT = 18, W = 312, H = 174;
+      function toX(u) { return padL + u * W; }
+      function toY(v) { return padT + H - v * H; }
+      let exact = 0, dPath = "";
+      for (let i = 0; i <= 200; i++) {
+        const u = i / 200, val = fC(u);
+        if (i < 200) exact += val / 200;
+        dPath += (i === 0 ? "M " : " L ") + toX(u).toFixed(1) + "," + toY(val).toFixed(1);
+      }
+      let disc = 0;
+      const dx = 1 / N, bw = W / N;
+      for (let k = 0; k < N; k++) {
+        const uM = (k + 0.5) * dx, val = fC(uM); disc += val * dx;
+        svg.appendChild(svgEl("rect", { x: toX(k * dx).toFixed(1), y: toY(val).toFixed(1), width: bw.toFixed(1), height: (H - (toY(val) - padT)).toFixed(1), fill: "#1d5fa8", "fill-opacity": 0.2, stroke: "#1d5fa8", "stroke-width": 1.2 }));
+      }
+      if (!vp8HideCont) svg.appendChild(svgEl("path", { d: dPath, fill: "none", stroke: "#c9222b", "stroke-width": 2.8 }));
+      for (let k = 0; k < N; k++) {
+        const uM = (k + 0.5) * dx, val = fC(uM);
+        svg.appendChild(svgEl("circle", { cx: toX(uM).toFixed(1), cy: toY(val).toFixed(1), r: 3.8, fill: "#ffffff", stroke: "#1c1d1f", "stroke-width": 1.8 }));
+      }
+      svg.appendChild(svgEl("line", { x1: padL, y1: toY(0), x2: padL + W, y2: toY(0), stroke: "#1c1d1f", "stroke-width": 2 }));
+      const err = (Math.abs(disc - exact) / exact) * 100;
+      document.getElementById("vp8-cd-out").textContent = "Continue integraal: " + fmtNL(exact, 4) + " · Discrete reconstructie (" + N + " samples): " + fmtNL(disc, 4) + " (afwijking " + fmtNL(err, 2) + "%).";
+    }
+
     function setDrawerOpen(open) {
       const bd = document.getElementById("overlay-backdrop");
       const dr = document.getElementById("werkbank-drawer");
@@ -3476,6 +3944,7 @@
       document.getElementById("ov-open-harris").addEventListener("click", function () { setDrawerOpen(false); switchViewport("vp1", "vp1-papiermetriek-card"); });
       document.getElementById("ov-open-strobo").addEventListener("click", function () { setDrawerOpen(false); switchViewport("vp4", "vp4-strobo-card"); });
       document.getElementById("ov-open-vp7").addEventListener("click", function () { setDrawerOpen(false); switchViewport("vp7"); });
+      document.getElementById("ov-open-vp8").addEventListener("click", function () { setDrawerOpen(false); switchViewport("vp8"); });
       document.getElementById("ov-start-6d").addEventListener("click", start6D);
       document.getElementById("ov-stop-6d").addEventListener("click", stop6D);
       document.getElementById("ov-start-gyro").addEventListener("click", startGyro);
@@ -3837,6 +4306,64 @@
       document.getElementById("vp7-sh-high").addEventListener("click", function () { setShannonPreset(75, 15, 5, 5, "vp7-sh-high"); });
       ["vp7-sl-pa", "vp7-sl-pb", "vp7-sl-pc", "vp7-sl-pd"].forEach(function (id) {
         document.getElementById(id).addEventListener("input", updateVp7Shannon);
+      });
+
+      /* 10b. VP8: Redundantie-Atlas */
+      document.getElementById("vp8-cs-reset").addEventListener("click", function () {
+        vp8Tbl = VP8_BASE_TBL.map(function (r) { return r.slice(); }); vp8Corr = null; renderVp8Checksum();
+      });
+      document.getElementById("vp8-m-rot").addEventListener("input", renderVp8Mondrian);
+      document.getElementById("vp8-m-split").addEventListener("input", renderVp8Mondrian);
+      [["vp8-m-ortho", "ortho"], ["vp8-m-loz", "loz"], ["vp8-m-ang", "ang"]].forEach(function (pair) {
+        document.getElementById(pair[0]).addEventListener("click", function (ev) {
+          vp8Mon[pair[1]] = !vp8Mon[pair[1]];
+          ev.currentTarget.classList.toggle("is-active", vp8Mon[pair[1]]);
+          ev.currentTarget.setAttribute("aria-pressed", vp8Mon[pair[1]] ? "true" : "false");
+          renderVp8Mondrian();
+        });
+      });
+      [["vp8-cat-dual", "dual"], ["vp8-cat-sym", "sym"]].forEach(function (pair) {
+        document.getElementById(pair[0]).addEventListener("click", function (ev) {
+          vp8Cat[pair[1]] = !vp8Cat[pair[1]];
+          ev.currentTarget.classList.toggle("is-active", vp8Cat[pair[1]]);
+          ev.currentTarget.setAttribute("aria-pressed", vp8Cat[pair[1]] ? "true" : "false");
+          renderVp8Cat();
+        });
+      });
+      document.getElementById("vp8-cat-subdiv").addEventListener("click", function (ev) {
+        vp8Cat.sub = !vp8Cat.sub;
+        ev.currentTarget.classList.toggle("is-active", vp8Cat.sub);
+        ev.currentTarget.textContent = vp8Cat.sub ? "Terug naar basis-mesh" : "Voeg punt + 3 ribben toe";
+        renderVp8Cat();
+      });
+      document.getElementById("vp8-lsys-iter").addEventListener("input", renderVp8LSys);
+      document.getElementById("vp8-lsys-ang").addEventListener("input", renderVp8LSys);
+      document.querySelectorAll("[data-lsysang]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          document.getElementById("vp8-lsys-ang").value = b.getAttribute("data-lsysang");
+          renderVp8LSys();
+        });
+      });
+      document.getElementById("vp8-ec-tz").addEventListener("click", function (ev) {
+        vp8Ec.tz = vp8Ec.tz === "CEST" ? "UTC" : "CEST";
+        ev.currentTarget.textContent = vp8Ec.tz === "CEST" ? "21:11:32 CEST (UTC+2)" : "19:11:32 UTC (Zon-referentie)";
+        renderVp8Eclipse();
+      });
+      [["vp8-ec-cart", "cart"], ["vp8-ec-polar", "polar"], ["vp8-ec-rays", "rays"]].forEach(function (pair) {
+        document.getElementById(pair[0]).addEventListener("click", function (ev) {
+          vp8Ec[pair[1]] = !vp8Ec[pair[1]];
+          ev.currentTarget.classList.toggle("is-active", vp8Ec[pair[1]]);
+          ev.currentTarget.setAttribute("aria-pressed", vp8Ec[pair[1]] ? "true" : "false");
+          renderVp8Eclipse();
+        });
+      });
+      document.getElementById("vp8-warp-sl").addEventListener("input", renderVp8Checker);
+      document.getElementById("vp8-cd-sl").addEventListener("input", renderVp8ContDisc);
+      document.getElementById("vp8-cd-hide").addEventListener("click", function (ev) {
+        vp8HideCont = !vp8HideCont;
+        ev.currentTarget.classList.toggle("is-active", vp8HideCont);
+        ev.currentTarget.setAttribute("aria-pressed", vp8HideCont ? "true" : "false");
+        renderVp8ContDisc();
       });
 
       /* 11. Sneltoetsen & Resize */
