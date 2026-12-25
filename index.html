@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="light">
-  <title>Ruimtetijd, Harris 2065, 6D Vuurtorens, Gyroscopen &amp; Stralingstransport — Totaalcockpit</title>
+  <title>Ruimtetijd, Harris 2065, 6D Vuurtorens, Gyroscopen, Stroboscoop &amp; Stralingstransport — Totaalcockpit</title>
   <style>
     :root {
       --bg: #ffffff;
@@ -161,7 +161,21 @@
     .canvas-wrap { border: 2px solid var(--border); border-radius: var(--radius); background: var(--fc-103); overflow: hidden; touch-action: none; position: relative; }
     #canvas-6d { display: block; width: 100%; height: 500px; cursor: grab; }
     #canvas-6d:active { cursor: grabbing; }
-    #canvas-gyro { display: block; width: 100%; height: 380px; background: var(--fc-103); }
+    #canvas-gyro { display: block; width: 100%; height: 360px; background: var(--fc-103); }
+    #canvas-gyro-plot { display: block; width: 100%; height: 115px; background: var(--fc-103); border-top: 2px solid var(--border); }
+    #canvas-strobo { display: block; width: 100%; height: 320px; background: var(--fc-103); }
+    #vp7-sirds-canvas { display: block; width: 100%; height: auto; background: var(--fc-103); }
+
+    .bit-btn {
+      min-width: 48px; min-height: 48px; padding: 0.25rem 0.5rem;
+      border: 2px solid var(--border); border-radius: var(--radius);
+      background: var(--bg); color: var(--ink); font-family: var(--font-mono);
+      font-weight: 700; cursor: pointer; display: inline-flex; flex-direction: column;
+      align-items: center; justify-content: center; line-height: 1.1;
+    }
+    .bit-btn.is-one { background: var(--fc-143); color: #ffffff; border-color: var(--fc-199); }
+    .bit-btn.is-err { background: var(--err); color: #ffffff; border-color: var(--fc-199); }
+    .bit-sub { font-size: 0.7rem; font-weight: 600; opacity: 0.9; }
 
     .stage-fullscreen { position: fixed !important; inset: 0 !important; width: 100vw !important; height: 100vh !important; z-index: 250 !important; margin: 0 !important; border: none !important; border-radius: 0 !important; background: var(--fc-103); }
     .stage-fullscreen #canvas-6d { width: 100vw !important; height: 100vh !important; }
@@ -198,13 +212,22 @@
     .overlay-backdrop { position: fixed; inset: 0; background: rgba(28, 29, 31, 0.58); z-index: 300; display: none; }
     .overlay-backdrop.is-open { display: block; }
     .werkbank-drawer {
-      position: fixed; top: 0; right: 0; bottom: 0; width: min(470px, 100vw);
+      position: fixed; top: 0; right: 0; bottom: 0; width: min(500px, 100vw);
       background: var(--bg); border-left: 4px solid var(--accent); z-index: 310;
       display: none; grid-template-rows: auto 1fr; box-shadow: -8px 0 28px rgba(0, 0, 0, 0.28);
     }
     .werkbank-drawer.is-open { display: grid; }
     .drawer-header { background: var(--surface); border-bottom: 3px solid var(--border); padding: 0.85rem 1rem; display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; }
     .drawer-body { padding: 1rem; overflow-y: auto; display: grid; gap: 0.85rem; align-content: start; }
+
+    .comic-panel-box {
+      border: 2px solid var(--border); border-radius: var(--radius); background: #ffffff;
+      padding: 0.7rem; display: grid; gap: 0.45rem;
+    }
+    .comic-speech {
+      background: var(--surface); border: 2px solid var(--border); border-radius: var(--radius);
+      padding: 0.45rem 0.6rem; font-size: 0.86rem; line-height: 1.4;
+    }
 
     footer { max-width: 1400px; margin: 1rem auto 2rem; padding: 0.85rem 1rem; border-top: 3px solid var(--border); font-size: 0.9rem; font-weight: 700; color: var(--ink); }
 
@@ -247,7 +270,7 @@
     <div class="wrap">
       <div class="topbar">
         <div>
-          <h1>Ruimtetijd, Harris 2065, 6D Vuurtorens, Gyroscopen &amp; Stralingstransport — Totaalcockpit</h1>
+          <h1>Ruimtetijd, Harris 2065, 6D Vuurtorens, Gyroscopen, Stroboscoop &amp; Stralingstransport — Totaalcockpit</h1>
           <p class="subtitle">100% Offline-First · Zero-Cloud · Geen iframes · Geen TTS · WCAG 2.2 AAA · IndexedDB Solid/LWS 1.0</p>
         </div>
         <div class="toolbar" role="group" aria-label="Toegankelijkheid en Globale Stop">
@@ -259,16 +282,17 @@
         </div>
       </div>
 
-      <div class="status-line" id="global-status" aria-live="polite">Systeem actief · Alle 6 Viewports gereed.</div>
+      <div class="status-line" id="global-status" aria-live="polite">Systeem actief · Alle 7 Viewports en Overlay Werkbank gereed.</div>
 
       <div class="nav-row-split">
         <nav class="vp-nav" aria-label="Hoofd-viewports">
           <button type="button" class="btn is-active" data-vp="vp1" aria-pressed="true">VP1 · Leerbladen &amp; Harris 2065<span class="nav-score-badge" id="nav-quiz-badge">0/7</span></button>
           <button type="button" class="btn" data-vp="vp2" aria-pressed="false">VP2 · Legenda van Ruimtetijd</button>
           <button type="button" class="btn" data-vp="vp3" aria-pressed="false">VP3 · 6D Vuurtorens</button>
-          <button type="button" class="btn" data-vp="vp4" aria-pressed="false">VP4 · Gyroscopen &amp; Straling</button>
+          <button type="button" class="btn" data-vp="vp4" aria-pressed="false">VP4 · Gyroscopen, Stroboscoop &amp; Straling</button>
           <button type="button" class="btn" data-vp="vp5" aria-pressed="false">VP5 · OKLCH &amp; 10× Atlas</button>
           <button type="button" class="btn" data-vp="vp6" aria-pressed="false">VP6 · Notities &amp; Solid/LWS</button>
+          <button type="button" class="btn" data-vp="vp7" aria-pressed="false">VP7 · Autostereogram &amp; Redundantie</button>
         </nav>
         <button type="button" class="btn btn-primary" id="btn-open-overlay" aria-expanded="false" aria-controls="werkbank-drawer">Werkbank (Overlay)</button>
       </div>
@@ -279,14 +303,16 @@
   <div id="overlay-backdrop" class="overlay-backdrop" aria-hidden="true"></div>
   <aside id="werkbank-drawer" class="werkbank-drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" aria-hidden="true">
     <div class="drawer-header">
-      <strong id="drawer-title">Overlay Werkbank · Snelle Bediening</strong>
+      <strong id="drawer-title">Overlay Werkbank · Snelle Bediening &amp; Stripverhalen</strong>
       <button type="button" class="btn btn-sm" id="btn-close-overlay">Sluit (Esc)</button>
     </div>
     <div class="drawer-body">
       <div class="card card-ivory">
-        <h3>Direct naar Viewport 1</h3>
+        <h3>Directe Navigatie</h3>
         <button type="button" class="btn btn-primary" id="ov-open-leerbladen">Open Leerbladen (VP1)</button>
         <button type="button" class="btn" id="ov-open-harris">Open Papiermetriek &amp; Harris 2065 (VP1)</button>
+        <button type="button" class="btn" id="ov-open-strobo">Open Stroboscoop &amp; Gyroscoop (VP4)</button>
+        <button type="button" class="btn" id="ov-open-vp7">Open Autostereogram &amp; Redundantie (VP7)</button>
       </div>
 
       <div class="card">
@@ -299,7 +325,34 @@
           <button type="button" class="btn btn-start btn-sm" id="ov-start-gyro">START Gyroscoop</button>
           <button type="button" class="btn btn-stop btn-sm" id="ov-stop-gyro">STOP Gyroscoop</button>
         </div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-start btn-sm" id="ov-start-strobo">START Stroboscoop</button>
+          <button type="button" class="btn btn-stop btn-sm" id="ov-stop-strobo">STOP Stroboscoop</button>
+        </div>
         <button type="button" class="btn btn-stop" id="ov-stop-all">STOP ALLES (ω = dθ/dt = 0)</button>
+      </div>
+
+      <!-- STRIPVERHALEN-LEZER (2x 5 PAGINA'S) -->
+      <div class="card card-ivory" id="ov-comics-card">
+        <h3>Stripverhalen (2× 5 Pagina’s)</h3>
+        <div class="btn-row" role="group" aria-label="Kies stripverhaal">
+          <button type="button" class="btn btn-sm is-active" id="comic-sel-0" aria-pressed="true">1. Verborgen 3D-diepte</button>
+          <button type="button" class="btn btn-sm" id="comic-sel-1" aria-pressed="false">2. 3D zien in stippen</button>
+        </div>
+        <div class="comic-panel-box">
+          <div class="topbar">
+            <strong id="comic-page-title">Pagina 1 / 5</strong>
+            <span class="badge b-ok" id="comic-page-badge">1 / 5</span>
+          </div>
+          <div class="svg-box">
+            <svg id="svg-comic-visual" viewBox="0 0 420 150" role="img" aria-label="Schematische stripillustratie"></svg>
+          </div>
+          <div id="comic-dialogue-list" style="display: grid; gap: 0.4rem;"></div>
+        </div>
+        <div class="btn-row" style="justify-content: space-between;">
+          <button type="button" class="btn btn-sm" id="comic-prev">← Vorige pagina</button>
+          <button type="button" class="btn btn-primary btn-sm" id="comic-next">Volgende pagina →</button>
+        </div>
       </div>
 
       <div class="card card-ivory">
@@ -575,20 +628,20 @@
     </section>
 
     <!-- ===================================================================
-         VP4: GYROSCOPEN, TOLLEN & ATMOSFERISCHE STRALINGSTRANSPORTCODES
+         VP4: GYROSCOPEN, STROBOSCOOP & ATMOSFERISCHE STRALINGSTRANSPORTCODES
          =================================================================== -->
     <section id="vp4" class="vp-panel" aria-labelledby="h-vp4">
       <div class="topbar">
         <div>
-          <h2 id="h-vp4">VP4 · Gyroscopen, Tollen (dL/dt = N) &amp; Atmosferische Stralingstransportcodes</h2>
-          <p class="subtitle">Interactieve gyroscoop-simulator met precessie, nutatie en wrijvingsoprichting + stralingstransportmodellen (Line-by-Line vs. Band Transmission).</p>
+          <h2 id="h-vp4">VP4 · Gyroscopen, Stroboscoop &amp; Atmosferische Stralingstransportcodes</h2>
+          <p class="subtitle">RK4-gyroscoopsimulator (dL/dt = N), Stroboscopische belichting &amp; akoestische resonantie van een brekend wijnglas + stralingstransportcodes.</p>
         </div>
       </div>
 
-      <!-- GYROSCOOP & TOL SIMULATOR -->
+      <!-- A) GYROSCOOP & TOL SIMULATOR (RK4) -->
       <div class="card card-ivory">
         <div class="topbar">
-          <h3>1. Interactieve Gyroscoop- &amp; Tol-Simulator (dL/dt = N)</h3>
+          <h3>1. Interactieve Gyroscoop- &amp; Tol-Simulator (RK4 · dL/dt = N)</h3>
           <div class="btn-row">
             <button type="button" class="btn btn-start is-running" id="btn-gyro-start" aria-pressed="true">START Gyroscoop</button>
             <button type="button" class="btn btn-stop" id="btn-gyro-stop" aria-pressed="false">STOP Gyroscoop <span class="formula-pill">ω = 0</span></button>
@@ -596,42 +649,120 @@
           </div>
         </div>
 
+        <div class="btn-row" role="group" aria-label="Gyroscoop beginconditie">
+          <button type="button" class="btn btn-sm is-active" data-gyromode="drop" aria-pressed="true">Loslaten vanuit rust (Feynman-duik)</button>
+          <button type="button" class="btn btn-sm" data-gyromode="steady" aria-pressed="false">Reguliere precessie</button>
+          <button type="button" class="btn btn-sm" data-gyromode="rise" aria-pressed="false">Steunpuntwrijving (opstijgende tol)</button>
+        </div>
+
         <div class="grid-6d">
           <div style="display: grid; gap: 0.65rem;">
             <div class="canvas-wrap">
-              <canvas id="canvas-gyro" aria-label="Interactieve simulatie van een draaiende gyroscoop en tol met impulsmomentvector L en koppelvector N"></canvas>
+              <canvas id="canvas-gyro" aria-label="Interactieve RK4-simulatie van een draaiende gyroscoop met vectoren L, N en mg"></canvas>
+              <canvas id="canvas-gyro-plot" aria-label="Live grafiek van de nutatie- en duikhoek theta(t)"></canvas>
             </div>
             <div class="telemetry-bar" aria-live="polite">
               <div class="kpi-mini"><span class="kpi-mini-label">Status</span><span class="kpi-mini-val" id="gyro-tel-status">DRAAIT</span></div>
-              <div class="kpi-mini"><span class="kpi-mini-label">Precessie Ω_p</span><span class="kpi-mini-val" id="gyro-tel-omega">0,98 rad/s</span></div>
-              <div class="kpi-mini"><span class="kpi-mini-label">Huidige hoek θ(t)</span><span class="kpi-mini-val" id="gyro-tel-theta">28,0°</span></div>
-              <div class="kpi-mini"><span class="kpi-mini-label">Wrijvingsoprichting</span><span class="kpi-mini-val" id="gyro-tel-rise">Actief (μ = 0,15)</span></div>
+              <div class="kpi-mini"><span class="kpi-mini-label">Actuele hoek θ(t)</span><span class="kpi-mini-val" id="gyro-tel-theta">35,0°</span></div>
+              <div class="kpi-mini"><span class="kpi-mini-label">Max. duikhoek</span><span class="kpi-mini-val" id="gyro-tel-dip">+0,0°</span></div>
+              <div class="kpi-mini"><span class="kpi-mini-label">Precessie Ω_p</span><span class="kpi-mini-val" id="gyro-tel-omega">0,00 rad/s</span></div>
+              <div class="kpi-mini"><span class="kpi-mini-label">Nutatiefrequentie</span><span class="kpi-mini-val" id="gyro-tel-nut">14,8 rad/s</span></div>
             </div>
           </div>
 
           <div class="card" style="background: #ffffff;">
             <h3>Parameters Gyroscoop &amp; Tol</h3>
-            <label class="field">Spinsnelheid ω (rad/s): <span class="mono" id="lbl-gyro-w">40</span>
-              <input type="range" id="sl-gyro-w" min="15" max="90" step="1" value="40">
+            <label class="field">Eigenrotatie ω₀ (15–90 rad/s): <span class="mono" id="lbl-gyro-w">28</span>
+              <input type="range" id="sl-gyro-w" min="15" max="90" step="1" value="28">
             </label>
-            <label class="field">Beginhoek θ₀ (°): <span class="mono" id="lbl-gyro-t0">28°</span>
-              <input type="range" id="sl-gyro-t0" min="5" max="55" step="1" value="28">
+            <label class="field">Beginhoek θ₀ (10–60°): <span class="mono" id="lbl-gyro-t0">35°</span>
+              <input type="range" id="sl-gyro-t0" min="10" max="60" step="1" value="35">
             </label>
-            <label class="field">Nutatie-amplitude (°): <span class="mono" id="lbl-gyro-nut">4,0°</span>
-              <input type="range" id="sl-gyro-nut" min="0" max="12" step="0.5" value="4">
+            <label class="field">Koppelarm / zwaartekrachtkoppel (m·g·a): <span class="mono" id="lbl-gyro-mga">4,5</span>
+              <input type="range" id="sl-gyro-mga" min="1.5" max="8.0" step="0.5" value="4.5">
             </label>
-            <label class="field">Steunpuntwrijving μ (oprichting): <span class="mono" id="lbl-gyro-mu">0,15</span>
-              <input type="range" id="sl-gyro-mu" min="0" max="0.50" step="0.01" value="0.15">
+            <label class="field">Steunpuntwrijving μ (opstijging): <span class="mono" id="lbl-gyro-mu">0,18</span>
+              <input type="range" id="sl-gyro-mu" min="0" max="0.50" step="0.02" value="0.18">
             </label>
-            <div class="status-line">Blauw = Impulsmoment <strong>L</strong> · Rood = Zwaartekrachtskoppel <strong>N = r × mg</strong> · Gestippeld = Precessie- &amp; nutatiebaan.</div>
+            <div class="status-line">Blauw = Impulsmoment <strong>L</strong> · Rood = Koppel <strong>N = r × mg</strong> · Zwart = Zwaartekracht <strong>mg</strong>.</div>
           </div>
         </div>
       </div>
 
-      <!-- ATMOSFERISCHE STRALINGSTRANSPORTCODES -->
+      <!-- B) STROBOSCOPISCHE BELICHTING & AKOESTISCHE RESONANTIE (BREKEND WIJNGLAS) -->
+      <div class="card card-ivory" id="vp4-strobo-card">
+        <div class="topbar">
+          <div>
+            <h3>2. Stroboscopische Belichting &amp; Akoestische Resonantie (Brekend Wijnglas)</h3>
+            <p class="subtitle">Subharmonisch flitsen (General Radio 1540 Strobolume, max. 25.000 RPM = 416,7 Hz), slow-motion zweving en elastische grens.</p>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-start is-running" id="btn-strobo-start" aria-pressed="true">START Stroboscoop</button>
+            <button type="button" class="btn btn-stop" id="btn-strobo-stop" aria-pressed="false">STOP Stroboscoop <span class="formula-pill">f = 0</span></button>
+            <button type="button" class="btn" id="btn-strobo-reset">Herstel glas</button>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <article class="card" style="background: #ffffff;">
+            <h3>Wiskunde van Stroboscoop, Zweving &amp; RPM</h3>
+            <ul style="margin: 0; padding-left: 1.2rem; display: grid; gap: 0.35rem; font-size: 0.88rem;">
+              <li><strong>Zwevingsfrequentie (beat frequency):</strong> <span class="mono">f_beat = |f_glas − k · f_strobo|</span> met subharmonische deelfactor <span class="mono">k ∈ {1, 2, 3, 4}</span>.</li>
+              <li><strong>Omrekening Hz → RPM:</strong> <span class="mono">N_RPM = 60 · f_strobo = (60 / k) · (f_glas ± f_beat)</span>.</li>
+              <li><strong>Praktijk-vuistregel (Strobolume 1540, max. 25.000 RPM = 416,7 Hz):</strong> Wijnglazen resoneren op 500–700 Hz. Bij <span class="mono">k = 2</span> geldt <span class="mono">N_RPM ≈ 30 · f_glas</span> (voor hogere modes: <span class="mono">k = 3 → ×20</span>, <span class="mono">k = 4 → ×15</span>), daarna fijn afstellen voor slow motion.</li>
+              <li><strong>Schijnbare periode &amp; richting:</strong> <span class="mono">T_schijnbaar = 1 / f_beat</span>. Bij <span class="mono">f_strobo &lt; f_glas/k</span> loopt de fase schijnbaar <em>vooruit</em>; bij <span class="mono">f_strobo &gt; f_glas/k</span> schijnbaar <em>achteruit</em>.</li>
+              <li><strong>45°-opstelling:</strong> Stroboscoop onder 45° van bovenaf, videocamera recht tegenover onder 45° omlaag zodat de glasrand scherp oplicht.</li>
+              <li><strong>Grondmode (m = 2, 4 knopen) vs. Hogere mode (m = 3, 6 knopen):</strong> Grondmode (ellips) verdraagt 5–6 mm piek-tot-piek (8–10% van 60 mm diameter) vóór glasbreuk. Mode m = 3 (2–3% uitwijking) is <em>geen</em> harmonisch veelvoud (<span class="mono">f₃ / f₂ ≈ 2,3–2,7</span>).</li>
+            </ul>
+          </article>
+
+          <div class="svg-box" style="display: grid; gap: 0.4rem;">
+            <strong style="font-size: 0.88rem;">45°-Belichtingsopstelling voor maximaal randcontrast:</strong>
+            <svg id="svg-strobo-setup" viewBox="0 0 460 220" role="img" aria-label="45 graden opstelling met stroboscoop linksboven, wijnglas in het midden en videocamera rechtsboven"></svg>
+          </div>
+        </div>
+
+        <div class="grid-6d">
+          <div style="display: grid; gap: 0.65rem;">
+            <div class="canvas-wrap">
+              <canvas id="canvas-strobo" aria-label="Bovenaanzicht van de trillende wijnglasrand gesampled op de stroboscoopflits"></canvas>
+            </div>
+            <div class="telemetry-bar" aria-live="polite">
+              <div class="kpi-mini"><span class="kpi-mini-label">f_strobo (Hz)</span><span class="kpi-mini-val" id="strobo-tel-f">289,6 Hz</span></div>
+              <div class="kpi-mini"><span class="kpi-mini-label">Toerental N (RPM)</span><span class="kpi-mini-val" id="strobo-tel-rpm">17.376 RPM</span></div>
+              <div class="kpi-mini"><span class="kpi-mini-label">f_beat &amp; T_schijnbaar</span><span class="kpi-mini-val" id="strobo-tel-beat">0,80 Hz · 1,25 s</span></div>
+              <div class="kpi-mini"><span class="kpi-mini-label">Piek-tot-piek (60 mm)</span><span class="kpi-mini-val" id="strobo-tel-amp">3,6 mm (6,0%)</span></div>
+              <div class="kpi-mini"><span class="kpi-mini-label">Glasstatus</span><span class="kpi-mini-val" id="strobo-tel-state">Elastisch</span></div>
+            </div>
+          </div>
+
+          <div class="card" style="background: #ffffff;">
+            <h3>Bediening Stroboscoop &amp; Wijnglas</h3>
+            <div class="btn-row" role="group" aria-label="Trillingsmode wijnglas">
+              <button type="button" class="btn btn-sm is-active" data-strobomode="2" aria-pressed="true">Grondmode (m = 2, 4 knopen)</button>
+              <button type="button" class="btn btn-sm" data-strobomode="3" aria-pressed="false">Hogere mode (m = 3, 6 knopen)</button>
+            </div>
+            <label class="field">Glasfrequentie f_glas (400–1600 Hz): <span class="mono" id="lbl-strobo-fg">580 Hz</span>
+              <input type="range" id="sl-strobo-fg" min="400" max="1600" step="5" value="580">
+            </label>
+            <label class="field">Subharmonische deler k (1, 2, 3, 4): <span class="mono" id="lbl-strobo-k">k = 2 (×30 RPM)</span>
+              <input type="range" id="sl-strobo-k" min="1" max="4" step="1" value="2">
+            </label>
+            <label class="field">Fijnafstemming Δf (-2,0 tot +2,0 Hz): <span class="mono" id="lbl-strobo-df">-0,8 Hz</span>
+              <input type="range" id="sl-strobo-df" min="-2.0" max="2.0" step="0.1" value="-0.8">
+            </label>
+            <label class="field">Relatieve uitwijking (% van 60 mm Ø): <span class="mono" id="lbl-strobo-amp">6,0%</span>
+              <input type="range" id="sl-strobo-amp" min="0" max="12" step="0.5" value="6.0">
+            </label>
+            <div class="status-line" id="strobo-limit-msg" aria-live="polite">Binnen 25.000 RPM Strobolume-limiet.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- C) ATMOSFERISCHE STRALINGSTRANSPORTCODES -->
       <div class="card">
         <div class="topbar">
-          <h3>2. Atmosferische Stralingstransportcodes &amp; Spectroscopische Databases</h3>
+          <h3>3. Atmosferische Stralingstransportcodes &amp; Spectroscopische Databases</h3>
           <div class="btn-row" role="group" aria-label="Filter stralingstransportcodes">
             <button type="button" class="btn btn-sm is-active" data-rtfilter="all">Alle (8)</button>
             <button type="button" class="btn btn-sm" data-rtfilter="code">RT-Codes (5)</button>
@@ -716,14 +847,17 @@
               <option value="Weyl & Kandinsky (p. 110)">Weyl &amp; Kandinsky (p. 110)</option>
               <option value="Harris 2065 (2–8 mm)">Harris 2065 (2–8 mm)</option>
               <option value="Gyroscopen & Tollen">Gyroscopen &amp; Tollen</option>
+              <option value="Stroboscoop & Resonantie">Stroboscoop &amp; Resonantie</option>
               <option value="Stralingstransport (RT)">Stralingstransport (RT)</option>
               <option value="OKLCH & 6D Vuurtorens">OKLCH &amp; 6D Vuurtorens</option>
+              <option value="Autostereogram & Redundantie">Autostereogram &amp; Redundantie</option>
             </select>
           </label>
           <div class="btn-row">
             <button type="button" class="btn btn-sm" data-tpl="dl = l · κ_μ · dx^μ | ΔL ≥ 35–40% (AA) / 60% (AAA)">+ Weyl &amp; ΔL</button>
             <button type="button" class="btn btn-sm" data-tpl="z(s) = s·D / (E − s) | dz/ds = E·D / (E − s)² | 1:166,6667">+ Harris 2065</button>
             <button type="button" class="btn btn-sm" data-tpl="dL/dt = N | Ω_p = m·g·r / (I·ω) | I = I₀·e^(-τ)">+ Gyro &amp; RT</button>
+            <button type="button" class="btn btn-sm" data-tpl="f_beat = |f_glas − k·f_strobo| | N_RPM = 60·f_strobo ≈ 30·f_glas (k=2) | Max 25.000 RPM">+ Stroboscoop &amp; RPM</button>
           </div>
           <label class="field">Inhoud<textarea id="note-body" placeholder="Typ hier je aantekening..."></textarea></label>
           <div class="btn-row">
@@ -739,6 +873,145 @@
           <div class="grid-2">
             <label class="field">RDF/Turtle (.ttl)<textarea id="lws-ttl-out" readonly></textarea></label>
             <label class="field">Web Access Control (.acl)<textarea id="lws-acl-out" readonly></textarea></label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         VP7: AUTOSTEREOGRAM, REDUNDANTIE, SIRDS, (5,3)-CODE & SHANNON
+         =================================================================== -->
+    <section id="vp7" class="vp-panel" aria-labelledby="h-vp7">
+      <div class="topbar">
+        <div>
+          <h2 id="h-vp7">VP7 · Autostereogram, Redundantie, (5,3)-Codering &amp; Shannon-Entropie</h2>
+          <p class="subtitle">Bladerkamer van Ames · Behang-effect (Brewster, 1844) · Reflexkoppeling &amp; Pupil-truc · Pixelkoppeling (same-keten) · Stresstest &amp; Live SIRDS.</p>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <article class="card card-ivory">
+          <h3>1. Optica &amp; Waarneming (3D zien in platte stippen)</h3>
+          <ul style="margin: 0; padding-left: 1.25rem; display: grid; gap: 0.35rem; font-size: 0.9rem;">
+            <li><strong>Bladerkamer van Adelbert Ames:</strong> Met één oog een platte groene chaos; met twee ogen lost het brein het <em>correspondentieprobleem</em> op zonder bekende voorwerpen.</li>
+            <li><strong>Reflexkoppeling (D = 400 mm):</strong> Scherpstellen op het blad dwingt beide kijklijnen automatisch naar precies dezelfde stip.</li>
+            <li><strong>Pupil-truc (fel licht):</strong> Fel licht knijpt de pupil klein (grotere scherptediepte), zodat het papier scherp blijft terwijl je parallel dóór het blad heen staart (twee stippen worden er drie).</li>
+            <li><strong>Behang-effect (David Brewster, 1844):</strong> Elk oog kijkt naar een naburige herhaling; het brein legt het snijpunt achter het papier.</li>
+          </ul>
+        </article>
+
+        <article class="card">
+          <h3>2. Pixelkoppeling (same-keten) &amp; Redundantie</h3>
+          <ul style="margin: 0; padding-left: 1.25rem; display: grid; gap: 0.35rem; font-size: 0.9rem;">
+            <li><strong>Dubbel werk van één stip:</strong> Elke stip is rechterstip voor het ene paar en linkerstip voor het volgende. Kleine <strong>s</strong> trekt de ring naar voren; grote <strong>s</strong> duwt het snijpunt dieper de achterwand in.</li>
+            <li><strong>Herhalingsketen:</strong> Eén willekeurige stip links sleurt tientallen stippen verderop mee. De 3D-vorm staat niet op één plek, maar zit als ritme door de hele regel verweven.</li>
+            <li><strong>Stresstest (Blur, JPG, Overbelicht, Watermerk, Foto-mix):</strong> Losse pixels vervagen, maar de onderlinge afstand <strong>s</strong> tussen herhaalde stippen blijft overeind.</li>
+          </ul>
+          <div class="status-line">Formules (E = 63 mm, D = 400 mm): s(z) = E·z / (D + z) &nbsp;|&nbsp; Z(s) = s·D / (E − s)</div>
+        </article>
+      </div>
+
+      <div class="grid-table-graph">
+        <div class="card card-ivory">
+          <h3>3. Interactieve Stresstest: Waarom afstand s overleeft</h3>
+          <div class="grid-2">
+            <label class="field">Vervaging / Compressie (Blur &amp; JPG): <span class="mono" id="vp7-lbl-blur">45%</span>
+              <input type="range" id="vp7-sl-blur" min="0" max="100" step="5" value="45">
+            </label>
+            <label class="field">Stipafstand s (mm): <span class="mono" id="vp7-lbl-s">6 mm</span>
+              <input type="range" id="vp7-sl-s" min="2" max="10" step="1" value="6">
+            </label>
+          </div>
+          <div class="svg-box">
+            <svg id="vp7-svg-redundancy" viewBox="0 0 560 210" role="img" aria-label="Vergelijking van scherp bloksignaal en vervaagd signaal met constante herhalingsafstand s"></svg>
+          </div>
+          <div class="status-line" id="vp7-stress-out" aria-live="polite"></div>
+        </div>
+
+        <div class="card">
+          <h3>4. Niet-lineaire dieptesprongen Z(s) (E = 63 mm, D = 400 mm)</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Stipafstand s</th><th>Diepte Z(s)</th><th>Sprong</th><th>Driehoek &amp; effect</th></tr>
+              </thead>
+              <tbody id="vp7-z-tbody"></tbody>
+            </table>
+          </div>
+          <h3 style="margin-top: 0.4rem;">5. Pixelkoppeling (same-keten) op één beeldregel</h3>
+          <div class="svg-box svg-box-ivory">
+            <svg id="vp7-svg-chain" viewBox="0 0 560 120" role="img" aria-label="Koppeling van pixels over grote s voor de achtergrond en kleine s voor de zwevende vorm"></svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6. LIVE SIRDS AUTOSTEREOGRAM GENERATOR -->
+      <div class="card card-ivory">
+        <div class="topbar">
+          <div>
+            <h3>6. Live Autostereogram-generator (1/f-ruis vs. witte ruis &amp; Michelson-contrast)</h3>
+            <p class="subtitle">Kijk parallel door de twee zwarte fixatiestippen op de bovenste ivoorband samen te smelten tot drie stippen.</p>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" id="vp7-btn-seed">Nieuw ruiszaad</button>
+        </div>
+        <div class="grid-3">
+          <label class="field">3D-dieptekaart
+            <select id="vp7-sel-shape">
+              <option value="disc">Zwevende ring (annulus)</option>
+              <option value="stairs">Trappenpiramide</option>
+              <option value="wave">Dubbele sinusgolf</option>
+            </select>
+          </label>
+          <label class="field">Patroonstatistiek
+            <select id="vp7-sel-noise">
+              <option value="pink">1/f-ruis (roze ruis — snelste fusie)</option>
+              <option value="white">Witte ruis (klassiek SIRDS)</option>
+            </select>
+          </label>
+          <label class="field">Michelson-contrast C_M: <span class="mono" id="vp7-lbl-cm">0,60</span>
+            <input type="range" id="vp7-sl-cm" min="0.05" max="0.95" step="0.05" value="0.60">
+          </label>
+        </div>
+        <div class="canvas-wrap">
+          <canvas id="vp7-sirds-canvas" width="760" height="300" aria-label="Live gegenereerd autostereogram met twee zwarte fixatiestippen op de bovenste ivoorband"></canvas>
+        </div>
+        <div class="status-line" id="vp7-sirds-out" aria-live="polite">Michelson-contrast C_M = (L_max − L_min) / (L_max + L_min).</div>
+      </div>
+
+      <!-- 7 & 8. (5,3)-GENERATORMATRIX G / PARITEITSCONTROLE H & SHANNON-ENTROPIE -->
+      <div class="grid-2">
+        <div class="card">
+          <div class="topbar">
+            <h3>7. (5,3)-Generatormatrix G &amp; Pariteitscontrole H</h3>
+            <div class="btn-row">
+              <button type="button" class="btn btn-sm is-active" id="vp7-btn-g-orig" aria-pressed="true">G (rij 4 = 1 0 0)</button>
+              <button type="button" class="btn btn-sm" id="vp7-btn-g-fixed" aria-pressed="false">G' (rij 4 = 1 1 1)</button>
+            </div>
+          </div>
+          <p class="subtitle">40% coderingsredundantie (2 pariteitsbits op 5 uitvoerbits). Klik op u₁…u₃ voor invoer en op x₁…x₅ om een bitfout te injecteren.</p>
+          <div class="btn-row" id="vp7-u-strip" role="group" aria-label="Informatiebits u1 tot u3"></div>
+          <div class="btn-row" id="vp7-x-strip" role="group" aria-label="Uitvoerbits x1 tot x5 voor foutinjectie"></div>
+          <div class="status-line" id="vp7-syn-out" aria-live="polite"></div>
+        </div>
+
+        <div class="card card-ivory">
+          <div class="topbar">
+            <h3>8. Shannon-Entropie &amp; Redundantiecalculator (n = 4)</h3>
+            <div class="btn-row">
+              <button type="button" class="btn btn-sm" id="vp7-sh-unif">Uniform (0%)</button>
+              <button type="button" class="btn btn-sm is-active" id="vp7-sh-1948">Shannon 1948</button>
+              <button type="button" class="btn btn-sm" id="vp7-sh-high">Hoog-redundant</button>
+            </div>
+          </div>
+          <div class="grid-2">
+            <label class="field">Gewicht A: <span class="mono" id="vp7-lbl-pa">0,500</span><input type="range" id="vp7-sl-pa" min="1" max="80" value="50"></label>
+            <label class="field">Gewicht B: <span class="mono" id="vp7-lbl-pb">0,250</span><input type="range" id="vp7-sl-pb" min="1" max="80" value="25"></label>
+            <label class="field">Gewicht C: <span class="mono" id="vp7-lbl-pc">0,125</span><input type="range" id="vp7-sl-pc" min="1" max="80" step="0.5" value="12.5"></label>
+            <label class="field">Gewicht D: <span class="mono" id="vp7-lbl-pd">0,125</span><input type="range" id="vp7-sl-pd" min="1" max="80" step="0.5" value="12.5"></label>
+          </div>
+          <div class="telemetry-bar" aria-live="polite">
+            <div class="kpi-mini"><span class="kpi-mini-label">Entropie H (max 2,00)</span><span class="kpi-mini-val" id="vp7-sh-h">1,75 bits</span></div>
+            <div class="kpi-mini"><span class="kpi-mini-label">Redundantie R = 1 − H/H_max</span><span class="kpi-mini-val" id="vp7-sh-r">12,5%</span></div>
           </div>
         </div>
       </div>
@@ -781,14 +1054,12 @@
     /* =====================================================================
        OKLCH & WCAG 2.x KLEURBEREKENING
        ===================================================================== */
-    function srgbToLin(c) { return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }
-    function linToSrgb(c) { const x = clamp01(c); return x <= 0.0031308 ? 12.92 * x : 1.055 * Math.pow(x, 1 / 2.4) - 0.055; }
     function oklchToLinearSrgb(o) {
       const rad = (o.h * Math.PI) / 180, a = o.c * Math.cos(rad), b = o.c * Math.sin(rad);
       const l_ = o.l + 0.3963377774 * a + 0.2158037573 * b;
       const m_ = o.l - 0.1055613458 * a - 0.0638541728 * b;
       const s_ = o.l - 0.0894841775 * a - 1.2914855480 * b;
-      const l3 = l_ ** 3, m3 = m_ ** 3, s3 = s_ ** 3;
+      const l3 = l_ * l_ * l_, m3 = m_ * m_ * m_, s3 = s_ * s_ * s_;
       return {
         r: +4.0767416621 * l3 - 3.3077115913 * m3 + 0.2309699292 * s3,
         g: -1.2684380046 * l3 + 2.6097574011 * m3 - 0.3413193965 * s3,
@@ -797,7 +1068,7 @@
     }
     function relLumOklch(o) {
       const lin = oklchToLinearSrgb(o);
-      return 0.2126 * srgbToLin(linToSrgb(lin.r)) + 0.7152 * srgbToLin(linToSrgb(lin.g)) + 0.0722 * srgbToLin(linToSrgb(lin.b));
+      return 0.2126 * clamp01(lin.r) + 0.7152 * clamp01(lin.g) + 0.0722 * clamp01(lin.b);
     }
     function wcagRatio(l1, l2) { return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05); }
 
@@ -914,6 +1185,9 @@
     let isPlayingGyro = true;
     let animGyroId = null;
 
+    let isPlayingStrobo = true;
+    let animStroboId = null;
+
     function setGlobalStatus(msg) {
       const el = document.getElementById("global-status");
       if (el) el.textContent = msg;
@@ -928,7 +1202,8 @@
         b.setAttribute("aria-pressed", act ? "true" : "false");
       });
       if (activeVp === "vp3") draw6DFrame();
-      if (activeVp === "vp4") drawGyroFrame();
+      if (activeVp === "vp4") { drawGyroFrame(); drawStroboFrame(); }
+      if (activeVp === "vp7") { renderVp7Stress(); renderVp7Chain(); renderVp7Sirds(false); renderVp7Coding(); updateVp7Shannon(); }
       if (scrollId) {
         const t = document.getElementById(scrollId);
         if (t) setTimeout(function () { t.scrollIntoView({ behavior: "smooth", block: "start" }); }, 40);
@@ -945,6 +1220,179 @@
       };
       window.addEventListener("afterprint", cleanup);
       setTimeout(function () { window.print(); }, 60);
+    }
+
+    /* =====================================================================
+       OVERLAY STRIPVERHALEN-LEZER (2x 5 PAGINA'S)
+       ===================================================================== */
+    const COMICS_DATA = [
+      {
+        title: "Waarom verborgen 3D-diepte elke vervaging overleeft",
+        pages: [
+          {
+            heading: "Pagina 1 — Het raadsel van de JPG-blokjes",
+            visual: "blur_cube",
+            lines: [
+              "Noor (grafisch ontwerpster): \"Als een foto onscherp en vol JPG-blokjes zit, ben je fijne details toch kwijt?\"",
+              "Bram (beeldverwerkingsonderzoeker): \"Een autostereogram stopt 3D-diepte in één plat, herhaald stippenpatroon. Zelfs na compressie komt het 3D-vierkant ongeschonden terug.\"",
+              "Bram: \"Normaal vergelijken je ogen twee aparte plaatjes. Dit platte bestand speelt vals met herhaling.\""
+            ]
+          },
+          {
+            heading: "Pagina 2 — Bladerkamer van Ames & Behang-effect (1844)",
+            visual: "brewster",
+            lines: [
+              "Kader: Met één oog is de Bladerkamer van Adelbert Ames een platte groene chaos.",
+              "Bram: \"Dit is het correspondentieprobleem: je brein koppelt duizenden kleine stippen tussen beide ogen, ook zonder bekende voorwerpen.\"",
+              "Noor: \"Bij het behang-effect van David Brewster (1844) kijken je ogen elk naar een naburige herhaling. Dus als we ruis horizontaal herhalen, bepaalt de verschuiving precies de diepte?\""
+            ]
+          },
+          {
+            heading: "Pagina 3 — Stereoseparatie s(z) = E·z / (D + z)",
+            visual: "geometry",
+            lines: [
+              "Bram: \"Laten we onze eigen 3D-vorm bouwen. Twee ogen op afstand E = 63 mm kijken door dit ruitje.\"",
+              "Noor: \"Die blauwe stippen staan veel verder uit elkaar!\"",
+              "Formule: Stereoseparatie (s) is de horizontale afstand op papier tussen twee gelijke stippen voor één 3D-punt: s(z) = (E · z) / (D + z)."
+            ]
+          },
+          {
+            heading: "Pagina 4 — Pixelkoppeling (same-keten)",
+            visual: "chain",
+            lines: [
+              "Kader: Elk dieptepunt dwingt twee stippen op afstand s tot dezelfde kleur. Elke stip haakt zo links én rechts aan.",
+              "Noor: \"Wacht even! Eén willekeurige stip links sleurt zo tientallen stippen verderop met zich mee?\"",
+              "Bram: \"Precies. Het 3D-vierkant staat dus niet op één plek, maar zit als herhalingsritme door de hele regel verweven.\""
+            ]
+          },
+          {
+            heading: "Pagina 5 — Stresstest & Redundantie",
+            visual: "stress",
+            lines: [
+              "Noor: \"Tijd voor de stresstest: blur, JPG-compressie, overbelichting en verstopt in een foto!\"",
+              "Kader: Redundantie — losse pixels vervagen, maar de onderlinge afstand s tussen herhaalde stippen blijft overeind.",
+              "Conclusie: \"Een autostereogram beschermt diepte door redundantie: het geheim zit niet in één kwetsbare stip, maar in de hele herhalingsketen!\""
+            ]
+          }
+        ]
+      },
+      {
+        title: "3D zien in platte stippen",
+        pages: [
+          {
+            heading: "Pagina 1 — Reflexkoppeling op 400 mm",
+            visual: "reflex",
+            lines: [
+              "Sanne (ontwerpstudente): \"Bram, er zit zogenaamd een zwevende ring in deze stippen, maar ik zie alleen platte tv-ruis!\"",
+              "Bram (optica-docent): \"Logisch. Op precies 400 mm afstand schiet je oogreflex meteen in de normale stand.\"",
+              "Kader: Reflexkoppeling — scherpstellen op het blad dwingt beide kijklijnen naar precies dezelfde stip."
+            ]
+          },
+          {
+            heading: "Pagina 2 — De pupil-truc & drie stippen",
+            visual: "pupil",
+            lines: [
+              "Bram: \"Fel licht knijpt je pupil klein. Daardoor blijft het papier scherp terwijl je recht door het blad heen staart.\"",
+              "Sanne: \"Hé... twee stippen worden er drie!\"",
+              "Kader: Het behang-effect (1844) — elk oog ziet een andere kloonstip, dus je brein legt het snijpunt achter het papier."
+            ]
+          },
+          {
+            heading: "Pagina 3 — Dubbel werk van één stip",
+            visual: "chain",
+            lines: [
+              "Sanne: \"Maar als elke herhaling gelijk is, waarom wordt het dan geen platte muur?\"",
+              "Kader: Eén stip doet dubbel werk: hij is rechterstip voor het ene paar en linkerstip voor het volgende.",
+              "Bram: \"Kleine stipafstand s trekt de ring naar voren. Grotere stipafstand s duwt het snijpunt dieper de achterwand in.\""
+            ]
+          },
+          {
+            heading: "Pagina 4 — Niet-lineaire dieptesprong Z(s)",
+            visual: "geometry",
+            lines: [
+              "Bram: \"Kijk eens met echte draden vanuit jouw oogafstand E = 63 mm en D = 400 mm!\"",
+              "Sanne: \"Wacht: weer precies 1 mm breder, en toch schiet het snijpunt verder weg!\"",
+              "Formule: Z(s) = (s · D) / (E − s) → s=2 mm: 13,11 mm | s=3 mm: 20,00 mm | s=5 mm: 34,48 mm | s=6 mm: 42,11 mm."
+            ]
+          },
+          {
+            heading: "Pagina 5 — De ring zweeft los!",
+            visual: "pupil",
+            lines: [
+              "Sanne: \"Oké: fel licht voor een scherpe lens, en mijn kijklijnen recht door het papier heen... Ja! De ring zweeft los!\"",
+              "Sanne: \"Scherp op 400 mm, blik erachter gekruist: zo leest mijn brein stipafstand als steeds sneller groeiende 3D-diepte!\""
+            ]
+          }
+        ]
+      }
+    ];
+
+    let activeComicIdx = 0;
+    let activeComicPage = 0;
+
+    function renderComicVisual(type) {
+      const svg = document.getElementById("svg-comic-visual");
+      if (!svg) return;
+      svg.replaceChildren();
+      svg.appendChild(svgEl("rect", { x: 0, y: 0, width: 420, height: 150, fill: "#fff4d8" }));
+      if (type === "blur_cube" || type === "stress") {
+        for (let x = 20; x <= 390; x += 36) {
+          svg.appendChild(svgEl("rect", { x: x, y: 24, width: 18, height: 34, fill: "#1d5fa8", "fill-opacity": 0.8 }));
+        }
+        let d = "";
+        for (let x = 20; x <= 400; x += 4) {
+          const y = 108 - Math.sin(((x - 20) / 36) * Math.PI * 2) * 18;
+          d += (x === 20 ? "M " : " L ") + x + "," + y.toFixed(1);
+        }
+        svg.appendChild(svgEl("path", { d: d, fill: "none", stroke: "#c9222b", "stroke-width": 3 }));
+        svg.appendChild(svgEl("text", { x: 210, y: 142, fill: "#1c1d1f", "font-size": 11, "font-weight": "700", "text-anchor": "middle", "font-family": "ui-monospace, monospace" }, "Periode s overleeft blur & JPG"));
+      } else if (type === "geometry" || type === "brewster") {
+        svg.appendChild(svgEl("line", { x1: 30, y1: 80, x2: 390, y2: 80, stroke: "#1c1d1f", "stroke-width": 2.5 }));
+        svg.appendChild(svgEl("circle", { cx: 150, cy: 132, r: 9, fill: "#ffffff", stroke: "#1c1d1f", "stroke-width": 2 }));
+        svg.appendChild(svgEl("circle", { cx: 270, cy: 132, r: 9, fill: "#ffffff", stroke: "#1c1d1f", "stroke-width": 2 }));
+        svg.appendChild(svgEl("line", { x1: 150, y1: 124, x2: 210, y2: 22, stroke: "#1d5fa8", "stroke-width": 2, "stroke-dasharray": "5 3" }));
+        svg.appendChild(svgEl("line", { x1: 270, y1: 124, x2: 210, y2: 22, stroke: "#1d5fa8", "stroke-width": 2, "stroke-dasharray": "5 3" }));
+        svg.appendChild(svgEl("circle", { cx: 210, cy: 22, r: 6, fill: "#c9222b" }));
+        svg.appendChild(svgEl("line", { x1: 182, y1: 80, x2: 238, y2: 80, stroke: "#c9222b", "stroke-width": 5 }));
+        svg.appendChild(svgEl("text", { x: 210, y: 72, fill: "#1c1d1f", "font-size": 10.5, "font-weight": "700", "text-anchor": "middle", "font-family": "ui-monospace, monospace" }, "s(z) = E·z / (D + z)"));
+      } else if (type === "chain") {
+        for (let i = 0; i < 16; i++) {
+          svg.appendChild(svgEl("rect", { x: 20 + i * 24, y: 92, width: 22, height: 18, fill: i % 3 === 0 ? "#1c1d1f" : (i === 7 ? "#ffd100" : "#ffffff"), stroke: "#1c1d1f", "stroke-width": 1.5 }));
+        }
+        svg.appendChild(svgEl("path", { d: "M 55,90 Q 92,35 128,90", fill: "none", stroke: "#1d5fa8", "stroke-width": 2.4 }));
+        svg.appendChild(svgEl("path", { d: "M 128,90 Q 158,48 188,90", fill: "none", stroke: "#c9222b", "stroke-width": 2.4 }));
+        svg.appendChild(svgEl("path", { d: "M 188,90 Q 250,28 312,90", fill: "none", stroke: "#0b6e4f", "stroke-width": 2.4 }));
+        svg.appendChild(svgEl("text", { x: 210, y: 134, fill: "#1c1d1f", "font-size": 10.5, "font-weight": "700", "text-anchor": "middle", "font-family": "ui-monospace, monospace" }, "same-keten: kleine s (voor) vs. grote s (achter)"));
+      } else {
+        svg.appendChild(svgEl("circle", { cx: 130, cy: 75, r: 10, fill: "#1c1d1f" }));
+        svg.appendChild(svgEl("circle", { cx: 210, cy: 75, r: 12, fill: "#ffd100", stroke: "#1c1d1f", "stroke-width": 2.5 }));
+        svg.appendChild(svgEl("circle", { cx: 290, cy: 75, r: 10, fill: "#1c1d1f" }));
+        svg.appendChild(svgEl("text", { x: 210, y: 130, fill: "#1c1d1f", "font-size": 11, "font-weight": "700", "text-anchor": "middle", "font-family": "ui-monospace, monospace" }, type === "reflex" ? "Reflexkoppeling op D = 400 mm" : "Fel licht → kleine pupil → 2 stippen worden 3"));
+      }
+    }
+
+    function renderComicReader() {
+      const comic = COMICS_DATA[activeComicIdx];
+      const page = comic.pages[activeComicPage];
+      document.getElementById("comic-sel-0").classList.toggle("is-active", activeComicIdx === 0);
+      document.getElementById("comic-sel-0").setAttribute("aria-pressed", activeComicIdx === 0 ? "true" : "false");
+      document.getElementById("comic-sel-1").classList.toggle("is-active", activeComicIdx === 1);
+      document.getElementById("comic-sel-1").setAttribute("aria-pressed", activeComicIdx === 1 ? "true" : "false");
+
+      document.getElementById("comic-page-title").textContent = page.heading;
+      document.getElementById("comic-page-badge").textContent = (activeComicPage + 1) + " / " + comic.pages.length;
+      document.getElementById("comic-prev").disabled = activeComicPage === 0;
+      document.getElementById("comic-next").disabled = activeComicPage === comic.pages.length - 1;
+
+      renderComicVisual(page.visual);
+      const list = document.getElementById("comic-dialogue-list");
+      list.replaceChildren();
+      page.lines.forEach(function (ln) {
+        const div = document.createElement("div");
+        div.className = "comic-speech";
+        div.textContent = ln;
+        list.appendChild(div);
+      });
     }
 
     /* =====================================================================
@@ -1283,7 +1731,7 @@
         y += 14;
       });
       const ser = new XMLSerializer().serializeToString(svg);
-      downloadText("legenda_van_ruimtetijd.svg", '<?xml version="1.0" encoding="UTF-8"?>\n' + ser, "image/svg+xml;charset=utf-8");
+      downloadText("legenda_van_ruimtetijd.svg", "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" + ser, "image/svg+xml;charset=utf-8");
       setGlobalStatus("Printklare Legendakaart (.svg) gedownload.");
     }
 
@@ -1549,9 +1997,15 @@
     }
 
     /* =====================================================================
-       VP4: GYROSCOOP & TOL SIMULATOR + ATMOSFERISCHE STRALINGSTRANSPORTCODES
+       VP4: GYROSCOOP (RK4) + STROBOSCOOP (WIJNGLAS) + STRALINGSTRANSPORT
        ===================================================================== */
-    const gyro = { w: 40, t0: 28, nutAmp: 4.0, mu: 0.15, phi: 0, theta: 28, tSec: 0, trail: [] };
+    const gyro = {
+      mode: "drop", w: 28, t0: 35, mga: 4.5, mu: 0.18,
+      I0: 0.45, Ip: 0.85,
+      theta: 35 * Math.PI / 180, thetaDot: 0, phi: 0, psi: 0,
+      pPsi: 28 * 0.45, pPhi: 28 * 0.45 * Math.cos(35 * Math.PI / 180),
+      maxDip: 0, trail: [], history: []
+    };
 
     function updateGyroButtons() {
       ["btn-gyro-start", "ov-start-gyro"].forEach(function (id) {
@@ -1570,107 +2024,165 @@
     }
 
     function resetGyro() {
-      gyro.phi = 0; gyro.tSec = 0; gyro.theta = gyro.t0; gyro.trail = [];
+      const th0 = (gyro.t0 * Math.PI) / 180;
+      gyro.theta = th0; gyro.thetaDot = 0; gyro.phi = 0; gyro.psi = 0;
+      gyro.maxDip = 0; gyro.trail = []; gyro.history = [];
+      gyro.pPsi = gyro.I0 * gyro.w;
+      if (gyro.mode === "steady") {
+        const a = Math.cos(th0), b = -gyro.pPsi / gyro.Ip, c = gyro.mga / gyro.Ip;
+        const disc = Math.max(0, b * b - 4 * a * c);
+        const phiDot0 = Math.abs(a) > 1e-4 ? (-b - Math.sqrt(disc)) / (2 * a) : (gyro.mga / gyro.pPsi);
+        gyro.pPhi = gyro.Ip * Math.pow(Math.sin(th0), 2) * phiDot0 + gyro.pPsi * Math.cos(th0);
+      } else {
+        gyro.pPhi = gyro.pPsi * Math.cos(th0);
+      }
       drawGyroFrame();
+    }
+
+    function gyroDerivs(th, thDot, pPhi, pPsi) {
+      const s = Math.sin(th), c = Math.cos(th);
+      const sSafe = Math.abs(s) < 0.03 ? (s >= 0 ? 0.03 : -0.03) : s;
+      const phiDot = (pPhi - pPsi * c) / (gyro.Ip * sSafe * sSafe);
+      let thDDot = s * (phiDot * phiDot * c - (pPsi / gyro.Ip) * phiDot + gyro.mga / gyro.Ip);
+      let pPhiDot = 0;
+      if (gyro.mode === "rise") {
+        thDDot -= (0.6 + gyro.mu * 3.0) * thDot + (gyro.mu * 4.8) * s;
+        pPhiDot = 0.08 * gyro.pPsi * s * s;
+      }
+      return { thDot: thDot, thDDot: thDDot, phiDot: phiDot, pPhiDot: pPhiDot };
+    }
+
+    function stepGyroRK4(dt) {
+      const k1 = gyroDerivs(gyro.theta, gyro.thetaDot, gyro.pPhi, gyro.pPsi);
+      const k2 = gyroDerivs(gyro.theta + 0.5 * dt * k1.thDot, gyro.thetaDot + 0.5 * dt * k1.thDDot, gyro.pPhi + 0.5 * dt * k1.pPhiDot, gyro.pPsi);
+      const k3 = gyroDerivs(gyro.theta + 0.5 * dt * k2.thDot, gyro.thetaDot + 0.5 * dt * k2.thDDot, gyro.pPhi + 0.5 * dt * k2.pPhiDot, gyro.pPsi);
+      const k4 = gyroDerivs(gyro.theta + dt * k3.thDot, gyro.thetaDot + dt * k3.thDDot, gyro.pPhi + dt * k3.pPhiDot, gyro.pPsi);
+
+      gyro.theta += (dt / 6) * (k1.thDot + 2 * k2.thDot + 2 * k3.thDot + k4.thDot);
+      gyro.thetaDot += (dt / 6) * (k1.thDDot + 2 * k2.thDDot + 2 * k3.thDDot + k4.thDDot);
+      gyro.phi += (dt / 6) * (k1.phiDot + 2 * k2.phiDot + 2 * k3.phiDot + k4.phiDot);
+      gyro.pPhi += (dt / 6) * (k1.pPhiDot + 2 * k2.pPhiDot + 2 * k3.pPhiDot + k4.pPhiDot);
+      gyro.theta = Math.max(0.04, Math.min(Math.PI * 0.48, gyro.theta));
+      gyro.psi += gyro.w * dt * 0.35;
+
+      const deg = (gyro.theta * 180) / Math.PI;
+      if (deg - gyro.t0 > gyro.maxDip) gyro.maxDip = deg - gyro.t0;
+      gyro.trail.push({ x: Math.sin(gyro.theta) * Math.cos(gyro.phi), y: Math.sin(gyro.theta) * Math.sin(gyro.phi), z: Math.cos(gyro.theta) });
+      if (gyro.trail.length > 240) gyro.trail.shift();
+      gyro.history.push(deg);
+      if (gyro.history.length > 240) gyro.history.shift();
+    }
+
+    function projGyro3D(vx, vy, vz, cx, cy, scale) {
+      const yaw = 0.55;
+      const rx = vx * Math.cos(yaw) - vy * Math.sin(yaw);
+      const ry = vx * Math.sin(yaw) + vy * Math.cos(yaw);
+      return { x: cx + rx * scale, y: cy - vz * scale + ry * scale * 0.34 };
     }
 
     function drawArrow(ctx, x1, y1, x2, y2, col, lbl) {
       const ang = Math.atan2(y2 - y1, x2 - x1);
       ctx.save();
-      ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = 2.8;
+      ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = 2.6;
       ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
       ctx.beginPath();
       ctx.moveTo(x2, y2);
-      ctx.lineTo(x2 - 10 * Math.cos(ang - 0.4), y2 - 10 * Math.sin(ang - 0.4));
-      ctx.lineTo(x2 - 10 * Math.cos(ang + 0.4), y2 - 10 * Math.sin(ang + 0.4));
+      ctx.lineTo(x2 - 9 * Math.cos(ang - 0.4), y2 - 9 * Math.sin(ang - 0.4));
+      ctx.lineTo(x2 - 9 * Math.cos(ang + 0.4), y2 - 9 * Math.sin(ang + 0.4));
       ctx.closePath(); ctx.fill();
-      if (lbl) {
-        ctx.font = "bold 12px ui-monospace, monospace";
-        ctx.fillText(lbl, x2 + 6, y2 - 4);
-      }
+      if (lbl) { ctx.font = "bold 12px ui-monospace, monospace"; ctx.fillText(lbl, x2 + 6, y2 - 3); }
       ctx.restore();
     }
 
     function drawGyroFrame() {
       const c = document.getElementById("canvas-gyro");
-      if (!c) return;
-      const dpr = window.devicePixelRatio || 1, cw = c.clientWidth || 640, ch = c.clientHeight || 380;
+      const pCan = document.getElementById("canvas-gyro-plot");
+      if (!c || !pCan) return;
+      const dpr = window.devicePixelRatio || 1;
+      const cw = c.clientWidth || 640, ch = c.clientHeight || 360;
       if (c.width !== Math.round(cw * dpr) || c.height !== Math.round(ch * dpr)) { c.width = Math.round(cw * dpr); c.height = Math.round(ch * dpr); }
       const ctx = c.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
       ctx.fillStyle = "#fff4d8"; ctx.fillRect(0, 0, cw, ch);
-      const cx = cw * 0.5, cy = ch * 0.78, axisLen = Math.min(cw, ch) * 0.42;
+      const cx = cw * 0.5, cy = ch * 0.74, R = Math.min(cw, ch) * 0.45;
 
-      // Steunvlak & verticale z-as
-      ctx.strokeStyle = "#8d939b"; ctx.lineWidth = 1.5; ctx.setLineDash([5, 4]);
-      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx, cy - axisLen * 1.25); ctx.stroke();
+      ctx.strokeStyle = "#d0cbc3"; ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      for (let a = 0; a <= 64; a++) {
+        const ang = (a / 64) * Math.PI * 2, pt = projGyro3D(Math.cos(ang), Math.sin(ang), 0, cx, cy, R);
+        if (a === 0) ctx.moveTo(pt.x, pt.y); else ctx.lineTo(pt.x, pt.y);
+      }
+      ctx.stroke();
+
+      const zTop = projGyro3D(0, 0, 1.15, cx, cy, R);
+      ctx.strokeStyle = "#1c1d1f"; ctx.setLineDash([4, 4]);
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(zTop.x, zTop.y); ctx.stroke();
       ctx.setLineDash([]);
-      ctx.strokeStyle = "#1c1d1f"; ctx.lineWidth = 2.5;
-      ctx.beginPath(); ctx.moveTo(cx - 140, cy); ctx.lineTo(cx + 140, cy); ctx.stroke();
 
-      // Bereken positie van tolas (3D -> 2D isometrische projectie)
-      const thRad = (gyro.theta * Math.PI) / 180;
-      const axX = Math.sin(thRad) * Math.cos(gyro.phi);
-      const axY = Math.cos(thRad);
-      const axZ = Math.sin(thRad) * Math.sin(gyro.phi);
-      const tipX = cx + axX * axisLen;
-      const tipY = cy - axY * axisLen + axZ * axisLen * 0.28;
-
-      // Precessie-spoor
       if (gyro.trail.length > 1) {
-        ctx.strokeStyle = "#1d5fa8"; ctx.lineWidth = 1.6; ctx.setLineDash([4, 3]);
+        ctx.strokeStyle = "#c9222b"; ctx.lineWidth = 2.4;
         ctx.beginPath();
-        gyro.trail.forEach(function (pt, i) { if (i === 0) ctx.moveTo(pt.x, pt.y); else ctx.lineTo(pt.x, pt.y); });
-        ctx.stroke(); ctx.setLineDash([]);
+        gyro.trail.forEach(function (pt, idx) {
+          const p = projGyro3D(pt.x, pt.y, pt.z, cx, cy, R);
+          if (idx === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
+        });
+        ctx.stroke();
       }
 
-      // Tol-schijf (op 62% van de as)
-      const discX = cx + (tipX - cx) * 0.62, discY = cy + (tipY - cy) * 0.62;
-      const tiltAngle = Math.atan2(tipY - cy, tipX - cx) + Math.PI / 2;
-      ctx.save();
-      ctx.translate(discX, discY); ctx.rotate(tiltAngle);
-      ctx.fillStyle = "rgba(255, 209, 0, 0.85)"; ctx.strokeStyle = "#1c1d1f"; ctx.lineWidth = 2.4;
-      ctx.beginPath(); ctx.ellipse(0, 0, 56, 16, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.restore();
+      const nx = Math.sin(gyro.theta) * Math.cos(gyro.phi), ny = Math.sin(gyro.theta) * Math.sin(gyro.phi), nz = Math.cos(gyro.theta);
+      const pPivot = projGyro3D(0, 0, 0, cx, cy, R), pCm = projGyro3D(nx * 0.62, ny * 0.62, nz * 0.62, cx, cy, R), pTip = projGyro3D(nx, ny, nz, cx, cy, R);
 
-      // Tolas
+      const u1x = Math.cos(gyro.theta) * Math.cos(gyro.phi), u1y = Math.cos(gyro.theta) * Math.sin(gyro.phi), u1z = -Math.sin(gyro.theta);
+      const u2x = -Math.sin(gyro.phi), u2y = Math.cos(gyro.phi);
+      const discR = 0.34;
+      ctx.fillStyle = "rgba(255, 209, 0, 0.88)"; ctx.strokeStyle = "#1c1d1f"; ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      for (let i = 0; i <= 36; i++) {
+        const ang = (i / 36) * Math.PI * 2;
+        const p = projGyro3D(nx * 0.62 + discR * (u1x * Math.cos(ang) + u2x * Math.sin(ang)), ny * 0.62 + discR * (u1y * Math.cos(ang) + u2y * Math.sin(ang)), nz * 0.62 + discR * u1z * Math.cos(ang), cx, cy, R);
+        if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
+      }
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+
       ctx.strokeStyle = "#1c1d1f"; ctx.lineWidth = 4;
-      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(tipX, tipY); ctx.stroke();
-      ctx.fillStyle = "#1c1d1f"; ctx.beginPath(); ctx.arc(cx, cy, 4.5, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(pPivot.x, pPivot.y); ctx.lineTo(pTip.x, pTip.y); ctx.stroke();
+      ctx.fillStyle = "#1c1d1f"; ctx.fillRect(pPivot.x - 5, pPivot.y - 5, 10, 10);
 
-      // Vector L (Impulsmoment, blauw) langs de as
-      const lEndX = cx + (tipX - cx) * 1.25, lEndY = cy + (tipY - cy) * 1.25;
-      drawArrow(ctx, tipX, tipY, lEndX, lEndY, "#1d5fa8", "L");
+      const pL = projGyro3D(nx * 1.18, ny * 1.18, nz * 1.18, cx, cy, R);
+      drawArrow(ctx, pTip.x, pTip.y, pL.x, pL.y, "#1d5fa8", "L");
+      const pN = projGyro3D(nx * 0.62 - ny * 0.45, ny * 0.62 + nx * 0.45, nz * 0.62, cx, cy, R);
+      drawArrow(ctx, pCm.x, pCm.y, pN.x, pN.y, "#c9222b", "N = r×mg");
+      const pG = projGyro3D(nx * 0.62, ny * 0.62, nz * 0.62 - 0.34, cx, cy, R);
+      drawArrow(ctx, pCm.x, pCm.y, pG.x, pG.y, "#1c1d1f", "mg");
 
-      // Vector N (Koppel, rood) loodrecht op L in horizontale precessierichting
-      const nx = -Math.sin(gyro.phi) * 58, ny = Math.cos(gyro.phi) * 18;
-      drawArrow(ctx, discX, discY, discX + nx, discY + ny, "#c9222b", "N = r×mg");
+      const dCur = gyroDerivs(gyro.theta, gyro.thetaDot, gyro.pPhi, gyro.pPsi);
+      document.getElementById("gyro-tel-theta").textContent = fmtNL((gyro.theta * 180) / Math.PI, 1) + "°";
+      document.getElementById("gyro-tel-dip").textContent = "+" + fmtNL(gyro.maxDip, 1) + "°";
+      document.getElementById("gyro-tel-omega").textContent = fmtNL(dCur.phiDot, 2) + " rad/s";
+      document.getElementById("gyro-tel-nut").textContent = fmtNL((gyro.I0 / gyro.Ip) * gyro.w, 1) + " rad/s";
 
-      const omegaP = 39.2 / Math.max(10, gyro.w);
-      document.getElementById("gyro-tel-omega").textContent = fmtNL(omegaP, 2) + " rad/s";
-      document.getElementById("gyro-tel-theta").textContent = fmtNL(gyro.theta, 1) + "°";
-      document.getElementById("gyro-tel-rise").textContent = gyro.mu > 0 ? "Actief (μ=" + fmtNL(gyro.mu, 2) + ")" : "Uit (μ=0)";
+      const pw = pCan.clientWidth || 640, ph = pCan.clientHeight || 115;
+      if (pCan.width !== Math.round(pw * dpr) || pCan.height !== Math.round(ph * dpr)) { pCan.width = Math.round(pw * dpr); pCan.height = Math.round(ph * dpr); }
+      const pctx = pCan.getContext("2d"); pctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      pctx.fillStyle = "#fff4d8"; pctx.fillRect(0, 0, pw, ph);
+      const y0 = ph - (gyro.t0 / 75) * (ph - 22) - 10;
+      pctx.strokeStyle = "#8d939b"; pctx.lineWidth = 1.4; pctx.beginPath(); pctx.moveTo(0, y0); pctx.lineTo(pw, y0); pctx.stroke();
+      pctx.fillStyle = "#1c1d1f"; pctx.font = "bold 11px ui-monospace, monospace";
+      pctx.fillText("θ(t) in graden (startlijn θ₀ = " + gyro.t0 + "°)", 10, 16);
+      if (gyro.history.length > 1) {
+        pctx.strokeStyle = "#1d5fa8"; pctx.lineWidth = 2.4; pctx.beginPath();
+        gyro.history.forEach(function (deg, i) {
+          const x = (i / 240) * pw, y = ph - (deg / 75) * (ph - 22) - 10;
+          if (i === 0) pctx.moveTo(x, y); else pctx.lineTo(x, y);
+        });
+        pctx.stroke();
+      }
     }
 
     function animateGyro() {
       if (!isPlayingGyro) { animGyroId = null; return; }
       if (activeVp === "vp4") {
-        const dt = 0.016;
-        gyro.tSec += dt;
-        const omegaP = 39.2 / Math.max(10, gyro.w);
-        gyro.phi = (gyro.phi + omegaP * dt) % (Math.PI * 2);
-        // Wrijvingsoprichting: gemiddelde hoek daalt exponentieel richting 0°
-        const baseTheta = gyro.t0 * Math.exp(-gyro.mu * 0.28 * gyro.tSec);
-        const nut = gyro.nutAmp * Math.cos(gyro.w * 0.22 * gyro.tSec) * Math.exp(-gyro.mu * 0.2 * gyro.tSec);
-        gyro.theta = Math.max(0.5, Math.min(70, baseTheta + nut));
-
-        const c = document.getElementById("canvas-gyro");
-        const cw = c.clientWidth || 640, ch = c.clientHeight || 380, axisLen = Math.min(cw, ch) * 0.42;
-        const thRad = (gyro.theta * Math.PI) / 180;
-        const tipX = cw * 0.5 + Math.sin(thRad) * Math.cos(gyro.phi) * axisLen;
-        const tipY = ch * 0.78 - Math.cos(thRad) * axisLen + Math.sin(thRad) * Math.sin(gyro.phi) * axisLen * 0.28;
-        gyro.trail.push({ x: tipX, y: tipY });
-        if (gyro.trail.length > 140) gyro.trail.shift();
+        for (let i = 0; i < 3; i++) stepGyroRK4(0.012);
         drawGyroFrame();
       }
       animGyroId = requestAnimationFrame(animateGyro);
@@ -1678,24 +2190,183 @@
 
     function startGyro() {
       if (animGyroId !== null) { cancelAnimationFrame(animGyroId); animGyroId = null; }
-      isPlayingGyro = true;
-      updateGyroButtons();
-      animGyroId = requestAnimationFrame(animateGyro);
+      isPlayingGyro = true; updateGyroButtons(); animGyroId = requestAnimationFrame(animateGyro);
       setGlobalStatus("START Gyroscoop-simulator actief.");
     }
 
     function stopGyro() {
       isPlayingGyro = false;
       if (animGyroId !== null) { cancelAnimationFrame(animGyroId); animGyroId = null; }
-      updateGyroButtons();
-      drawGyroFrame();
+      updateGyroButtons(); drawGyroFrame();
       setGlobalStatus("STOP Gyroscoop-simulator (ω = 0).");
+    }
+
+    /* =====================================================================
+       VP4B: STROBOSCOPISCHE BELICHTING & BREKEND WIJNGLAS
+       ===================================================================== */
+    const strobo = { mode: 2, fg: 580, k: 2, df: -0.8, ampPct: 6.0, phase: 0, flashTimer: 0 };
+
+    function renderStroboSetupSvg() {
+      const svg = document.getElementById("svg-strobo-setup");
+      if (!svg) return;
+      svg.replaceChildren();
+      svg.appendChild(svgEl("rect", { x: 0, y: 0, width: 460, height: 220, fill: "#fff4d8" }));
+      svg.appendChild(svgEl("line", { x1: 20, y1: 190, x2: 440, y2: 190, stroke: "#1c1d1f", "stroke-width": 2.5 }));
+      svg.appendChild(svgEl("path", { d: "M 205,96 L 205,134 Q 205,152 230,152 Q 255,152 255,134 L 255,96 Z", fill: "#ffffff", stroke: "#1c1d1f", "stroke-width": 2.2 }));
+      svg.appendChild(svgEl("ellipse", { cx: 230, cy: 96, rx: 25, ry: 7, fill: "#ffd100", "fill-opacity": 0.55, stroke: "#a31c1c", "stroke-width": 2.4 }));
+      svg.appendChild(svgEl("line", { x1: 230, y1: 152, x2: 230, y2: 188, stroke: "#1c1d1f", "stroke-width": 2.6 }));
+      svg.appendChild(svgEl("line", { x1: 212, y1: 188, x2: 248, y2: 188, stroke: "#1c1d1f", "stroke-width": 2.6 }));
+      svg.appendChild(svgEl("rect", { x: 54, y: 24, width: 58, height: 28, rx: 4, fill: "#ffd100", stroke: "#1c1d1f", "stroke-width": 2 }));
+      svg.appendChild(svgEl("text", { x: 83, y: 42, fill: "#1c1d1f", "font-size": 10, "font-weight": "700", "text-anchor": "middle", "font-family": "ui-monospace, monospace" }, "STROBO"));
+      svg.appendChild(svgEl("line", { x1: 112, y1: 42, x2: 205, y2: 96, stroke: "#a31c1c", "stroke-width": 2.4, "stroke-dasharray": "6 4" }));
+      svg.appendChild(svgEl("text", { x: 146, y: 58, fill: "#a31c1c", "font-size": 11, "font-weight": "700", "font-family": "ui-monospace, monospace" }, "45°"));
+      svg.appendChild(svgEl("rect", { x: 348, y: 24, width: 64, height: 28, rx: 4, fill: "#1d5fa8", stroke: "#1c1d1f", "stroke-width": 2 }));
+      svg.appendChild(svgEl("text", { x: 380, y: 42, fill: "#ffffff", "font-size": 10, "font-weight": "700", "text-anchor": "middle", "font-family": "ui-monospace, monospace" }, "CAMERA"));
+      svg.appendChild(svgEl("line", { x1: 348, y1: 42, x2: 255, y2: 96, stroke: "#1d5fa8", "stroke-width": 2.4, "stroke-dasharray": "6 4" }));
+      svg.appendChild(svgEl("text", { x: 314, y: 58, fill: "#1d5fa8", "font-size": 11, "font-weight": "700", "font-family": "ui-monospace, monospace" }, "45°"));
+      svg.appendChild(svgEl("text", { x: 230, y: 210, fill: "#1c1d1f", "font-size": 10.5, "font-weight": "700", "text-anchor": "middle", "font-family": "ui-monospace, monospace" }, "Licht + camera onder 45° → glasrand licht maximaal op"));
+    }
+
+    function updateStroboButtons() {
+      ["btn-strobo-start", "ov-start-strobo"].forEach(function (id) {
+        const el = document.getElementById(id); if (!el) return;
+        el.setAttribute("aria-pressed", isPlayingStrobo ? "true" : "false");
+        el.classList.toggle("is-running", isPlayingStrobo);
+        el.disabled = isPlayingStrobo;
+      });
+      ["btn-strobo-stop", "ov-stop-strobo"].forEach(function (id) {
+        const el = document.getElementById(id); if (!el) return;
+        el.setAttribute("aria-pressed", !isPlayingStrobo ? "true" : "false");
+        el.classList.toggle("is-stopped", !isPlayingStrobo);
+        el.disabled = !isPlayingStrobo;
+      });
+    }
+
+    function updateStroboTelemetry() {
+      const fStrobo = Math.max(1, (strobo.fg + strobo.df) / strobo.k);
+      const rpm = 60 * fStrobo;
+      const fBeat = Math.abs(strobo.fg - strobo.k * fStrobo);
+      const tApp = fBeat > 0.01 ? (1 / fBeat) : Infinity;
+      const ampMm = (strobo.ampPct / 100) * 60;
+      const breakLim = strobo.mode === 2 ? 9.5 : 3.5;
+      const warnLim = strobo.mode === 2 ? 7.5 : 2.5;
+
+      document.getElementById("lbl-strobo-fg").textContent = strobo.fg + " Hz";
+      document.getElementById("lbl-strobo-k").textContent = "k = " + strobo.k + " (×" + Math.round(60 / strobo.k) + " RPM)";
+      document.getElementById("lbl-strobo-df").textContent = (strobo.df >= 0 ? "+" : "") + fmtNL(strobo.df, 1) + " Hz";
+      document.getElementById("lbl-strobo-amp").textContent = fmtNL(strobo.ampPct, 1) + "%";
+
+      document.getElementById("strobo-tel-f").textContent = fmtNL(fStrobo, 1) + " Hz";
+      const rpmEl = document.getElementById("strobo-tel-rpm");
+      rpmEl.textContent = Math.round(rpm).toLocaleString("nl-NL") + " RPM";
+      rpmEl.style.color = rpm > 25000 ? "#a31c1c" : "#135c36";
+
+      document.getElementById("strobo-tel-beat").textContent =
+        fBeat < 0.02 ? "Bevroren (0 Hz)" : fmtNL(fBeat, 2) + " Hz · " + fmtNL(tApp, 2) + " s";
+      document.getElementById("strobo-tel-amp").textContent = fmtNL(ampMm, 1) + " mm (" + fmtNL(strobo.ampPct, 1) + "%)";
+
+      const stEl = document.getElementById("strobo-tel-state");
+      if (strobo.ampPct >= breakLim) { stEl.textContent = "BREUK!"; stEl.style.color = "#a31c1c"; }
+      else if (strobo.ampPct >= warnLim) { stEl.textContent = "Kritieke grens"; stEl.style.color = "#8a4b00"; }
+      else { stEl.textContent = "Elastisch"; stEl.style.color = "#135c36"; }
+
+      const dirTxt = strobo.df < 0 ? "fase vooruit" : (strobo.df > 0 ? "fase achteruit" : "bevroren");
+      document.getElementById("strobo-limit-msg").textContent =
+        (rpm > 25000 ? "BOVEN 25.000 RPM Strobolume-limiet! Verhoog deler k." : "Binnen 25.000 RPM Strobolume-limiet (" + dirTxt + ").");
+    }
+
+    function drawStroboFrame() {
+      const c = document.getElementById("canvas-strobo");
+      if (!c) return;
+      const dpr = window.devicePixelRatio || 1, cw = c.clientWidth || 640, ch = c.clientHeight || 320;
+      if (c.width !== Math.round(cw * dpr) || c.height !== Math.round(ch * dpr)) { c.width = Math.round(cw * dpr); c.height = Math.round(ch * dpr); }
+      const ctx = c.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const isFlash = strobo.flashTimer > 0.72;
+      ctx.fillStyle = isFlash ? "#fff9e6" : "#fff4d8";
+      ctx.fillRect(0, 0, cw, ch);
+
+      const cx = cw * 0.5, cy = ch * 0.52, R0 = Math.min(cw, ch) * 0.34;
+      const breakLim = strobo.mode === 2 ? 9.5 : 3.5;
+      const isBroken = strobo.ampPct >= breakLim;
+
+      ctx.strokeStyle = "#8d939b"; ctx.lineWidth = 1.6; ctx.setLineDash([5, 4]);
+      ctx.beginPath(); ctx.arc(cx, cy, R0, 0, Math.PI * 2); ctx.stroke();
+      ctx.setLineDash([]);
+
+      if (isBroken) {
+        ctx.strokeStyle = "#a31c1c"; ctx.fillStyle = "rgba(163, 28, 28, 0.25)"; ctx.lineWidth = 2.4;
+        for (let i = 0; i < 12; i++) {
+          const ang = (i / 12) * Math.PI * 2 + 0.15;
+          const dist = R0 + 14 + (i % 3) * 14;
+          const sx = cx + Math.cos(ang) * dist, sy = cy + Math.sin(ang) * dist;
+          ctx.beginPath();
+          ctx.moveTo(sx, sy);
+          ctx.lineTo(sx + Math.cos(ang + 0.4) * 20, sy + Math.sin(ang + 0.4) * 20);
+          ctx.lineTo(sx + Math.cos(ang - 0.5) * 16, sy + Math.sin(ang - 0.5) * 16);
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+        }
+        ctx.fillStyle = "#a31c1c"; ctx.font = "bold 16px ui-monospace, monospace"; ctx.textAlign = "center";
+        ctx.fillText("ELASTISCHE GRENS OVERSCHREDEN — GLASBREUK!", cx, cy + 5);
+        ctx.textAlign = "left";
+      } else {
+        const ampVis = (strobo.ampPct / 100) * 2.4;
+        const m = strobo.mode;
+        ctx.strokeStyle = "#1d5fa8"; ctx.lineWidth = 4;
+        ctx.beginPath();
+        for (let i = 0; i <= 180; i++) {
+          const a = (i / 180) * Math.PI * 2;
+          const r = R0 * (1 + ampVis * Math.cos(m * a) * Math.cos(strobo.phase));
+          const x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r;
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.closePath(); ctx.stroke();
+
+        for (let n = 0; n < 2 * m; n++) {
+          const na = ((2 * n + 1) * Math.PI) / (2 * m);
+          const nx = cx + Math.cos(na) * R0, ny = cy + Math.sin(na) * R0;
+          ctx.fillStyle = "#c9222b"; ctx.beginPath(); ctx.arc(nx, ny, 5.5, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = "#1c1d1f"; ctx.lineWidth = 1.6; ctx.stroke();
+        }
+      }
+
+      ctx.fillStyle = isFlash ? "#ffd100" : "#e8e3da";
+      ctx.strokeStyle = "#1c1d1f"; ctx.lineWidth = 2;
+      ctx.fillRect(14, 14, 146, 26); ctx.strokeRect(14, 14, 146, 26);
+      ctx.fillStyle = "#1c1d1f"; ctx.font = "bold 11px ui-monospace, monospace";
+      ctx.fillText(isFlash ? "● STROBO-FLITS" : "○ tussen flitsen", 24, 31);
+    }
+
+    function animateStrobo() {
+      if (!isPlayingStrobo) { animStroboId = null; return; }
+      if (activeVp === "vp4") {
+        const sign = strobo.df <= 0 ? 1 : -1;
+        const fBeat = Math.abs(strobo.df);
+        strobo.phase = (strobo.phase + sign * fBeat * 0.016 * Math.PI * 2) % (Math.PI * 2);
+        strobo.flashTimer = (strobo.flashTimer + 0.08) % 1;
+        drawStroboFrame();
+      }
+      animStroboId = requestAnimationFrame(animateStrobo);
+    }
+
+    function startStrobo() {
+      if (animStroboId !== null) { cancelAnimationFrame(animStroboId); animStroboId = null; }
+      isPlayingStrobo = true; updateStroboButtons(); animStroboId = requestAnimationFrame(animateStrobo);
+      setGlobalStatus("START Stroboscoop-simulator actief.");
+    }
+
+    function stopStrobo() {
+      isPlayingStrobo = false;
+      if (animStroboId !== null) { cancelAnimationFrame(animStroboId); animStroboId = null; }
+      updateStroboButtons(); drawStroboFrame();
+      setGlobalStatus("STOP Stroboscoop-simulator (f = 0).");
     }
 
     function stopAllSystems() {
       stop6D();
       stopGyro();
-      setGlobalStatus("STOP ALLES · ω = dθ/dt = 0 (6D-rotatie en Gyroscoop direct gestopt).");
+      stopStrobo();
+      setGlobalStatus("STOP ALLES · ω = dθ/dt = 0 (6D-rotatie, Gyroscoop en Stroboscoop direct gestopt).");
     }
 
     const RT_CODES = [
@@ -1732,7 +2403,6 @@
       svg.appendChild(svgEl("text", { x: padL - 6, y: padT + plotH, fill: "#1c1d1f", "font-size": 10, "text-anchor": "end", "font-family": "ui-monospace, monospace" }, "0,0"));
       svg.appendChild(svgEl("text", { x: padL + plotW / 2, y: H - 8, fill: "#1c1d1f", "font-size": 11, "font-weight": "700", "text-anchor": "middle" }, "Golfgetal ν (relatief) — Transmissie T = I/I₀ = e^(−τ)"));
 
-      // Line-by-Line (fijne absorptielijnen) vs Band Transmission (gemiddelde band)
       const lines = [0.15, 0.22, 0.35, 0.39, 0.42, 0.58, 0.63, 0.77, 0.85];
       let dLbl = "", dBand = "", sumT = 0;
       const N = 120;
@@ -1846,10 +2516,395 @@
     }
 
     /* =====================================================================
-       INITIALISATIE & EVENT BINDING
+       VP7: AUTOSTEREOGRAM, REDUNDANTIE, SIRDS, (5,3)-CODE & SHANNON
        ===================================================================== */
-    document.addEventListener("DOMContentLoaded", async function () {
-      // VP1 Theorie & Harris knoppen
+    let vp7Seed = 1337;
+
+    function renderVp7Table() {
+      const rows = [
+        { s: 2, z: 13.11, note: "Vlak achter papier (zwevende ring)" },
+        { s: 3, z: 20.00, note: "+6,89 mm voor +1 mm stipafstand" },
+        { s: 5, z: 34.48, note: "Middenlaag" },
+        { s: 6, z: 42.11, note: "+7,63 mm t.o.v. 5 mm (achterwand)" }
+      ];
+      const tbody = document.getElementById("vp7-z-tbody");
+      if (!tbody) return;
+      tbody.replaceChildren();
+      rows.forEach(function (r, i) {
+        const tr = document.createElement("tr");
+        const diff = i === 0 ? "—" : "+" + fmtNL(r.z - rows[i - 1].z, 2) + " mm";
+        [r.s + " mm", fmtNL(r.z, 2) + " mm", diff, r.note].forEach(function (v, ci) {
+          const td = document.createElement("td");
+          if (ci < 3) td.className = "mono";
+          td.textContent = v;
+          tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderVp7Stress() {
+      const blurPct = parseInt(document.getElementById("vp7-sl-blur").value, 10);
+      const sMm = parseInt(document.getElementById("vp7-sl-s").value, 10);
+      document.getElementById("vp7-lbl-blur").textContent = blurPct + "%";
+      document.getElementById("vp7-lbl-s").textContent = sMm + " mm";
+
+      const zVal = (sMm * 400) / (63 - sMm);
+      document.getElementById("vp7-stress-out").textContent =
+        "Stresstest " + blurPct + "%: hoge frequenties vervagen, maar periode s = " + sMm +
+        " mm blijft exact behouden → Z(s) = " + fmtNL(zVal, 2) + " mm.";
+
+      const svg = document.getElementById("vp7-svg-redundancy");
+      if (!svg) return;
+      svg.replaceChildren();
+      svg.appendChild(svgEl("rect", { x: 0, y: 0, width: 560, height: 210, fill: "#ffffff" }));
+
+      const periodPx = 36 + sMm * 7;
+      const padX = 24;
+
+      svg.appendChild(svgEl("text", { x: padX, y: 18, fill: "#1c1d1f", "font-size": 11, "font-weight": "700", "font-family": "ui-monospace, monospace" }, "Origineel (scherpe stippen, periode s)"));
+      let dTop = "";
+      for (let x = padX; x <= 536; x += 2) {
+        const phase = ((x - padX) % periodPx) / periodPx;
+        const y = phase < 0.45 ? 32 : 76;
+        dTop += (x === padX ? "M " : " L ") + x + "," + y;
+      }
+      svg.appendChild(svgEl("path", { d: dTop, fill: "none", stroke: "#1d5fa8", "stroke-width": 2.2 }));
+
+      svg.appendChild(svgEl("text", { x: padX, y: 108, fill: "#a31c1c", "font-size": 11, "font-weight": "700", "font-family": "ui-monospace, monospace" }, "Na blur / JPG (" + blurPct + "%): randen weg, maar periode s blijft gelijk"));
+      const harmonics = Math.max(1, Math.round(7 - (blurPct / 100) * 6));
+      let dBot = "";
+      for (let x = padX; x <= 536; x += 2) {
+        const t = ((x - padX) / periodPx) * Math.PI * 2;
+        let val = 0;
+        for (let k = 1; k <= harmonics; k += 2) val += Math.sin(k * t) / k;
+        const y = 152 - val * 26;
+        dBot += (x === padX ? "M " : " L ") + x + "," + y.toFixed(1);
+      }
+      svg.appendChild(svgEl("path", { d: dBot, fill: "none", stroke: "#c9222b", "stroke-width": 2.6 }));
+
+      const x1 = padX + periodPx, x2 = padX + periodPx * 2;
+      if (x2 <= 536) {
+        svg.appendChild(svgEl("line", { x1: x1, y1: 190, x2: x2, y2: 190, stroke: "#1c1d1f", "stroke-width": 2 }));
+        svg.appendChild(svgEl("line", { x1: x1, y1: 184, x2: x1, y2: 196, stroke: "#1c1d1f", "stroke-width": 2 }));
+        svg.appendChild(svgEl("line", { x1: x2, y1: 184, x2: x2, y2: 196, stroke: "#1c1d1f", "stroke-width": 2 }));
+        svg.appendChild(svgEl("text", { x: (x1 + x2) / 2, y: 204, fill: "#1c1d1f", "font-size": 11, "font-weight": "700", "text-anchor": "middle", "font-family": "ui-monospace, monospace" }, "s blijft gelijk (" + sMm + " mm)"));
+      }
+    }
+
+    function renderVp7Chain() {
+      const svg = document.getElementById("vp7-svg-chain");
+      if (!svg) return;
+      svg.replaceChildren();
+      svg.appendChild(svgEl("rect", { x: 0, y: 0, width: 560, height: 120, fill: "#fff4d8" }));
+      const n = 22, cw = 22, sx = 18;
+      for (let i = 0; i < n; i++) {
+        const isMid = i === 9;
+        const fill = isMid ? "#ffd100" : (i % 3 === 0 ? "#1c1d1f" : "#ffffff");
+        svg.appendChild(svgEl("rect", { x: sx + i * (cw + 2), y: 74, width: cw, height: 22, fill: fill, stroke: "#1c1d1f", "stroke-width": isMid ? 2.4 : 1.4 }));
+      }
+      function arc(i1, i2, col, h) {
+        const x1 = sx + i1 * (cw + 2) + cw / 2;
+        const x2 = sx + i2 * (cw + 2) + cw / 2;
+        svg.appendChild(svgEl("path", { d: "M " + x1 + ",72 Q " + ((x1 + x2) / 2) + "," + (72 - h) + " " + x2 + ",72", fill: "none", stroke: col, "stroke-width": 2.4 }));
+      }
+      arc(1, 5, "#1d5fa8", 42);
+      arc(5, 9, "#1d5fa8", 42);
+      arc(9, 12, "#c9222b", 30);
+      arc(12, 15, "#c9222b", 30);
+      arc(15, 20, "#0b6e4f", 46);
+      svg.appendChild(svgEl("text", { x: 130, y: 20, fill: "#1d5fa8", "font-size": 10.5, "font-weight": "700", "font-family": "ui-monospace, monospace" }, "Grote s (achterwand)"));
+      svg.appendChild(svgEl("text", { x: 265, y: 30, fill: "#c9222b", "font-size": 10.5, "font-weight": "700", "font-family": "ui-monospace, monospace" }, "Kleine s (ring)"));
+      svg.appendChild(svgEl("text", { x: 280, y: 112, fill: "#1c1d1f", "font-size": 10, "font-weight": "700", "text-anchor": "middle", "font-family": "ui-monospace, monospace" }, "Gele stip doet dubbel werk: rechterstip (blauw) én linkerstip (rood)"));
+    }
+
+    function seededRng(seed) {
+      let s = seed >>> 0;
+      return function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+    }
+
+    function sirdsDepth(nx, ny, shape) {
+      const dx = nx - 0.5, dy = (ny - 0.5) * (300 / 760) * 2.2;
+      const r = Math.sqrt(dx * dx + dy * dy);
+      if (shape === "disc") {
+        if (r < 0.25 && r > 0.08) return 0.85;
+        if (r <= 0.08) return 0.2;
+        return 0.0;
+      }
+      if (shape === "stairs") {
+        const ax = Math.max(Math.abs(dx) * 1.4, Math.abs(dy) * 1.4);
+        if (ax < 0.12) return 1.0;
+        if (ax < 0.22) return 0.66;
+        if (ax < 0.32) return 0.33;
+        return 0.0;
+      }
+      return 0.5 + 0.45 * Math.sin(dx * 12) * Math.cos(dy * 9);
+    }
+
+    function renderVp7Sirds(newSeed) {
+      const canvas = document.getElementById("vp7-sirds-canvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+
+      const shape = document.getElementById("vp7-sel-shape").value;
+      const noiseType = document.getElementById("vp7-sel-noise").value;
+      const cm = parseFloat(document.getElementById("vp7-sl-cm").value);
+      document.getElementById("vp7-lbl-cm").textContent = fmtNL(cm, 2);
+      if (newSeed) vp7Seed = Math.floor(Math.random() * 999999) + 1;
+
+      const w = canvas.width, h = canvas.height;
+      const img = ctx.createImageData(w, h), data = img.data;
+      const E_px = 140, mu = 1 / 3.0, rng = seededRng(vp7Seed);
+      const Lmax = 250, Lmin = Math.round(Lmax * (1 - cm) / (1 + cm));
+
+      const noiseField = new Float32Array(w * h);
+      if (noiseType === "pink") {
+        const octaves = [1, 2, 4, 8], weights = [0.45, 0.28, 0.17, 0.10];
+        octaves.forEach(function (step, oi) {
+          const gw = Math.ceil(w / step) + 2, gh = Math.ceil(h / step) + 2;
+          const grid = new Float32Array(gw * gh);
+          for (let i = 0; i < grid.length; i++) grid[i] = rng();
+          for (let y = 0; y < h; y++) {
+            const gy = Math.floor(y / step), fy = (y / step) - gy;
+            for (let x = 0; x < w; x++) {
+              const gx = Math.floor(x / step), fx = (x / step) - gx;
+              const v00 = grid[gy * gw + gx], v10 = grid[gy * gw + gx + 1];
+              const v01 = grid[(gy + 1) * gw + gx], v11 = grid[(gy + 1) * gw + gx + 1];
+              noiseField[y * w + x] += ((v00 * (1 - fx) + v10 * fx) * (1 - fy) + (v01 * (1 - fx) + v11 * fx) * fy) * weights[oi];
+            }
+          }
+        });
+      } else {
+        for (let i = 0; i < noiseField.length; i++) noiseField[i] = rng();
+      }
+
+      const topBand = 34;
+      const baseSep = Math.round((E_px) / 2);
+
+      for (let y = 0; y < h; y++) {
+        if (y < topBand) {
+          for (let x = 0; x < w; x++) {
+            const idx = (y * w + x) * 4;
+            const d1 = Math.hypot(x - (w / 2 - baseSep / 2), y - topBand / 2);
+            const d2 = Math.hypot(x - (w / 2 + baseSep / 2), y - topBand / 2);
+            const isDot = d1 <= 6 || d2 <= 6;
+            data[idx] = isDot ? 28 : 255;
+            data[idx + 1] = isDot ? 29 : 244;
+            data[idx + 2] = isDot ? 31 : 216;
+            data[idx + 3] = 255;
+          }
+          continue;
+        }
+        const same = new Int32Array(w);
+        for (let x = 0; x < w; x++) same[x] = x;
+        const ny = (y - topBand) / (h - topBand);
+        for (let x = 0; x < w; x++) {
+          const zVal = sirdsDepth(x / w, ny, shape);
+          const s = Math.round(((1 - mu * zVal) * E_px) / (2 - mu * zVal));
+          let left = x - Math.floor((s + (s & y & 1)) / 2);
+          let right = left + s;
+          if (left >= 0 && right < w) {
+            let k = same[left];
+            while (k !== left && k !== right) {
+              if (k < right) left = k; else { left = right; right = k; }
+              k = same[left];
+            }
+            same[left] = right;
+          }
+        }
+        const rowPix = new Uint8Array(w);
+        for (let x = w - 1; x >= 0; x--) {
+          if (same[x] === x) {
+            const v = noiseField[y * w + x];
+            if (noiseType === "pink") {
+              const norm = Math.max(0, Math.min(1, (v - 0.2) / 0.6));
+              rowPix[x] = Math.round(Lmin + norm * (Lmax - Lmin));
+            } else {
+              rowPix[x] = v > 0.5 ? Lmax : Lmin;
+            }
+          } else {
+            rowPix[x] = rowPix[same[x]];
+          }
+          const idx = (y * w + x) * 4, lum = rowPix[x];
+          data[idx] = lum; data[idx + 1] = lum; data[idx + 2] = lum; data[idx + 3] = 255;
+        }
+      }
+      ctx.putImageData(img, 0, 0);
+      document.getElementById("vp7-sirds-out").textContent =
+        "Actief: " + (noiseType === "pink" ? "1/f-ruis" : "Witte ruis") +
+        " · C_M = " + fmtNL(cm, 2) + " · Zaad #" + vp7Seed + " · Fixatiestippen op " + baseSep + " px.";
+    }
+
+    /* VP7: (5,3)-Generatormatrix G / Pariteitscontrole H & Shannon-Entropie */
+    const G_ORIG_53 = [[1, 0, 0], [1, 1, 0], [0, 1, 1], [1, 0, 0], [0, 0, 1]];
+    const G_FIX_53  = [[1, 0, 0], [1, 1, 0], [0, 1, 1], [1, 1, 1], [0, 0, 1]];
+    const H_ORIG_53 = [[1, 0, 0, 1, 0], [1, 1, 1, 0, 1]];
+    const H_FIX_53  = [[1, 0, 1, 1, 0], [0, 1, 0, 1, 1]];
+    let vp7GMode = "orig", vp7U = [1, 0, 1], vp7Err = [0, 0, 0, 0, 0];
+
+    function mulMod2(mat, vec) {
+      return mat.map(function (row) { return row.reduce(function (a, v, i) { return a ^ (v & vec[i]); }, 0); });
+    }
+
+    function renderVp7Coding() {
+      const G = vp7GMode === "orig" ? G_ORIG_53 : G_FIX_53;
+      const H = vp7GMode === "orig" ? H_ORIG_53 : H_FIX_53;
+      const bO = document.getElementById("vp7-btn-g-orig"), bF = document.getElementById("vp7-btn-g-fixed");
+      bO.classList.toggle("is-active", vp7GMode === "orig"); bO.setAttribute("aria-pressed", vp7GMode === "orig" ? "true" : "false");
+      bF.classList.toggle("is-active", vp7GMode === "fixed"); bF.setAttribute("aria-pressed", vp7GMode === "fixed" ? "true" : "false");
+
+      const uBox = document.getElementById("vp7-u-strip"); uBox.replaceChildren();
+      vp7U.forEach(function (bit, i) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "bit-btn" + (bit ? " is-one" : "");
+        const main = document.createElement("span"); main.textContent = String(bit);
+        const sub = document.createElement("span"); sub.className = "bit-sub"; sub.textContent = "u" + (i + 1);
+        btn.append(main, sub);
+        btn.addEventListener("click", function () { vp7U[i] ^= 1; renderVp7Coding(); });
+        uBox.appendChild(btn);
+      });
+
+      const xCode = mulMod2(G, vp7U);
+      const xRecv = xCode.map(function (b, i) { return b ^ vp7Err[i]; });
+      const syn = mulMod2(H, xRecv);
+
+      const xBox = document.getElementById("vp7-x-strip"); xBox.replaceChildren();
+      xRecv.forEach(function (bit, i) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "bit-btn" + (vp7Err[i] ? " is-err" : (bit ? " is-one" : ""));
+        const main = document.createElement("span"); main.textContent = String(bit);
+        const sub = document.createElement("span"); sub.className = "bit-sub"; sub.textContent = "x" + (i + 1) + (vp7Err[i] ? "!" : "");
+        btn.append(main, sub);
+        btn.addEventListener("click", function () { vp7Err[i] ^= 1; renderVp7Coding(); });
+        xBox.appendChild(btn);
+      });
+
+      const errCount = vp7Err.reduce(function (a, b) { return a + b; }, 0);
+      const synOk = syn[0] === 0 && syn[1] === 0;
+      document.getElementById("vp7-syn-out").textContent =
+        "Codewoord x = [" + xCode.join("") + "] · Ontvangen r = [" + xRecv.join("") + "] · Syndroom s = H·rᵀ = [" + syn.join("") + "] — " +
+        (synOk ? (errCount === 0 ? "Geen fout gedetecteerd (H·G = 0)." : "LET OP: meervoudige fout niet gedetecteerd!") : "Fout gedetecteerd!");
+    }
+
+    function updateVp7Shannon() {
+      const ids = ["pa", "pb", "pc", "pd"];
+      const vals = ids.map(function (k) { return parseFloat(document.getElementById("vp7-sl-" + k).value) || 0; });
+      const sum = vals.reduce(function (a, b) { return a + b; }, 0) || 1;
+      let H = 0;
+      vals.forEach(function (v, i) {
+        const p = v / sum;
+        document.getElementById("vp7-lbl-" + ids[i]).textContent = fmtNL(p, 3);
+        if (p > 0) H -= p * (Math.log(p) / Math.LN2);
+      });
+      const R = Math.max(0, 1 - H / 2) * 100;
+      document.getElementById("vp7-sh-h").textContent = fmtNL(H, 2) + " bits";
+      document.getElementById("vp7-sh-r").textContent = fmtNL(R, 1) + "%";
+    }
+
+    function setShannonPreset(a, b, c, d, activeId) {
+      document.getElementById("vp7-sl-pa").value = String(a);
+      document.getElementById("vp7-sl-pb").value = String(b);
+      document.getElementById("vp7-sl-pc").value = String(c);
+      document.getElementById("vp7-sl-pd").value = String(d);
+      ["vp7-sh-unif", "vp7-sh-1948", "vp7-sh-high"].forEach(function (id) {
+        document.getElementById(id).classList.toggle("is-active", id === activeId);
+      });
+      updateVp7Shannon();
+    }
+
+    /* =====================================================================
+       OVERLAY DRAWER, EVENT LISTENERS & INITIALISATIE
+       ===================================================================== */
+    function setDrawerOpen(open) {
+      const bd = document.getElementById("overlay-backdrop");
+      const dr = document.getElementById("werkbank-drawer");
+      const btn = document.getElementById("btn-open-overlay");
+      bd.classList.toggle("is-open", open);
+      bd.setAttribute("aria-hidden", open ? "false" : "true");
+      dr.classList.toggle("is-open", open);
+      dr.setAttribute("aria-hidden", open ? "false" : "true");
+      btn.setAttribute("aria-expanded", open ? "true" : "false");
+    }
+
+    function updateOklchSlider(val) {
+      const L = parseFloat(val) / 100;
+      document.getElementById("oklch-l-lbl").textContent = fmtNL(val, 2) + "%";
+      const dl = Math.abs(BG_IVORY.l - L) * 100;
+      const ratio = wcagRatio(relLumOklch(BG_IVORY), relLumOklch({ l: L, c: 0.04, h: 250 }));
+      const lvl = ratio >= 7 ? "AAA" : ratio >= 4.5 ? "AA" : ratio >= 3 ? "AA-Groot" : "Te laag (contour!)";
+      document.getElementById("oklch-out").textContent =
+        "ΔL op Ivoor (96,85%) = " + fmtNL(dl, 2) + "% · WCAG-ratio ≈ " + fmtNL(ratio, 2) + ":1 (" + lvl + ").";
+    }
+
+    function initApp() {
+      /* 1. Topbar: Stop Alles, Fontgrootte & Contrast */
+      document.getElementById("btn-stop-all").addEventListener("click", stopAllSystems);
+      const fontMap = { "btn-font-md": "", "btn-font-lg": "lg", "btn-font-xl": "xl" };
+      Object.keys(fontMap).forEach(function (id) {
+        document.getElementById(id).addEventListener("click", function () {
+          if (fontMap[id]) document.documentElement.setAttribute("data-font", fontMap[id]);
+          else document.documentElement.removeAttribute("data-font");
+          Object.keys(fontMap).forEach(function (k) {
+            const b = document.getElementById(k);
+            b.classList.toggle("is-active", k === id);
+            b.setAttribute("aria-pressed", k === id ? "true" : "false");
+          });
+        });
+      });
+      document.getElementById("btn-contrast").addEventListener("click", function (ev) {
+        const on = document.documentElement.getAttribute("data-contrast") !== "max";
+        if (on) document.documentElement.setAttribute("data-contrast", "max");
+        else document.documentElement.removeAttribute("data-contrast");
+        ev.currentTarget.classList.toggle("is-active", on);
+        ev.currentTarget.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+
+      /* 2. Viewport-navigatie */
+      document.querySelectorAll(".vp-nav .btn[data-vp]").forEach(function (b) {
+        b.addEventListener("click", function () { switchViewport(b.getAttribute("data-vp")); });
+      });
+
+      /* 3. Overlay Werkbank Drawer */
+      document.getElementById("btn-open-overlay").addEventListener("click", function () { setDrawerOpen(true); });
+      document.getElementById("btn-close-overlay").addEventListener("click", function () { setDrawerOpen(false); });
+      document.getElementById("overlay-backdrop").addEventListener("click", function () { setDrawerOpen(false); });
+      document.getElementById("ov-open-leerbladen").addEventListener("click", function () { setDrawerOpen(false); switchViewport("vp1", "vp1-leerbladen-anchor"); });
+      document.getElementById("ov-open-harris").addEventListener("click", function () { setDrawerOpen(false); switchViewport("vp1", "vp1-papiermetriek-card"); });
+      document.getElementById("ov-open-strobo").addEventListener("click", function () { setDrawerOpen(false); switchViewport("vp4", "vp4-strobo-card"); });
+      document.getElementById("ov-open-vp7").addEventListener("click", function () { setDrawerOpen(false); switchViewport("vp7"); });
+      document.getElementById("ov-start-6d").addEventListener("click", start6D);
+      document.getElementById("ov-stop-6d").addEventListener("click", stop6D);
+      document.getElementById("ov-start-gyro").addEventListener("click", startGyro);
+      document.getElementById("ov-stop-gyro").addEventListener("click", stopGyro);
+      document.getElementById("ov-start-strobo").addEventListener("click", startStrobo);
+      document.getElementById("ov-stop-strobo").addEventListener("click", stopStrobo);
+      document.getElementById("ov-stop-all").addEventListener("click", stopAllSystems);
+
+      document.getElementById("comic-sel-0").addEventListener("click", function () { activeComicIdx = 0; activeComicPage = 0; renderComicReader(); });
+      document.getElementById("comic-sel-1").addEventListener("click", function () { activeComicIdx = 1; activeComicPage = 0; renderComicReader(); });
+      document.getElementById("comic-prev").addEventListener("click", function () { if (activeComicPage > 0) { activeComicPage--; renderComicReader(); } });
+      document.getElementById("comic-next").addEventListener("click", function () {
+        if (activeComicPage < COMICS_DATA[activeComicIdx].pages.length - 1) { activeComicPage++; renderComicReader(); }
+      });
+
+      document.getElementById("ov-note-save").addEventListener("click", async function () {
+        const t = document.getElementById("ov-note-title").value.trim();
+        const b = document.getElementById("ov-note-body").value.trim();
+        if (!t && !b) { document.getElementById("ov-note-status").textContent = "Vul eerst een titel of inhoud in."; return; }
+        await addNote(t || "Snelle notitie", "Overlay Werkbank", b);
+        document.getElementById("ov-note-title").value = "";
+        document.getElementById("ov-note-body").value = "";
+        document.getElementById("ov-note-status").textContent = "Notitie opgeslagen in VP6.";
+      });
+      document.getElementById("ov-note-clear").addEventListener("click", function () {
+        document.getElementById("ov-note-title").value = "";
+        document.getElementById("ov-note-body").value = "";
+      });
+
+      /* 4. VP1: Theorie, Quiz & Harris 2065 */
       const tBody = document.getElementById("vp1-theory-tbody");
       THEORY_ROWS.forEach(function (r) {
         const tr = document.createElement("tr");
@@ -1861,240 +2916,293 @@
         tr.append(td1, td2, td3); tBody.appendChild(tr);
       });
 
-      const hBox = document.getElementById("vp1-harris-slot-btns");
-      HARRIS_SLOTS.forEach(function (it) {
-        const b = document.createElement("button"); b.type = "button";
-        b.className = "btn btn-sm" + (it.s === harrisSlot ? " is-active" : "");
-        b.setAttribute("data-hslot", String(it.s)); b.textContent = it.s + " mm";
-        b.addEventListener("click", function () { harrisSlot = it.s; renderHarrisAll(); });
-        hBox.appendChild(b);
-      });
-
-      // 10 Vuurtorens in selects & Atlas
-      const selA = document.getElementById("sel-6d-a"), selB = document.getElementById("sel-6d-b");
-      const hA = document.getElementById("hud-sel-a"), hB = document.getElementById("hud-sel-b");
-      const aRow = document.getElementById("atlas-btn-row");
-      TOWERS.forEach(function (t, i) {
-        [selA, selB, hA, hB].forEach(function (s) { const o = document.createElement("option"); o.value = String(i); o.textContent = t.name; s.appendChild(o); });
-        const b = document.createElement("button"); b.type = "button"; b.className = "btn btn-sm" + (i === 0 ? " is-active" : ""); b.textContent = t.short;
-        b.addEventListener("click", function () { renderAtlas(i); }); aRow.appendChild(b);
-      });
-      selA.value = "0"; selB.value = "1"; hA.value = "0"; hB.value = "1";
-
-      // Navigatie & Toegankelijkheid
-      document.querySelectorAll(".vp-nav .btn").forEach(function (b) { b.addEventListener("click", function () { switchViewport(b.getAttribute("data-vp")); }); });
-      function setFont(k, id) {
-        document.documentElement.setAttribute("data-font", k);
-        ["btn-font-md", "btn-font-lg", "btn-font-xl"].forEach(function (bid) {
-          const el = document.getElementById(bid); el.classList.toggle("is-active", bid === id); el.setAttribute("aria-pressed", bid === id ? "true" : "false");
-        });
-      }
-      document.getElementById("btn-font-md").addEventListener("click", function () { setFont("md", "btn-font-md"); });
-      document.getElementById("btn-font-lg").addEventListener("click", function () { setFont("lg", "btn-font-lg"); });
-      document.getElementById("btn-font-xl").addEventListener("click", function () { setFont("xl", "btn-font-xl"); });
-      document.getElementById("btn-contrast").addEventListener("click", function (ev) {
-        const cur = document.documentElement.getAttribute("data-contrast") === "max";
-        document.documentElement.setAttribute("data-contrast", cur ? "std" : "max");
-        ev.currentTarget.classList.toggle("is-active", !cur); ev.currentTarget.setAttribute("aria-pressed", !cur ? "true" : "false");
-      });
-
-      // Globale STOP & Overlay Werkbank
-      document.getElementById("btn-stop-all").addEventListener("click", stopAllSystems);
-      document.getElementById("ov-stop-all").addEventListener("click", stopAllSystems);
-      function setOverlay(open) {
-        const dr = document.getElementById("werkbank-drawer"), bd = document.getElementById("overlay-backdrop"), op = document.getElementById("btn-open-overlay");
-        dr.classList.toggle("is-open", open); bd.classList.toggle("is-open", open);
-        dr.setAttribute("aria-hidden", open ? "false" : "true"); bd.setAttribute("aria-hidden", open ? "false" : "true");
-        op.setAttribute("aria-expanded", open ? "true" : "false");
-        if (open) document.getElementById("btn-close-overlay").focus(); else op.focus();
-      }
-      document.getElementById("btn-open-overlay").addEventListener("click", function () { setOverlay(true); });
-      document.getElementById("btn-close-overlay").addEventListener("click", function () { setOverlay(false); });
-      document.getElementById("overlay-backdrop").addEventListener("click", function () { setOverlay(false); });
-      document.getElementById("ov-open-leerbladen").addEventListener("click", function () { setOverlay(false); switchViewport("vp1", "vp1-leerbladen-anchor"); });
-      document.getElementById("ov-open-harris").addEventListener("click", function () { setOverlay(false); switchViewport("vp1", "vp1-papiermetriek-card"); });
-
-      // VP1 events
       document.getElementById("btn-quiz-check").addEventListener("click", function () {
-        const sc = updateQuizScore();
-        document.getElementById("quiz-status").textContent = "Gecontroleerd: " + sc.ok + " van de " + QUIZ_ITEMS.length + " goed (" + sc.pct + "%).";
+        const s = updateQuizScore();
+        document.getElementById("quiz-status").textContent = "Gecontroleerd: " + s.ok + " van " + QUIZ_ITEMS.length + " goed (" + s.pct + "%).";
       });
       document.getElementById("btn-quiz-hints").addEventListener("click", function (ev) {
-        showHints = !showHints; ev.currentTarget.classList.toggle("is-active", showHints); ev.currentTarget.textContent = showHints ? "Verberg hints" : "Toon hints"; renderQuiz();
+        showHints = !showHints;
+        ev.currentTarget.classList.toggle("is-active", showHints);
+        ev.currentTarget.setAttribute("aria-pressed", showHints ? "true" : "false");
+        ev.currentTarget.textContent = showHints ? "Verberg hints" : "Toon hints";
+        renderQuiz();
       });
-      document.getElementById("btn-quiz-reset").addEventListener("click", function () { quizAnswers.fill(null); renderQuiz(); });
-      document.getElementById("sl-vp1-he").addEventListener("input", function (e) { harrisE = parseFloat(e.target.value); renderHarrisAll(); });
-      document.getElementById("sl-vp1-hd").addEventListener("input", function (e) { harrisD = parseFloat(e.target.value); renderHarrisAll(); });
-      document.getElementById("vp1-inv-z-inp").addEventListener("input", function (e) { const v = parseFloat(e.target.value); if (!isNaN(v) && v > 0) { harrisInvZ = v; renderHarrisAll(); } });
+      document.getElementById("btn-quiz-reset").addEventListener("click", function () {
+        quizAnswers.fill(null); renderQuiz();
+        document.getElementById("quiz-status").textContent = "Leerblad gereset.";
+      });
+
+      const slotBox = document.getElementById("vp1-harris-slot-btns");
+      HARRIS_SLOTS.forEach(function (it) {
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "btn btn-sm"; b.setAttribute("data-hslot", String(it.s));
+        b.textContent = it.s + " mm";
+        b.addEventListener("click", function () { harrisSlot = it.s; renderHarrisAll(); });
+        slotBox.appendChild(b);
+      });
+      document.getElementById("sl-vp1-he").addEventListener("input", function (ev) { harrisE = parseFloat(ev.target.value); renderHarrisAll(); });
+      document.getElementById("sl-vp1-hd").addEventListener("input", function (ev) { harrisD = parseFloat(ev.target.value); renderHarrisAll(); });
+      document.getElementById("vp1-inv-z-inp").addEventListener("input", function (ev) { harrisInvZ = Math.max(0.5, parseFloat(ev.target.value) || 0.5); renderHarrisAll(); });
       document.getElementById("btn-vp1-harris-reset").addEventListener("click", function () {
-        harrisE = 63.0; harrisD = 400.0; harrisInvZ = 6.0;
-        document.getElementById("sl-vp1-he").value = "63"; document.getElementById("sl-vp1-hd").value = "400"; document.getElementById("vp1-inv-z-inp").value = "6";
+        harrisE = 63.0; harrisD = 400.0; harrisSlot = 6; harrisInvZ = 6.0;
+        document.getElementById("sl-vp1-he").value = "63";
+        document.getElementById("sl-vp1-hd").value = "400";
+        document.getElementById("vp1-inv-z-inp").value = "6";
         renderHarrisAll();
       });
       document.getElementById("btn-vp1-print-harris").addEventListener("click", function () { triggerPrintMode("print-mode-harris", "vp1"); });
 
-      // VP2 events
+      /* 5. VP2: Legenda */
       document.getElementById("btn-print-legend").addEventListener("click", function () { triggerPrintMode("print-mode-legenda", "vp2"); });
       document.getElementById("btn-download-legend-svg").addEventListener("click", downloadLegendSvg);
 
-      // VP3 6D events
-      document.getElementById("btn-start-6d").addEventListener("click", start6D);
-      document.getElementById("hud-btn-start").addEventListener("click", start6D);
-      document.getElementById("ov-start-6d").addEventListener("click", start6D);
-      document.getElementById("btn-stop-6d").addEventListener("click", stop6D);
-      document.getElementById("hud-btn-stop").addEventListener("click", stop6D);
-      document.getElementById("ov-stop-6d").addEventListener("click", stop6D);
-      function reset6D() { ALL_PLANES.forEach(function (p) { rot6D[p.k] = p.def; }); syncZoom(115); renderRotSliders(); draw6DFrame(); }
-      document.getElementById("btn-reset-6d").addEventListener("click", reset6D);
-      document.getElementById("hud-btn-reset").addEventListener("click", reset6D);
-      function toggle6DLabels() { showLabels6D = !showLabels6D; update6DButtons(); draw6DFrame(); }
-      document.getElementById("btn-labels-6d").addEventListener("click", toggle6DLabels);
-      document.getElementById("hud-btn-labels").addEventListener("click", toggle6DLabels);
+      /* 6. VP3: 6D Vuurtorens */
+      ["sel-6d-a", "sel-6d-b", "hud-sel-a", "hud-sel-b"].forEach(function (id) {
+        const sel = document.getElementById(id);
+        TOWERS.forEach(function (t, i) {
+          const o = document.createElement("option"); o.value = String(i); o.textContent = t.name; sel.appendChild(o);
+        });
+      });
+      document.getElementById("sel-6d-a").value = "0"; document.getElementById("hud-sel-a").value = "0";
+      document.getElementById("sel-6d-b").value = "1"; document.getElementById("hud-sel-b").value = "1";
 
-      selA.addEventListener("change", function () { idxA = parseInt(selA.value, 10); hA.value = selA.value; draw6DFrame(); });
-      selB.addEventListener("change", function () { idxB = parseInt(selB.value, 10); hB.value = selB.value; draw6DFrame(); });
-      hA.addEventListener("change", function () { idxA = parseInt(hA.value, 10); selA.value = hA.value; draw6DFrame(); });
-      hB.addEventListener("change", function () { idxB = parseInt(hB.value, 10); selB.value = hB.value; draw6DFrame(); });
+      function syncSelA(v) { idxA = parseInt(v, 10) || 0; document.getElementById("sel-6d-a").value = String(idxA); document.getElementById("hud-sel-a").value = String(idxA); draw6DFrame(); }
+      function syncSelB(v) { idxB = parseInt(v, 10) || 0; document.getElementById("sel-6d-b").value = String(idxB); document.getElementById("hud-sel-b").value = String(idxB); draw6DFrame(); }
+      document.getElementById("sel-6d-a").addEventListener("change", function (e) { syncSelA(e.target.value); });
+      document.getElementById("hud-sel-a").addEventListener("change", function (e) { syncSelA(e.target.value); });
+      document.getElementById("sel-6d-b").addEventListener("change", function (e) { syncSelB(e.target.value); });
+      document.getElementById("hud-sel-b").addEventListener("change", function (e) { syncSelB(e.target.value); });
+
       document.getElementById("sl-morph").addEventListener("input", function (e) { syncMorph(e.target.value); });
       document.getElementById("hud-sl-morph").addEventListener("input", function (e) { syncMorph(e.target.value); });
       document.getElementById("sl-zoom").addEventListener("input", function (e) { syncZoom(e.target.value); });
       document.getElementById("hud-sl-zoom").addEventListener("input", function (e) { syncZoom(e.target.value); });
       document.getElementById("sl-t").addEventListener("input", function (e) { syncT(e.target.value); });
       document.getElementById("hud-sl-t").addEventListener("input", function (e) { syncT(e.target.value); });
+
+      document.getElementById("btn-start-6d").addEventListener("click", start6D);
+      document.getElementById("hud-btn-start").addEventListener("click", start6D);
+      document.getElementById("btn-stop-6d").addEventListener("click", stop6D);
+      document.getElementById("hud-btn-stop").addEventListener("click", stop6D);
+      function reset6DAngles() { ALL_PLANES.forEach(function (p) { rot6D[p.k] = p.def; }); renderRotSliders(); draw6DFrame(); }
+      document.getElementById("btn-reset-6d").addEventListener("click", reset6DAngles);
+      document.getElementById("hud-btn-reset").addEventListener("click", reset6DAngles);
+      function toggle6DLabels() { showLabels6D = !showLabels6D; update6DButtons(); draw6DFrame(); }
+      document.getElementById("btn-labels-6d").addEventListener("click", toggle6DLabels);
+      document.getElementById("hud-btn-labels").addEventListener("click", toggle6DLabels);
+      document.getElementById("btn-6d-fs").addEventListener("click", function () { enterFS("stage-6d"); });
+      document.getElementById("hud-btn-exit").addEventListener("click", exitFS);
+      document.getElementById("hud-btn-toggle").addEventListener("click", function (ev) {
+        const p = document.getElementById("hud-6d-panel");
+        const open = p.classList.toggle("is-open");
+        ev.currentTarget.classList.toggle("is-active", open);
+        ev.currentTarget.setAttribute("aria-pressed", open ? "true" : "false");
+        ev.currentTarget.textContent = open ? "HUD verbergen" : "HUD tonen";
+        draw6DFrame();
+      });
+
       document.querySelectorAll("[data-6dtheme]").forEach(function (b) {
         b.addEventListener("click", function () {
           theme6D = b.getAttribute("data-6dtheme");
-          document.querySelectorAll("[data-6dtheme]").forEach(function (tb) { tb.classList.toggle("is-active", tb.getAttribute("data-6dtheme") === theme6D); });
+          document.querySelectorAll("[data-6dtheme]").forEach(function (x) {
+            x.classList.toggle("is-active", x.getAttribute("data-6dtheme") === theme6D);
+          });
           draw6DFrame();
         });
       });
       document.querySelectorAll("[data-rtab]").forEach(function (b) {
         b.addEventListener("click", function () {
           activeRTab = b.getAttribute("data-rtab");
-          document.querySelectorAll("[data-rtab]").forEach(function (tb) { tb.classList.toggle("is-active", tb === b); });
+          document.querySelectorAll("[data-rtab]").forEach(function (x) { x.classList.toggle("is-active", x === b); });
           renderRotSliders();
         });
       });
       document.querySelectorAll("[data-l6d]").forEach(function (b) {
-        b.addEventListener("click", function () { const k = b.getAttribute("data-l6d"); layers6D[k] = !layers6D[k]; b.classList.toggle("is-active", layers6D[k]); draw6DFrame(); });
-      });
-      document.getElementById("btn-6d-fs").addEventListener("click", function () { enterFS("stage-6d"); });
-      document.getElementById("hud-btn-exit").addEventListener("click", exitFS);
-      document.getElementById("hud-btn-toggle").addEventListener("click", function (ev) {
-        const p = document.getElementById("hud-6d-panel"), op = !p.classList.contains("is-open");
-        p.classList.toggle("is-open", op); ev.currentTarget.textContent = op ? "HUD verbergen" : "HUD tonen";
-        ev.currentTarget.setAttribute("aria-pressed", op ? "true" : "false"); draw6DFrame();
+        b.addEventListener("click", function () {
+          const k = b.getAttribute("data-l6d");
+          layers6D[k] = !layers6D[k];
+          b.classList.toggle("is-active", layers6D[k]);
+          draw6DFrame();
+        });
       });
 
-      const c6d = document.getElementById("canvas-6d");
-      let drag = false, lx = 0, ly = 0;
-      c6d.addEventListener("pointerdown", function (ev) { drag = true; lx = ev.clientX; ly = ev.clientY; c6d.setPointerCapture(ev.pointerId); });
-      c6d.addEventListener("pointermove", function (ev) {
-        if (!drag) return;
-        rot6D.xz = ((rot6D.xz + (ev.clientX - lx) * 0.5 + 180) % 360) - 180;
-        rot6D.yz = Math.max(-180, Math.min(180, rot6D.yz + (ev.clientY - ly) * 0.5));
-        lx = ev.clientX; ly = ev.clientY; draw6DFrame();
+      const c6 = document.getElementById("canvas-6d");
+      let drag6D = null;
+      c6.addEventListener("pointerdown", function (e) { drag6D = { x: e.clientX, y: e.clientY }; c6.setPointerCapture(e.pointerId); });
+      c6.addEventListener("pointermove", function (e) {
+        if (!drag6D) return;
+        rot6D.xz = ((rot6D.xz + (e.clientX - drag6D.x) * 0.4 + 180) % 360) - 180;
+        rot6D.yz = ((rot6D.yz + (e.clientY - drag6D.y) * 0.4 + 180) % 360) - 180;
+        drag6D = { x: e.clientX, y: e.clientY };
+        draw6DFrame();
       });
-      c6d.addEventListener("pointerup", function () { drag = false; });
-      c6d.addEventListener("wheel", function (ev) { ev.preventDefault(); syncZoom(zoomPct + (ev.deltaY < 0 ? 10 : -10)); }, { passive: false });
+      c6.addEventListener("pointerup", function () { drag6D = null; });
+      c6.addEventListener("wheel", function (e) { e.preventDefault(); syncZoom(zoomPct + (e.deltaY < 0 ? 5 : -5)); }, { passive: false });
 
-      // VP4 Gyroscoop & Stralingstransport events
+      /* 7. VP4: Gyroscoop, Stroboscoop & Stralingstransport */
       document.getElementById("btn-gyro-start").addEventListener("click", startGyro);
-      document.getElementById("ov-start-gyro").addEventListener("click", startGyro);
       document.getElementById("btn-gyro-stop").addEventListener("click", stopGyro);
-      document.getElementById("ov-stop-gyro").addEventListener("click", stopGyro);
       document.getElementById("btn-gyro-reset").addEventListener("click", resetGyro);
-      document.getElementById("sl-gyro-w").addEventListener("input", function (e) { gyro.w = parseFloat(e.target.value); document.getElementById("lbl-gyro-w").textContent = String(gyro.w); drawGyroFrame(); });
+      document.querySelectorAll("[data-gyromode]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          gyro.mode = b.getAttribute("data-gyromode");
+          document.querySelectorAll("[data-gyromode]").forEach(function (x) {
+            const act = x === b; x.classList.toggle("is-active", act); x.setAttribute("aria-pressed", act ? "true" : "false");
+          });
+          resetGyro();
+        });
+      });
+      document.getElementById("sl-gyro-w").addEventListener("input", function (e) { gyro.w = parseFloat(e.target.value); document.getElementById("lbl-gyro-w").textContent = String(gyro.w); resetGyro(); });
       document.getElementById("sl-gyro-t0").addEventListener("input", function (e) { gyro.t0 = parseFloat(e.target.value); document.getElementById("lbl-gyro-t0").textContent = gyro.t0 + "°"; resetGyro(); });
-      document.getElementById("sl-gyro-nut").addEventListener("input", function (e) { gyro.nutAmp = parseFloat(e.target.value); document.getElementById("lbl-gyro-nut").textContent = fmtNL(gyro.nutAmp, 1) + "°"; });
-      document.getElementById("sl-gyro-mu").addEventListener("input", function (e) { gyro.mu = parseFloat(e.target.value); document.getElementById("lbl-gyro-mu").textContent = fmtNL(gyro.mu, 2); drawGyroFrame(); });
+      document.getElementById("sl-gyro-mga").addEventListener("input", function (e) { gyro.mga = parseFloat(e.target.value); document.getElementById("lbl-gyro-mga").textContent = fmtNL(gyro.mga, 1); resetGyro(); });
+      document.getElementById("sl-gyro-mu").addEventListener("input", function (e) { gyro.mu = parseFloat(e.target.value); document.getElementById("lbl-gyro-mu").textContent = fmtNL(gyro.mu, 2); });
+
+      document.getElementById("btn-strobo-start").addEventListener("click", startStrobo);
+      document.getElementById("btn-strobo-stop").addEventListener("click", stopStrobo);
+      document.getElementById("btn-strobo-reset").addEventListener("click", function () {
+        strobo.ampPct = strobo.mode === 2 ? 6.0 : 2.0;
+        document.getElementById("sl-strobo-amp").value = String(strobo.ampPct);
+        updateStroboTelemetry(); drawStroboFrame();
+      });
+      document.querySelectorAll("[data-strobomode]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          strobo.mode = parseInt(b.getAttribute("data-strobomode"), 10);
+          document.querySelectorAll("[data-strobomode]").forEach(function (x) {
+            const act = x === b; x.classList.toggle("is-active", act); x.setAttribute("aria-pressed", act ? "true" : "false");
+          });
+          updateStroboTelemetry(); drawStroboFrame();
+        });
+      });
+      document.getElementById("sl-strobo-fg").addEventListener("input", function (e) { strobo.fg = parseFloat(e.target.value); updateStroboTelemetry(); });
+      document.getElementById("sl-strobo-k").addEventListener("input", function (e) { strobo.k = parseInt(e.target.value, 10); updateStroboTelemetry(); });
+      document.getElementById("sl-strobo-df").addEventListener("input", function (e) { strobo.df = parseFloat(e.target.value); updateStroboTelemetry(); });
+      document.getElementById("sl-strobo-amp").addEventListener("input", function (e) { strobo.ampPct = parseFloat(e.target.value); updateStroboTelemetry(); drawStroboFrame(); });
 
       document.querySelectorAll("[data-rtfilter]").forEach(function (b) {
         b.addEventListener("click", function () {
-          document.querySelectorAll("[data-rtfilter]").forEach(function (tb) { tb.classList.toggle("is-active", tb === b); });
+          document.querySelectorAll("[data-rtfilter]").forEach(function (x) { x.classList.toggle("is-active", x === b); });
           renderRtTable(b.getAttribute("data-rtfilter"));
         });
       });
       document.getElementById("sl-rt-tau").addEventListener("input", function (e) { renderRtSpectrum(parseFloat(e.target.value)); });
 
-      // VP5 OKLCH slider
-      function updateOklchSlider() {
-        const l = parseFloat(document.getElementById("oklch-l-sl").value), dl = Math.abs(96.85 - l);
-        const ratio = wcagRatio(relLumOklch(BG_IVORY), relLumOklch({ l: l / 100, c: 0.05, h: 250 }));
-        document.getElementById("oklch-l-lbl").textContent = fmtNL(l, 2) + "%";
-        document.getElementById("oklch-out").textContent = "ΔL op #FFF4D8 = " + fmtNL(dl, 2) + "% | WCAG 2.x: " + fmtNL(ratio, 2) + ":1";
-      }
-      document.getElementById("oklch-l-sl").addEventListener("input", updateOklchSlider);
+      /* 8. VP5: OKLCH & Atlas */
+      document.getElementById("oklch-l-sl").addEventListener("input", function (e) { updateOklchSlider(e.target.value); });
+      const aRow = document.getElementById("atlas-btn-row");
+      TOWERS.forEach(function (t, i) {
+        const b = document.createElement("button"); b.type = "button"; b.className = "btn btn-sm"; b.textContent = (i + 1) + ". " + t.short;
+        b.addEventListener("click", function () { renderAtlas(i); });
+        aRow.appendChild(b);
+      });
 
-      // VP6 Notities & Overlay snelle notitie
+      /* 9. VP6: Notities */
       document.querySelectorAll("[data-tpl]").forEach(function (b) {
-        b.addEventListener("click", function () { const ta = document.getElementById("note-body"); ta.value = (ta.value ? ta.value + "\n" : "") + b.getAttribute("data-tpl"); });
+        b.addEventListener("click", function () {
+          const ta = document.getElementById("note-body");
+          ta.value = (ta.value ? ta.value + "\n" : "") + b.getAttribute("data-tpl");
+        });
       });
       document.getElementById("btn-note-save").addEventListener("click", async function () {
-        const t = document.getElementById("note-title").value.trim() || "Nieuwe notitie", c = document.getElementById("note-cat").value, b = document.getElementById("note-body").value.trim();
-        if (!b) { document.getElementById("note-status").textContent = "Vul eerst een inhoud in."; return; }
-        await addNote(t, c, b); document.getElementById("note-status").textContent = "Notitie opgeslagen (" + (useRamFallback ? "RAM" : "IndexedDB") + ").";
+        const t = document.getElementById("note-title").value.trim();
+        const c = document.getElementById("note-cat").value;
+        const b = document.getElementById("note-body").value.trim();
+        if (!t && !b) { document.getElementById("note-status").textContent = "Vul een titel of inhoud in."; return; }
+        await addNote(t || "Notitie", c, b);
+        document.getElementById("note-title").value = "";
+        document.getElementById("note-body").value = "";
+        document.getElementById("note-status").textContent = "Notitie lokaal opgeslagen.";
       });
-      document.getElementById("btn-note-clear").addEventListener("click", function () { document.getElementById("note-title").value = ""; document.getElementById("note-body").value = ""; document.getElementById("note-status").textContent = "Veld gewist."; });
+      document.getElementById("btn-note-clear").addEventListener("click", function () {
+        document.getElementById("note-title").value = "";
+        document.getElementById("note-body").value = "";
+      });
       document.getElementById("btn-notes-export-md").addEventListener("click", async function () {
         const notes = await storeGetAllNotes();
-        downloadText("alle_notities.md", notes.map(function (n) { return n.content; }).join("\n\n---\n\n"), "text/markdown");
+        if (!notes.length) { document.getElementById("note-status").textContent = "Geen notities om te exporteren."; return; }
+        const md = notes.map(function (n) { return n.content; }).join("\n\n---\n\n");
+        downloadText("ruimtetijd_notities.md", md, "text/markdown;charset=utf-8");
       });
       document.getElementById("btn-notes-clear-all").addEventListener("click", async function (ev) {
         const btn = ev.currentTarget;
         if (btn.getAttribute("data-confirm") !== "1") {
-          btn.setAttribute("data-confirm", "1"); btn.textContent = "Klik nogmaals om ALLE notities te wissen";
-          setTimeout(function () { btn.setAttribute("data-confirm", "0"); btn.textContent = "Wis alle notities"; }, 5000);
+          btn.setAttribute("data-confirm", "1");
+          btn.textContent = "Klik nogmaals om alles te wissen";
+          setTimeout(function () { btn.setAttribute("data-confirm", "0"); btn.textContent = "Wis alle notities"; }, 4000);
           return;
         }
         const notes = await storeGetAllNotes();
         for (let i = 0; i < notes.length; i++) await storeDeleteNote(notes[i].id);
         btn.setAttribute("data-confirm", "0"); btn.textContent = "Wis alle notities";
         await refreshNotesUI();
+        document.getElementById("note-status").textContent = "Alle notities gewist.";
       });
-      document.getElementById("ov-note-save").addEventListener("click", async function () {
-        const t = document.getElementById("ov-note-title").value.trim() || "Snelle notitie", b = document.getElementById("ov-note-body").value.trim();
-        if (!b) return;
-        await addNote(t, "Overlay Notitie", b);
-        document.getElementById("ov-note-status").textContent = "Opgeslagen in VP6!";
-      });
-      document.getElementById("ov-note-clear").addEventListener("click", function () { document.getElementById("ov-note-title").value = ""; document.getElementById("ov-note-body").value = ""; document.getElementById("ov-note-status").textContent = "Veld gewist."; });
 
-      // Sneltoetsen & Fullscreen sync
+      /* 10. VP7: Autostereogram, Redundantie, (5,3)-code & Shannon */
+      document.getElementById("vp7-sl-blur").addEventListener("input", renderVp7Stress);
+      document.getElementById("vp7-sl-s").addEventListener("input", renderVp7Stress);
+      document.getElementById("vp7-btn-seed").addEventListener("click", function () { renderVp7Sirds(true); });
+      document.getElementById("vp7-sel-shape").addEventListener("change", function () { renderVp7Sirds(false); });
+      document.getElementById("vp7-sel-noise").addEventListener("change", function () { renderVp7Sirds(false); });
+      document.getElementById("vp7-sl-cm").addEventListener("input", function () { renderVp7Sirds(false); });
+      document.getElementById("vp7-btn-g-orig").addEventListener("click", function () { vp7GMode = "orig"; renderVp7Coding(); });
+      document.getElementById("vp7-btn-g-fixed").addEventListener("click", function () { vp7GMode = "fixed"; renderVp7Coding(); });
+      document.getElementById("vp7-sh-unif").addEventListener("click", function () { setShannonPreset(25, 25, 25, 25, "vp7-sh-unif"); });
+      document.getElementById("vp7-sh-1948").addEventListener("click", function () { setShannonPreset(50, 25, 12.5, 12.5, "vp7-sh-1948"); });
+      document.getElementById("vp7-sh-high").addEventListener("click", function () { setShannonPreset(75, 15, 5, 5, "vp7-sh-high"); });
+      ["vp7-sl-pa", "vp7-sl-pb", "vp7-sl-pc", "vp7-sl-pd"].forEach(function (id) {
+        document.getElementById(id).addEventListener("input", updateVp7Shannon);
+      });
+
+      /* 11. Sneltoetsen & Resize */
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") { setDrawerOpen(false); exitFS(); }
+        if ((e.key === "f" || e.key === "F") && activeVp === "vp3" && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) {
+          if (activeFsStageId) exitFS(); else enterFS("stage-6d");
+        }
+      });
       document.addEventListener("fullscreenchange", function () {
         if (!document.fullscreenElement && activeFsStageId) {
-          const el = document.getElementById(activeFsStageId); if (el) el.classList.remove("stage-fullscreen");
-          activeFsStageId = null; setTimeout(draw6DFrame, 40);
+          const el = document.getElementById(activeFsStageId);
+          if (el) el.classList.remove("stage-fullscreen");
+          activeFsStageId = null;
+          setTimeout(draw6DFrame, 40);
         }
       });
-      document.addEventListener("keydown", function (ev) {
-        if (ev.key === "Escape") {
-          if (document.getElementById("werkbank-drawer").classList.contains("is-open")) setOverlay(false);
-          else if (activeFsStageId) exitFS();
-        } else if ((ev.key === "f" || ev.key === "F") && !/INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || "")) {
-          if (activeFsStageId === "stage-6d") exitFS(); else { switchViewport("vp3"); enterFS("stage-6d"); }
-        }
+      window.addEventListener("resize", function () {
+        if (activeVp === "vp3" || activeFsStageId) draw6DFrame();
+        if (activeVp === "vp4") { drawGyroFrame(); drawStroboFrame(); }
       });
 
-      // Eerste render
+      /* 12. Initiële renders & simulaties starten */
       renderQuiz();
       renderHarrisAll();
       renderLegendCard();
+      renderComicReader();
       renderRotSliders();
       update6DButtons();
-      draw6DFrame();
+      renderStroboSetupSvg();
+      updateStroboTelemetry();
+      updateStroboButtons();
+      resetGyro();
       updateGyroButtons();
-      drawGyroFrame();
       renderRtTable("all");
       renderRtSpectrum(1.2);
       renderOklchTable();
-      updateOklchSlider();
+      updateOklchSlider(23.05);
       renderAtlas(0);
-      await refreshNotesUI();
+      renderVp7Table();
+      renderVp7Stress();
+      renderVp7Chain();
+      renderVp7Coding();
+      updateVp7Shannon();
+      refreshNotesUI();
 
       anim6DId = requestAnimationFrame(animate6D);
       animGyroId = requestAnimationFrame(animateGyro);
-    });
+      animStroboId = requestAnimationFrame(animateStrobo);
+    }
+
+    initApp();
   </script>
 </body>
 </html>
