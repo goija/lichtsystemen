@@ -2,2313 +2,1349 @@
 <html lang="nl">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="artifact-type" content="narrative">
-  <meta name="design-style" content="nocturne">
-  <title>De Architectuur van het Zichtbare — Observatorium voor Sterrenkunde, Waarneming &amp; Modelvorming</title>
-  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..700;1,400..600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <title>Kleur-, Geometrie-, Solid- &amp; Geodesie-Cockpit (WCAG 2.2 AAA)</title>
   <style>
     :root {
-      color-scheme: dark;
+      --bg: #ffffff;
+      --surface: #fff4d8;       /* FC 103 Ivory */
+      --surface-alt: #f7f4ee;
+      --ink: #1c1d1f;           /* FC 199 Black */
+      --muted: #454950;
+      --accent: #a31c1c;        /* Meekrap-rood (AAA op wit) */
+      --accent-ink: #ffffff;
+      --border: #1c1d1f;
+      --border-soft: #9aa0a6;
+      --focus: #0044cc;
+      --ok: #135c36;
+      --warn: #8a4b00;
+      --err: #a31c1c;
 
-      /* 1. Nocturne style tokens */
-      --background: #0a101d;
-      --surface-container-low: #0e1626;
-      --surface-container: #111b2e;
-      --surface-container-high: #17243c;
+      /* 444-Model / Polychromos referenties */
+      --fc-103: #fff4d8;
+      --fc-199: #1c1d1f;
+      --fc-219: #c9222b;
+      --fc-161: #0b6e4f;
+      --fc-155: #007d94;
+      --fc-107: #ffd100;
+      --fc-232: #727982;
+      --fc-181: #3b4b5e;
 
-      --on-surface: #f2ece1;
-      --on-surface-variant: #9ba8bf;
-
-      --outline: #384d73;
-      --outline-variant: #21304d;
-
-      --primary: #dfaa5b;
-      --on-primary: #0a101d;
-      --primary-container: #2b261c;
-      --on-primary-container: #f5dcb0;
-      --secondary: #687a99;
-      --tertiary: #7cc4e8;
-      --error: #f27474;
-      --on-error: #1a0606;
-
-      --data-1: #dfaa5b;
-      --data-2: #7cc4e8;
-      --data-3: #52d19c;
-      --data-4: #e07a5f;
-      --data-context: #4a5d80;
-
-      --font-headline: 'EB Garamond', serif;
-      --font-body: 'Plus Jakarta Sans', sans-serif;
-      --font-label: 'JetBrains Mono', monospace;
-
-      --rounded: 0.25rem;
-      --rounded-lg: 0.375rem;
-      --rounded-full: 9999px;
-
-      --hairline: 1px solid var(--outline-variant);
-      --hairline-strong: 1px solid var(--outline);
-      --panel-highlight: inset 0 1px 0 rgba(242, 236, 225, 0.05);
-      --brass-glow: radial-gradient(circle at 88% 12%, rgba(223, 170, 91, 0.08), transparent 45%);
-      --heading-tracking: -0.015em;
-      --label-tracking: 0.06em;
-      --sky-tint: color-mix(in srgb, var(--tertiary) 12%, transparent);
-      --brass-tint: color-mix(in srgb, var(--primary) 14%, transparent);
-
-      /* 3. Shared tokens */
-      --positive: #52d19c;
-      --warning: #e5b869;
-      --focus: var(--primary);
-
-      /* Domain tokens for spectral & color labs */
-      --star-hot: #9ccdff;
-      --star-sun: #f7d58b;
-      --star-giant: #e67a56;
-      --star-wd: #d9ecff;
-      --color-red: #d9534f;
-      --color-yellow: #f0c94d;
-      --color-green: #4fb37f;
-      --color-blue: #4f8fe6;
-      --color-orange: #e68843;
-      --color-violet: #9e6bd6;
-      --moon-base: #8d929c;
-      --moon-mare: #6a7387;
-      --moon-highland: #b8b3a6;
-
-      /* Type scale (Narrative) */
-      --display-size: clamp(2.5rem, 1.5rem + 4vw, 4.5rem);
-      --headline-size: clamp(1.75rem, 1.25rem + 2vw, 2.5rem);
-      --subhead-size: clamp(1.2rem, 1.05rem + 0.6vw, 1.45rem);
-      --body-size: clamp(1.0625rem, 1rem + 0.2vw, 1.125rem);
-      --label-size: clamp(0.75rem, 0.72rem + 0.12vw, 0.8125rem);
-
-      /* Spacing scale */
-      --space-xs: 0.25rem;
-      --space-sm: 0.5rem;
-      --space-md: 1rem;
-      --space-lg: 1.5rem;
-      --space-xl: 2.5rem;
-      --space-2xl: 4rem;
-      --space-3xl: 5.5rem;
-
-      /* Motion */
-      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-      --dur-micro: 120ms;
-      --dur-short: 220ms;
-      --dur-long: 420ms;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, Cantarell, sans-serif;
+      --font-mono: ui-monospace, "Cascadia Mono", "DejaVu Sans Mono", Menlo, Consolas, monospace;
+      --base-size: 16px;
+      --radius: 4px;
     }
 
-    /* Base reset */
+    html[data-font="lg"] { --base-size: 18px; }
+    html[data-font="xl"] { --base-size: 20px; }
+    html[data-contrast="max"] {
+      --bg: #ffffff;
+      --surface: #ffffff;
+      --surface-alt: #ffffff;
+      --ink: #000000;
+      --muted: #111111;
+      --accent: #800000;
+      --border: #000000;
+      --border-soft: #000000;
+    }
+
     *, *::before, *::after { box-sizing: border-box; }
     html, body {
-      overflow-x: clip;
       margin: 0;
       padding: 0;
-      background-color: var(--background);
-      color: var(--on-surface);
-      font-family: var(--font-body);
-      font-size: var(--body-size);
-      line-height: 1.62;
-      scroll-behavior: smooth;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: var(--base-size);
+      line-height: 1.55;
+      overflow-x: clip;
     }
-    header { position: static !important; }
 
-    .page-grid {
-      display: grid;
-      gap: var(--space-2xl);
-      padding: var(--space-lg);
-      max-width: 1180px;
-      margin: 0 auto;
-      overflow: hidden;
-    }
-    .page-grid * { min-width: 0; }
-
-    /* Focus rings */
     :focus-visible {
-      outline: 2px solid var(--focus);
+      outline: 3px solid var(--focus);
       outline-offset: 2px;
     }
 
-    /* Hero Header */
-    .hero-header {
-      background-color: var(--background);
-      background-image: var(--brass-glow);
-      border-bottom: var(--hairline);
-      padding: var(--space-2xl) var(--space-lg) var(--space-xl);
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: var(--accent);
+      color: var(--accent-ink);
+      padding: 0.75rem 1rem;
+      font-weight: 700;
+      z-index: 100;
     }
-    .hero-inner {
-      max-width: 1180px;
+    .skip-link:focus { left: 0.5rem; top: 0.5rem; }
+
+    header {
+      border-bottom: 4px solid var(--accent);
+      background: var(--surface);
+      padding: 1rem;
+    }
+
+    .wrap {
+      max-width: 1280px;
       margin: 0 auto;
       display: grid;
-      gap: var(--space-lg);
-    }
-    .title {
-      font-family: var(--font-headline);
-      font-weight: 500;
-      font-size: var(--display-size);
-      letter-spacing: var(--heading-tracking);
-      line-height: 1.06;
-      color: var(--on-surface);
-      margin: 0;
-    }
-    .title em {
-      font-style: italic;
-      font-weight: 400;
-      color: var(--primary);
-    }
-    .deck-brass {
-      font-family: var(--font-label);
-      font-size: var(--label-size);
-      letter-spacing: var(--label-tracking);
-      text-transform: uppercase;
-      color: var(--primary);
-      margin: 0;
-    }
-    .hero-lede {
-      max-width: 65ch;
-      color: var(--on-surface-variant);
-      margin: 0;
-      font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.25rem);
+      gap: 1rem;
     }
 
-    /* KPI Strip */
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
-      gap: var(--space-md);
-      margin-top: var(--space-sm);
-    }
-    .kpi-tile {
-      background: var(--surface-container);
-      border: var(--hairline);
-      box-shadow: var(--panel-highlight);
-      border-radius: var(--rounded-lg);
-      padding: var(--space-md) var(--space-lg);
-      display: grid;
-      gap: var(--space-xs);
-    }
-    .kpi-val {
-      font-family: var(--font-headline);
-      font-weight: 500;
-      font-size: clamp(1.75rem, 1.4rem + 1vw, 2.25rem);
-      line-height: 1.1;
-      color: var(--on-surface);
-      font-variant-numeric: tabular-nums;
-    }
-    .kpi-note {
-      font-size: 0.875rem;
-      color: var(--on-surface-variant);
-      line-height: 1.45;
-    }
-
-    /* Chapter Jump Bar */
-    .chapter-nav {
+    .topbar {
       display: flex;
       flex-wrap: wrap;
-      gap: var(--space-sm);
-      padding-bottom: var(--space-md);
-      border-bottom: var(--hairline);
+      justify-content: space-between;
       align-items: center;
-    }
-    .chapter-link {
-      font-family: var(--font-label);
-      font-size: var(--label-size);
-      letter-spacing: var(--label-tracking);
-      text-transform: uppercase;
-      text-decoration: none;
-      color: var(--on-surface-variant);
-      background: var(--surface-container);
-      border: var(--hairline);
-      border-radius: var(--rounded);
-      padding: var(--space-sm) var(--space-md);
-      min-height: 44px;
-      display: inline-flex;
-      align-items: center;
-      transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out);
-    }
-    .chapter-link:hover {
-      background: var(--surface-container-high);
-      color: var(--primary);
-      border-color: var(--outline);
+      gap: 0.75rem;
     }
 
-    /* Section & Typography */
-    .chapter-section {
-      display: grid;
-      gap: var(--space-xl);
-      padding-top: var(--space-md);
-    }
-    .section-header {
-      display: grid;
-      gap: var(--space-xs);
-      border-left: 2px solid var(--primary);
-      padding-left: var(--space-lg);
-    }
-    .coord-label {
-      font-family: var(--font-label);
-      font-size: var(--label-size);
-      letter-spacing: var(--label-tracking);
-      text-transform: uppercase;
-      color: var(--tertiary);
-    }
-    .section-title {
-      font-family: var(--font-headline);
-      font-weight: 500;
-      font-size: var(--headline-size);
-      letter-spacing: var(--heading-tracking);
-      line-height: 1.12;
+    h1 {
       margin: 0;
-      color: var(--on-surface);
-    }
-    .section-title em {
-      font-style: italic;
-      font-weight: 400;
-      color: var(--primary);
-    }
-    .subhead {
-      font-family: var(--font-headline);
-      font-weight: 500;
-      font-size: var(--subhead-size);
-      line-height: 1.25;
-      margin: 0;
-      color: var(--on-surface);
-    }
-    .prose {
-      max-width: 68ch;
-      color: var(--on-surface);
-      margin: 0;
-    }
-    .prose-muted {
-      max-width: 68ch;
-      color: var(--on-surface-variant);
-      margin: 0;
+      font-size: clamp(1.35rem, 1rem + 1.4vw, 2rem);
+      line-height: 1.15;
     }
 
-    /* Nocturne Panels & Wells */
-    .panel {
-      background: var(--surface-container);
-      border: var(--hairline);
-      box-shadow: var(--panel-highlight);
-      border-radius: var(--rounded-lg);
-      padding: var(--space-lg);
-      display: grid;
-      gap: var(--space-md);
-    }
-    .panel-low {
-      background: var(--surface-container-low);
-      border: var(--hairline);
-      border-radius: var(--rounded-lg);
-      padding: var(--space-lg);
-      display: grid;
-      gap: var(--space-md);
-    }
-    .observation-well {
-      background: var(--background);
-      border: var(--hairline);
-      border-radius: var(--rounded);
-      padding: var(--space-md);
-      font-family: var(--font-label);
-      color: var(--on-surface);
+    h2 {
+      margin: 0 0 0.5rem;
+      font-size: clamp(1.15rem, 0.95rem + 0.8vw, 1.5rem);
+      border-bottom: 2px solid var(--accent);
+      padding-bottom: 0.25rem;
     }
 
-    /* Split Asymmetric Layouts */
-    .split-main {
-      display: grid;
-      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-      gap: var(--space-lg);
-      align-items: start;
-    }
-    .split-even {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: var(--space-lg);
-      align-items: start;
-    }
-    .card-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
-      gap: var(--space-md);
+    h3 {
+      margin: 0 0 0.4rem;
+      font-size: 1.05rem;
     }
 
-    /* Badges & Mono Readouts */
-    .badge {
-      background: var(--sky-tint);
-      color: var(--tertiary);
-      border: 1px solid color-mix(in srgb, var(--tertiary) 35%, transparent);
-      border-radius: var(--rounded);
-      padding: var(--space-xs) var(--space-sm);
-      font-family: var(--font-label);
-      font-size: var(--label-size);
-      display: inline-flex;
-      align-items: center;
-      width: fit-content;
-    }
-    .badge-brass {
-      background: var(--brass-tint);
-      color: var(--primary);
-      border: 1px solid color-mix(in srgb, var(--primary) 35%, transparent);
-    }
-    .badge-positive {
-      background: color-mix(in srgb, var(--positive) 14%, transparent);
-      color: var(--positive);
-      border: 1px solid color-mix(in srgb, var(--positive) 35%, transparent);
-    }
-    .badge-warn {
-      background: color-mix(in srgb, var(--warning) 14%, transparent);
-      color: var(--warning);
-      border: 1px solid color-mix(in srgb, var(--warning) 35%, transparent);
-    }
-    .mono-val {
-      font-family: var(--font-label);
-      font-variant-numeric: tabular-nums;
-      font-weight: 500;
-      color: var(--on-surface);
+    .subtitle {
+      margin: 0.25rem 0 0;
+      color: var(--muted);
+      font-size: 0.92rem;
     }
 
-    /* Buttons & Inputs */
-    .btn-row {
+    .toolbar, .vp-nav, .btn-row {
       display: flex;
       flex-wrap: wrap;
-      gap: var(--space-sm);
+      gap: 0.5rem;
       align-items: center;
     }
-    button, input, select {
+
+    button, select, input, textarea {
       font-family: inherit;
-    }
-    .btn {
-      font-family: var(--font-label);
-      font-size: var(--label-size);
-      font-weight: 500;
-      letter-spacing: 0.03em;
-      border-radius: var(--rounded);
-      padding: var(--space-sm) var(--space-md);
-      min-height: 44px;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: var(--space-xs);
-      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
-    }
-    .btn-primary {
-      background: var(--primary);
-      color: var(--on-primary);
-      border: 1px solid var(--primary);
-    }
-    .btn-primary:hover {
-      background: var(--on-primary-container);
-    }
-    .btn-secondary {
-      background: transparent;
-      color: var(--on-surface);
-      border: var(--hairline-strong);
-    }
-    .btn-secondary:hover {
-      background: var(--surface-container-high);
-    }
-    .btn-secondary.is-active {
-      background: var(--brass-tint);
-      color: var(--primary);
-      box-shadow: inset 0 0 0 1px var(--primary);
-    }
-    .btn:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
+      font-size: 0.95rem;
+      color: var(--ink);
     }
 
-    /* Form Controls */
-    .control-group {
-      display: grid;
-      gap: var(--space-xs);
-    }
-    .control-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: var(--space-md);
-      align-items: end;
-    }
-    .field-label {
-      font-family: var(--font-label);
-      font-size: var(--label-size);
-      letter-spacing: var(--label-tracking);
-      text-transform: uppercase;
-      color: var(--on-surface-variant);
-      display: block;
-    }
-    .input-box, .select-box {
-      background: var(--background);
-      color: var(--on-surface);
-      border: var(--hairline-strong);
-      border-radius: var(--rounded);
-      padding: var(--space-sm) var(--space-md);
+    .btn {
       min-height: 44px;
-      font-family: var(--font-label);
-      font-size: 0.9375rem;
+      min-width: 44px;
+      padding: 0.45rem 0.85rem;
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg);
+      color: var(--ink);
+      font-weight: 700;
+      cursor: pointer;
     }
-    .select-box {
-      padding-right: var(--space-xl);
+
+    .btn:hover { background: var(--surface-alt); }
+    .btn.is-active, .btn-primary {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--accent);
     }
-    input[type="range"] {
-      accent-color: var(--primary);
+    .btn-primary:hover { filter: brightness(0.92); }
+
+    main {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 1rem;
+      display: grid;
+      gap: 1.25rem;
+    }
+
+    .vp-panel {
+      display: none;
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg);
+      padding: 1rem;
+      gap: 1rem;
+    }
+    .vp-panel.is-visible { display: grid; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+      gap: 1rem;
+      align-items: start;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+      gap: 0.85rem;
+      align-items: start;
+    }
+
+    .card {
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface-alt);
+      padding: 0.9rem;
+      display: grid;
+      gap: 0.65rem;
+    }
+
+    .card-ivory { background: var(--fc-103); }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    label.field {
+      display: grid;
+      gap: 0.25rem;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    input[type="text"], input[type="number"], select, textarea {
       width: 100%;
       min-height: 44px;
-      cursor: pointer;
-      background: transparent;
+      padding: 0.45rem 0.6rem;
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg);
     }
 
-    /* Tables */
+    textarea {
+      min-height: 110px;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      resize: vertical;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      min-height: 44px;
+      accent-color: var(--accent);
+    }
+
     .table-wrap {
       overflow-x: auto;
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
     }
+
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.9375rem;
+      font-size: 0.9rem;
     }
-    th {
-      font-family: var(--font-label);
-      font-size: var(--label-size);
-      letter-spacing: var(--label-tracking);
-      text-transform: uppercase;
-      color: var(--tertiary);
+
+    th, td {
+      padding: 0.5rem 0.6rem;
+      border-bottom: 1px solid var(--border-soft);
       text-align: left;
-      padding: var(--space-sm) var(--space-md);
-      border-bottom: var(--hairline-strong);
-      font-weight: 500;
-    }
-    td {
-      padding: var(--space-sm) var(--space-md);
-      border-bottom: var(--hairline);
       vertical-align: top;
-      color: var(--on-surface);
-    }
-    td.num, th.num {
-      text-align: right;
-      font-family: var(--font-label);
-      font-variant-numeric: tabular-nums;
     }
 
-    /* Interactive Stage Grids */
-    .stage-pill-list {
-      display: grid;
-      gap: var(--space-xs);
-    }
-    .stage-btn {
-      width: 100%;
-      text-align: left;
-      justify-content: space-between;
-      padding: var(--space-sm) var(--space-md);
-      background: var(--background);
-      border: var(--hairline);
-      color: var(--on-surface);
-      border-radius: var(--rounded);
-      font-family: var(--font-body);
-      font-size: 0.9375rem;
-      min-height: 44px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: var(--space-sm);
-      transition: background-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
-    }
-    .stage-btn:hover {
-      background: var(--surface-container-high);
-    }
-    .stage-btn.is-active {
-      background: var(--primary-container);
-      color: var(--on-primary-container);
-      box-shadow: inset 0 0 0 1px var(--primary);
-    }
-    .stage-idx {
-      font-family: var(--font-label);
-      font-size: var(--label-size);
-      color: var(--primary);
+    thead th {
+      background: var(--surface);
+      border-bottom: 2px solid var(--border);
+      font-weight: 700;
     }
 
-    /* Planet Nine 4x4 Matrix */
-    .p9-grid {
-      display: grid;
-      grid-template-columns: 70px repeat(4, minmax(0, 1fr));
-      gap: var(--space-xs);
-      align-items: stretch;
-    }
-    .p9-axis-head {
-      font-family: var(--font-label);
-      font-size: var(--label-size);
-      color: var(--tertiary);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: var(--space-xs);
-    }
-    .p9-cell {
-      background: var(--background);
-      border: var(--hairline);
-      border-radius: var(--rounded);
-      padding: var(--space-sm);
-      min-height: 64px;
-      cursor: pointer;
-      display: grid;
-      place-items: center;
-      color: var(--on-surface);
-      font-family: var(--font-label);
-      font-variant-numeric: tabular-nums;
-      transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
-    }
-    .p9-cell:hover {
-      background: var(--surface-container-high);
-      transform: translateY(-1px);
-    }
-    .p9-cell.is-selected {
-      background: var(--brass-tint);
-      box-shadow: inset 0 0 0 2px var(--primary);
-      color: var(--primary);
-    }
-    .p9-cell.is-high-tilt {
-      border-color: color-mix(in srgb, var(--data-4) 55%, transparent);
-    }
-
-    /* Canvas Wells */
-    .canvas-well {
-      width: 100%;
-      min-height: 220px;
-      background: var(--background);
-      border: var(--hairline);
-      border-radius: var(--rounded);
-      display: block;
-    }
-    .canvas-well-tall {
-      width: 100%;
-      min-height: 260px;
-      background: var(--background);
-      border: var(--hairline);
-      border-radius: var(--rounded);
-      display: block;
-    }
-
-    /* Color Swatch Chips */
-    .color-chip {
-      width: 100%;
-      min-height: 44px;
-      border-radius: var(--rounded);
-      border: var(--hairline-strong);
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-family: var(--font-label);
-      font-size: var(--label-size);
-      color: var(--on-surface);
-      background: var(--background);
-      padding: var(--space-xs) var(--space-sm);
-      gap: var(--space-xs);
-    }
-    .color-chip.is-active {
-      box-shadow: inset 0 0 0 2px var(--primary);
-      background: var(--surface-container-high);
-    }
-    .dot-swatch {
-      width: 14px;
-      height: 14px;
-      border-radius: var(--rounded-full);
+    .swatch {
       display: inline-block;
-      flex-shrink: 0;
-    }
-    .sw-red { background: var(--color-red); }
-    .sw-yellow { background: var(--color-yellow); }
-    .sw-green { background: var(--color-green); }
-    .sw-blue { background: var(--color-blue); }
-
-    /* Telemetry Strip */
-    .telemetry-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
-      gap: var(--space-sm);
-    }
-    .tele-box {
-      background: var(--background);
-      border: var(--hairline);
-      border-radius: var(--rounded);
-      padding: var(--space-sm) var(--space-md);
-    }
-    .tele-k {
-      font-family: var(--font-label);
-      font-size: var(--label-size);
-      text-transform: uppercase;
-      letter-spacing: var(--label-tracking);
-      color: var(--on-surface-variant);
-    }
-    .tele-v {
-      font-family: var(--font-label);
-      font-size: 1rem;
-      font-weight: 600;
-      color: var(--primary);
-      font-variant-numeric: tabular-nums;
-      margin-top: var(--space-xs);
+      width: 22px;
+      height: 22px;
+      border: 2px solid var(--border);
+      vertical-align: middle;
+      margin-right: 0.4rem;
     }
 
-    /* Cache Grid */
-    .cache-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(120px, 100%), 1fr));
-      gap: var(--space-xs);
+    .badge {
+      display: inline-block;
+      padding: 0.15rem 0.45rem;
+      border-radius: var(--radius);
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 700;
+      border: 1px solid var(--border);
     }
-    .cache-slot {
-      background: var(--background);
-      border: var(--hairline);
-      border-radius: var(--rounded);
-      padding: var(--space-xs) var(--space-sm);
-      font-family: var(--font-label);
-      font-size: 0.75rem;
-      display: grid;
-      gap: 2px;
+    .b-ok { background: var(--ok); color: #ffffff; border-color: var(--ok); }
+    .b-warn { background: var(--warn); color: #ffffff; border-color: var(--warn); }
+    .b-err { background: var(--err); color: #ffffff; border-color: var(--err); }
+
+    .svg-box {
+      border: 2px solid var(--border);
+      background: var(--fc-103);
+      border-radius: var(--radius);
+      padding: 0.5rem;
+      width: 100%;
     }
-    .cache-slot.is-hit {
-      border-color: var(--positive);
-      background: color-mix(in srgb, var(--positive) 12%, var(--background));
-    }
-    .cache-slot.is-miss {
-      border-color: var(--data-4);
-      background: color-mix(in srgb, var(--data-4) 12%, var(--background));
+    .svg-box svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: 460px;
     }
 
-    /* Details / Collapsible */
-    details.source-drawer {
-      background: var(--surface-container-low);
-      border: var(--hairline);
-      border-radius: var(--rounded-lg);
-      padding: var(--space-md) var(--space-lg);
-    }
-    details.source-drawer summary {
-      cursor: pointer;
-      font-family: var(--font-label);
-      font-size: var(--label-size);
-      letter-spacing: var(--label-tracking);
-      text-transform: uppercase;
-      color: var(--tertiary);
-      min-height: 44px;
+    .bit-row {
       display: flex;
-      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+    }
+    .bit-btn {
+      min-width: 44px;
+      min-height: 44px;
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg);
+      font-family: var(--font-mono);
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .bit-btn.is-parity { background: var(--surface); }
+    .bit-btn.is-flipped { background: var(--accent); color: #ffffff; }
+
+    .status-line {
+      padding: 0.5rem 0.7rem;
+      border-left: 5px solid var(--accent);
+      background: var(--surface-alt);
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+      word-break: break-word;
     }
 
-    /* Inline status message */
-    .status-note {
-      font-family: var(--font-label);
-      font-size: 0.875rem;
-      color: var(--tertiary);
-      min-height: 1.4em;
-    }
-    .status-error {
-      color: var(--error);
-    }
-
-    /* Container queries */
-    .card-wrapper { container-type: inline-size; }
-    @container (min-width: 460px) {
-      .adaptive-pair {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: var(--space-md);
-      }
-    }
-    @container (max-width: 459px) {
-      .adaptive-pair {
-        display: grid;
-        grid-template-columns: 1fr;
-        gap: var(--space-md);
-      }
-    }
-
-    /* Scroll reveal */
-    .reveal-section {
-      opacity: 1;
-      transform: translateY(0);
-      transition: opacity var(--dur-long) var(--ease-out), transform var(--dur-long) var(--ease-out);
+    footer {
+      max-width: 1280px;
+      margin: 1rem auto 2rem;
+      padding: 0.85rem 1rem;
+      border-top: 3px solid var(--border);
+      font-size: 0.85rem;
+      color: var(--muted);
     }
 
     @media (max-width: 640px) {
-      .page-grid {
-        grid-template-columns: 1fr;
-        padding: var(--space-md);
-        gap: var(--space-xl);
-      }
-      .split-main, .split-even {
-        grid-template-columns: 1fr;
-      }
-      .p9-grid {
-        grid-template-columns: 52px repeat(4, minmax(0, 1fr));
-      }
-      .section-header {
-        padding-left: var(--space-md);
-      }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after {
-        animation-duration: 0.01ms !important;
-        transition-duration: 0.01ms !important;
-        scroll-behavior: auto !important;
-      }
+      header, main { padding: 0.75rem; }
+      .vp-panel { padding: 0.75rem; }
     }
   </style>
 </head>
 <body>
-  <header class="hero-header">
-    <div class="hero-inner">
-      <p class="deck-brass">Observatorium voor Sterrenkunde, Waarneming &amp; Modelvorming</p>
-      <h1 class="title">De Architectuur van het <em>Zichtbare</em></h1>
-      <p class="hero-lede">
-        Hoe vertalen sterrenkundigen, filosofen en ingenieurs onzichtbare processen naar meetbare structuren? Deze interactieve atlas verbindt de levensloop van sterren en planetaire resonanties met menselijke kleurwaarneming, stereopsis en wiskundige modellen uit uw bronnencollectie.
-      </p>
+  <a class="skip-link" href="#main-content">Direct naar hoofdinhoud</a>
 
-      <div class="kpi-grid">
-        <div class="kpi-tile">
-          <span class="coord-label">DA Witte Dwergen</span>
-          <span class="kpi-val">0,56 M&#9737;</span>
-          <span class="kpi-note">Piek in de massaverdeling van ontaarde sterresten (Bergeron et al.).</span>
+  <header>
+    <div class="wrap">
+      <div class="topbar">
+        <div>
+          <h1>Kleur-, Geometrie-, Solid- &amp; Geodesie-Cockpit</h1>
+          <p class="subtitle">Offline-first · Zero-Cloud · Geen iframes · WCAG 2.2 AAA · Mobiel &amp; Desktop</p>
         </div>
-        <div class="kpi-tile">
-          <span class="coord-label">Heliumflits-drempel</span>
-          <span class="kpi-val">10&#8312; K</span>
-          <span class="kpi-note">Ontsteking van de 3&alpha;-reactie bij &rho; &#8776; 10&#8310; g/cm&#179; in ontaarde kernen.</span>
-        </div>
-        <div class="kpi-tile">
-          <span class="coord-label">Uranus Obliquiteit</span>
-          <span class="kpi-val">98&deg;</span>
-          <span class="kpi-note">Ashelling verklaarbaar via spin-baanresonantie met een hypothetische Planeet Negen.</span>
-        </div>
-        <div class="kpi-tile">
-          <span class="coord-label">Maan-agglutinaten</span>
-          <span class="kpi-val">&minus;19%</span>
-          <span class="kpi-note">Lager albedo in Apollo-bodemmonsters door glasachtige versmeltingen.</span>
+        <div class="toolbar" role="group" aria-label="Toegankelijkheidsinstellingen">
+          <button type="button" class="btn" id="btn-font-md" aria-pressed="true">16px</button>
+          <button type="button" class="btn" id="btn-font-lg" aria-pressed="false">18px</button>
+          <button type="button" class="btn" id="btn-font-xl" aria-pressed="false">20px</button>
+          <button type="button" class="btn" id="btn-contrast" aria-pressed="false">Max Contrast</button>
+          <button type="button" class="btn" id="btn-speak">Lees voor</button>
         </div>
       </div>
+
+      <nav class="vp-nav" aria-label="Viewports">
+        <button type="button" class="btn is-active" data-vp="vp1" aria-pressed="true">VP1 · Kleur &amp; OKLCH</button>
+        <button type="button" class="btn" data-vp="vp2" aria-pressed="false">VP2 · Geometrie (Miró/Mondriaan/Kandinsky)</button>
+        <button type="button" class="btn" data-vp="vp3" aria-pressed="false">VP3 · W3C Solid Pods &amp; ID</button>
+        <button type="button" class="btn" data-vp="vp4" aria-pressed="false">VP4 · WebRTC DataChannel</button>
+        <button type="button" class="btn" data-vp="vp5" aria-pressed="false">VP5 · Audio, Sensoren &amp; Geodesie</button>
+        <button type="button" class="btn" data-vp="vp6" aria-pressed="false">VP6 · Bit- &amp; Netwerk-Redundantie</button>
+      </nav>
     </div>
   </header>
 
-  <main class="page-grid">
-    <nav class="chapter-nav" aria-label="Hoofdstuknavigatie">
-      <a class="chapter-link" href="#sterren">I. Sterrenevolutie &amp; Pulsars</a>
-      <a class="chapter-link" href="#kosmos">II. Planeet Negen, Maan &amp; Zwaartekracht</a>
-      <a class="chapter-link" href="#waarneming">III. Kleur, Aspect &amp; Stereogrammen</a>
-      <a class="chapter-link" href="#modellen">IV. Wiskunde, Cache &amp; Profielen</a>
-      <a class="chapter-link" href="#bronnen">Bronnenregister</a>
-    </nav>
+  <main id="main-content" tabindex="-1">
 
-    <!-- HOOFDSTUK I -->
-    <section id="sterren" class="chapter-section reveal-section">
-      <div class="section-header">
-        <span class="coord-label">Hoofdstuk I &middot; Astrofysica &amp; Compacte Resten</span>
-        <h2 class="section-title">Van rustige hoofdreeksster tot <em>ontaarde</em> kern</h2>
-      </div>
-
-      <p class="prose">
-        Ongeveer 80 procent van het actieve leven van een ster speelt zich af op de hoofdreeks, waar waterstoffusie in de kern druk en zwaartekracht in evenwicht houdt. Zodra de waterstof in het centrum opraakt, trekt de heliumkern samen, stijgt de temperatuur en ontstaat net buiten de kern schilverbranding. De mantel koelt af, wordt convectief en zwelt uit tot een rode reus (tot 150&ndash;200 zonsstralen en 1000&ndash;3000 keer de lichtkracht van de Zon), terwijl sterke sterrenwind materie afvoert.
-      </p>
-
-      <div class="panel">
-        <div class="control-row" style="justify-content: space-between; align-items: center;">
-          <div>
-            <span class="coord-label">Interactief Instrument 01</span>
-            <h3 class="subhead">Hertzsprung-Russell-diagram &amp; Evolutiepad</h3>
-          </div>
-          <span class="badge">T<sub>eff</sub>: 40.000 K &rarr; 3.000 K</span>
-        </div>
-
-        <div class="split-main">
-          <div class="observation-well">
-            <svg id="hr-svg" viewBox="0 0 620 380" width="100%" height="auto" role="img" aria-label="Interactief Hertzsprung-Russell-diagram met evolutiefasen van sterren">
-              <defs>
-                <linearGradient id="tempGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                  <stop offset="0%" stop-color="var(--star-hot)" stop-opacity="0.22"></stop>
-                  <stop offset="50%" stop-color="var(--star-sun)" stop-opacity="0.12"></stop>
-                  <stop offset="100%" stop-color="var(--star-giant)" stop-opacity="0.22"></stop>
-                </linearGradient>
-              </defs>
-              <rect x="65" y="24" width="525" height="300" fill="url(#tempGrad)" stroke="var(--outline-variant)" stroke-width="1"></rect>
-              <!-- Gridlijnen -->
-              <line x1="196" y1="24" x2="196" y2="324" stroke="var(--outline-variant)" stroke-dasharray="3 4"></line>
-              <line x1="328" y1="24" x2="328" y2="324" stroke="var(--outline-variant)" stroke-dasharray="3 4"></line>
-              <line x1="459" y1="24" x2="459" y2="324" stroke="var(--outline-variant)" stroke-dasharray="3 4"></line>
-              <line x1="65" y1="99" x2="590" y2="99" stroke="var(--outline-variant)" stroke-dasharray="3 4"></line>
-              <line x1="65" y1="174" x2="590" y2="174" stroke="var(--outline-variant)" stroke-dasharray="3 4"></line>
-              <line x1="65" y1="249" x2="590" y2="249" stroke="var(--outline-variant)" stroke-dasharray="3 4"></line>
-
-              <!-- Hoofdreeks band -->
-              <path d="M 105 55 Q 250 155 540 295" fill="none" stroke="var(--data-context)" stroke-width="16" stroke-opacity="0.28" stroke-linecap="round"></path>
-              <text x="275" y="198" fill="var(--on-surface-variant)" font-family="JetBrains Mono" font-size="11" transform="rotate(26 275 198)">HOOFDREEKS (80% LEVENSDUUR)</text>
-
-              <!-- Rode reuzentak + blauwe lus -->
-              <path d="M 380 218 C 445 210, 485 170, 518 76" fill="none" stroke="var(--data-4)" stroke-width="2" stroke-dasharray="4 3"></path>
-              <path d="M 518 76 C 460 112, 345 104, 305 118 C 350 132, 470 116, 520 82" fill="none" stroke="var(--tertiary)" stroke-width="2"></path>
-              <text x="310" y="96" fill="var(--tertiary)" font-family="JetBrains Mono" font-size="10">BLAUWE LUS (E-H)</text>
-
-              <!-- Witte dwergenlijn 0.50-0.56 M_sun (Fig. 16.3) -->
-              <path d="M 110 212 Q 210 264 315 304" fill="none" stroke="var(--primary)" stroke-width="2"></path>
-              <text x="128" y="294" fill="var(--primary)" font-family="JetBrains Mono" font-size="10">DA WITTE DWERGEN (0,50-0,56 M&#9737;)</text>
-
-              <!-- Assen & labels (van heet links naar koel rechts, zoals Fig. 16.3) -->
-              <text x="65" y="346" fill="var(--tertiary)" font-family="JetBrains Mono" font-size="11">40.000 K</text>
-              <text x="180" y="346" fill="var(--on-surface-variant)" font-family="JetBrains Mono" font-size="11">30.000 K</text>
-              <text x="312" y="346" fill="var(--on-surface-variant)" font-family="JetBrains Mono" font-size="11">20.000 K</text>
-              <text x="444" y="346" fill="var(--on-surface-variant)" font-family="JetBrains Mono" font-size="11">10.000 K</text>
-              <text x="546" y="346" fill="var(--data-4)" font-family="JetBrains Mono" font-size="11">3.000 K</text>
-              <text x="315" y="368" fill="var(--on-surface-variant)" font-family="JetBrains Mono" font-size="11" text-anchor="middle">OPPERVLAKTETEMPERATUUR T_eff (OMGEKEERDE SCHAAL)</text>
-
-              <text x="18" y="175" fill="var(--on-surface-variant)" font-family="JetBrains Mono" font-size="11" transform="rotate(-90 18 175)" text-anchor="middle">LICHTKRACHT (LOG L / L&#9737;)</text>
-              <text x="56" y="42" fill="var(--on-surface-variant)" font-family="JetBrains Mono" font-size="10" text-anchor="end">10&#8308;</text>
-              <text x="56" y="103" fill="var(--on-surface-variant)" font-family="JetBrains Mono" font-size="10" text-anchor="end">10&#178;</text>
-              <text x="56" y="178" fill="var(--on-surface-variant)" font-family="JetBrains Mono" font-size="10" text-anchor="end">1</text>
-              <text x="56" y="253" fill="var(--on-surface-variant)" font-family="JetBrains Mono" font-size="10" text-anchor="end">10&#8315;&#178;</text>
-              <text x="56" y="316" fill="var(--on-surface-variant)" font-family="JetBrains Mono" font-size="10" text-anchor="end">10&#8315;&#8308;</text>
-
-              <!-- Actieve marker -->
-              <circle id="hr-halo" cx="380" cy="218" r="18" fill="var(--primary)" fill-opacity="0.18"></circle>
-              <circle id="hr-dot" cx="380" cy="218" r="7" fill="var(--primary)" stroke="var(--on-surface)" stroke-width="2"></circle>
-              <line id="hr-leader" x1="380" y1="218" x2="380" y2="180" stroke="var(--primary)" stroke-width="1"></line>
-              <text id="hr-callout" x="380" y="172" fill="var(--on-surface)" font-family="JetBrains Mono" font-size="11" text-anchor="middle">ZON OP HOOFDREEKS</text>
-            </svg>
-          </div>
-
-          <div class="control-group" style="gap: var(--space-md);">
-            <div class="stage-pill-list" id="hr-stage-buttons">
-              <button type="button" class="stage-btn is-active" onclick="selectHrStage(0)">
-                <span><span class="stage-idx">01</span> Hoofdreeks (waterstoffusie)</span>
-                <span class="mono-val">~5.800 K</span>
-              </button>
-              <button type="button" class="stage-btn" onclick="selectHrStage(1)">
-                <span><span class="stage-idx">02</span> Rode reus &amp; schilverbranding</span>
-                <span class="mono-val">3.400 K</span>
-              </button>
-              <button type="button" class="stage-btn" onclick="selectHrStage(2)">
-                <span><span class="stage-idx">03</span> Heliumflits in ontaarde kern</span>
-                <span class="mono-val">10&#8312; K kern</span>
-              </button>
-              <button type="button" class="stage-btn" onclick="selectHrStage(3)">
-                <span><span class="stage-idx">04</span> Blauwe lus (kernhelium, E&ndash;H)</span>
-                <span class="mono-val">X<sub>He</sub> 0,3&rarr;0,05</span>
-              </button>
-              <button type="button" class="stage-btn" onclick="selectHrStage(4)">
-                <span><span class="stage-idx">05</span> AGB-tak &amp; Mira-pulsaties</span>
-                <span class="mono-val">PL(K)</span>
-              </button>
-              <button type="button" class="stage-btn" onclick="selectHrStage(5)">
-                <span><span class="stage-idx">06</span> DA Witte Dwerg (koellijn)</span>
-                <span class="mono-val">0,56 M&#9737;</span>
-              </button>
-            </div>
-
-            <div class="observation-well" id="hr-detail-box">
-              <div class="coord-label" id="hr-phase-tag">Fase 01 &middot; Hydrostatisch evenwicht</div>
-              <p id="hr-phase-desc" style="font-family: var(--font-body); margin: var(--space-xs) 0 var(--space-sm); font-size: 0.9375rem;">
-                Zolang waterstoffusie in de kern plaatsvindt, blijft de ster stabiel op de hoofdreeks. De totale druk volgt P = &#8531;aT&#8308; + (R/&mu;)&rho;T, verdeeld via &beta; = P<sub>gas</sub>/P.
-              </p>
-              <div class="telemetry-grid">
-                <div class="tele-box">
-                  <div class="tele-k">Straal / Lichtkracht</div>
-                  <div class="tele-v" id="hr-stat-rl">1 R&#9737; / 1 L&#9737;</div>
-                </div>
-                <div class="tele-box">
-                  <div class="tele-k">Toestandsvergelijking</div>
-                  <div class="tele-v" id="hr-stat-eos">Klassiek gas + straling</div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Pulsar simulator -->
-      <div class="split-main">
-        <div class="panel">
-          <span class="coord-label">Interactief Instrument 02 &middot; Neutronensterren</span>
-          <h3 class="subhead">Pulsar-pulstrein, <em>drifting subpulses</em> &amp; energieverlies</h3>
-          <p class="prose-muted">
-            Bij extreem hoge dichtheden (&rho; &gt; 2&rho;<sub>nuc</sub>) kan spontaan neutronenverval optreden (n &rarr; p<sup>+</sup> + &pi;<sup>&minus;</sup>), wat onzekerheid geeft in modellen voor neutronensterren. Waargenomen pulsars hebben een gemiddelde rotatieperiode van 0,79 s, maar worden geboren met perioden van enkele milliseconden. Omdat magnetisch dipoolverlies schaalt met B&sup2;/P&sup3;, verliest een snel draaiende pulsar veel sneller energie. Sommige pulsars, zoals PSR 0031-07, vertonen daarnaast verschuivende subpulsen en periodieke uitval (<em>nulling</em>).
-          </p>
-
-          <canvas id="pulsar-canvas" class="canvas-well" width="600" height="220" aria-label="Oscilloscoopweergave van pulsar-subpulsen en rotatieperiode"></canvas>
-
-          <div class="telemetry-grid">
-            <div class="tele-box">
-              <div class="tele-k">Periode P</div>
-              <div class="tele-v" id="pulsar-p-read">0,79 s</div>
-            </div>
-            <div class="tele-box">
-              <div class="tele-k">Magneetveld B</div>
-              <div class="tele-v" id="pulsar-b-read">1,0 &times; 10&#185;&#178; G</div>
-            </div>
-            <div class="tele-box">
-              <div class="tele-k">Relatief verlies (B&sup2;/P&sup3;)</div>
-              <div class="tele-v" id="pulsar-loss-read">2,03 &times; P<sub>gem</sub></div>
-            </div>
-          </div>
-        </div>
-
-        <div class="panel-low">
-          <span class="coord-label">Instellingen Pulsarmodel</span>
-          <div class="control-group">
-            <label class="field-label" for="pulsar-p-slider">Rotatieperiode P (seconden)</label>
-            <input type="range" id="pulsar-p-slider" min="0.05" max="2.00" step="0.01" value="0.79" oninput="updatePulsarParams()">
-          </div>
-          <div class="control-group">
-            <label class="field-label" for="pulsar-b-slider">Polair magneetveld B (&times; 10&#185;&#178; gauss)</label>
-            <input type="range" id="pulsar-b-slider" min="0.2" max="5.0" step="0.1" value="1.0" oninput="updatePulsarParams()">
-          </div>
+    <!-- VP1: KLEURSYSTEMEN, OKLCH & WCAG 2.2 AAA -->
+    <section id="vp1" class="vp-panel is-visible" aria-labelledby="h-vp1">
+      <h2 id="h-vp1">VP1 · Kleurcodering (Polychromos 444-Model), OKLCH &amp; WCAG 2.2 AAA</h2>
+      <div class="grid-2">
+        <div class="card card-ivory">
+          <h3>Live Contrast- &amp; Contourtoets op FC 103 Ivoor (#FFF4D8, L = 96,85%)</h3>
+          <div class="btn-row" id="vp1-preset-row"></div>
+          <label class="field">
+            OKLCH Lightness L (%) — sleep om contrast live te testen:
+            <input type="range" id="vp1-l-slider" min="10" max="95" step="0.1" value="23.05">
+          </label>
           <div class="btn-row">
-            <button type="button" id="btn-pulsar-drift" class="btn btn-secondary is-active" onclick="togglePulsarMode('drift')">Drifting subpulses: Aan</button>
-            <button type="button" id="btn-pulsar-null" class="btn btn-secondary is-active" onclick="togglePulsarMode('null')">Nulling (PSR 0031-07): Aan</button>
+            <button type="button" class="btn" id="vp1-contour-btn" aria-pressed="false">FC 199 Contour / Achtervlak: UIT</button>
+            <button type="button" class="btn" id="vp1-sonify-btn">Klankkleur (Web Audio)</button>
           </div>
-          <button type="button" class="btn btn-primary" onclick="resetPulsarDefaults()">Herstel gemiddelde pulsar (0,79 s)</button>
-          <p class="prose-muted" style="font-size: 0.875rem;">
-            Let op hoe bij een millisecondepulsar of laag P de factor 1/P&#179; het remmend koppel drastisch opvoert, waardoor de ster snel naar langere perioden evolueert.
-          </p>
-        </div>
-      </div>
-
-      <!-- Afstandsladder en Surveys -->
-      <div class="card-grid">
-        <article class="panel-low">
-          <span class="badge">TRGB &amp; H<sub>0</sub>-kalibratie</span>
-          <h3 class="subhead">Tip of the Red Giant Branch</h3>
-          <p class="prose-muted" style="font-size: 0.9375rem;">
-            De scherpe afsnijding aan de top van de rode-reuzentak dient als extragalactische afstandsindicator. Verschillen tussen een Sobel-filter en een gebroken machtswet kunnen echter systematische afwijkingen geven als anker- en gastheerstelsels niet op dezelfde sterpopulatie worden gestandaardiseerd.
-          </p>
-        </article>
-        <article class="panel-low">
-          <span class="badge">Mira PL(K) &amp; ASAS-SN</span>
-          <h3 class="subhead">Periode-lichtkracht &amp; log g&ndash;P</h3>
-          <p class="prose-muted" style="font-size: 0.9375rem;">
-            Zes referentie-Miras (W Hya, R Hya, R Cas, R Car, o Cet, R Leo) leveren het PL(K)-nulpunt &delta; = &minus;7,11 &plusmn; 0,17. In het ASAS-SN/APOGEE-vlak scheiden rode reuzen met lange P en lage log g zich scherp af; langzame LPV&rsquo;s volgen de dichtheid, terwijl LSP&rsquo;s een langere secundaire oorsprong hebben.
-          </p>
-        </article>
-        <article class="panel-low">
-          <span class="badge">Gaia DR3 &amp; OGLE</span>
-          <h3 class="subhead">Dubbele dwergen &amp; microlenzen</h3>
-          <p class="prose-muted" style="font-size: 0.9375rem;">
-            Uit 52 wijde dubbele witte dwergen in Gaia DR3 wordt de initi&euml;le-eindmassarelatie (IFMR) afgeleid. Sinds 1992 volgt de OGLE-survey (ge&iuml;nspireerd door Paczy&#324;ski, 1986) miljoenen sterren op gravitationele microlenzen, Cephe&iuml;den en variabiliteit, terwijl MIST-modellen tonen hoe massaverlies op de RGB daalt met lagere metalliciteit.
-          </p>
-        </article>
-      </div>
-    </section>
-
-    <!-- HOOFDSTUK II -->
-    <section id="kosmos" class="chapter-section reveal-section">
-      <div class="section-header">
-        <span class="coord-label">Hoofdstuk II &middot; Hemelmechanica, Maanspectra &amp; Zwaartekrachtsmodellen</span>
-        <h2 class="section-title">Planetaire resonanties en <em>concurrerende</em> wereldbeelden</h2>
-      </div>
-
-      <!-- Planeet 9 & Uranus -->
-      <div class="panel">
-        <div class="control-row" style="justify-content: space-between; align-items: center;">
-          <div>
-            <span class="coord-label">Interactief Instrument 03 &middot; Yale Astronomy (Figuur 8)</span>
-            <h3 class="subhead">Uranus kantelen via spin-baanresonantie met Planeet Negen</h3>
+          <div id="vp1-preview" class="card" style="background: var(--fc-103);">
+            <strong id="vp1-preview-title">Voorbeeld koptekst &amp; constructielijn</strong>
+            <span id="vp1-preview-body">Normale broodtekst en meetlabels op ivoorpapier onder D65 (6500K).</span>
           </div>
-          <span class="badge badge-brass">Doel: obliquiteit tot 98&deg;</span>
+          <div class="status-line" id="vp1-readout" aria-live="polite"></div>
         </div>
 
-        <p class="prose">
-          Kan een ver buiten Uranus cirkelende Planeet Negen de rotatie-as van Uranus via een spin-baanresonantie tot bijna 98&deg; kantelen? Onderstaande 4&times;4-simulatiematrix toont de hoogst bereikte obliquiteit (in graden) uit de meest stabiele runs per combinatie van excentriciteit (0,3&ndash;0,6) en inclinatie (15&deg;&ndash;30&deg;). Elke cel in Figuur 8 codeert vijf grootheden: maximale obliquiteit, planetmassa (5, 7 of 10 M<sub>&#8853;</sub>), stabiliteitsklasse, axiale precessiesnelheid &alpha; (in boogseconden/jaar) en de uiteindelijke halve grote as (400&ndash;900 AU).
-        </p>
-
-        <div class="split-main">
-          <div>
-            <div class="p9-grid" role="grid" aria-label="Simulatieresultaten maximale obliquiteit Uranus">
-              <div class="p9-axis-head">Inc \ Ecc</div>
-              <div class="p9-axis-head">0,3</div>
-              <div class="p9-axis-head">0,4</div>
-              <div class="p9-axis-head">0,5</div>
-              <div class="p9-axis-head">0,6</div>
-
-              <div class="p9-axis-head">15&deg;</div>
-              <button type="button" class="p9-cell" onclick="selectP9Cell(0, this)">84&deg;</button>
-              <button type="button" class="p9-cell" onclick="selectP9Cell(1, this)">90&deg;</button>
-              <button type="button" class="p9-cell is-high-tilt" onclick="selectP9Cell(2, this)">101&deg;</button>
-              <button type="button" class="p9-cell is-high-tilt" onclick="selectP9Cell(3, this)">102&deg;</button>
-
-              <div class="p9-axis-head">20&deg;</div>
-              <button type="button" class="p9-cell" onclick="selectP9Cell(4, this)">92&deg;</button>
-              <button type="button" class="p9-cell is-selected is-high-tilt" onclick="selectP9Cell(5, this)">98&deg;</button>
-              <button type="button" class="p9-cell" onclick="selectP9Cell(6, this)">97&deg;</button>
-              <button type="button" class="p9-cell" onclick="selectP9Cell(7, this)">89&deg;</button>
-
-              <div class="p9-axis-head">25&deg;</div>
-              <button type="button" class="p9-cell" onclick="selectP9Cell(8, this)">82&deg;</button>
-              <button type="button" class="p9-cell is-high-tilt" onclick="selectP9Cell(9, this)">103&deg;</button>
-              <button type="button" class="p9-cell" onclick="selectP9Cell(10, this)">76&deg;</button>
-              <button type="button" class="p9-cell" onclick="selectP9Cell(11, this)">90&deg;</button>
-
-              <div class="p9-axis-head">30&deg;</div>
-              <button type="button" class="p9-cell" onclick="selectP9Cell(12, this)">97&deg;</button>
-              <button type="button" class="p9-cell is-high-tilt" onclick="selectP9Cell(13, this)">103&deg;</button>
-              <button type="button" class="p9-cell is-high-tilt" onclick="selectP9Cell(14, this)">105&deg;</button>
-              <button type="button" class="p9-cell" onclick="selectP9Cell(15, this)">95&deg;</button>
-            </div>
-            <p class="prose-muted" style="font-size: 0.85rem; margin-top: var(--space-sm);">
-              Kanttekening uit sectie 5.2 van de bron: in alle runs is een aanzienlijk hogere axiale precessiesnelheid &alpha; nodig dan de huidige standaardwaarde voor Uranus.
-            </p>
-          </div>
-
-          <div class="observation-well" style="display: grid; gap: var(--space-sm); justify-items: center;">
-            <svg id="uranus-svg" viewBox="0 0 260 220" width="260" height="220" role="img" aria-label="Ashelling van Uranus ten opzichte van het baanvlak">
-              <line x1="20" y1="110" x2="240" y2="110" stroke="var(--outline)" stroke-dasharray="4 4"></line>
-              <text x="24" y="102" fill="var(--on-surface-variant)" font-family="JetBrains Mono" font-size="10">BAANVLAK (0&deg;)</text>
-              <g id="uranus-group" transform="translate(130, 110) rotate(98)">
-                <ellipse cx="0" cy="0" rx="68" ry="14" fill="none" stroke="var(--primary)" stroke-width="2" stroke-opacity="0.7"></ellipse>
-                <circle cx="0" cy="0" r="32" fill="var(--tertiary)" fill-opacity="0.28" stroke="var(--tertiary)" stroke-width="2"></circle>
-                <line x1="0" y1="-52" x2="0" y2="52" stroke="var(--on-surface)" stroke-width="2"></line>
-                <polygon points="0,-58 -5,-48 5,-48" fill="var(--on-surface)"></polygon>
-              </g>
-            </svg>
-            <div style="width: 100%; text-align: left;">
-              <div class="coord-label" id="p9-cell-coord">Inclinatie 20&deg; &middot; Excentriciteit 0,4</div>
-              <div class="mono-val" id="p9-cell-tilt" style="font-size: 1.25rem; color: var(--primary);">Maximale obliquiteit: 98&deg;</div>
-              <p id="p9-cell-note" style="font-family: var(--font-body); font-size: 0.875rem; color: var(--on-surface-variant); margin: var(--space-xs) 0 0;">
-                Bereikt exact de waargenomen kanteling van Uranus (~98&deg;) waarbij het ringstelsel vrijwel loodrecht op het baanvlak staat.
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Maankleur & Agglutinaten -->
-      <div class="split-even">
-        <div class="panel">
-          <span class="coord-label">Interactief Instrument 04 &middot; Apollo-spectroscopie</span>
-          <h3 class="subhead">Waarom lijkt de maan grijs?</h3>
-          <p class="prose-muted" style="font-size: 0.9375rem;">
-            Hoewel de maan rijke mineraalverschillen kent tussen hooglanden (Apollo 16) en mare-basalt (Apollo 14, 15, 17), ervaart het menselijk oog haar vrijwel neutraal grijs. Bovendien dempen <em>agglutinaten</em> (door micrometeorieten samengesmolten glas- en stofkorrels) het spectrum: hun 1-&mu;m FeO-absorptieband is gemiddeld 25% zwakker dan ongesorteerd stof (41% zwakker dan niet-agglutinaten) en hun albedo ligt 19% lager.
-          </p>
-
-          <div class="control-group">
-            <label class="field-label" for="moon-sat-slider">Kleurversterking (van menselijk oog naar verhoogde verzadiging)</label>
-            <input type="range" id="moon-sat-slider" min="1" max="10" step="1" value="1" oninput="updateMoonLab(this.value)">
-          </div>
-
-          <canvas id="moon-canvas" class="canvas-well" width="480" height="190" aria-label="Simulatie van het maanoppervlak bij oplopende kleurversterking"></canvas>
-          <div class="status-note" id="moon-sat-label">1&times; &mdash; Normaal menselijk zicht: subtiele contrasten tussen hooglanden en zee&euml;n lijken grijs.</div>
-        </div>
-
-        <div class="panel">
-          <span class="coord-label">Apollo 14, 15, 16 &amp; 17 &middot; Spectrale reductie</span>
-          <h3 class="subhead">Invloed van agglutinaten op albedo en 1-&mu;m band</h3>
-          <p class="prose-muted" style="font-size: 0.9375rem;">
-            In het tweedimensionale diagram van albedo versus de ge&iuml;ntegreerde 1-&mu;m FeO-absorptieband scheiden hooglanden zich duidelijk van laag- en hoog-titanium maregronden, maar verzwakken agglutinaten systematisch beide signalen:
-          </p>
+        <div class="card">
+          <h3>8 Ankerkleuren (p. 89: binnen 6–11 kleurstappen)</h3>
           <div class="table-wrap">
             <table>
               <thead>
                 <tr>
-                  <th>Vergelijking</th>
-                  <th class="num">1-&mu;m FeO-band</th>
-                  <th class="num">Albedo-parameter</th>
+                  <th>Anker</th>
+                  <th>Functie</th>
+                  <th>OKLCH (L)</th>
+                  <th>ΔL op Ivoor</th>
+                  <th>WCAG</th>
                 </tr>
               </thead>
+              <tbody id="vp1-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VP2: GEOMETRIE VIEWPORTS (MIRO, MONDRIAAN, KANDINSKY) -->
+    <section id="vp2" class="vp-panel" aria-labelledby="h-vp2">
+      <h2 id="h-vp2">VP2 · Geometrie-Viewports (Miró, Mondriaan &amp; Kandinsky)</h2>
+      <div class="btn-row" role="group" aria-label="Kies geometrie-werkblad">
+        <button type="button" class="btn is-active" data-geo="miro" aria-pressed="true">Blad 1 · Miró (H = 11,60 m)</button>
+        <button type="button" class="btn" data-geo="mondriaan" aria-pressed="false">Blad 2 · Mondriaan (H = 11,10 m)</button>
+        <button type="button" class="btn" data-geo="kandinsky" aria-pressed="false">Blad 6 · Kandinsky (H = 9,70 m)</button>
+      </div>
+      <div class="grid-2">
+        <div class="svg-box">
+          <svg id="vp2-svg" viewBox="-5 0 10 13" role="img" aria-label="Geometrische constructietekening"></svg>
+        </div>
+        <div class="card">
+          <h3 id="vp2-meta-title">Specificaties &amp; Codeergrootheden</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Parameter</th><th>Waarde</th><th>Codeergrootheid (p. 89)</th></tr>
+              </thead>
+              <tbody id="vp2-meta-body"></tbody>
+            </table>
+          </div>
+          <div class="status-line" id="vp2-scale-note"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VP3: W3C SOLID PODS, WEBID & RDF/TURTLE -->
+    <section id="vp3" class="vp-panel" aria-labelledby="h-vp3">
+      <h2 id="h-vp3">VP3 · W3C Solid UI/UX, Pods, WebID &amp; RDF/Turtle (.ttl / .acl)</h2>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Solid Pod &amp; WebID Configuratie (RAM-only / Zero-Cloud)</h3>
+          <label class="field">
+            Solid WebID (Card URI)
+            <input type="text" id="solid-webid" value="https://pod.lokaal.example/profile/card#me">
+          </label>
+          <label class="field">
+            Pod-container pad
+            <input type="text" id="solid-container" value="https://pod.lokaal.example/kleur-geodesie/">
+          </label>
+          <label class="field">
+            Toegangsbeleid (.acl)
+            <select id="solid-acl-mode">
+              <option value="private">Strikt privé (alleen WebID-eigenaar)</option>
+              <option value="peer">Particulier leesrecht (geen commercieel/overheidsgebruik)</option>
+            </select>
+          </label>
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary" id="btn-solid-build">Genereer .ttl, .acl &amp; SHA-256</button>
+            <button type="button" class="btn" id="btn-solid-dl-ttl">Download .ttl</button>
+            <button type="button" class="btn" id="btn-solid-dl-acl">Download .acl</button>
+          </div>
+          <div class="status-line" id="solid-hash-out" aria-live="polite">SHA-256: nog niet berekend</div>
+        </div>
+
+        <div class="card">
+          <h3>RDF/Turtle (.ttl) &amp; Web Access Control (.acl)</h3>
+          <label class="field">
+            Turtle-payload (.ttl)
+            <textarea id="solid-ttl-out" readonly></textarea>
+          </label>
+          <label class="field">
+            ACL-beleid (.acl)
+            <textarea id="solid-acl-out" readonly></textarea>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- VP4: SERVERLESS WEBRTC DATACHANNEL -->
+    <section id="vp4" class="vp-panel" aria-labelledby="h-vp4">
+      <h2 id="h-vp4">VP4 · Serverless WebRTC DataChannel (iceServers: [])</h2>
+      <div class="grid-2">
+        <div class="card">
+          <h3>1. Lokale P2P-verbinding (Desktop ↔ Mobiel zonder STUN/TURN)</h3>
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary" id="rtc-create-offer">Maak Offer (Initiator)</button>
+            <button type="button" class="btn" id="rtc-accept-offer">Verwerk Offer → Maak Answer</button>
+            <button type="button" class="btn" id="rtc-apply-answer">Pas Answer toe</button>
+          </div>
+          <label class="field">
+            Lokale SDP-bundel (kopieer naar andere device)
+            <textarea id="rtc-local-sdp" readonly></textarea>
+          </label>
+          <label class="field">
+            Externe SDP-bundel (plak Offer of Answer van andere device)
+            <textarea id="rtc-remote-sdp" placeholder="Plak hier de JSON-SDP van het andere apparaat..."></textarea>
+          </label>
+          <div class="status-line" id="rtc-status" aria-live="polite">Status: Niet verbonden (klaar voor lokale handshake)</div>
+        </div>
+
+        <div class="card">
+          <h3>2. DataChannel Payload &amp; Synchronisatie</h3>
+          <div class="btn-row">
+            <button type="button" class="btn" id="rtc-send-state">Verzend actuele VP1+VP2 JSON</button>
+            <button type="button" class="btn" id="rtc-send-ping">Stuur Ping + Tijdstempel</button>
+          </div>
+          <label class="field">
+            Berichtenlog (RAM-only)
+            <textarea id="rtc-log" readonly></textarea>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- VP5: WEBAUDIO, SIGNAAL BROWSER-API'S, SENSOREN & GEODESIE -->
+    <section id="vp5" class="vp-panel" aria-labelledby="h-vp5">
+      <h2 id="h-vp5">VP5 · Web Audio, Signaal Browser-API's, Sensoren &amp; Geodesie</h2>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Browser Signaal-API's &amp; Hardware-sensoren</h3>
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary" id="btn-geo-gps">Lees GPS (Geolocation)</button>
+            <button type="button" class="btn" id="btn-orient">Start Kompas/Oriëntatie</button>
+            <button type="button" class="btn" id="btn-serial">Web Serial (/dev/ttyACM0)</button>
+            <button type="button" class="btn" id="btn-vibrate">Trilsignaal (Mobiel)</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Browser API / Sensor</th><th>Status / Meetwaarde</th></tr></thead>
+              <tbody id="api-status-body"></tbody>
+            </table>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn" data-tone="220">Web Audio: 220 Hz (Zwart/Basis)</button>
+            <button type="button" class="btn" data-tone="330">330 Hz (Kwint/Blauw)</button>
+            <button type="button" class="btn" data-tone="440">440 Hz (Octaaf/Rood)</button>
+            <button type="button" class="btn" data-tone="550">550 Hz (Terts/Geel)</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Geodesie-calculator (Haversine, atan2 Azimut &amp; Schaal 1 : 166,6667)</h3>
+          <div class="grid-2">
+            <label class="field">Punt A Lat (°)<input type="number" id="geo-lat1" step="0.0001" value="52.2564"></label>
+            <label class="field">Punt A Lon (°)<input type="number" id="geo-lon1" step="0.0001" value="5.2261"></label>
+            <label class="field">Punt B Lat (°)<input type="number" id="geo-lat2" step="0.0001" value="51.5319"></label>
+            <label class="field">Punt B Lon (°)<input type="number" id="geo-lon2" step="0.0001" value="4.2206"></label>
+          </div>
+          <label class="field">
+            Werkelijke hoogte / afstand ΔZ (meter) voor schaal 1 : 166,6667
+            <input type="number" id="geo-height-m" step="0.1" value="11.6">
+          </label>
+          <button type="button" class="btn btn-primary" id="btn-geo-calc">Bereken Geodesie &amp; Schaal</button>
+          <div class="status-line" id="geo-result" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VP6: REDUNDANTIE OP BITS & NETWERKLAGEN -->
+    <section id="vp6" class="vp-panel" aria-labelledby="h-vp6">
+      <h2 id="h-vp6">VP6 · Overtolligheid (Redundantie) op Bits &amp; Netwerklagen</h2>
+      <div class="grid-2">
+        <div class="card">
+          <h3>L1/L2 Bit-redundantie: Hamming(7,4) &amp; CRC-8</h3>
+          <label class="field">
+            4 databits (d1 d2 d3 d4, bijv. 1011):
+            <input type="text" id="ham-input" maxlength="4" value="1011" class="mono">
+          </label>
+          <p class="subtitle">Klik op één van de 7 gecodeerde bits hieronder om een transmissiefout (bit-flip) te injecteren:</p>
+          <div class="bit-row" id="ham-bits" role="group" aria-label="Hamming 7,4 codewoord"></div>
+          <div class="btn-row">
+            <button type="button" class="btn" id="ham-reset">Herstel zonder fout</button>
+          </div>
+          <div class="status-line" id="ham-report" aria-live="polite"></div>
+        </div>
+
+        <div class="card">
+          <h3>Overzicht Redundantie &amp; Overhead over Netwerklagen (L1–L7)</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Laag</th><th>Mechanisme</th><th>Redundantie / Functie</th></tr>
+              </thead>
               <tbody>
-                <tr>
-                  <td>Agglutinaten t.o.v. ongesorteerd maanstof</td>
-                  <td class="num">&minus;25% (13&ndash;41%)</td>
-                  <td class="num">&minus;19% (10&ndash;38%)</td>
-                </tr>
-                <tr>
-                  <td>Agglutinaten t.o.v. niet-agglutinaten</td>
-                  <td class="num">&minus;41% (23&ndash;58%)</td>
-                  <td class="num">&minus;20% (10&ndash;38%)</td>
-                </tr>
+                <tr><td class="mono">L1 · Fysiek</td><td>Hamming(7,4) / FEC</td><td>Coderate R = 4/7 (42,9% overhead), corrigeert 1-bit fouten.</td></tr>
+                <tr><td class="mono">L2 · Datalink</td><td>CRC-8 / Ethernet FCS (32-bit)</td><td>Detecteert burst-fouten op frame-niveau.</td></tr>
+                <tr><td class="mono">L3 · Netwerk</td><td>IPv4 (20 B) / IPv6 (40 B)</td><td>Header-checksum (IPv4) &amp; routering/fragmentatie.</td></tr>
+                <tr><td class="mono">L4 · Transport</td><td>UDP + DTLS + SCTP (WebRTC)</td><td>Encryptie, volgorde, hertransmissie &amp; integriteit.</td></tr>
+                <tr><td class="mono">L7 · Applicatie</td><td>RDF/Turtle + SHA-256 + p. 89</td><td>Semantische redundantie (kleur + vorm + hash).</td></tr>
               </tbody>
             </table>
           </div>
-          <div class="observation-well" style="font-size: 0.85rem;">
-            Historische context uit de bronnen: de <strong>Dierenriem (Zodiac)</strong> vormde al vanaf de Babylonische/Chaldeeuwse astronomie (beschreven in Ptolemaeus&rsquo; <em>Almagest</em>) de band van ~8&deg; boven en onder de ecliptica (5&deg; voor de Maan), terwijl de <strong>wet van Titius-Bode</strong> een vroege empirische poging was om planeetafstanden in een reeks te vatten.
-          </div>
-        </div>
-      </div>
-
-      <!-- Vergelijking GR vs AGT -->
-      <div class="panel-low">
-        <span class="coord-label">Kritische Bronvergelijking &middot; Zwaartekracht &amp; Medium</span>
-        <h3 class="subhead">Algemene Relativiteitstheorie versus <em>Acoustic Gravitic Theory</em> (AGT)</h3>
-        <p class="prose">
-          Het bronnenarchief bevat naast klassieke astrofysica ook een speculatief alternatief raamwerk: de <em>Acoustic Gravitic Theory</em>. Onderstaande tabel zet de claims uit die brontekst eerlijk naast de gevestigde fysica, inclusief het eigen empirische voorbehoud dat in de AGT-tekst wordt gemaakt.
-        </p>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Domein</th>
-                <th>Gevestigde Astrofysica / GR</th>
-                <th>Acoustic Gravitic Theory (bronclaim)</th>
-                <th>Meetstatus volgens bron</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>Oorzaak van gewicht (g &approx; 9,8 m/s&sup2;)</td>
-                <td>Kromming van de ruimtetijd door massa-energie.</td>
-                <td>Primaire Bjerknes-kracht door verticale infrasone drukgradi&euml;nt van ~12 Pa/m.</td>
-                <td>Geen netwerk (CTBTO, ISNet) heeft ooit 12 Pa/m gemeten; bekende microbaroms zijn 0,01&ndash;1 Pa.</td>
-              </tr>
-              <tr>
-                <td>Licht &amp; gravitatielenzen</td>
-                <td>Fotonen langs gekromde geodeten (o.a. benut door OGLE-microlenzen).</td>
-                <td>Resonante golfgeleiding en plasmarefractie door elektronendichtheid.</td>
-                <td>Theoretische herinterpretatie binnen AGT-plasma-aannames.</td>
-              </tr>
-              <tr>
-                <td>Kosmische achtergrond (CMB) &amp; web</td>
-                <td>Relictstraling van het vroege heelal en grootschalige gravitatie-instabiliteit.</td>
-                <td>Blijvende magnetoakoestische turbulentie en staande golven in een cavitatie-firmament.</td>
-                <td>Conceptueel/theologisch-speculatief model (o.a. verwijzend naar Genesis 1:6&ndash;8 en Langmuir-golven).</td>
-              </tr>
-            </tbody>
-          </table>
         </div>
       </div>
     </section>
 
-    <!-- HOOFDSTUK III -->
-    <section id="waarneming" class="chapter-section reveal-section">
-      <div class="section-header">
-        <span class="coord-label">Hoofdstuk III &middot; Zintuigfysiologie, Filosofie &amp; Lichtontwerp</span>
-        <h2 class="section-title">Hoe prikkels veranderen in <em>kleur, diepte en aspect</em></h2>
-      </div>
-
-      <p class="prose">
-        Waarneming begint fysiologisch bij een gevoelig receptormembraan: hetzij rechtstreeks op de dendrieten van afferente neuronen, hetzij in gespecialiseerde zintuigcellen die prikkels naar hersenen en autonoom zenuwstelsel sturen. Maar tussen de fysieke prikkel en wat wij <em>zien</em> zit een tweede laag: ruimtelijke ordening en conceptuele grammatica.
-      </p>
-
-      <!-- Wittgenstein Lab -->
-      <div class="panel">
-        <div class="control-row" style="justify-content: space-between; align-items: center;">
-          <div>
-            <span class="coord-label">Interactief Instrument 05 &middot; Wittgenstein</span>
-            <h3 class="subhead">Aspectwisseling &amp; De Kleurenocta&euml;der</h3>
-          </div>
-          <span class="badge">Vierde dimensie van kleur</span>
-        </div>
-
-        <div class="split-even">
-          <div class="observation-well" style="display: grid; gap: var(--space-md);">
-            <div class="coord-label">Gestalt- en Dubbelkruis-schakelaar</div>
-            <svg id="witt-svg" viewBox="0 0 360 190" width="100%" height="190" role="img" aria-label="Dubbelkruis en aspectwisseling volgens Wittgenstein"></svg>
-            <div class="btn-row">
-              <button type="button" id="witt-btn-cross-w" class="btn btn-secondary is-active" onclick="setWittMode('white-cross')">Wit kruis op zwart</button>
-              <button type="button" id="witt-btn-cross-b" class="btn btn-secondary" onclick="setWittMode('black-cross')">Zwart kruis op wit</button>
-              <button type="button" id="witt-btn-duck" class="btn btn-secondary" onclick="setWittMode('duck-rabbit')">Eend / Konijn-schema</button>
-            </div>
-            <p id="witt-caption" style="font-family: var(--font-body); font-size: 0.9rem; color: var(--on-surface-variant); margin: 0;">
-              Bij het dubbelkruis kunnen we de figuur afwisselend zien als een wit kruis op zwarte achtergrond of een zwart kruis op een witte ondergrond &mdash; of zelfs op meer dan twee manieren, met en zonder dieptedimensie.
-            </p>
-          </div>
-
-          <div class="observation-well" style="display: grid; gap: var(--space-md);">
-            <div class="coord-label">Kleurenocta&euml;der-combinator (kies twee basiskleuren)</div>
-            <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-sm);">
-              <button type="button" class="color-chip is-active" data-oct="rood" onclick="toggleOctColor('rood', this)"><span class="dot-swatch sw-red"></span> Rood</button>
-              <button type="button" class="color-chip is-active" data-oct="geel" onclick="toggleOctColor('geel', this)"><span class="dot-swatch sw-yellow"></span> Geel</button>
-              <button type="button" class="color-chip" data-oct="groen" onclick="toggleOctColor('groen', this)"><span class="dot-swatch sw-green"></span> Groen</button>
-              <button type="button" class="color-chip" data-oct="blauw" onclick="toggleOctColor('blauw', this)"><span class="dot-swatch sw-blue"></span> Blauw</button>
-            </div>
-            <div id="oct-result-box" class="panel" style="padding: var(--space-md);">
-              <div class="coord-label" id="oct-status">Toegestane aspectwisseling</div>
-              <div class="mono-val" id="oct-pair-title">Rood + Geel &rarr; Oranje (geelachtig rood)</div>
-              <p id="oct-pair-desc" style="font-family: var(--font-body); font-size: 0.9rem; color: var(--on-surface-variant); margin: 0;">
-                Rood is een tussenkleur van violet en oranje en van blauw en geel (geen mengkleur, maar een gemeenschappelijk bestanddeel). Door aspectwisseling zien we geelachtig rood als oranje.
-              </p>
-            </div>
-            <p class="prose-muted" style="font-size: 0.85rem;">
-              In de <em>vierde dimensie</em> van kleur breiden we platte stalen uit naar diepte en belichting: we zien zwart nu eens als oppervlaktekleur, dan weer als &lsquo;diep&rsquo; of &lsquo;spiegelend&rsquo;, of groene stof met een rode schittering.
-            </p>
-          </div>
-        </div>
-      </div>
-
-      <!-- Autostereogram lab -->
-      <div class="panel">
-        <div class="control-row" style="justify-content: space-between; align-items: center;">
-          <div>
-            <span class="coord-label">Interactief Instrument 06 &middot; Binoculair Zien</span>
-            <h3 class="subhead">Autostereogrammen: Diepte uit horizontale herhaling</h3>
-          </div>
-          <span class="badge">Parallel kijken</span>
-        </div>
-
-        <p class="prose">
-          Een autostereogram codeert diepte uitsluitend via herhalingsafstand. Herhaalt een patroon zich lokaal op een <em>kleinere</em> afstand dan de achtergrond, dan moeten beide ogen iets verder kruisen/afwijken ten opzichte van het achtergrondvlak en lijkt dat vlak <strong>dichterbij</strong> (voor het scherm te zweven). Is de herhaling <em>breder</em>, dan verschijnt het gebied <strong>verder weg</strong>, als een gat in het vlak.
-        </p>
-
-        <div class="split-main">
-          <div>
-            <canvas id="stereo-canvas" class="canvas-well-tall" width="620" height="260" aria-label="Interactief autostereogram met drie dieptevlakken"></canvas>
-            <div class="control-row" style="margin-top: var(--space-md);">
-              <div class="control-group" style="flex: 1; min-width: 180px;">
-                <label class="field-label" for="stereo-near-slider">Voorgrond-verschuiving (kleinere herhalingsafstand)</label>
-                <input type="range" id="stereo-near-slider" min="2" max="14" step="1" value="8" oninput="renderStereogram()">
-              </div>
-              <div class="control-group" style="flex: 1; min-width: 180px;">
-                <label class="field-label" for="stereo-far-slider">Achtergrond-verschuiving (grotere herhalingsafstand)</label>
-                <input type="range" id="stereo-far-slider" min="-12" max="-2" step="1" value="-6" oninput="renderStereogram()">
-              </div>
-              <button type="button" id="btn-stereo-guide" class="btn btn-secondary is-active" onclick="toggleStereoGuide()">Richtstippen: Aan</button>
-            </div>
-          </div>
-
-          <div class="observation-well" style="display: grid; gap: var(--space-sm);">
-            <div class="coord-label">Tweede-waarnemer perspectief (zij-aanzicht)</div>
-            <svg id="stereo-side-svg" viewBox="0 0 280 220" width="100%" height="220" role="img" aria-label="Bovenaanzicht van oogstralen op een autostereogram"></svg>
-            <p style="font-family: var(--font-body); font-size: 0.875rem; color: var(--on-surface-variant); margin: 0;">
-              Kijkinstructie uit de bronnen: houd het scherm dicht bij uw neus tot de dubbele stippen samenvallen tot drie stippen en beweeg het rustig weg &mdash; of gebruik beide handen naast het vlak om uw perifere zicht te openen.
-            </p>
-          </div>
-        </div>
-      </div>
-
-      <!-- Kleurmodellen, Asfalt & Architectuur van de nacht -->
-      <div class="split-even">
-        <div class="panel">
-          <span class="coord-label">Interactief Instrument 07 &middot; Drukwerk &amp; Beeldscherm</span>
-          <h3 class="subhead">Additief RGB versus Subtractief CMYK</h3>
-          <p class="prose-muted" style="font-size: 0.9375rem;">
-            Software specificeert kleuren in RGB of CMYK; bij het afdrukken vertalen kleurconversietabellen elk object apart (bijvoorbeeld een aparte tabel voor tekst en voor foto&rsquo;s) naar cyaan, magenta, geel en zwarte toner. Ook met kleurpotlood meng je optisch in lagen: zo geeft egaal roze over blauw op een kladblaadje een helder paars.
-          </p>
-          <div class="control-row">
-            <div class="control-group" style="flex: 1;">
-              <label class="field-label" for="rgb-r">Rood (R)</label>
-              <input type="range" id="rgb-r" min="0" max="255" value="223" oninput="updateColorLab()">
-            </div>
-            <div class="control-group" style="flex: 1;">
-              <label class="field-label" for="rgb-g">Groen (G)</label>
-              <input type="range" id="rgb-g" min="0" max="255" value="170" oninput="updateColorLab()">
-            </div>
-            <div class="control-group" style="flex: 1;">
-              <label class="field-label" for="rgb-b">Blauw (B)</label>
-              <input type="range" id="rgb-b" min="0" max="255" value="91" oninput="updateColorLab()">
-            </div>
-          </div>
-          <div class="adaptive-pair">
-            <canvas id="color-swatch-canvas" width="200" height="88" class="canvas-well" style="min-height: 88px;" aria-label="Kleurstaal van de geselecteerde RGB-waarde"></canvas>
-            <div class="observation-well" style="font-size: 0.85rem;">
-              <div id="rgb-readout">RGB(223, 170, 91)</div>
-              <div id="cmyk-readout" style="color: var(--tertiary); margin-top: var(--space-xs);">C: 0% &middot; M: 24% &middot; Y: 59% &middot; K: 13%</div>
-            </div>
-          </div>
-        </div>
-
-        <div class="panel-low">
-          <span class="coord-label">Lichtarchitectuur, Asfalt &amp; Erfgoed</span>
-          <h3 class="subhead">Van 45&deg;/0&deg;-spectrofotometer tot Plaza Futura</h3>
-          <p class="prose-muted" style="font-size: 0.9375rem;">
-            Bij gekleurd asfalt worden eerst &ldquo;meetbare zones&rdquo; geselecteerd waar een spectrofotometer onder een gestandaardiseerde <strong>45&deg;/0&deg;-geometrie</strong> de kleur van de wegverharding vastlegt voor betere zichtbaarheid. In de architectuur en lichtkunst (zoals het Plaza Futura-ontwerp) geldt dezelfde discipline: wie uitgaat van de nachtsituatie gebruikt kunstlicht niet als decoratie achteraf, maar als primair architectonisch instrument.
-          </p>
-          <div class="observation-well" style="font-size: 0.82rem;">
-            <div class="coord-label" style="margin-bottom: var(--space-xs);">ERM-fasering Kleurhistorisch Onderzoek</div>
-            <div style="display: flex; flex-wrap: wrap; gap: var(--space-xs);">
-              <span class="badge badge-brass">1. Initiatief</span>
-              <span class="badge">2. Definitie</span>
-              <span class="badge">3. Ontwerp</span>
-              <span class="badge">4. Uitwerking</span>
-              <span class="badge">5. Uitvoering</span>
-              <span class="badge badge-positive">6. Nazorg</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- HOOFDSTUK IV -->
-    <section id="modellen" class="chapter-section reveal-section">
-      <div class="section-header">
-        <span class="coord-label">Hoofdstuk IV &middot; Wiskundige &amp; Technische Grammatica</span>
-        <h2 class="section-title">Complexe cirkels, <em>binaire caches</em> en harmonische verhoudingen</h2>
-      </div>
-
-      <p class="prose">
-        Tenslotte verzamelt de collectie vier concrete vormtalen waarin structuren exact berekenbaar worden: meetkundig rekenen op de complexe eenheidscirkel, hardwarematige cache-architectuur, muzikale snaarverhoudingen en het archeologisch tekenen van scherven.
-      </p>
-
-      <!-- Complexe getallen -->
-      <div class="panel">
-        <div class="control-row" style="justify-content: space-between; align-items: center;">
-          <div>
-            <span class="coord-label">Interactief Instrument 08A &middot; Wiskunde D (Eenheidscirkel)</span>
-            <h3 class="subhead">Meetkundig vermenigvuldigen door argumenten op te tellen</h3>
-          </div>
-          <span class="badge">arg(z<sub>1</sub> &middot; z<sub>2</sub>) = &phi;<sub>1</sub> + &phi;<sub>2</sub></span>
-        </div>
-
-        <div class="split-main">
-          <div class="observation-well">
-            <svg id="complex-svg" viewBox="0 0 360 320" width="100%" height="320" role="img" aria-label="Complexe eenheidscirkel met vectoren z1, z2 en product z1 maal z2"></svg>
-          </div>
-          <div class="control-group" style="gap: var(--space-md);">
-            <div class="control-group">
-              <label class="field-label" for="z1-select">Kies z<sub>1</sub> (uit opgaven 2.5 &amp; 2.6)</label>
-              <select id="z1-select" class="select-box" onchange="updateComplexLab()">
-                <option value="0">&frac12;&radic;2 + &frac12;&radic;2 i (&frac14;&pi;)</option>
-                <option value="1">&frac12; + &frac12;&radic;3 i (&frac13;&pi;)</option>
-                <option value="2">&minus;&frac12;&radic;2 + &frac12;&radic;2 i (&frac34;&pi;)</option>
-                <option value="3">&minus;&frac12;&radic;3 + &frac12; i (5/6 &pi;)</option>
-                <option value="4">&minus;i (&minus;&frac12;&pi;)</option>
-              </select>
-            </div>
-            <div class="control-group">
-              <label class="field-label" for="z2-select">Kies z<sub>2</sub> (uit opgaven 2.5 &amp; 2.6)</label>
-              <select id="z2-select" class="select-box" onchange="updateComplexLab()">
-                <option value="1">&frac12; + &frac12;&radic;3 i (&frac13;&pi;)</option>
-                <option value="0">&frac12;&radic;2 + &frac12;&radic;2 i (&frac14;&pi;)</option>
-                <option value="4">&minus;i (&minus;&frac12;&pi;)</option>
-                <option value="5">&minus;1 (&pi;)</option>
-                <option value="6">&frac12;&radic;3 &minus; &frac12; i (&minus;1/6 &pi;)</option>
-              </select>
-            </div>
-            <div class="observation-well" id="complex-readout">
-              <div class="coord-label">Resultaat zonder haakjes uit te werken</div>
-              <div class="mono-val" id="complex-eq" style="margin-top: var(--space-xs); color: var(--primary);">arg(z<sub>1</sub>z<sub>2</sub>) = 7/12 &pi;</div>
-              <p id="complex-desc" style="font-family: var(--font-body); font-size: 0.9rem; color: var(--on-surface-variant); margin: var(--space-xs) 0 0;">
-                Net zoals bij lineaire differentiaalvergelijkingen (y(t), y&prime;(t), y&prime;&prime;(t)) de karakteristieke wortels de beweging bepalen, draait vermenigvuldiging op de eenheidscirkel de vector over de som van de hoeken.
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Cache & Binaire opteller -->
-      <div class="split-even">
-        <div class="panel">
-          <span class="coord-label">Interactief Instrument 08B &middot; 16-bit Harvard-processor (SIM-PL)</span>
-          <h3 class="subhead">Direct-Mapped Cache (16 blokken &times; 4 woorden)</h3>
-          <p class="prose-muted" style="font-size: 0.9375rem;">
-            Uit hoofdstuk 11.3: een cache hit kost <strong>1 cycle</strong>; een cache miss kost <strong>8 cycles</strong> (write-through, datageheugen gebruikt 5&frac12; klokpulsen per actie). Test hieronder geheugenadressen (0&ndash;255): blokindex = &lfloor;adres / 4&rfloor; mod 16.
-          </p>
-          <div class="control-row">
-            <div class="control-group" style="flex: 1;">
-              <label class="field-label" for="cache-addr-input">Woordadres (decimaal 0&ndash;255)</label>
-              <input type="number" id="cache-addr-input" class="input-box" min="0" max="255" value="12">
-            </div>
-            <button type="button" class="btn btn-primary" onclick="accessCacheAddress()">Lees adres</button>
-            <button type="button" class="btn btn-secondary" onclick="runCachePreset()">Sequentie 0..7</button>
-            <button type="button" class="btn btn-secondary" onclick="resetCacheSim()">Leeg cache</button>
-          </div>
-          <div id="cache-msg" class="status-note">Klaar voor geheugentoegang.</div>
-          <div class="telemetry-grid">
-            <div class="tele-box">
-              <div class="tele-k">Hits / Misses</div>
-              <div class="tele-v" id="cache-hm">0 / 0</div>
-            </div>
-            <div class="tele-box">
-              <div class="tele-k">Totaal cycles</div>
-              <div class="tele-v" id="cache-cycles">0</div>
-            </div>
-          </div>
-          <div class="cache-grid" id="cache-grid"></div>
-        </div>
-
-        <div class="panel">
-          <span class="coord-label">Binaire Hardware &amp; Harmonie &amp; Archeologie</span>
-          <h3 class="subhead">4-bits opteller met <em>carry</em>, snaarharmonischen &amp; profielkam</h3>
-
-          <div class="observation-well" style="display: grid; gap: var(--space-sm);">
-            <div class="coord-label">4-bits Binaire Optelling (1 + 1 = 0, transportbit 1)</div>
-            <div class="control-row">
-              <div class="control-group" style="flex: 1;">
-                <label class="field-label" for="bin-a">A (0&ndash;15)</label>
-                <input type="number" id="bin-a" class="input-box" min="0" max="15" value="9" oninput="updateBinaryAdder()">
-              </div>
-              <div class="control-group" style="flex: 1;">
-                <label class="field-label" for="bin-b">B (0&ndash;15)</label>
-                <input type="number" id="bin-b" class="input-box" min="0" max="15" value="7" oninput="updateBinaryAdder()">
-              </div>
-            </div>
-            <div id="bin-result" class="mono-val" style="color: var(--primary);">1001 + 0111 = 1 0000 (carry-out: 1, hex: 0x10)</div>
-          </div>
-
-          <div class="observation-well" style="display: grid; gap: var(--space-sm);">
-            <div class="coord-label">Snaarverhoudingen (2, 3, 4, 5) &amp; Fibonacci (&Phi; &approx; 1,618)</div>
-            <p style="font-family: var(--font-body); font-size: 0.875rem; color: var(--on-surface-variant); margin: 0;">
-              Westerse toonladders tellen 8 tonen en ori&euml;ntaalse 5 tonen; snaardelingen (1/2, 1/3, 1/4, 1/5) bepalen de boventonen, terwijl Fibonacci-quoti&euml;nten (8/5 = 1,600; 13/8 = 1,625; 21/13 = 1,615) naar &Phi; naderen.
-            </p>
-            <div class="btn-row">
-              <button type="button" class="btn btn-secondary" onclick="playHarmonic(1)">Grondtoon (1/1)</button>
-              <button type="button" class="btn btn-secondary" onclick="playHarmonic(2)">Octaaf (1/2)</button>
-              <button type="button" class="btn btn-secondary" onclick="playHarmonic(3)">Kwint+Oct (1/3)</button>
-              <button type="button" class="btn btn-secondary" onclick="playHarmonic(5)">Grote terts (1/5)</button>
-            </div>
-            <div id="audio-status" class="status-note">Klik op een snaardeling om de zuivere boventoon te horen.</div>
-          </div>
-
-          <div class="observation-well" style="display: grid; gap: var(--space-xs);">
-            <div class="coord-label">Archeologisch Tekenen &middot; Profielkam op punt &lsquo;D&rsquo;</div>
-            <p style="font-family: var(--font-body); font-size: 0.875rem; color: var(--on-surface-variant); margin: 0;">
-              Zet de profielkam op het breedste punt &lsquo;D&rsquo; van een scherf om via diameterpapier de oorspronkelijke potdiameter te bepalen (rand &eacute;n diameter vs. alleen rand). Een bodemscherf met platte onderkant rust direct op tafel. Ook in bouw- en filmcultuur geldt die maatvastheid: van MIT CAD/BIM-standaarden tot de Nederlandse Filmliga (1928: &ldquo;Is de film een Gemeenschapskunst?&rdquo;).
-            </p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- BRONNENREGISTER -->
-    <section id="bronnen" class="chapter-section reveal-section">
-      <div class="section-header">
-        <span class="coord-label">Verantwoording &amp; Archief</span>
-        <h2 class="section-title">Gebruikte bronnen uit de collectie</h2>
-      </div>
-
-      <details class="source-drawer" open>
-        <summary>Volledig overzicht van geraadpleegde bronteksten (zonder externe links)</summary>
-        <div class="card-grid" style="margin-top: var(--space-md);">
-          <div>
-            <div class="coord-label">Sterrenevolutie &amp; Astrofysica</div>
-            <ul style="padding-left: 1.2rem; color: var(--on-surface-variant); font-size: 0.9rem;">
-              <li>Informatie over sterrenkunde: Vorming en evolutie van compacte dubbelsterren</li>
-              <li>Early stages of evolution and the main sequence phase (Astrophysics)</li>
-              <li>Stellar Structure and Evolution (toestandsvergelijking &amp; tijdschalen)</li>
-              <li>16 The Degenerate Remnants of Stars (Astronomy at Swarthmore College)</li>
-              <li>Evidence that Mass Loss on the Red Giant Branch Decreases with Metallicity (arXiv / MIST)</li>
-              <li>AGB variables and the Mira period&ndash;luminosity relation</li>
-              <li>The ASAS-SN catalogue of variable stars IV (APOGEE)</li>
-              <li>Measuring the initial-final mass relation using wide DWDs from Gaia DR3</li>
-              <li>Tip of the Red Giant Branch (arXiv) &amp; Three decades of the OGLE survey</li>
-            </ul>
-          </div>
-          <div>
-            <div class="coord-label">Planeten, Maan &amp; Fysica</div>
-            <ul style="padding-left: 1.2rem; color: var(--on-surface-variant); font-size: 0.9rem;">
-              <li>Tilting Uranus via Spin-Orbit Resonance with Planet Nine (Yale Astronomy)</li>
-              <li>The Spectral Characteristics of Lunar Agglutinates (Apollo 14&ndash;17)</li>
-              <li>Waarom is de maan volledig grijs? (r/askscience discussie)</li>
-              <li>Titius&ndash;Bode law &amp; Zodiac (Wikipedia)</li>
-              <li>Acoustic Gravitic Theory: A Plasma-Based Model of Gravity, Light, and Cosmic Structure</li>
-            </ul>
-          </div>
-          <div>
-            <div class="coord-label">Waarneming, Kleur, Kunst &amp; Techniek</div>
-            <ul style="padding-left: 1.2rem; color: var(--on-surface-variant); font-size: 0.9rem;">
-              <li>Reflectieve dynamiek in het latere werk van Wittgenstein (UvA)</li>
-              <li>Fysiologie VPPK (afferente prikkels &amp; receptormembraan)</li>
-              <li>Autostereogram (Wikipedia), MagicEye (Reddit) &amp; Egocentric Stereopsis</li>
-              <li>Handleiding voor kleurkwaliteit (Lexmark), Kleurpotloodtechnieken (Liesbeth Mari&euml;n)</li>
-              <li>Methode voor het meten van kleur op gekleurd asfalt &amp; Kleurhistorisch onderzoek (ERM)</li>
-              <li>Architectuur van de nacht (TU Eindhoven) &amp; In de ban van licht (EUR)</li>
-              <li>Complexe getallen voor Wiskunde D &amp; Van 0 en 1 tot pipelined processor (UvA)</li>
-              <li>Music and the Fibonacci Sequence and Phi, Handleiding Archeologisch Tekenen (RUG), BIM/CAD T03 (MIT), The Architecture of Diagrams, Film als Kunst (Monoskop)</li>
-            </ul>
-          </div>
-        </div>
-      </details>
-    </section>
   </main>
 
+  <footer>
+    Zelfstandige client-side studio · Alleen voor particulier en persoonlijk gebruik (geen commercieel of overheidsgebruik zonder toestemming) · Geen trackers, geen externe scripts.
+  </footer>
+
   <script>
-    // Hulpfunctie om CSS-tokens uit :root op te halen voor Canvas & SVG
-    function cssToken(name) {
-      const val = getComputedStyle(document.documentElement).getPropertyValue(name);
-      return val ? val.trim() : ``;
-    }
+    "use strict";
 
-    // 1. H-R DIAGRAM DATA & INTERACTIE
-    const HR_STAGES = [
-      {
-        x: 380, y: 218,
-        label: `ZON OP HOOFDREEKS`,
-        tag: `Fase 01 · Hydrostatisch evenwicht`,
-        desc: `Zolang waterstoffusie in de kern plaatsvindt (circa 80% van de actieve levensduur), veranderen lichtkracht en temperatuur weinig. De druk volgt P = ⅓aT⁴ + (R/μ)ρT.`,
-        rl: `1 R☉ / 1 L☉`,
-        eos: `Klassiek gas (β) + straling`
-      },
-      {
-        x: 500, y: 120,
-        label: `RODE REUS (SCHILVERBRANDING)`,
-        tag: `Fase 02 · Opzwellende convectieve mantel`,
-        desc: `Als kernwaterstof opraakt, trekt de heliumkern samen en ontstaat waterstof-schilverbranding. De mantel zwelt op tot 150–200 R☉ en bereikt 1000–3000 L☉, met sterk massaverlies via sterrenwind.`,
-        rl: `150–200 R☉ / ~10³ L☉`,
-        eos: `Convectieve mantel`
-      },
-      {
-        x: 518, y: 76,
-        label: `HELIUMFLITS (TRGB)`,
-        tag: `Fase 03 · Thermonucleaire runaway`,
-        desc: `Bij Tc ≈ 10⁸ K en ρc ≈ 10⁶ g/cm³ ontsteekt helium via de 3α-reactie in een sterk ontaarde kern. Omdat ontaarde elektronendruk nauwelijks van T afhangt, zet de kern niet uit en schiet de temperatuur omhoog.`,
-        rl: `Top Rode-Reuzentak`,
-        eos: `Ontaarde elektronendruk`
-      },
-      {
-        x: 305, y: 118,
-        label: `BLAUWE LUS (G: X_He ≈ 0,3)`,
-        tag: `Fase 04 · Kernheliumverbranding`,
-        desc: `Bij middelzware sterren (tot ~12 M☉) wordt de mantel grotendeels radiatief (punt F) en schuift de ster naar hogere T_eff tot punt G (X_He ≈ 0,3), om bij X_He ≈ 0,05 terug te keren naar de Hayashi-lijn.`,
-        rl: `Minimum straal bij G`,
-        eos: `Radiatieve omhulling`
-      },
-      {
-        x: 522, y: 60,
-        label: `AGB & MIRA-PULSATIES`,
-        tag: `Fase 05 · PL(K)-afstandsrelatie`,
-        desc: `Langperiodieke AGB-variabelen (Miras en SR's) volgen een nauwe periode-lichtkrachtrelatie in de K-band (nulpunt δ = −7,11 ± 0,17) en bezetten de rechterbovenhoek van het log g–P-diagram.`,
-        rl: `Hoge L, lage log g`,
-        eos: `Pulserende AGB-schil`
-      },
-      {
-        x: 185, y: 256,
-        label: `DA WITTE DWERG (0,56 M☉)`,
-        tag: `Fase 06 · Ontaarde eindfase`,
-        desc: `Zonder kernfusie koelt de ontaarde kern af langs de lijn voor 0,50–0,56 M☉ in Figuur 16.3. Elektronen-degeneratiedruk en elektronengeleiding bepalen de structuur.`,
-        rl: `~0,01 R☉ / 10⁻² L☉`,
-        eos: `Sterk ontaarde elektronen`
-      }
+    /* =====================================================================
+       DATA: 444-MODEL ANKERKLEUREN & GEOMETRIE-WERKBLADEN
+       ===================================================================== */
+    const BG_IVORY = { l: 0.9685, c: 0.0384, h: 89 };
+
+    const ANCHORS = [
+      { id: "FC 103 Ivory",            role: "Basis / licht (referentie)",     hex: "#FFF4D8", oklch: { l: 0.9685, c: 0.0384, h: 89 },  d65: "Gemeten" },
+      { id: "FC 199 Black",            role: "Projectiepad & ds_A contouren",  hex: "#1C1D1F", oklch: { l: 0.2305, c: 0.0041, h: 264 }, d65: "Gemeten" },
+      { id: "FC 219 Deep Scarlet Red", role: "Bewegingslijn / Materie A",      hex: "#C9222B", oklch: { l: 0.5400, c: 0.2050, h: 25 },  d65: "Ref (TBD)" },
+      { id: "FC 161 Phthalo Green",    role: "Drukzone / meridiaan",           hex: "#0B6E4F", oklch: { l: 0.4850, c: 0.1050, h: 162 }, d65: "Ref (TBD)" },
+      { id: "FC 155 Helio Turquoise",  role: "Vega-positie / ds_E verwant",    hex: "#007D94", oklch: { l: 0.5450, c: 0.1050, h: 215 }, d65: "Ref (TBD)" },
+      { id: "FC 107 Cadmium Yellow",   role: "108°-sleutel / Weyl λ (contour)",hex: "#FFD100", oklch: { l: 0.8750, c: 0.1800, h: 95 },  d65: "Ref (TBD)" },
+      { id: "FC 232 Cold Grey III",    role: "Statisch hexagonaal raster",     hex: "#727982", oklch: { l: 0.5750, c: 0.0150, h: 250 }, d65: "Ref (TBD)" },
+      { id: "FC 181 Payne's Grey",     role: "Verbindingsas & diepte",         hex: "#3B4B5E", oklch: { l: 0.4100, c: 0.0380, h: 250 }, d65: "Ref (TBD)" }
     ];
 
-    function selectHrStage(idx) {
-      const stage = HR_STAGES[idx];
-      if (!stage) return;
-
-      const btns = document.querySelectorAll(`#hr-stage-buttons .stage-btn`);
-      btns.forEach(function(b, i) {
-        if (i === idx) b.classList.add(`is-active`);
-        else b.classList.remove(`is-active`);
-      });
-
-      const halo = document.getElementById(`hr-halo`);
-      const dot = document.getElementById(`hr-dot`);
-      const leader = document.getElementById(`hr-leader`);
-      const callout = document.getElementById(`hr-callout`);
-      const tag = document.getElementById(`hr-phase-tag`);
-      const desc = document.getElementById(`hr-phase-desc`);
-      const statRl = document.getElementById(`hr-stat-rl`);
-      const statEos = document.getElementById(`hr-stat-eos`);
-
-      if (halo) { halo.setAttribute(`cx`, stage.x); halo.setAttribute(`cy`, stage.y); }
-      if (dot) { dot.setAttribute(`cx`, stage.x); dot.setAttribute(`cy`, stage.y); }
-      const labelY = stage.y > 100 ? stage.y - 34 : stage.y + 42;
-      const clampedX = Math.max(150, Math.min(485, stage.x));
-      if (leader) {
-        leader.setAttribute(`x1`, stage.x);
-        leader.setAttribute(`y1`, stage.y);
-        leader.setAttribute(`x2`, clampedX);
-        leader.setAttribute(`y2`, labelY);
+    const GEO_MODELS = {
+      miro: {
+        title: "Blad 1 · Miró (Biomorf) — H_total = 11,60 m",
+        heightM: 11.60,
+        rows: [
+          ["Totale hoogte H", "11,60 m (top 0,0; 11,6)", "Grootte (referentie)"],
+          ["Zwaartepunt (hersteld)", "(0,8; 4,1) ≈ 0,35·H", "Kleur + Puntvorm"],
+          ["Oogcirkels (y = 9,2)", "Pupil 0,32 < Iris 0,45 < Orbitaal 0,72", "3 concentrische stappen"],
+          ["Maansikkel", "R_outer = 0,38; R_inner = 0,20 (d = 0,18)", "Vorm + Geel met contour"],
+          ["Breedtes", "W_basis 2,40 m; W_max 6,60 m; W_waist 1,30 m", "Contouren FC 199"],
+          ["Golf onderaan", "A = 0,35 m; λ = 1,60 m; Δθ = 74°; β = 41°", "Richting + Groen"]
+        ]
+      },
+      mondriaan: {
+        title: "Blad 2 · Mondriaan (De Stijl) — H = 11,10 m",
+        heightM: 11.10,
+        rows: [
+          ["Totale hoogte H", "11,10 m", "Orthogonaal grid"],
+          ["Basis (trapsgewijs)", "5,20 m breed × 1,40 m hoog", "Drager FC 199"],
+          ["Vijfdelig torengrid", "6,80 m (1,35 / 1,40 / 1,30 / 1,40 / 1,35)", "5 segmenten"],
+          ["Kolombreedtes", "0,75 m / 0,85 m / 0,80 m", "Vlakverdeling"],
+          ["Galerij & Lantaarn", "Galerij 3,6×0,7 m; Lantaarn 1,8×1,6 m", "Kleurvlakken"],
+          ["Symmetrische kap", "w_kap = 0,60 m (±0,3) × 0,60 m", "Accent Rood"]
+        ]
+      },
+      kandinsky: {
+        title: "Blad 6 · Kandinsky (Abstract) — H = 9,70 m",
+        heightM: 9.70,
+        rows: [
+          ["Totale hoogte H", "9,70 m (top 0,0; 9,7)", "Geometrische as"],
+          ["Trapeziumbasis", "b1 = 4,00 m; b2 = 2,40 m; h_trap = 6,50 m", "Hoek 83,0° (82,98°)"],
+          ["Cirkelreeks", "r = 0,6 / 1,8 / 3,8 (buitenboog)", "ds_E / 3 stappen"],
+          ["Lantaarn", "1,8 × 1,6 m (y = 6,5 tot 8,1)", "Geel + Blauw kader"],
+          ["Topdriehoek", "b_top = 2,20 m; h_top = 1,60 m; tophoek 69,0°", "Richting + Rood"],
+          ["Alternatief 75°", "h = 1,43 m", "Referentie-lijn"]
+        ]
       }
-      if (callout) {
-        callout.setAttribute(`x`, clampedX);
-        callout.setAttribute(`y`, stage.y > 100 ? labelY - 6 : labelY + 12);
-        callout.textContent = stage.label;
-      }
-      if (tag) tag.textContent = stage.tag;
-      if (desc) desc.textContent = stage.desc;
-      if (statRl) statRl.textContent = stage.rl;
-      if (statEos) statEos.textContent = stage.eos;
-    }
-
-    // 2. PULSAR OSCILLOSCOOP
-    const pulsarState = {
-      p: 0.79,
-      b: 1.0,
-      drift: true,
-      nulling: true,
-      phase: 0,
-      animId: null
     };
 
-    function updatePulsarParams() {
-      const pEl = document.getElementById(`pulsar-p-slider`);
-      const bEl = document.getElementById(`pulsar-b-slider`);
-      if (!pEl || !bEl) return;
-      pulsarState.p = parseFloat(pEl.value);
-      pulsarState.b = parseFloat(bEl.value);
-
-      const pRead = document.getElementById(`pulsar-p-read`);
-      const bRead = document.getElementById(`pulsar-b-read`);
-      const lossRead = document.getElementById(`pulsar-loss-read`);
-
-      if (pRead) pRead.textContent = `${pulsarState.p.toFixed(2).replace(`.`, `,`)} s`;
-      if (bRead) bRead.textContent = `${pulsarState.b.toFixed(1).replace(`.`, `,`)} × 10¹² G`;
-      const relLoss = (pulsarState.b * pulsarState.b) / Math.pow(pulsarState.p, 3);
-      const refLoss = 1 / Math.pow(0.79, 3);
-      const ratio = relLoss / refLoss;
-      if (lossRead) lossRead.textContent = `${ratio.toFixed(2).replace(`.`, `,`)} × P_gem`;
-    }
-
-    function togglePulsarMode(mode) {
-      if (mode === `drift`) {
-        pulsarState.drift = !pulsarState.drift;
-        const btn = document.getElementById(`btn-pulsar-drift`);
-        if (btn) {
-          btn.classList.toggle(`is-active`, pulsarState.drift);
-          btn.textContent = pulsarState.drift ? `Drifting subpulses: Aan` : `Drifting subpulses: Uit`;
-        }
-      } else if (mode === `null`) {
-        pulsarState.nulling = !pulsarState.nulling;
-        const btn = document.getElementById(`btn-pulsar-null`);
-        if (btn) {
-          btn.classList.toggle(`is-active`, pulsarState.nulling);
-          btn.textContent = pulsarState.nulling ? `Nulling (PSR 0031-07): Aan` : `Nulling (PSR 0031-07): Uit`;
-        }
-      }
-    }
-
-    function resetPulsarDefaults() {
-      const pEl = document.getElementById(`pulsar-p-slider`);
-      const bEl = document.getElementById(`pulsar-b-slider`);
-      if (pEl) pEl.value = `0.79`;
-      if (bEl) bEl.value = `1.0`;
-      updatePulsarParams();
-    }
-
-    function startPulsarLoop() {
-      const canvas = document.getElementById(`pulsar-canvas`);
-      if (!canvas) return;
-      const ctx = canvas.getContext(`2d`);
-      if (!ctx) return;
-
-      if (pulsarState.animId) cancelAnimationFrame(pulsarState.animId);
-
-      function draw() {
-        const w = canvas.clientWidth || 600;
-        const h = canvas.clientHeight || 220;
-        if (canvas.width !== w || canvas.height !== h) {
-          canvas.width = w;
-          canvas.height = h;
-        }
-        const bg = cssToken(`--background`);
-        const grid = cssToken(`--outline-variant`);
-        const brass = cssToken(`--primary`);
-        const sky = cssToken(`--tertiary`);
-        const muted = cssToken(`--on-surface-variant`);
-
-        ctx.fillStyle = bg;
-        ctx.fillRect(0, 0, w, h);
-
-        // Raster
-        ctx.strokeStyle = grid;
-        ctx.lineWidth = 1;
-        for (let row = 1; row <= 6; row++) {
-          const gy = (h / 7) * row;
-          ctx.beginPath();
-          ctx.moveTo(0, gy);
-          ctx.lineTo(w, gy);
-          ctx.stroke();
-        }
-
-        // Gestapelde pulsen (zoals Fig 16.24: opeenvolgende rotaties)
-        const lines = 6;
-        const speed = 0.03 / Math.max(0.15, pulsarState.p);
-        pulsarState.phase = (pulsarState.phase + speed) % 1000;
-
-        for (let r = 0; r < lines; r++) {
-          const baseY = ((r + 1.2) / (lines + 1)) * h;
-          const isNulled = pulsarState.nulling && ((Math.floor(pulsarState.phase * 0.4) + r) % 5 === 2);
-
-          ctx.strokeStyle = isNulled ? muted : (r === 0 ? brass : sky);
-          ctx.lineWidth = r === 0 ? 2 : 1.5;
-          ctx.beginPath();
-
-          for (let x = 0; x < w; x += 2) {
-            const lon = (x / w) * 60; // 0 tot 60 graden lengte
-            const driftShift = pulsarState.drift ? ((r * 3.8 + pulsarState.phase * 2.5) % 18) - 9 : 0;
-            let amp = 0;
-            if (!isNulled) {
-              const p1 = Math.exp(-Math.pow((lon - (26 + driftShift)) / 2.2, 2));
-              const p2 = 0.75 * Math.exp(-Math.pow((lon - (34 + driftShift)) / 2.0, 2));
-              const noise = Math.sin(x * 0.35 + r * 4 + pulsarState.phase) * 0.05;
-              amp = (p1 + p2 + noise) * 24;
-            } else {
-              amp = Math.sin(x * 0.4 + r * 2) * 1.4;
-            }
-            const py = baseY - amp;
-            if (x === 0) ctx.moveTo(x, py);
-            else ctx.lineTo(x, py);
-          }
-          ctx.stroke();
-        }
-
-        ctx.fillStyle = muted;
-        ctx.font = `11px JetBrains Mono, monospace`;
-        ctx.fillText(`LONGITUDE (0° – 60°) · OPEENVOLGENDE PULSEN`, 12, h - 10);
-
-        pulsarState.animId = requestAnimationFrame(draw);
-      }
-      draw();
-    }
-
-    // 3. PLANEET NEGEN / URANUS MATRIX
-    const P9_CELLS = [
-      { inc: 15, ecc: `0,3`, tilt: 84 }, { inc: 15, ecc: `0,4`, tilt: 90 }, { inc: 15, ecc: `0,5`, tilt: 101 }, { inc: 15, ecc: `0,6`, tilt: 102 },
-      { inc: 20, ecc: `0,3`, tilt: 92 }, { inc: 20, ecc: `0,4`, tilt: 98 }, { inc: 20, ecc: `0,5`, tilt: 97 }, { inc: 20, ecc: `0,6`, tilt: 89 },
-      { inc: 25, ecc: `0,3`, tilt: 82 }, { inc: 25, ecc: `0,4`, tilt: 103 }, { inc: 25, ecc: `0,5`, tilt: 76 }, { inc: 25, ecc: `0,6`, tilt: 90 },
-      { inc: 30, ecc: `0,3`, tilt: 97 }, { inc: 30, ecc: `0,4`, tilt: 103 }, { inc: 30, ecc: `0,5`, tilt: 105 }, { inc: 30, ecc: `0,6`, tilt: 95 }
-    ];
-
-    function selectP9Cell(idx, btnEl) {
-      const data = P9_CELLS[idx];
-      if (!data) return;
-      document.querySelectorAll(`.p9-cell`).forEach(function(c) { c.classList.remove(`is-selected`); });
-      if (btnEl) btnEl.classList.add(`is-selected`);
-
-      const g = document.getElementById(`uranus-group`);
-      if (g) g.setAttribute(`transform`, `translate(130, 110) rotate(${data.tilt})`);
-
-      const coord = document.getElementById(`p9-cell-coord`);
-      const tiltEl = document.getElementById(`p9-cell-tilt`);
-      const note = document.getElementById(`p9-cell-note`);
-      if (coord) coord.textContent = `Inclinatie ${data.inc}° · Excentriciteit ${data.ecc}`;
-      if (tiltEl) tiltEl.textContent = `Maximale obliquiteit: ${data.tilt}°`;
-      if (note) {
-        if (data.tilt >= 97 && data.tilt <= 99) {
-          note.textContent = `Zeer dicht bij of exact op de waargenomen 98°-ashelling van Uranus via spin-baanresonantie.`;
-        } else if (data.tilt >= 100) {
-          note.textContent = `Overschrijdt zelfs 98° (${data.tilt}°); een retrograde rotatieas ten opzichte van het baanvlak.`;
-        } else {
-          note.textContent = `Bereikt ${data.tilt}° obliquiteit in de meest stabiele simulatie voor dit paar (e = ${data.ecc}, i = ${data.inc}°).`;
-        }
-      }
-    }
-
-    // 4. MAANKLEUR LAB
-    function updateMoonLab(val) {
-      const sat = parseInt(val, 10) || 1;
-      const label = document.getElementById(`moon-sat-label`);
-      if (label) {
-        label.textContent = sat === 1
-          ? `1× — Normaal menselijk zicht: subtiele contrasten tussen hooglanden en zeeën lijken grijs.`
-          : `${sat}× kleurversterking — Verschillen tussen FeO-rijk marebasalt en hooglanden worden zichtbaar als subtiele tinten.`;
-      }
-      renderMoonCanvas(sat);
-    }
-
-    function renderMoonCanvas(sat) {
-      const canvas = document.getElementById(`moon-canvas`);
-      if (!canvas) return;
-      const ctx = canvas.getContext(`2d`);
-      if (!ctx) return;
-
-      const w = canvas.clientWidth || 480;
-      const h = canvas.clientHeight || 190;
-      if (canvas.width !== w || canvas.height !== h) {
-        canvas.width = w;
-        canvas.height = h;
-      }
-
-      const bg = cssToken(`--background`);
-      const textCol = cssToken(`--on-surface`);
-      ctx.fillStyle = bg;
-      ctx.fillRect(0, 0, w, h);
-
-      const cx = w * 0.34;
-      const cy = h * 0.5;
-      const r = Math.min(w, h) * 0.38;
-
-      // Maanschijf (hoogland basis)
-      const boost = (sat - 1) * 4.2;
-      const hR = Math.min(245, Math.round(178 + boost * 1.1));
-      const hG = Math.min(240, Math.round(174 + boost * 0.5));
-      const hB = Math.max(120, Math.round(168 - boost * 1.2));
-
-      ctx.beginPath();
-      ctx.arc(cx, cy, r, 0, Math.PI * 2);
-      ctx.fillStyle = `rgb(${hR}, ${hG}, ${hB})`;
-      ctx.fill();
-
-      // Mare-zones (laag vs hoog Ti)
-      ctx.save();
-      ctx.beginPath();
-      ctx.arc(cx, cy, r, 0, Math.PI * 2);
-      ctx.clip();
-
-      // Hoog-Ti mare (blauwer bij versterking)
-      const m1R = Math.max(70, Math.round(112 - boost * 1.8));
-      const m1G = Math.round(114 - boost * 0.4);
-      const m1B = Math.min(220, Math.round(124 + boost * 2.4));
-      ctx.fillStyle = `rgb(${m1R}, ${m1G}, ${m1B})`;
-      ctx.beginPath();
-      ctx.ellipse(cx - r * 0.25, cy - r * 0.15, r * 0.42, r * 0.32, 0.3, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Laag-Ti mare / FeO (warmer bruin-oranje bij versterking)
-      const m2R = Math.min(210, Math.round(126 + boost * 2.2));
-      const m2G = Math.round(118 + boost * 0.4);
-      const m2B = Math.max(75, Math.round(110 - boost * 1.6));
-      ctx.fillStyle = `rgb(${m2R}, ${m2G}, ${m2B})`;
-      ctx.beginPath();
-      ctx.ellipse(cx + r * 0.24, cy + r * 0.18, r * 0.36, r * 0.26, -0.4, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-
-      // Legenda rechts
-      ctx.fillStyle = textCol;
-      ctx.font = `12px JetBrains Mono, monospace`;
-      ctx.fillText(`APOLLO-MINERALOGIE`, w * 0.62, 42);
-      ctx.fillStyle = `rgb(${hR}, ${hG}, ${hB})`;
-      ctx.fillRect(w * 0.62, 62, 16, 16);
-      ctx.fillStyle = textCol;
-      ctx.fillText(`Hoogland (Apollo 16)`, w * 0.62 + 24, 74);
-
-      ctx.fillStyle = `rgb(${m1R}, ${m1G}, ${m1B})`;
-      ctx.fillRect(w * 0.62, 96, 16, 16);
-      ctx.fillStyle = textCol;
-      ctx.fillText(`Hoog-Ti Mare (Apollo 17)`, w * 0.62 + 24, 108);
-
-      ctx.fillStyle = `rgb(${m2R}, ${m2G}, ${m2B})`;
-      ctx.fillRect(w * 0.62, 130, 16, 16);
-      ctx.fillStyle = textCol;
-      ctx.fillText(`Laag-Ti Mare (Apollo 15)`, w * 0.62 + 24, 142);
-    }
-
-    // 5. WITTGENSTEIN LAB
-    function setWittMode(mode) {
-      const svg = document.getElementById(`witt-svg`);
-      const cap = document.getElementById(`witt-caption`);
-      if (!svg) return;
-
-      document.querySelectorAll(`#witt-btn-cross-w, #witt-btn-cross-b, #witt-btn-duck`).forEach(function(b) {
-        b.classList.remove(`is-active`);
-      });
-
-      const bg = cssToken(`--background`);
-      const ivory = cssToken(`--on-surface`);
-      const brass = cssToken(`--primary`);
-      const sky = cssToken(`--tertiary`);
-
-      if (mode === `white-cross` || mode === `black-cross`) {
-        const btn = document.getElementById(mode === `white-cross` ? `witt-btn-cross-w` : `witt-btn-cross-b`);
-        if (btn) btn.classList.add(`is-active`);
-        const isWhite = mode === `white-cross`;
-        svg.innerHTML = `
-          <rect x="60" y="15" width="240" height="160" fill="${isWhite ? bg : ivory}" stroke="${brass}" stroke-width="1.5"></rect>
-          <polygon points="180,95 150,20 210,20" fill="${isWhite ? ivory : bg}"></polygon>
-          <polygon points="180,95 150,170 210,170" fill="${isWhite ? ivory : bg}"></polygon>
-          <polygon points="180,95 85,68 85,122" fill="${isWhite ? ivory : bg}"></polygon>
-          <polygon points="180,95 275,68 275,122" fill="${isWhite ? ivory : bg}"></polygon>
-        `;
-        if (cap) {
-          cap.textContent = isWhite
-            ? `Interpretatie A: een wit kruis dat voor een zwarte ondergrond ligt.`
-            : `Interpretatie B: precies dezelfde lijnen gezien als een zwart kruis op een witte ondergrond.`;
-        }
-      } else {
-        const btn = document.getElementById(`witt-btn-duck`);
-        if (btn) btn.classList.add(`is-active`);
-        svg.innerHTML = `
-          <rect x="40" y="15" width="280" height="160" fill="${bg}" stroke="${sky}" stroke-width="1"></rect>
-          <path d="M 145 110 C 120 110, 108 82, 130 68 C 145 58, 175 60, 192 75 L 250 56 C 254 62, 222 80, 198 86 L 256 88 C 256 96, 212 98, 192 98 C 185 118, 178 136, 185 152 L 135 152 C 138 136, 146 125, 145 110 Z" fill="none" stroke="${ivory}" stroke-width="2.5"></path>
-          <circle cx="152" cy="84" r="5" fill="${brass}"></circle>
-          <text x="80" y="140" fill="${sky}" font-family="JetBrains Mono" font-size="11">&larr; KONIJN</text>
-          <text x="230" y="45" fill="${brass}" font-family="JetBrains Mono" font-size="11">EEND &rarr;</text>
-        `;
-        if (cap) {
-          cap.textContent = `Eend/konijn-diagram: twee opties binnen één afbeelding. Rechts vormen de uitsteeksels de snavel van een eend; links de oren van een konijn.`;
-        }
-      }
-    }
-
-    let selectedOctColors = [`rood`, `geel`];
-    function toggleOctColor(color, btn) {
-      if (selectedOctColors.includes(color)) {
-        if (selectedOctColors.length === 1) return;
-        selectedOctColors = selectedOctColors.filter(function(c) { return c !== color; });
-      } else {
-        if (selectedOctColors.length >= 2) selectedOctColors.shift();
-        selectedOctColors.push(color);
-      }
-      document.querySelectorAll(`.color-chip`).forEach(function(el) {
-        const c = el.getAttribute(`data-oct`);
-        el.classList.toggle(`is-active`, selectedOctColors.includes(c));
-      });
-      updateOctahedronResult();
-    }
-
-    function updateOctahedronResult() {
-      const pair = [...selectedOctColors].sort().join(`+`);
-      const status = document.getElementById(`oct-status`);
-      const title = document.getElementById(`oct-pair-title`);
-      const desc = document.getElementById(`oct-pair-desc`);
-      if (!status || !title || !desc) return;
-
-      const map = {
-        'geel+rood': { ok: true, t: `Rood + Geel → Oranje`, d: `Rood is tussenkleur van violet en oranje en van blauw en geel. Via aspectwisseling zien we geelachtig rood als oranje.` },
-        'blauw+rood': { ok: true, t: `Rood + Blauw → Violet`, d: `Door aspectwisseling zien we blauwachtig rood als violet; rood vormt het gemeenschappelijk bestanddeel.` },
-        'blauw+groen': { ok: true, t: `Groen + Blauw → Turkoois / Zeegroen`, d: `Aangrenzende zijden van het kleurenoctaëder laten een vloeiende overgang toe.` },
-        'geel+groen': { ok: true, t: `Geel + Groen → Geelgroen`, d: `Aangrenzende hoeken op de kleurencirkel vormen een vertrouwde overgang.` },
-        'blauw+geel': { ok: false, t: `Blauw + Geel → "Blauwachtiggeel" (Uitgesloten)`, d: `Tegenoverliggende polen op het octaëder: een aspectwisseling is hier niet mogelijk. We raken aan de grenzen van ons voorstellingsvermogen.` },
-        'groen+rood': { ok: false, t: `Rood + Groen → "Roodachtiggroen" (Uitgesloten)`, d: `Tegenoverliggende polen sluiten elkaar in onze kleurgrammatica uit als één enkelvoudige kleuraanblik (al kan groene stof onder licht wel een rode schittering tonen).` }
+    /* =====================================================================
+       OKLCH -> WCAG 2.x CONTRASTBEREKENING
+       ===================================================================== */
+    function oklchToLinearSrgb(o) {
+      const rad = (o.h * Math.PI) / 180;
+      const a = o.c * Math.cos(rad);
+      const b = o.c * Math.sin(rad);
+      const l_ = o.l + 0.3963377774 * a + 0.2158037573 * b;
+      const m_ = o.l - 0.1055613458 * a - 0.0638541728 * b;
+      const s_ = o.l - 0.0894841775 * a - 1.2914855480 * b;
+      const l3 = l_ ** 3, m3 = m_ ** 3, s3 = s_ ** 3;
+      return {
+        r: +4.0767416621 * l3 - 3.3077115913 * m3 + 0.2309699292 * s3,
+        g: -1.2684380046 * l3 + 2.6097574011 * m3 - 0.3413193965 * s3,
+        b: -0.0041960863 * l3 - 0.7034186147 * m3 + 1.7076147010 * s3
       };
-      const item = map[pair] || { ok: true, t: `Enkele pool: ${selectedOctColors[0]}`, d: `Kies een tweede basiskleur om een overgang op het octaëder te testen.` };
-      status.textContent = item.ok ? `Toegestane aspectwisseling` : `Grens van het voorstellingsvermogen`;
-      status.style.color = item.ok ? cssToken(`--positive`) : cssToken(`--error`);
-      title.textContent = item.t;
-      desc.textContent = item.d;
     }
 
-    // 6. AUTOSTEREOGRAM LAB
-    let stereoGuide = true;
-    function toggleStereoGuide() {
-      stereoGuide = !stereoGuide;
-      const btn = document.getElementById(`btn-stereo-guide`);
-      if (btn) {
-        btn.classList.toggle(`is-active`, stereoGuide);
-        btn.textContent = stereoGuide ? `Richtstippen: Aan` : `Richtstippen: Uit`;
-      }
-      renderStereogram();
+    function clamp01(x) { return Math.min(1, Math.max(0, x)); }
+
+    function linearToSrgb(x) {
+      const c = clamp01(x);
+      return c <= 0.0031308 ? 12.92 * c : 1.055 * (c ** (1 / 2.4)) - 0.055;
     }
 
-    function renderStereogram() {
-      const canvas = document.getElementById(`stereo-canvas`);
-      if (!canvas) return;
-      const ctx = canvas.getContext(`2d`);
-      if (!ctx) return;
+    function wcagChan(c) {
+      return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    }
 
-      const w = canvas.clientWidth || 620;
-      const h = canvas.clientHeight || 260;
-      if (canvas.width !== w || canvas.height !== h) {
-        canvas.width = w;
-        canvas.height = h;
-      }
+    function relLum(oklch) {
+      const lin = oklchToLinearSrgb(oklch);
+      const r = wcagChan(linearToSrgb(lin.r));
+      const g = wcagChan(linearToSrgb(lin.g));
+      const b = wcagChan(linearToSrgb(lin.b));
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    }
 
-      const nearSlider = document.getElementById(`stereo-near-slider`);
-      const farSlider = document.getElementById(`stereo-far-slider`);
-      const nearShift = nearSlider ? parseInt(nearSlider.value, 10) : 8;
-      const farShift = farSlider ? parseInt(farSlider.value, 10) : -6;
+    function wcagRatio(l1, l2) {
+      return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+    }
 
-      const period = 72;
-      const imgData = ctx.createImageData(w, h);
-      const data = imgData.data;
+    function wcagLabel(ratio) {
+      if (ratio >= 7) return { text: "AAA", cls: "b-ok" };
+      if (ratio >= 4.5) return { text: "AA", cls: "b-ok" };
+      if (ratio >= 3) return { text: "AA-L", cls: "b-warn" };
+      return { text: "LAAG", cls: "b-err" };
+    }
 
-      // Deterministische ruisstrook links
-      const strip = new Uint8Array(period * h * 3);
-      let seed = 1337;
-      for (let i = 0; i < strip.length; i += 3) {
-        seed = (seed * 1664525 + 1013904223) >>> 0;
-        const v = (seed >>> 24);
-        // Nocturne-tinten in willekeurige stippen
-        strip[i] = Math.round(v * 0.65 + 20);
-        strip[i + 1] = Math.round(v * 0.68 + 25);
-        strip[i + 2] = Math.round(v * 0.85 + 35);
-      }
+    /* =====================================================================
+       STATE & NAVIGATIE
+       ===================================================================== */
+    let activeVp = "vp1";
+    let activeAnchorIdx = 1;
+    let contourEnabled = false;
+    let activeGeo = "miro";
+    let audioCtx = null;
 
-      for (let y = 0; y < h; y++) {
-        for (let x = 0; x < w; x++) {
-          let shift = 0;
-          // Linker vorm: voorgrond (kleinere herhalingsafstand = dichterbij)
-          const dx1 = x - w * 0.36;
-          const dy1 = y - h * 0.52;
-          if (dx1 * dx1 + dy1 * dy1 < 44 * 44) {
-            shift = nearShift;
-          }
-          // Rechter vorm: achtergrond-gat (langere herhalingsafstand = verder weg)
-          const dx2 = x - w * 0.66;
-          const dy2 = y - h * 0.52;
-          if (Math.abs(dx2) < 38 && Math.abs(dy2) < 38) {
-            shift = farShift;
-          }
+    function switchVp(vpId) {
+      activeVp = vpId;
+      document.querySelectorAll(".vp-panel").forEach(function (el) {
+        el.classList.toggle("is-visible", el.id === vpId);
+      });
+      document.querySelectorAll(".vp-nav .btn").forEach(function (btn) {
+        const match = btn.getAttribute("data-vp") === vpId;
+        btn.classList.toggle("is-active", match);
+        btn.setAttribute("aria-pressed", match ? "true" : "false");
+      });
+    }
 
-          const outIdx = (y * w + x) * 4;
-          const localPeriod = period - shift;
-          if (x < period) {
-            const sIdx = (y * period + x) * 3;
-            data[outIdx] = strip[sIdx];
-            data[outIdx + 1] = strip[sIdx + 1];
-            data[outIdx + 2] = strip[sIdx + 2];
-            data[outIdx + 3] = 255;
-          } else {
-            const srcX = Math.max(0, x - localPeriod);
-            const srcIdx = (y * w + srcX) * 4;
-            data[outIdx] = data[srcIdx];
-            data[outIdx + 1] = data[srcIdx + 1];
-            data[outIdx + 2] = data[srcIdx + 2];
-            data[outIdx + 3] = 255;
-          }
+    /* =====================================================================
+       VP1: KLEURTABEL & LIVE INSPECTOR
+       ===================================================================== */
+    function initVp1() {
+      const bgLum = relLum(BG_IVORY);
+      const tbody = document.getElementById("vp1-table-body");
+      const presetRow = document.getElementById("vp1-preset-row");
+      tbody.replaceChildren();
+      presetRow.replaceChildren();
+
+      ANCHORS.forEach(function (a, idx) {
+        const dl = Math.abs(BG_IVORY.l - a.oklch.l) * 100;
+        const ratio = wcagRatio(bgLum, relLum(a.oklch));
+        const rating = wcagLabel(ratio);
+
+        const tr = document.createElement("tr");
+        const td1 = document.createElement("td");
+        const sw = document.createElement("span");
+        sw.className = "swatch";
+        sw.style.backgroundColor = a.hex;
+        sw.setAttribute("aria-hidden", "true");
+        td1.appendChild(sw);
+        td1.appendChild(document.createTextNode(a.id));
+
+        const td2 = document.createElement("td");
+        td2.textContent = a.role;
+
+        const td3 = document.createElement("td");
+        td3.className = "mono";
+        td3.textContent = (a.oklch.l * 100).toFixed(1) + "%";
+
+        const td4 = document.createElement("td");
+        td4.className = "mono";
+        td4.textContent = dl.toFixed(1) + "%";
+
+        const td5 = document.createElement("td");
+        const badge = document.createElement("span");
+        badge.className = "badge " + rating.cls;
+        badge.textContent = rating.text + " (" + ratio.toFixed(1) + ":1)";
+        td5.appendChild(badge);
+
+        tr.append(td1, td2, td3, td4, td5);
+        tbody.appendChild(tr);
+
+        if (idx > 0) {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "btn" + (idx === activeAnchorIdx ? " is-active" : "");
+          b.textContent = a.id.split(" ").slice(0, 2).join(" ");
+          b.addEventListener("click", function () {
+            activeAnchorIdx = idx;
+            document.getElementById("vp1-l-slider").value = (a.oklch.l * 100).toFixed(2);
+            updateVp1Preview();
+            initVp1Buttons();
+          });
+          presetRow.appendChild(b);
         }
-      }
-      ctx.putImageData(imgData, 0, 0);
+      });
 
-      if (stereoGuide) {
-        const brass = cssToken(`--primary`);
-        const bg = cssToken(`--background`);
-        ctx.fillStyle = bg;
-        ctx.fillRect(0, 0, w, 28);
-        ctx.fillStyle = brass;
-        ctx.beginPath();
-        ctx.arc(w / 2 - period / 2, 14, 5, 0, Math.PI * 2);
-        ctx.arc(w / 2 + period / 2, 14, 5, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      renderStereoSideView(nearShift, farShift);
+      updateVp1Preview();
     }
 
-    function renderStereoSideView(nearShift, farShift) {
-      const svg = document.getElementById(`stereo-side-svg`);
-      if (!svg) return;
-      const ivory = cssToken(`--on-surface`);
-      const brass = cssToken(`--primary`);
-      const sky = cssToken(`--tertiary`);
-      const coral = cssToken(`--data-4`);
-      const nearY = Math.round(92 + (nearShift - 2) * 2.5);
-      const farY = Math.round(62 + (farShift + 12) * 1.6);
-
-      svg.innerHTML = `
-        <line x1="20" y1="88" x2="260" y2="88" stroke="${ivory}" stroke-width="2"></line>
-        <text x="24" y="82" fill="${ivory}" font-family="JetBrains Mono" font-size="10">SCHERMVLAK</text>
-        <circle cx="95" cy="192" r="8" fill="${sky}" fill-opacity="0.35" stroke="${sky}" stroke-width="1.5"></circle>
-        <circle cx="185" cy="192" r="8" fill="${sky}" fill-opacity="0.35" stroke="${sky}" stroke-width="1.5"></circle>
-        <text x="140" y="212" fill="${sky}" font-family="JetBrains Mono" font-size="10" text-anchor="middle">LINKEROOG &amp; RECHTEROOG</text>
-
-        <!-- Stralen naar voorgrondvlak -->
-        <line x1="95" y1="184" x2="115" y2="${nearY}" stroke="${brass}" stroke-width="1.5" stroke-dasharray="3 3"></line>
-        <line x1="185" y1="184" x2="115" y2="${nearY}" stroke="${brass}" stroke-width="1.5" stroke-dasharray="3 3"></line>
-        <circle cx="115" cy="${nearY}" r="6" fill="${brass}"></circle>
-        <text x="72" y="${nearY + 4}" fill="${brass}" font-family="JetBrains Mono" font-size="9" text-anchor="end">DICHTERBIJ</text>
-
-        <!-- Stralen naar achtergrondgat -->
-        <line x1="95" y1="184" x2="178" y2="${farY}" stroke="${coral}" stroke-width="1.5" stroke-dasharray="3 3"></line>
-        <line x1="185" y1="184" x2="178" y2="${farY}" stroke="${coral}" stroke-width="1.5" stroke-dasharray="3 3"></line>
-        <circle cx="178" cy="${farY}" r="6" fill="${coral}"></circle>
-        <text x="190" y="${farY + 4}" fill="${coral}" font-family="JetBrains Mono" font-size="9">GAT ACHTER VLAK</text>
-      `;
+    function initVp1Buttons() {
+      const btns = document.querySelectorAll("#vp1-preset-row .btn");
+      btns.forEach(function (b, i) {
+        b.classList.toggle("is-active", i + 1 === activeAnchorIdx);
+      });
     }
 
-    // 7. RGB NAAR CMYK LAB
-    function updateColorLab() {
-      const rEl = document.getElementById(`rgb-r`);
-      const gEl = document.getElementById(`rgb-g`);
-      const bEl = document.getElementById(`rgb-b`);
-      if (!rEl || !gEl || !bEl) return;
+    function updateVp1Preview() {
+      const slider = document.getElementById("vp1-l-slider");
+      const lVal = parseFloat(slider.value) / 100;
+      const base = ANCHORS[activeAnchorIdx];
+      const testOklch = { l: lVal, c: base.oklch.c, h: base.oklch.h };
+      const dl = Math.abs(BG_IVORY.l - lVal) * 100;
+      const ratio = wcagRatio(relLum(BG_IVORY), relLum(testOklch));
+      const effectiveRatio = contourEnabled ? wcagRatio(relLum(BG_IVORY), relLum(ANCHORS[1].oklch)) : ratio;
+      const rating = wcagLabel(effectiveRatio);
 
-      const r = parseInt(rEl.value, 10);
-      const g = parseInt(gEl.value, 10);
-      const b = parseInt(bEl.value, 10);
+      const preview = document.getElementById("vp1-preview");
+      const lin = oklchToLinearSrgb(testOklch);
+      const rgbStr = "rgb(" +
+        Math.round(linearToSrgb(lin.r) * 255) + "," +
+        Math.round(linearToSrgb(lin.g) * 255) + "," +
+        Math.round(linearToSrgb(lin.b) * 255) + ")";
 
-      const rp = r / 255, gp = g / 255, bp = b / 255;
-      const k = 1 - Math.max(rp, gp, bp);
-      let c = 0, m = 0, y = 0;
-      if (k < 0.999) {
-        c = (1 - rp - k) / (1 - k);
-        m = (1 - gp - k) / (1 - k);
-        y = (1 - bp - k) / (1 - k);
-      }
+      preview.style.backgroundColor = contourEnabled ? "#1C1D1F" : "#FFF4D8";
+      preview.style.color = rgbStr;
+      preview.style.borderColor = "#1C1D1F";
 
-      const rgbRead = document.getElementById(`rgb-readout`);
-      const cmykRead = document.getElementById(`cmyk-readout`);
-      if (rgbRead) rgbRead.textContent = `RGB(${r}, ${g}, ${b})`;
-      if (cmykRead) cmykRead.textContent = `C: ${Math.round(c * 100)}% · M: ${Math.round(m * 100)}% · Y: ${Math.round(y * 100)}% · K: ${Math.round(k * 100)}%`;
+      document.getElementById("vp1-readout").textContent =
+        base.id + " | L=" + (lVal * 100).toFixed(1) + "% | ΔL=" + dl.toFixed(1) +
+        "% | WCAG: " + effectiveRatio.toFixed(2) + ":1 (" + rating.text + ")" +
+        (contourEnabled ? " [FC 199 achtervlak actief]" : "");
+    }
 
-      const canvas = document.getElementById(`color-swatch-canvas`);
-      if (canvas) {
-        const ctx = canvas.getContext(`2d`);
-        if (ctx) {
-          ctx.fillStyle = `rgb(${r}, ${g}, ${b})`;
-          ctx.fillRect(0, 0, canvas.width, canvas.height);
+    /* =====================================================================
+       VP2: SVG GEOMETRIE (MIRO, MONDRIAAN, KANDINSKY) — GEEN innerHTML
+       ===================================================================== */
+    const SVG_NS = "http://www.w3.org/2000/svg";
+    function svgEl(tag, attrs) {
+      const el = document.createElementNS(SVG_NS, tag);
+      Object.keys(attrs).forEach(function (k) { el.setAttribute(k, String(attrs[k])); });
+      return el;
+    }
+
+    function renderGeo(key) {
+      activeGeo = key;
+      const model = GEO_MODELS[key];
+      const svg = document.getElementById("vp2-svg");
+      svg.replaceChildren();
+
+      // Coordinatentransformatie: y naar boven (svgY = 12.2 - y)
+      const Y = function (m) { return (12.2 - m).toFixed(2); };
+
+      // Raster & assen
+      svg.appendChild(svgEl("line", { x1: -4.5, y1: Y(0), x2: 4.5, y2: Y(0), stroke: "#1C1D1F", "stroke-width": 0.06 }));
+      svg.appendChild(svgEl("line", { x1: 0, y1: Y(0), x2: 0, y2: Y(12), stroke: "#727982", "stroke-width": 0.03, "stroke-dasharray": "0.18 0.14" }));
+
+      if (key === "miro") {
+        // Biomorf silhouet (H=11.6, W_basis=2.4, W_max=6.6, W_waist=1.3)
+        const pts = [
+          [-1.2, 0], [-3.3, 3.6], [-0.65, 7.6], [-0.8, 9.6], [-0.45, 11.0], [0, 11.6],
+          [0.45, 11.0], [0.8, 9.6], [0.65, 7.6], [3.3, 3.6], [1.2, 0]
+        ].map(function (p) { return p[0] + "," + Y(p[1]); }).join(" ");
+        svg.appendChild(svgEl("polygon", { points: pts, fill: "#e6f0f8", stroke: "#1C1D1F", "stroke-width": 0.08 }));
+        // Oogcirkels y=9.2 (0.72, 0.45, 0.32)
+        svg.appendChild(svgEl("circle", { cx: 0, cy: Y(9.2), r: 0.72, fill: "#FFF4D8", stroke: "#007D94", "stroke-width": 0.06 }));
+        svg.appendChild(svgEl("circle", { cx: 0, cy: Y(9.2), r: 0.45, fill: "#d8ebf7", stroke: "#1C1D1F", "stroke-width": 0.05 }));
+        svg.appendChild(svgEl("circle", { cx: 0, cy: Y(9.2), r: 0.32, fill: "#1C1D1F" }));
+        // Maansikkel (R_outer=0.38, R_inner=0.20)
+        svg.appendChild(svgEl("circle", { cx: -1.55, cy: Y(6.2), r: 0.38, fill: "#FFD100", stroke: "#1C1D1F", "stroke-width": 0.05 }));
+        svg.appendChild(svgEl("circle", { cx: -1.37, cy: Y(6.2), r: 0.20, fill: "#FFF4D8", stroke: "#1C1D1F", "stroke-width": 0.04, "stroke-dasharray": "0.08 0.06" }));
+        // Zwaartepunt (0.8, 4.1)
+        svg.appendChild(svgEl("polygon", {
+          points: "0.8," + Y(4.35) + " 1.05," + Y(4.1) + " 0.8," + Y(3.85) + " 0.55," + Y(4.1),
+          fill: "#C9222B", stroke: "#1C1D1F", "stroke-width": 0.04
+        }));
+        // Golf onderaan
+        let d = "";
+        for (let x = -2.4; x <= 2.4; x += 0.15) {
+          const gy = 0.6 + 0.35 * Math.sin((2 * Math.PI * x) / 1.6);
+          d += (d ? " L " : "M ") + x.toFixed(2) + " " + Y(gy);
         }
+        svg.appendChild(svgEl("path", { d: d, fill: "none", stroke: "#0B6E4F", "stroke-width": 0.07 }));
+      } else if (key === "mondriaan") {
+        // Basis 5.20 x 1.40 (3 treden)
+        svg.appendChild(svgEl("rect", { x: -2.6, y: Y(0.5), width: 5.2, height: 0.5, fill: "#e6edf5", stroke: "#1C1D1F", "stroke-width": 0.06 }));
+        svg.appendChild(svgEl("rect", { x: -2.2, y: Y(0.95), width: 4.4, height: 0.45, fill: "#e6edf5", stroke: "#1C1D1F", "stroke-width": 0.06 }));
+        svg.appendChild(svgEl("rect", { x: -1.8, y: Y(1.4), width: 3.6, height: 0.45, fill: "#e6edf5", stroke: "#1C1D1F", "stroke-width": 0.06 }));
+        // 5-delig torengrid (6.80 m: 1.35, 1.40, 1.30, 1.40, 1.35)
+        const segs = [1.35, 1.40, 1.30, 1.40, 1.35];
+        const cols = [-1.2, -0.45, 0.40, 1.20];
+        let curY = 1.40;
+        segs.forEach(function (h, r) {
+          for (let c = 0; c < 3; c++) {
+            let fill = "#ffffff";
+            if (r === 0 && c === 0) fill = "#FFD100";
+            if (r === 1 && c === 2) fill = "#FFF4D8";
+            if (r === 2 && c === 1) fill = "#007D94";
+            if (r === 4 && c === 2) fill = "#C9222B";
+            svg.appendChild(svgEl("rect", {
+              x: cols[c], y: Y(curY + h), width: (cols[c + 1] - cols[c]).toFixed(2), height: h.toFixed(2),
+              fill: fill, stroke: "#1C1D1F", "stroke-width": 0.06
+            }));
+          }
+          curY += h;
+        });
+        // Galerij (3.6 x 0.7) & Lantaarn (1.8 x 1.6) & Kap (0.6 x 0.6)
+        svg.appendChild(svgEl("rect", { x: -1.8, y: Y(8.9), width: 3.6, height: 0.7, fill: "#e6edf5", stroke: "#1C1D1F", "stroke-width": 0.06 }));
+        svg.appendChild(svgEl("rect", { x: -0.9, y: Y(10.5), width: 1.8, height: 1.6, fill: "#FFF4D8", stroke: "#007D94", "stroke-width": 0.07 }));
+        svg.appendChild(svgEl("rect", { x: -0.3, y: Y(11.1), width: 0.6, height: 0.6, fill: "#C9222B", stroke: "#1C1D1F", "stroke-width": 0.06 }));
+      } else {
+        // Kandinsky: Trapezium b1=4.0, b2=2.4, h=6.5; Lantaarn 1.8x1.6; Topdriehoek b=2.2, h=1.6
+        const trap = [[-2.0, 0], [-1.2, 6.5], [1.2, 6.5], [2.0, 0]].map(function (p) { return p[0] + "," + Y(p[1]); }).join(" ");
+        svg.appendChild(svgEl("polygon", { points: trap, fill: "#e6f0f8", stroke: "#1C1D1F", "stroke-width": 0.07 }));
+        // Cirkels r = 0.6, 1.8, 3.8
+        svg.appendChild(svgEl("circle", { cx: 0, cy: Y(3.25), r: 3.8, fill: "none", stroke: "#727982", "stroke-width": 0.04, "stroke-dasharray": "0.14 0.14" }));
+        svg.appendChild(svgEl("circle", { cx: 0, cy: Y(3.25), r: 1.8, fill: "none", stroke: "#007D94", "stroke-width": 0.06, "stroke-dasharray": "0.24 0.12" }));
+        svg.appendChild(svgEl("circle", { cx: 0, cy: Y(3.25), r: 0.6, fill: "none", stroke: "#0B6E4F", "stroke-width": 0.07 }));
+        // Lantaarn
+        svg.appendChild(svgEl("rect", { x: -0.9, y: Y(8.1), width: 1.8, height: 1.6, fill: "#FFD100", stroke: "#1C1D1F", "stroke-width": 0.07 }));
+        // Topdriehoek (69 graden)
+        const tri = [[-1.1, 8.1], [0, 9.7], [1.1, 8.1]].map(function (p) { return p[0] + "," + Y(p[1]); }).join(" ");
+        svg.appendChild(svgEl("polygon", { points: tri, fill: "#C9222B", "fill-opacity": 0.25, stroke: "#C9222B", "stroke-width": 0.08 }));
+      }
+
+      document.getElementById("vp2-meta-title").textContent = model.title;
+      const tbody = document.getElementById("vp2-meta-body");
+      tbody.replaceChildren();
+      model.rows.forEach(function (r) {
+        const tr = document.createElement("tr");
+        r.forEach(function (cell, i) {
+          const td = document.createElement("td");
+          if (i === 1) td.className = "mono";
+          td.textContent = cell;
+          tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+      });
+
+      const sheetMm = (model.heightM * 6).toFixed(1).replace(".", ",");
+      document.getElementById("vp2-scale-note").textContent =
+        "Schaal 1 : 166,6667 (6 mm = 1,00 m) → Tekenhoogte op papier: " + sheetMm + " mm.";
+
+      document.querySelectorAll("[data-geo]").forEach(function (b) {
+        const act = b.getAttribute("data-geo") === key;
+        b.classList.toggle("is-active", act);
+        b.setAttribute("aria-pressed", act ? "true" : "false");
+      });
+    }
+
+    /* =====================================================================
+       VP3: W3C SOLID POD (.ttl / .acl) + WEB CRYPTO SHA-256
+       ===================================================================== */
+    async function buildSolidArtifacts() {
+      const webId = document.getElementById("solid-webid").value.trim();
+      const container = document.getElementById("solid-container").value.trim();
+      const aclMode = document.getElementById("solid-acl-mode").value;
+      const iso = new Date().toISOString();
+      const a = ANCHORS[activeAnchorIdx];
+
+      const ttl = [
+        "@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .",
+        "@prefix dct: <http://purl.org/dc/terms/> .",
+        "@prefix schema: <https://schema.org/> .",
+        "@prefix color: <https://w3id.org/color-coding#> .",
+        "",
+        "<" + container + "session#current> a schema:CreativeWork ;",
+        "  dct:creator <" + webId + "> ;",
+        "  dct:created \"" + iso + "\" ;",
+        "  color:activeAnchor \"" + a.id + "\" ;",
+        "  color:hex \"" + a.hex + "\" ;",
+        "  color:oklchL \"" + (a.oklch.l * 100).toFixed(2) + "%\" ;",
+        "  color:activeGeometry \"" + activeGeo + "\" ;",
+        "  dct:license \"Persoonlijk en particulier gebruik; geen commercieel of overheidsgebruik\" ."
+      ].join("\n");
+
+      const acl = [
+        "@prefix acl: <http://www.w3.org/ns/auth/acl#> .",
+        "@prefix foaf: <http://xmlns.com/foaf/0.1/> .",
+        "",
+        "<#owner> a acl:Authorization ;",
+        "  acl:agent <" + webId + "> ;",
+        "  acl:accessTo <" + container + "> ;",
+        "  acl:default <" + container + "> ;",
+        "  acl:mode acl:Read, acl:Write, acl:Control ."
+      ].concat(aclMode === "peer" ? [
+        "",
+        "<#privateIndividuals> a acl:Authorization ;",
+        "  acl:agentClass foaf:Agent ;",
+        "  acl:accessTo <" + container + "> ;",
+        "  acl:mode acl:Read ."
+      ] : []).join("\n");
+
+      document.getElementById("solid-ttl-out").value = ttl;
+      document.getElementById("solid-acl-out").value = acl;
+
+      const hashEl = document.getElementById("solid-hash-out");
+      if (window.crypto && window.crypto.subtle) {
+        const bytes = new TextEncoder().encode(ttl);
+        const digest = await window.crypto.subtle.digest("SHA-256", bytes);
+        const hex = Array.from(new Uint8Array(digest)).map(function (b) {
+          return b.toString(16).padStart(2, "0");
+        }).join("");
+        hashEl.textContent = "SHA-256 (.ttl): " + hex;
+      } else {
+        hashEl.textContent = "Web Crypto API vereist HTTPS of localhost.";
       }
     }
 
-    // 8A. COMPLEXE EENHEIDSCIRKEL
-    const COMPLEX_PTS = [
-      { label: `½√2 + ½√2 i`, rad: Math.PI / 4, frac: `¼π` },
-      { label: `½ + ½√3 i`, rad: Math.PI / 3, frac: `⅓π` },
-      { label: `−½√2 + ½√2 i`, rad: (3 * Math.PI) / 4, frac: `¾π` },
-      { label: `−½√3 + ½ i`, rad: (5 * Math.PI) / 6, frac: `5/6 π` },
-      { label: `−i`, rad: -Math.PI / 2, frac: `−½π` },
-      { label: `−1`, rad: Math.PI, frac: `π` },
-      { label: `½√3 − ½ i`, rad: -Math.PI / 6, frac: `−1/6 π` }
-    ];
-
-    function updateComplexLab() {
-      const s1 = document.getElementById(`z1-select`);
-      const s2 = document.getElementById(`z2-select`);
-      const svg = document.getElementById(`complex-svg`);
-      const eq = document.getElementById(`complex-eq`);
-      if (!s1 || !s2 || !svg) return;
-
-      const z1 = COMPLEX_PTS[parseInt(s1.value, 10)] || COMPLEX_PTS[0];
-      const z2 = COMPLEX_PTS[parseInt(s2.value, 10)] || COMPLEX_PTS[1];
-      const sumRad = z1.rad + z2.rad;
-      const cx = 180, cy = 160, R = 105;
-
-      const p1x = cx + R * Math.cos(z1.rad), p1y = cy - R * Math.sin(z1.rad);
-      const p2x = cx + R * Math.cos(z2.rad), p2y = cy - R * Math.sin(z2.rad);
-      const p3x = cx + R * Math.cos(sumRad), p3y = cy - R * Math.sin(sumRad);
-
-      const grid = cssToken(`--outline-variant`);
-      const muted = cssToken(`--on-surface-variant`);
-      const sky = cssToken(`--tertiary`);
-      const mint = cssToken(`--data-3`);
-      const brass = cssToken(`--primary`);
-
-      svg.innerHTML = `
-        <line x1="30" y1="${cy}" x2="330" y2="${cy}" stroke="${grid}" stroke-width="1"></line>
-        <line x1="${cx}" y1="20" x2="${cx}" y2="300" stroke="${grid}" stroke-width="1"></line>
-        <circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="${muted}" stroke-width="1.5" stroke-dasharray="4 3"></circle>
-
-        <line x1="${cx}" y1="${cy}" x2="${p1x.toFixed(1)}" y2="${p1y.toFixed(1)}" stroke="${sky}" stroke-width="2"></line>
-        <circle cx="${p1x.toFixed(1)}" cy="${p1y.toFixed(1)}" r="5" fill="${sky}"></circle>
-        <text x="${(p1x + 10).toFixed(1)}" y="${(p1y - 6).toFixed(1)}" fill="${sky}" font-family="JetBrains Mono" font-size="11">z₁</text>
-
-        <line x1="${cx}" y1="${cy}" x2="${p2x.toFixed(1)}" y2="${p2y.toFixed(1)}" stroke="${mint}" stroke-width="2"></line>
-        <circle cx="${p2x.toFixed(1)}" cy="${p2y.toFixed(1)}" r="5" fill="${mint}"></circle>
-        <text x="${(p2x + 10).toFixed(1)}" y="${(p2y + 14).toFixed(1)}" fill="${mint}" font-family="JetBrains Mono" font-size="11">z₂</text>
-
-        <line x1="${cx}" y1="${cy}" x2="${p3x.toFixed(1)}" y2="${p3y.toFixed(1)}" stroke="${brass}" stroke-width="3"></line>
-        <circle cx="${p3x.toFixed(1)}" cy="${p3y.toFixed(1)}" r="7" fill="${brass}"></circle>
-        <text x="${(p3x + 10).toFixed(1)}" y="${(p3y - 8).toFixed(1)}" fill="${brass}" font-family="JetBrains Mono" font-size="12" font-weight="600">z₁·z₂</text>
-      `;
-
-      const degSum = Math.round(((sumRad * 180) / Math.PI) * 10) / 10;
-      const re = Math.cos(sumRad).toFixed(2).replace(`.`, `,`);
-      const im = Math.sin(sumRad).toFixed(2).replace(`.`, `,`);
-      if (eq) eq.textContent = `arg(z₁·z₂) = ${z1.frac} + (${z2.frac}) ≈ ${degSum}° · (${re} + ${im} i)`;
+    function downloadText(filename, content) {
+      const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
     }
 
-    // 8B. DIRECT-MAPPED CACHE SIMULATOR (16 blokken × 4 woorden)
-    const cacheState = {
-      blocks: Array.from({ length: 16 }, function() { return { valid: false, tag: null, lastStatus: `` }; }),
-      hits: 0,
-      misses: 0,
-      cycles: 0
+    /* =====================================================================
+       VP4: SERVERLESS WEBRTC DATACHANNEL (iceServers: [])
+       ===================================================================== */
+    let rtcPc = null;
+    let rtcDc = null;
+
+    function appendRtcLog(msg) {
+      const box = document.getElementById("rtc-log");
+      box.value = "[" + new Date().toLocaleTimeString() + "] " + msg + "\n" + box.value;
+    }
+
+    function setupDataChannel(dc) {
+      rtcDc = dc;
+      dc.onopen = function () {
+        document.getElementById("rtc-status").textContent = "Status: DataChannel OPEN (P2P actief)";
+        appendRtcLog("DataChannel geopend.");
+      };
+      dc.onclose = function () {
+        document.getElementById("rtc-status").textContent = "Status: DataChannel gesloten";
+      };
+      dc.onmessage = function (ev) {
+        appendRtcLog("ONTVANGEN: " + ev.data);
+      };
+    }
+
+    function waitForIceComplete(pc) {
+      return new Promise(function (resolve) {
+        if (pc.iceGatheringState === "complete") { resolve(); return; }
+        const onChange = function () {
+          if (pc.iceGatheringState === "complete") {
+            pc.removeEventListener("icegatheringstatechange", onChange);
+            resolve();
+          }
+        };
+        pc.addEventListener("icegatheringstatechange", onChange);
+        setTimeout(resolve, 1500);
+      });
+    }
+
+    async function rtcCreateOffer() {
+      rtcPc = new RTCPeerConnection({ iceServers: [] });
+      setupDataChannel(rtcPc.createDataChannel("kleur-geodesie", { ordered: true }));
+      const offer = await rtcPc.createOffer();
+      await rtcPc.setLocalDescription(offer);
+      await waitForIceComplete(rtcPc);
+      document.getElementById("rtc-local-sdp").value = JSON.stringify(rtcPc.localDescription);
+      document.getElementById("rtc-status").textContent = "Status: Offer gereed (kopieer naar tweede apparaat)";
+    }
+
+    async function rtcAcceptOffer() {
+      const raw = document.getElementById("rtc-remote-sdp").value.trim();
+      if (!raw) return;
+      rtcPc = new RTCPeerConnection({ iceServers: [] });
+      rtcPc.ondatachannel = function (ev) { setupDataChannel(ev.channel); };
+      await rtcPc.setRemoteDescription(JSON.parse(raw));
+      const answer = await rtcPc.createAnswer();
+      await rtcPc.setLocalDescription(answer);
+      await waitForIceComplete(rtcPc);
+      document.getElementById("rtc-local-sdp").value = JSON.stringify(rtcPc.localDescription);
+      document.getElementById("rtc-status").textContent = "Status: Answer gereed (plak terug bij initiator)";
+    }
+
+    async function rtcApplyAnswer() {
+      const raw = document.getElementById("rtc-remote-sdp").value.trim();
+      if (!rtcPc || !raw) return;
+      await rtcPc.setRemoteDescription(JSON.parse(raw));
+      document.getElementById("rtc-status").textContent = "Status: Answer toegepast, wachten op DataChannel...";
+    }
+
+    /* =====================================================================
+       VP5: WEB AUDIO, SIGNAAL BROWSER-API'S, SENSOREN & GEODESIE
+       ===================================================================== */
+    function playTone(freq) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      if (!audioCtx) audioCtx = new Ctx();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(0.16, now + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.56);
+    }
+
+    const sensorReadings = {
+      "Geolocation API": "geolocation" in navigator ? "Beschikbaar (klik Lees GPS)" : "Niet ondersteund",
+      "DeviceOrientation (Kompas)": "DeviceOrientationEvent" in window ? "Beschikbaar (klik Start)" : "Niet ondersteund",
+      "Web Serial (USB GPS)": "serial" in navigator ? "Beschikbaar" : "Niet in deze browser",
+      "Web Audio API": ("AudioContext" in window || "webkitAudioContext" in window) ? "Beschikbaar" : "Niet ondersteund",
+      "Web Speech API": "speechSynthesis" in window ? "Beschikbaar" : "Niet ondersteund",
+      "Web Crypto (SHA-256)": (window.crypto && window.crypto.subtle) ? "Beschikbaar" : "Alleen HTTPS/localhost",
+      "Vibration API": "vibrate" in navigator ? "Beschikbaar (mobiel)" : "Niet ondersteund",
+      "Netwerk (Connection)": navigator.connection ? (navigator.connection.effectiveType || "actief") : "Geen API"
     };
 
-    function renderCacheGrid(activeIdx) {
-      const grid = document.getElementById(`cache-grid`);
-      if (!grid) return;
-      grid.innerHTML = ``;
-      cacheState.blocks.forEach(function(blk, idx) {
-        const div = document.createElement(`div`);
-        div.className = `cache-slot`;
-        if (idx === activeIdx) {
-          if (blk.lastStatus === `hit`) div.classList.add(`is-hit`);
-          else if (blk.lastStatus === `miss`) div.classList.add(`is-miss`);
-        }
-        const tagText = blk.valid ? `tag ${blk.tag}` : `leeg`;
-        div.innerHTML = `<span style="color: var(--tertiary);">Blok ${idx}</span><span>${tagText}</span>`;
-        grid.appendChild(div);
+    function renderSensorTable() {
+      const tbody = document.getElementById("api-status-body");
+      tbody.replaceChildren();
+      Object.keys(sensorReadings).forEach(function (k) {
+        const tr = document.createElement("tr");
+        const td1 = document.createElement("td");
+        td1.textContent = k;
+        const td2 = document.createElement("td");
+        td2.className = "mono";
+        td2.textContent = sensorReadings[k];
+        tr.append(td1, td2);
+        tbody.appendChild(tr);
       });
-      const hm = document.getElementById(`cache-hm`);
-      const cy = document.getElementById(`cache-cycles`);
-      if (hm) hm.textContent = `${cacheState.hits} / ${cacheState.misses}`;
-      if (cy) cy.textContent = `${cacheState.cycles}`;
     }
 
-    function accessSingleAddress(addr) {
-      const blockAddr = Math.floor(addr / 4);
-      const index = blockAddr % 16;
-      const tag = Math.floor(blockAddr / 16);
-      const blk = cacheState.blocks[index];
-      const msg = document.getElementById(`cache-msg`);
+    function calcGeodesy() {
+      const lat1 = parseFloat(document.getElementById("geo-lat1").value) * Math.PI / 180;
+      const lon1 = parseFloat(document.getElementById("geo-lon1").value) * Math.PI / 180;
+      const lat2 = parseFloat(document.getElementById("geo-lat2").value) * Math.PI / 180;
+      const lon2 = parseFloat(document.getElementById("geo-lon2").value) * Math.PI / 180;
+      const hM = parseFloat(document.getElementById("geo-height-m").value) || 0;
 
-      if (blk.valid && blk.tag === tag) {
-        cacheState.hits += 1;
-        cacheState.cycles += 1;
-        blk.lastStatus = `hit`;
-        if (msg) {
-          msg.className = `status-note`;
-          msg.textContent = `HIT op adres ${addr} → blok ${index} (tag ${tag}): +1 cycle.`;
-        }
-      } else {
-        cacheState.misses += 1;
-        cacheState.cycles += 8;
-        blk.valid = true;
-        blk.tag = tag;
-        blk.lastStatus = `miss`;
-        if (msg) {
-          msg.className = `status-note`;
-          msg.textContent = `MISS op adres ${addr} → laadt 4 woorden in blok ${index} (tag ${tag}): +8 cycles.`;
-        }
+      const R = 6371008.8;
+      const dLat = lat2 - lat1;
+      const dLon = lon2 - lon1;
+      const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLon / 2) ** 2;
+      const distKm = (2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))) / 1000;
+
+      const y = Math.sin(dLon) * Math.cos(lat2);
+      const x = Math.cos(lat1) * Math.sin(lat2) - Math.sin(lat1) * Math.cos(lat2) * Math.cos(dLon);
+      const azDeg = ((Math.atan2(y, x) * 180 / Math.PI) + 360) % 360;
+
+      const sheetMm = hM * 6; // schaal 1 : 166,6667
+      document.getElementById("geo-result").textContent =
+        "Haversine: " + distKm.toFixed(3) + " km | Azimut (atan2): " + azDeg.toFixed(2) +
+        "° | Schaal 1:166,6667 (" + hM + " m) = " + sheetMm.toFixed(2) + " mm op blad.";
+    }
+
+    /* =====================================================================
+       VP6: HAMMING(7,4) & CRC-8 BIT-REDUNDANTIE
+       ===================================================================== */
+    let hamCode = [0, 0, 0, 0, 0, 0, 0];
+    let flippedIndex = -1;
+
+    function encodeHamming74(bits4) {
+      const d1 = bits4[0], d2 = bits4[1], d3 = bits4[2], d4 = bits4[3];
+      const p1 = d1 ^ d2 ^ d4;
+      const p2 = d1 ^ d3 ^ d4;
+      const p4 = d2 ^ d3 ^ d4;
+      return [p1, p2, d1, p4, d2, d3, d4];
+    }
+
+    function crc8(byteVal) {
+      let crc = byteVal & 0xff;
+      for (let i = 0; i < 8; i++) {
+        crc = (crc & 0x80) ? ((crc << 1) ^ 0x07) & 0xff : (crc << 1) & 0xff;
       }
-      renderCacheGrid(index);
+      return crc.toString(16).toUpperCase().padStart(2, "0");
     }
 
-    function accessCacheAddress() {
-      const inp = document.getElementById(`cache-addr-input`);
-      const msg = document.getElementById(`cache-msg`);
-      if (!inp) return;
-      const addr = parseInt(inp.value, 10);
-      if (isNaN(addr) || addr < 0 || addr > 255) {
-        if (msg) {
-          msg.className = `status-note status-error`;
-          msg.textContent = `Voer een geldig geheel woordadres tussen 0 en 255 in.`;
+    function renderHamming() {
+      const raw = document.getElementById("ham-input").value.replace(/[^01]/g, "").padEnd(4, "0").slice(0, 4);
+      const bits4 = raw.split("").map(Number);
+      const clean = encodeHamming74(bits4);
+      hamCode = clean.slice();
+      if (flippedIndex >= 0 && flippedIndex < 7) hamCode[flippedIndex] ^= 1;
+
+      const row = document.getElementById("ham-bits");
+      row.replaceChildren();
+      const labels = ["p1", "p2", "d1", "p4", "d2", "d3", "d4"];
+      hamCode.forEach(function (bit, idx) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "bit-btn" + ([0, 1, 3].includes(idx) ? " is-parity" : "") + (idx === flippedIndex ? " is-flipped" : "");
+        btn.textContent = labels[idx] + ":" + bit;
+        btn.addEventListener("click", function () {
+          flippedIndex = (flippedIndex === idx) ? -1 : idx;
+          renderHamming();
+        });
+        row.appendChild(btn);
+      });
+
+      const s1 = hamCode[0] ^ hamCode[2] ^ hamCode[4] ^ hamCode[6];
+      const s2 = hamCode[1] ^ hamCode[2] ^ hamCode[5] ^ hamCode[6];
+      const s4 = hamCode[3] ^ hamCode[4] ^ hamCode[5] ^ hamCode[6];
+      const syndrome = s1 + (s2 << 1) + (s4 << 2);
+      const dataInt = parseInt(raw, 2);
+
+      document.getElementById("ham-report").textContent =
+        "Data: " + raw + " | Hamming(7,4): " + hamCode.join("") +
+        " | Syndroom: " + syndrome + (syndrome ? " (1-bit fout hersteld op pos " + syndrome + ")" : " (foutloos)") +
+        " | CRC-8: 0x" + crc8(dataInt) + " | Coderate R = 4/7 (57,1%)";
+    }
+
+    /* =====================================================================
+       EVENT BINDING & INITIALISATIE
+       ===================================================================== */
+    document.addEventListener("DOMContentLoaded", function () {
+      // Viewport navigatie
+      document.querySelectorAll(".vp-nav .btn").forEach(function (b) {
+        b.addEventListener("click", function () { switchVp(b.getAttribute("data-vp")); });
+      });
+
+      // WCAG typografie & contrast
+      function setFont(sizeKey, btnId) {
+        document.documentElement.setAttribute("data-font", sizeKey);
+        ["btn-font-md", "btn-font-lg", "btn-font-xl"].forEach(function (id) {
+          const el = document.getElementById(id);
+          el.classList.toggle("is-active", id === btnId);
+          el.setAttribute("aria-pressed", id === btnId ? "true" : "false");
+        });
+      }
+      document.getElementById("btn-font-md").addEventListener("click", function () { setFont("md", "btn-font-md"); });
+      document.getElementById("btn-font-lg").addEventListener("click", function () { setFont("lg", "btn-font-lg"); });
+      document.getElementById("btn-font-xl").addEventListener("click", function () { setFont("xl", "btn-font-xl"); });
+
+      document.getElementById("btn-contrast").addEventListener("click", function (ev) {
+        const cur = document.documentElement.getAttribute("data-contrast") === "max";
+        document.documentElement.setAttribute("data-contrast", cur ? "std" : "max");
+        ev.currentTarget.classList.toggle("is-active", !cur);
+        ev.currentTarget.setAttribute("aria-pressed", !cur ? "true" : "false");
+      });
+
+      document.getElementById("btn-speak").addEventListener("click", function () {
+        if (!("speechSynthesis" in window)) return;
+        window.speechSynthesis.cancel();
+        const heading = document.querySelector("#" + activeVp + " h2");
+        const u = new SpeechSynthesisUtterance(heading ? heading.textContent : "Cockpit actief");
+        u.lang = "nl-NL";
+        window.speechSynthesis.speak(u);
+      });
+
+      // VP1 events
+      document.getElementById("vp1-l-slider").addEventListener("input", updateVp1Preview);
+      document.getElementById("vp1-contour-btn").addEventListener("click", function (ev) {
+        contourEnabled = !contourEnabled;
+        ev.currentTarget.classList.toggle("is-active", contourEnabled);
+        ev.currentTarget.setAttribute("aria-pressed", contourEnabled ? "true" : "false");
+        ev.currentTarget.textContent = "FC 199 Contour / Achtervlak: " + (contourEnabled ? "AAN" : "UIT");
+        updateVp1Preview();
+      });
+      document.getElementById("vp1-sonify-btn").addEventListener("click", function () {
+        const hue = ANCHORS[activeAnchorIdx].oklch.h;
+        playTone(220 + (hue / 360) * 440);
+      });
+
+      // VP2 events
+      document.querySelectorAll("[data-geo]").forEach(function (b) {
+        b.addEventListener("click", function () { renderGeo(b.getAttribute("data-geo")); });
+      });
+
+      // VP3 events
+      document.getElementById("btn-solid-build").addEventListener("click", buildSolidArtifacts);
+      document.getElementById("btn-solid-dl-ttl").addEventListener("click", function () {
+        downloadText("kleur_geodesie.ttl", document.getElementById("solid-ttl-out").value);
+      });
+      document.getElementById("btn-solid-dl-acl").addEventListener("click", function () {
+        downloadText("kleur_geodesie.acl", document.getElementById("solid-acl-out").value);
+      });
+
+      // VP4 events
+      document.getElementById("rtc-create-offer").addEventListener("click", rtcCreateOffer);
+      document.getElementById("rtc-accept-offer").addEventListener("click", rtcAcceptOffer);
+      document.getElementById("rtc-apply-answer").addEventListener("click", rtcApplyAnswer);
+      document.getElementById("rtc-send-state").addEventListener("click", function () {
+        if (!rtcDc || rtcDc.readyState !== "open") { appendRtcLog("Niet verbonden."); return; }
+        const payload = JSON.stringify({ anchor: ANCHORS[activeAnchorIdx].id, geo: activeGeo, ts: Date.now() });
+        rtcDc.send(payload);
+        appendRtcLog("VERZONDEN: " + payload);
+      });
+      document.getElementById("rtc-send-ping").addEventListener("click", function () {
+        if (!rtcDc || rtcDc.readyState !== "open") { appendRtcLog("Niet verbonden."); return; }
+        rtcDc.send("PING " + new Date().toISOString());
+        appendRtcLog("VERZONDEN: PING");
+      });
+
+      // VP5 events
+      document.querySelectorAll("[data-tone]").forEach(function (b) {
+        b.addEventListener("click", function () { playTone(parseFloat(b.getAttribute("data-tone"))); });
+      });
+      document.getElementById("btn-geo-gps").addEventListener("click", function () {
+        if (!("geolocation" in navigator)) return;
+        navigator.geolocation.getCurrentPosition(function (pos) {
+          document.getElementById("geo-lat1").value = pos.coords.latitude.toFixed(5);
+          document.getElementById("geo-lon1").value = pos.coords.longitude.toFixed(5);
+          sensorReadings["Geolocation API"] = pos.coords.latitude.toFixed(5) + ", " + pos.coords.longitude.toFixed(5) + " (±" + Math.round(pos.coords.accuracy) + "m)";
+          renderSensorTable();
+          calcGeodesy();
+        }, function (err) {
+          sensorReadings["Geolocation API"] = "Fout: " + err.message;
+          renderSensorTable();
+        });
+      });
+      document.getElementById("btn-orient").addEventListener("click", function () {
+        window.addEventListener("deviceorientation", function (ev) {
+          if (ev.alpha !== null) {
+            sensorReadings["DeviceOrientation (Kompas)"] = "α:" + ev.alpha.toFixed(1) + "° β:" + ev.beta.toFixed(1) + "° γ:" + ev.gamma.toFixed(1) + "°";
+            renderSensorTable();
+          }
+        }, { passive: true });
+      });
+      document.getElementById("btn-serial").addEventListener("click", async function () {
+        if (!("serial" in navigator)) return;
+        try {
+          const port = await navigator.serial.requestPort();
+          sensorReadings["Web Serial (USB GPS)"] = "Poort geselecteerd (" + JSON.stringify(port.getInfo()) + ")";
+          renderSensorTable();
+        } catch (e) {
+          sensorReadings["Web Serial (USB GPS)"] = "Geannuleerd: " + e.message;
+          renderSensorTable();
         }
-        return;
-      }
-      accessSingleAddress(addr);
-    }
+      });
+      document.getElementById("btn-vibrate").addEventListener("click", function () {
+        if ("vibrate" in navigator) navigator.vibrate([60, 40, 60]);
+      });
+      document.getElementById("btn-geo-calc").addEventListener("click", calcGeodesy);
 
-    function runCachePreset() {
-      for (let a = 0; a < 8; a++) accessSingleAddress(a);
-    }
+      // VP6 events
+      document.getElementById("ham-input").addEventListener("input", function () { flippedIndex = -1; renderHamming(); });
+      document.getElementById("ham-reset").addEventListener("click", function () { flippedIndex = -1; renderHamming(); });
 
-    function resetCacheSim() {
-      cacheState.blocks = Array.from({ length: 16 }, function() { return { valid: false, tag: null, lastStatus: `` }; });
-      cacheState.hits = 0;
-      cacheState.misses = 0;
-      cacheState.cycles = 0;
-      const msg = document.getElementById(`cache-msg`);
-      if (msg) {
-        msg.className = `status-note`;
-        msg.textContent = `Cache gewist. Klaar voor nieuwe metingen.`;
-      }
-      renderCacheGrid(-1);
-    }
-
-    // 8C. BINAIRE OPTELLER & AUDIO HARMONISCHEN
-    function updateBinaryAdder() {
-      const aEl = document.getElementById(`bin-a`);
-      const bEl = document.getElementById(`bin-b`);
-      const resEl = document.getElementById(`bin-result`);
-      if (!aEl || !bEl || !resEl) return;
-
-      const a = Math.max(0, Math.min(15, parseInt(aEl.value, 10) || 0));
-      const b = Math.max(0, Math.min(15, parseInt(bEl.value, 10) || 0));
-      const sum = a + b;
-      const carry = sum > 15 ? 1 : 0;
-      const aBin = a.toString(2).padStart(4, `0`);
-      const bBin = b.toString(2).padStart(4, `0`);
-      const lowBin = (sum & 15).toString(2).padStart(4, `0`);
-      const hex = `0x${sum.toString(16).toUpperCase()}`;
-      resEl.textContent = `${aBin} + ${bBin} = ${carry} ${lowBin} (carry-out: ${carry}, hex: ${hex})`;
-    }
-
-    let audioCtx = null;
-    function playHarmonic(divisor) {
-      const status = document.getElementById(`audio-status`);
-      try {
-        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-        if (!AudioContextClass) {
-          if (status) status.textContent = `Web Audio niet beschikbaar in deze browser.`;
-          return;
-        }
-        if (!audioCtx) audioCtx = new AudioContextClass();
-        const now = audioCtx.currentTime;
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        const freq = 220 * divisor;
-        osc.type = `sine`;
-        osc.frequency.setValueAtTime(freq, now);
-        gain.gain.setValueAtTime(0.001, now);
-        gain.gain.exponentialRampToValueAtTime(0.18, now + 0.04);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.65);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start(now);
-        osc.stop(now + 0.66);
-        if (status) status.textContent = `Klinkt nu: snaardeling 1/${divisor} → ${freq} Hz (boventoon ${divisor}).`;
-      } catch (err) {
-        if (status) status.textContent = `Audio kon niet worden afgespeeld (${err.message}).`;
-      }
-    }
-
-    // INITIALISATIE NA LADEN
-    document.addEventListener(`DOMContentLoaded`, function() {
-      selectHrStage(0);
-      updatePulsarParams();
-      startPulsarLoop();
-      renderMoonCanvas(1);
-      setWittMode(`white-cross`);
-      updateOctahedronResult();
-      renderStereogram();
-      updateColorLab();
-      updateComplexLab();
-      renderCacheGrid(-1);
-      updateBinaryAdder();
+      // Init
+      initVp1();
+      renderGeo("miro");
+      buildSolidArtifacts();
+      renderSensorTable();
+      calcGeodesy();
+      renderHamming();
     });
   </script>
 </body>
