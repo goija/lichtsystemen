@@ -1,0 +1,98 @@
+name: Update Solid Binding & Manifest
+
+on:
+  push:
+    branches: [ main ]
+    paths-ignore:
+      - 'manifest.json'
+      - 'solid-binding.ttl'
+      - 'solid-binding.ttl.acl'
+
+permissions:
+  contents: write
+
+jobs:
+  build-binding:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Genereer manifest.json, solid-binding.ttl en .acl
+        run: |
+          node -e '
+          const fs = require("fs");
+          const path = require("path");
+
+          const BASE = "https://lichtsystemen.vercel.app/";
+          const SUBSTACK = "https://goija.substack.com/p/uitgebreid-leerblad-c2pa-content";
+          const IGNORE = new Set([".git", ".github", "manifest.json", "solid-binding.ttl", "solid-binding.ttl.acl", "README.md"]);
+
+          const files = fs.readdirSync(".")
+            .filter(f => !f.startsWith(".") && !IGNORE.has(f) && fs.statSync(f).isFile())
+            .sort((a, b) => a.localeCompare(b, "nl"));
+
+          const mimeOf = (f) => {
+            const ext = path.extname(f).toLowerCase();
+            if (ext === ".html" || ext === ".htm") return "text/html";
+            if (ext === ".mp4") return "video/mp4";
+            if (ext === ".pdf") return "application/pdf";
+            if (ext === ".ttl") return "text/turtle";
+            if (ext === ".json") return "application/json";
+            if (ext === ".md") return "text/markdown";
+            return "application/octet-stream";
+          };
+
+          const enc = (f) => encodeURIComponent(f).replace(/[()]/g, c => "%" + c.charCodeAt(0).toString(16).toUpperCase());
+
+          const manifest = {
+            base: BASE,
+            updated: new Date().toISOString(),
+            external: [{ title: "Uitgebreid Leerblad: C2PA Content Credentials", url: SUBSTACK, type: "schema:Article" }],
+            files: files.map(f => ({ name: f, href: "./" + enc(f), format: mimeOf(f) }))
+          };
+          fs.writeFileSync("manifest.json", JSON.stringify(manifest, null, 2) + "\n");
+
+          const ttlContains = files.map(f => "     <" + enc(f) + ">").join(",\n");
+          const ttl = [
+            "@base   <" + BASE + "> .",
+            "@prefix ldp:    <http://www.w3.org/ns/ldp#> .",
+            "@prefix solid:  <http://www.w3.org/ns/solid/terms#> .",
+            "@prefix dct:    <http://purl.org/dc/terms/> .",
+            "@prefix rdfs:   <http://www.w3.org/2000/01/rdf-schema#> .",
+            "@prefix schema: <https://schema.org/> .",
+            "@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .",
+            "",
+            "<> a ldp:BasicContainer, ldp:Container ;",
+            "   dct:title \"Lichtsystemen — Automatische Solid Pod Binding\" ;",
+            "   dct:modified \"" + manifest.updated + "\"^^xsd:dateTime ;",
+            "   dct:license \"Alleen voor particulier en persoonlijk gebruik. Bedrijven en overheid hebben geen toestemming.\" ;",
+            "   ldp:contains",
+            ttlContains + " ;",
+            "   rdfs:seeAlso <" + SUBSTACK + "> ."
+          ].join("\n") + "\n";
+          fs.writeFileSync("solid-binding.ttl", ttl);
+
+          const acl = [
+            "@base   <" + BASE + "> .",
+            "@prefix acl:  <http://www.w3.org/ns/auth/acl#> .",
+            "",
+            "<#owner>",
+            "   a acl:Authorization ;",
+            "   acl:agent <https://jouw-pod.example/profile/card#me> ;",
+            "   acl:accessTo",
+            "     <solid-binding.ttl>,",
+            ttlContains + " ;",
+            "   acl:default <> ;",
+            "   acl:mode acl:Read, acl:Write, acl:Control ."
+          ].join("\n") + "\n";
+          fs.writeFileSync("solid-binding.ttl.acl", acl);
+          '
+
+      - name: Commit gegenereerde binding
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add manifest.json solid-binding.ttl solid-binding.ttl.acl
+          git diff --staged --quiet || git commit -m "Auto-update Solid binding & manifest"
+          git push
