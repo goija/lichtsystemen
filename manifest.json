@@ -1,6 +1,6 @@
 {
   "base": "https://lichtsystemen.vercel.app/",
-  "updated": "2026-12-26T08:28:37.270Z",
+  "updated": "2026-12-26T08:35:46.445Z",
   "external": [
     {
       "title": "Uitgebreid Leerblad: C2PA Content Credentials",
@@ -15,9 +15,24 @@
       "format": "text/html"
     },
     {
+      "name": "dali .jpeg",
+      "href": "./dali%20.jpeg",
+      "format": "application/octet-stream"
+    },
+    {
+      "name": "dalimeetkunde.jpeg",
+      "href": "./dalimeetkunde.jpeg",
+      "format": "application/octet-stream"
+    },
+    {
       "name": "De_Architectuur_van_het_Zichtbare_—_Observatorium_voor_Ste(1).html",
       "href": "./De_Architectuur_van_het_Zichtbare_%E2%80%94_Observatorium_voor_Ste%281%29.html",
       "format": "text/html"
+    },
+    {
+      "name": "eshervuurtoenen.jpeg",
+      "href": "./eshervuurtoenen.jpeg",
+      "format": "application/octet-stream"
     },
     {
       "name": "gemini-code-1798271486879.html",
@@ -45,9 +60,29 @@
       "format": "text/markdown"
     },
     {
+      "name": "henri rouso.jpeg",
+      "href": "./henri%20rouso.jpeg",
+      "format": "application/octet-stream"
+    },
+    {
       "name": "How_Your_Brain_Actively_Edits_Reality.mp4",
       "href": "./How_Your_Brain_Actively_Edits_Reality.mp4",
       "format": "video/mp4"
+    },
+    {
+      "name": "image_6725d36c.jpeg",
+      "href": "./image_6725d36c.jpeg",
+      "format": "application/octet-stream"
+    },
+    {
+      "name": "image_895cfe7a.jpeg",
+      "href": "./image_895cfe7a.jpeg",
+      "format": "application/octet-stream"
+    },
+    {
+      "name": "image_99d8ff80.jpeg",
+      "href": "./image_99d8ff80.jpeg",
+      "format": "application/octet-stream"
     },
     {
       "name": "index.html",
@@ -65,9 +100,94 @@
       "format": "text/html"
     },
     {
+      "name": "marvel ducamp.jpeg",
+      "href": "./marvel%20ducamp.jpeg",
+      "format": "application/octet-stream"
+    },
+    {
+      "name": "meetkundige marcelducamp.jpeg",
+      "href": "./meetkundige%20marcelducamp.jpeg",
+      "format": "application/octet-stream"
+    },
+    {
+      "name": "meetkundigeescher.jpeg",
+      "href": "./meetkundigeescher.jpeg",
+      "format": "application/octet-stream"
+    },
+    {
+      "name": "miro.jpeg",
+      "href": "./miro.jpeg",
+      "format": "application/octet-stream"
+    },
+    {
+      "name": "miromeetkundig.jpeg",
+      "href": "./miromeetkundig.jpeg",
+      "format": "application/octet-stream"
+    },
+    {
+      "name": "monderiaanschema.jpeg",
+      "href": "./monderiaanschema.jpeg",
+      "format": "application/octet-stream"
+    },
+    {
+      "name": "Naamloos.jpeg",
+      "href": "./Naamloos.jpeg",
+      "format": "application/octet-stream"
+    },
+    {
+      "name": "paulklee meetkundig.jpeg",
+      "href": "./paulklee%20meetkundig.jpeg",
+      "format": "application/octet-stream"
+    },
+    {
+      "name": "paulklee.jpeg",
+      "href": "./paulklee.jpeg",
+      "format": "application/octet-stream"
+    },
+    {
+      "name": "pibcassovuuroren.jpeg",
+      "href": "./pibcassovuuroren.jpeg",
+      "format": "application/octet-stream"
+    },
+    {
+      "name": "picassomeetkundig.jpeg",
+      "href": "./picassomeetkundig.jpeg",
+      "format": "application/octet-stream"
+    },
+    {
+      "name": "rene margerite .jpeg",
+      "href": "./rene%20margerite%20.jpeg",
+      "format": "application/octet-stream"
+    },
+    {
+      "name": "renemargarite meetkundig.jpeg",
+      "href": "./renemargarite%20meetkundig.jpeg",
+      "format": "application/octet-stream"
+    },
+    {
       "name": "totaalcockpit_v17_lichtsystemen_vortex_xerte_pro_solid_lws_suite(1).html",
       "href": "./totaalcockpit_v17_lichtsystemen_vortex_xerte_pro_solid_lws_suite%281%29.html",
       "format": "text/html"
+    },
+    {
+      "name": "werkblad_kandinsky_detail.png",
+      "href": "./werkblad_kandinsky_detail.png",
+      "format": "application/octet-stream"
+    },
+    {
+      "name": "werkblad_miro_detail.png",
+      "href": "./werkblad_miro_detail.png",
+      "format": "application/octet-stream"
+    },
+    {
+      "name": "werkblad_mondriaan_detail.png",
+      "href": "./werkblad_mondriaan_detail.png",
+      "format": "application/octet-stream"
+    },
+    {
+      "name": "wiskundige_correcties_bouwtekening.png",
+      "href": "./wiskundige_correcties_bouwtekening.png",
+      "format": "application/octet-stream"
     }
   ]
 }
