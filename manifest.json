@@ -1,6 +1,6 @@
 {
   "base": "https://lichtsystemen.vercel.app/",
-  "updated": "2026-12-26T16:56:34.666Z",
+  "updated": "2026-12-26T17:23:34.582Z",
   "external": [
     {
       "title": "Uitgebreid Leerblad: C2PA Content Credentials",
@@ -97,6 +97,11 @@
     {
       "name": "Kleurenkaart_en_Lichtechtheidsoverzicht.html",
       "href": "./Kleurenkaart_en_Lichtechtheidsoverzicht.html",
+      "format": "text/html"
+    },
+    {
+      "name": "Kleurpotloodtechnieken___444-Model_—_Complete_Professionel.html",
+      "href": "./Kleurpotloodtechnieken___444-Model_%E2%80%94_Complete_Professionel.html",
       "format": "text/html"
     },
     {
