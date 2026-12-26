@@ -1,6 +1,6 @@
 {
   "base": "https://lichtsystemen.vercel.app/",
-  "updated": "2026-12-26T17:33:15.401Z",
+  "updated": "2026-12-26T17:41:59.037Z",
   "external": [
     {
       "title": "Uitgebreid Leerblad: C2PA Content Credentials",
@@ -122,6 +122,11 @@
     {
       "name": "leertekenen.html",
       "href": "./leertekenen.html",
+      "format": "text/html"
+    },
+    {
+      "name": "Lumo_ Privacy-first AI assistant where chats stay confidential.html",
+      "href": "./Lumo_%20Privacy-first%20AI%20assistant%20where%20chats%20stay%20confidential.html",
       "format": "text/html"
     },
     {
