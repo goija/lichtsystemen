@@ -2,9 +2,9 @@
 <html lang="nl">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="light">
-  <title>Tekenstudio Kleurenbibliotheek — 70 Faber-Castell Polychromos, Pigmenten &amp; OKLab-Matcher</title>
+  <title>Raaf (Corvus corax) — Wiskundige Studie, 6D-Hyperkubus, Corvus &amp; The Raven</title>
   <style>
     :root {
       --bg: #ffffff;
@@ -12,81 +12,173 @@
       --surface-alt: #f8f6f1;
       --ink: #1c1d1f;           /* FC 199 Zwart */
       --muted: #3d4147;
-      --accent: #a31c1c;        /* FC 214 Meekrap-rood (AAA op wit) */
+      --accent: #a31c1c;        /* Zeeuws Meekrap-rood (AAA op wit) */
       --accent-ink: #ffffff;
+      --info: #1d5fa8;          /* FC 143 Cobalt Blue */
       --ok: #135c36;
-      --info: #1d5fa8;
       --border: #1c1d1f;
       --border-soft: #8d939b;
       --focus: #0044cc;
-      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, sans-serif;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, Cantarell, sans-serif;
       --font-mono: ui-monospace, "Cascadia Mono", "DejaVu Sans Mono", Menlo, Consolas, monospace;
+      --base-size: 16px;
       --radius: 8px;
     }
+    html[data-font="lg"] { --base-size: 18px; }
+    html[data-font="xl"] { --base-size: 20px; }
+    html[data-contrast="max"] {
+      --bg: #ffffff; --surface: #ffffff; --surface-alt: #ffffff;
+      --ink: #000000; --muted: #000000; --accent: #7a0000; --border: #000000;
+    }
+
     *, *::before, *::after { box-sizing: border-box; }
     html, body {
       margin: 0; padding: 0; background: var(--bg); color: var(--ink);
-      font-family: var(--font-sans); font-size: 16px; line-height: 1.5;
+      font-family: var(--font-sans); font-size: var(--base-size); line-height: 1.5;
+      overflow-x: clip;
     }
     :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
     header { border-bottom: 4px solid var(--accent); background: var(--surface); padding: 0.75rem 1rem; }
-    .wrap, main { max-width: 1460px; margin: 0 auto; display: grid; gap: 0.9rem; }
+    .wrap, main { max-width: 1460px; margin: 0 auto; display: grid; gap: 0.85rem; }
     main { padding: 0.9rem 1rem; }
-    h1 { margin: 0; font-size: clamp(1.15rem, 1rem + 0.8vw, 1.55rem); }
-    h2 { margin: 0 0 0.45rem; font-size: 1.05rem; border-bottom: 2px solid var(--accent); padding-bottom: 0.2rem; }
-    .subtitle { margin: 0.15rem 0 0; font-size: 0.86rem; color: var(--muted); }
+
     .topbar, .btn-row { display: flex; flex-wrap: wrap; gap: 0.45rem; align-items: center; }
     .topbar { justify-content: space-between; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr)); gap: 0.9rem; align-items: start; }
-    .card { border: 2px solid var(--border); border-radius: var(--radius); background: var(--surface-alt); padding: 0.85rem; display: grid; gap: 0.65rem; }
+
+    h1 { margin: 0; font-size: clamp(1.15rem, 0.95rem + 0.9vw, 1.6rem); line-height: 1.2; }
+    h2 { margin: 0 0 0.4rem; font-size: 1.05rem; border-bottom: 2px solid var(--accent); padding-bottom: 0.2rem; }
+    h3 { margin: 0 0 0.3rem; font-size: 0.96rem; }
+    .subtitle { margin: 0.15rem 0 0; color: var(--muted); font-size: 0.86rem; }
+
+    .layout { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(340px, 1fr); gap: 0.9rem; align-items: start; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 0.85rem; align-items: start; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 0.7rem; align-items: start; }
+
+    .card {
+      border: 2px solid var(--border); border-radius: var(--radius);
+      background: var(--surface-alt); padding: 0.85rem; display: grid; gap: 0.6rem;
+    }
     .card-ivory { background: var(--surface); }
+
+    details.acc {
+      border: 2px solid var(--border); border-radius: var(--radius);
+      background: var(--bg); overflow: hidden;
+    }
+    details.acc > summary {
+      list-style: none; cursor: pointer; min-height: 46px; padding: 0.52rem 0.85rem;
+      background: var(--surface); font-weight: 700;
+      display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
+    }
+    details.acc > summary::-webkit-details-marker { display: none; }
+    details.acc > summary::after {
+      content: "▸ Open"; font-family: var(--font-mono); font-size: 0.76rem;
+      padding: 0.14rem 0.45rem; border: 1.5px solid var(--border); border-radius: 4px;
+      background: var(--bg); color: var(--ink); flex-shrink: 0;
+    }
+    details.acc[open] > summary { border-bottom: 2px solid var(--border); }
+    details.acc[open] > summary::after {
+      content: "▾ Sluit"; background: var(--accent); color: var(--accent-ink); border-color: var(--accent);
+    }
+    .acc-body { padding: 0.85rem; display: grid; gap: 0.7rem; background: var(--bg); }
+
     .btn {
       min-height: 44px; min-width: 44px; padding: 0.35rem 0.7rem;
       border: 2px solid var(--border); border-radius: var(--radius);
       background: var(--bg); color: var(--ink); font-family: inherit;
-      font-size: 0.85rem; font-weight: 700; cursor: pointer;
+      font-size: 0.84rem; font-weight: 700; cursor: pointer;
       display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem;
+      touch-action: manipulation;
     }
     .btn:hover { background: var(--surface-alt); }
     .btn.is-active, .btn-primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
     .btn-ok { background: var(--ok); color: #ffffff; border-color: var(--border); }
     .btn-info { background: var(--info); color: #ffffff; border-color: var(--border); }
-    .btn-sm { min-height: 40px; padding: 0.28rem 0.55rem; font-size: 0.8rem; }
+    .btn-sm { min-height: 40px; padding: 0.28rem 0.56rem; font-size: 0.8rem; }
+
+    .badge {
+      display: inline-block; padding: 0.14rem 0.48rem; border-radius: 5px;
+      font-family: var(--font-mono); font-size: 0.74rem; font-weight: 700;
+      border: 1.5px solid var(--border); background: var(--bg);
+    }
+    .b-info { background: var(--info); color: #ffffff; border-color: var(--info); }
+    .b-ok { background: var(--ok); color: #ffffff; border-color: var(--ok); }
+
     label.field { display: grid; gap: 0.2rem; font-weight: 700; font-size: 0.84rem; }
-    input[type="text"], input[type="color"], input[type="file"], select {
-      width: 100%; min-height: 44px; padding: 0.4rem 0.6rem;
+    input[type="range"] { width: 100%; min-height: 36px; accent-color: var(--accent); cursor: pointer; }
+    select {
+      width: 100%; min-height: 44px; padding: 0.35rem 0.55rem;
       border: 2px solid var(--border); border-radius: var(--radius);
       background: var(--bg); color: var(--ink); font-family: var(--font-mono); font-size: 0.85rem;
     }
+
     .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
     .status-line {
       padding: 0.5rem 0.7rem; border-left: 5px solid var(--accent);
       background: var(--bg); font-family: var(--font-mono); font-size: 0.82rem; word-break: break-word;
     }
-    .swatch-grid {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); gap: 0.4rem;
-      max-height: 330px; overflow-y: auto; padding: 0.2rem;
+
+    .canvas-wrap {
+      border: 3px solid var(--border); border-radius: var(--radius);
+      background: var(--surface); overflow: hidden; position: relative;
     }
+    #raven-study-canvas {
+      display: block; width: 100%;
+      height: clamp(410px, 60dvh, 640px);
+      cursor: crosshair; touch-action: none;
+    }
+
+    .swatch-row { display: flex; flex-wrap: wrap; gap: 0.38rem; }
     .swatch-btn {
-      min-height: 44px; padding: 0.28rem 0.45rem; border: 2px solid var(--border); border-radius: var(--radius);
-      background: var(--bg); color: var(--ink); font-family: var(--font-mono); font-size: 0.74rem; font-weight: 700;
-      display: flex; align-items: center; gap: 0.38rem; cursor: pointer; text-align: left;
+      min-height: 42px; padding: 0.22rem 0.5rem;
+      border: 2px solid var(--border); border-radius: var(--radius);
+      background: var(--bg); color: var(--ink); font-family: var(--font-mono);
+      font-size: 0.74rem; font-weight: 700; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 0.35rem;
     }
     .swatch-btn.is-active { box-shadow: 0 0 0 3px var(--focus); }
-    .swatch-dot { width: 20px; height: 20px; border: 1.5px solid var(--border); border-radius: 4px; flex-shrink: 0; }
-    .table-wrap { overflow-x: auto; max-height: 420px; border: 2px solid var(--border); border-radius: var(--radius); background: var(--bg); }
-    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
-    th, td { padding: 0.42rem 0.52rem; border-bottom: 1px solid var(--border-soft); text-align: left; }
-    thead th { background: var(--surface); border-bottom: 2px solid var(--border); position: sticky; top: 0; z-index: 2; }
-    #preview-canvas {
-      display: block; width: 100%; height: 220px;
-      border: 2px solid var(--border); border-radius: var(--radius);
-      background: #fff4d8; cursor: crosshair; touch-action: none;
+    .swatch-dot { width: 16px; height: 16px; border: 1.5px solid var(--border); border-radius: 3px; flex-shrink: 0; }
+
+    /* Hexagram-lijnen voor Earth-Man-Heaven */
+    .hex-stack { display: grid; gap: 0.35rem; max-width: 320px; }
+    .hex-line-btn {
+      min-height: 36px; padding: 0.25rem 0.6rem; border: 2px solid var(--border); border-radius: 6px;
+      background: var(--bg); cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 0.6rem;
+      font-family: var(--font-mono); font-size: 0.78rem; font-weight: 700;
     }
+    .hex-bar { flex: 1; height: 8px; display: flex; gap: 14px; }
+    .hex-bar span { flex: 1; background: var(--ink); border-radius: 2px; }
+    .hex-bar.is-yang { gap: 0; }
+
+    /* 108-regels Poe ritmiek-raster (18 strofen x 6 regels) */
+    .poe-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(74px, 1fr)); gap: 0.35rem; }
+    .poe-stanza {
+      border: 1.5px solid var(--border); border-radius: 6px; padding: 0.3rem; background: var(--surface-alt);
+      font-family: var(--font-mono); font-size: 0.7rem; display: grid; gap: 0.15rem;
+    }
+    .poe-bars { display: grid; gap: 2px; }
+    .poe-bars span { height: 4px; background: var(--info); border-radius: 2px; }
+    .poe-bars span.is-refrain { background: var(--accent); width: 65%; }
+
+    .qa-item { border: 1.5px solid var(--border); border-radius: 6px; background: var(--surface-alt); overflow: hidden; }
+    .qa-item > summary {
+      cursor: pointer; padding: 0.5rem 0.7rem; font-weight: 700; font-size: 0.88rem;
+      background: var(--surface); list-style: none;
+    }
+    .qa-item > summary::-webkit-details-marker { display: none; }
+    .qa-item > div { padding: 0.55rem 0.7rem; background: var(--bg); font-size: 0.86rem; border-top: 1px solid var(--border-soft); }
+
+    .table-wrap { overflow-x: auto; border: 2px solid var(--border); border-radius: var(--radius); background: var(--bg); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
+    th, td { padding: 0.42rem 0.55rem; border-bottom: 1px solid var(--border-soft); text-align: left; }
+    thead th { background: var(--surface); border-bottom: 2px solid var(--border); }
+
     footer {
       max-width: 1460px; margin: 1rem auto 2rem; padding: 0.85rem 1rem;
       border-top: 3px solid var(--border); font-size: 0.88rem; font-weight: 700;
     }
+
+    @media (max-width: 1024px) { .layout { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
@@ -94,110 +186,215 @@
     <div class="wrap">
       <div class="topbar">
         <div>
-          <h1>Tekenstudio Kleurenbibliotheek — 70 Faber-Castell Polychromos &amp; Pigmenten</h1>
-          <p class="subtitle">Volledige 60-reeks + Warm/Cold Grey I–VI + Studio-accenten · Perceptuele OKLab-matching (ΔE) · Aquarel, Soft Pastel &amp; NCS/RAL · WCAG 2.2 AAA</p>
+          <h1>Raaf (<em>Corvus corax</em>) — Meetkundige Studie, 6D-Hyperkubus, <em>Corvus</em> &amp; <em>The Raven</em></h1>
+          <p class="subtitle">1:1 mm-Constructie · Earth–Man–Heaven &amp; Q₆ (64 hexagrammen / 4.096 transities) · Sterrenbeeld Corvus · 108-regelige ritmiek · 8 FC Kleurstalen · WCAG 2.2 AAA</p>
         </div>
-        <div class="btn-row">
-          <button type="button" class="btn btn-ok btn-sm" id="btn-export-js">Download COLOR_MATERIALS (.js)</button>
-          <button type="button" class="btn btn-info btn-sm" id="btn-export-json">Download Palet (.json)</button>
+        <div class="btn-row" role="group" aria-label="Tekstgrootte en contrast">
+          <button type="button" class="btn btn-sm is-active" id="btn-font-md" aria-pressed="true">16px</button>
+          <button type="button" class="btn btn-sm" id="btn-font-lg" aria-pressed="false">18px</button>
+          <button type="button" class="btn btn-sm" id="btn-font-xl" aria-pressed="false">20px</button>
+          <button type="button" class="btn btn-sm" id="btn-contrast" aria-pressed="false">Max Contrast</button>
         </div>
+      </div>
+      <div class="btn-row">
+        <span class="badge b-ok">Actief leerblad: earth-man-heaven-kubus-raaf-leerblad.tailored-report.md</span>
+        <span class="badge">Studio-paneel: C2PA (ongewijzigd)</span>
+        <span class="badge">Studio-paneel: Solid (ongewijzigd)</span>
       </div>
     </div>
   </header>
 
   <main>
-    <!-- 1. PARSER & FOTO-EXTRACTOR -->
+    <div class="layout">
+      <!-- LINKER KOLOM: INTERACTIEF MEETKUNDIG TEKENBLAD -->
+      <div style="display: grid; gap: 0.65rem;">
+        <div class="canvas-wrap">
+          <canvas id="raven-study-canvas" tabindex="0" aria-label="Interactieve wiskundige en meetkundige constructietekening van de raaf met sterrenbeeld Corvus en 6D-hyperkubus"></canvas>
+        </div>
+
+        <div class="status-line" id="telemetry" aria-live="polite">
+          Positie: (0,0; 0,0) mm · Schaal 1:1 · Actieve pen: 0,50 mm (#202030 FC 199) · Eigen lijnen: 0
+        </div>
+
+        <section class="card card-ivory" aria-labelledby="h-swatches">
+          <h2 id="h-swatches">8 FC Kleurstalen voor de Raaf (Klik om mee te tekenen)</h2>
+          <div class="swatch-row" id="swatch-row" role="group" aria-label="Kies kleurstaal"></div>
+        </section>
+      </div>
+
+      <!-- RECHTER KOLOM: LAGEN, SCHAAL, PENNEN & EXPORT -->
+      <div style="display: grid; gap: 0.75rem;">
+
+        <!-- 1. CONSTRUCTIELAGEN (INCL. CORVUS & Q6) -->
+        <section class="card card-ivory" aria-labelledby="h-layers">
+          <h2 id="h-layers">1. Meetkundige &amp; Kosmologische Lagen</h2>
+          <div class="btn-row">
+            <button type="button" class="btn btn-sm is-active" id="tog-grid" aria-pressed="true">mm-Raster</button>
+            <button type="button" class="btn btn-sm is-active" id="tog-circles" aria-pressed="true">C₁, C₂ &amp; E₁</button>
+            <button type="button" class="btn btn-sm is-active" id="tog-axes" aria-pressed="true">Hoofdas &amp; Steun</button>
+            <button type="button" class="btn btn-sm is-active" id="tog-contour" aria-pressed="true">Bézier-Contour</button>
+            <button type="button" class="btn btn-sm is-active" id="tog-shading" aria-pressed="true">Kleurstudie</button>
+            <button type="button" class="btn btn-sm is-active" id="tog-annot" aria-pressed="true">Maatlabels</button>
+            <button type="button" class="btn btn-sm is-active" id="tog-corvus" aria-pressed="true">Sterrenbeeld Corvus</button>
+            <button type="button" class="btn btn-sm" id="tog-q6" aria-pressed="false">6D-Hyperkubus (Q₆)</button>
+          </div>
+          <label class="field">6D-Rotatiehoek Q₆ (XW / YU / ZV): <span class="mono" id="lbl-q6-rot">24°</span>
+            <input type="range" id="sl-q6-rot" min="-180" max="180" step="2" value="24">
+          </label>
+        </section>
+
+        <!-- 2. TEKENSCHAAL & PROPORTIE -->
+        <section class="card" aria-labelledby="h-scale">
+          <h2 id="h-scale">2. Tekenschaal &amp; Vergroting (Op papier)</h2>
+          <label class="field">Schaalfactor voor overtekenen: <span class="mono" id="lbl-scale">1 : 1 (32,2 × 21,1 mm)</span>
+            <select id="sel-scale">
+              <option value="1" selected>1 : 1 — Basisstudie (32,2 × 21,1 mm)</option>
+              <option value="2">2 : 1 — Dubbel formaat (64,5 × 42,2 mm)</option>
+              <option value="3">3 : 1 — Schetsboek A5 (96,7 × 63,3 mm)</option>
+              <option value="4">4 : 1 — Tekenblad A4 (128,9 × 84,4 mm)</option>
+              <option value="5">5 : 1 — Inlijsting 20×30 cm (161,2 × 105,5 mm)</option>
+            </select>
+          </label>
+          <label class="field">Dekking constructielijnen: <span class="mono" id="lbl-cop">85%</span>
+            <input type="range" id="sl-cop" min="15" max="100" step="5" value="85">
+          </label>
+        </section>
+
+        <!-- 3. ZELF OVERTEKENEN (ISO-PENNEN) & EXPORT -->
+        <section class="card card-ivory" aria-labelledby="h-draw">
+          <h2 id="h-draw">3. Zelf Overtekenen (ISO) &amp; Export</h2>
+          <div class="btn-row" role="group" aria-label="Kies ISO-lijndikte">
+            <button type="button" class="btn btn-sm" data-pen="0.18">0,18 mm [1]</button>
+            <button type="button" class="btn btn-sm" data-pen="0.25">0,25 mm [2]</button>
+            <button type="button" class="btn btn-sm" data-pen="0.35">0,35 mm [3]</button>
+            <button type="button" class="btn btn-sm is-active" data-pen="0.50">0,50 mm [4]</button>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-sm" id="btn-undo">Terug (Ctrl+Z)</button>
+            <button type="button" class="btn btn-sm" id="btn-clear">Wis eigen lijnen</button>
+            <button type="button" class="btn btn-ok btn-sm" id="btn-dl-svg">Download .svg</button>
+            <button type="button" class="btn btn-info btn-sm" id="btn-dl-png">Download .png</button>
+          </div>
+        </section>
+
+      </div>
+    </div>
+
+    <!-- SECTIE 4 & 5: WISKUNDIGE FORMULES & COÖRDINATENTABEL -->
     <div class="grid-2">
-      <section class="card card-ivory" aria-labelledby="h-parser">
-        <h2 id="h-parser">1. Kleurcode-Parser (HEX, RGB, HSL, OKLCH, CMYK → 70 Potloden)</h2>
-        <div class="btn-row">
-          <label class="field" style="flex: 1;">Voer kleurcode in
-            <input type="text" id="inp-color-parse" value="#A0A0A0">
-          </label>
-          <label class="field" style="width: 72px;">Kies
-            <input type="color" id="inp-color-pick" value="#A0A0A0">
-          </label>
-        </div>
-        <div class="btn-row">
-          <button type="button" class="btn btn-primary btn-sm" id="btn-parse-color">Herken &amp; koppel (OKLab)</button>
-          <button type="button" class="btn btn-sm" id="btn-use-parsed">Gebruik op testblad</button>
-        </div>
-        <div id="color-preview-box" style="height: 58px; border: 2px solid var(--border); border-radius: var(--radius); display: flex; align-items: center; justify-content: center; font-weight: 700; font-family: var(--font-mono);">#A0A0A0</div>
+      <section class="card" aria-labelledby="h-formulas">
+        <h2 id="h-formulas">4. Meetkundige Vergelijkingen &amp; Verhoudingen</h2>
         <div class="table-wrap">
           <table>
-            <thead><tr><th>Systeem / Materiaal</th><th>Waarde</th></tr></thead>
-            <tbody id="color-conv-tbody"></tbody>
+            <thead><tr><th>Meetkundig element</th><th>Wiskundige vergelijking / eigenschap</th><th>Waarde (op gekozen schaal)</th></tr></thead>
+            <tbody id="formulas-tbody"></tbody>
           </table>
         </div>
       </section>
 
-      <section class="card" aria-labelledby="h-extract">
-        <h2 id="h-extract">2. Kleuren uit Foto halen (JPEG / PNG / SVG / WebP → 70 Potloden)</h2>
-        <label class="field">Kies afbeelding voor kleuranalyse
-          <input type="file" id="inp-extract-img" accept=".jpg,.jpeg,.png,.svg,.webp,.gif,.bmp,.avif,image/*">
-        </label>
-        <div class="status-line" id="extract-status" aria-live="polite">Kies een foto om de 8 dominante kleuren via OKLab aan de 70 potloden te koppelen.</div>
+      <section class="card" aria-labelledby="h-coords">
+        <h2 id="h-coords">5. Kernpunten (Coördinaten in mm)</h2>
         <div class="table-wrap">
           <table>
-            <thead><tr><th>Kleur</th><th>HEX &amp; OKLCH</th><th>Polychromos &amp; Pigment</th><th>Pastel / NCS</th></tr></thead>
-            <tbody id="extract-tbody"></tbody>
+            <thead><tr><th>Punt</th><th>Anatomisch ankerpunt</th><th>Basis (1:1)</th><th>Geschaald (mm)</th></tr></thead>
+            <tbody id="coords-tbody"></tbody>
           </table>
         </div>
       </section>
     </div>
 
-    <!-- 2. INTERACTIEVE 70-KLEUREN PALETKIEZER & TESTBLAD -->
-    <section class="card card-ivory" aria-labelledby="h-palette">
-      <div class="topbar">
-        <h2 id="h-palette" style="margin: 0; border: none;">3. Complete 70-Kleuren Studio-Kiezer &amp; Materiaal-Testblad</h2>
-        <div class="btn-row">
-          <input type="text" id="inp-search-color" placeholder="Zoek op FC-nr, naam of pigment (bijv. 232, Grey, PB29)…" style="width: 280px;" aria-label="Zoek kleur">
-          <select id="sel-group" style="width: 190px;" aria-label="Filter kleurgroep">
-            <option value="all" selected>Alle groepen (70)</option>
-            <option value="geel">Wit, Ivoor &amp; Geel</option>
-            <option value="rood">Oranje, Rood &amp; Roze</option>
-            <option value="blauw">Paars &amp; Blauw</option>
-            <option value="groen">Groen &amp; Turkoois</option>
-            <option value="aarde">Oker &amp; Aardetinten</option>
-            <option value="grijs">Koud-/Warmgrijs &amp; Zwart</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="swatch-grid" id="swatch-grid" role="group" aria-label="70 Studio kleurstalen"></div>
-
-      <div class="grid-2">
-        <div style="display: grid; gap: 0.45rem;">
-          <div class="btn-row">
-            <label class="field" style="flex: 1;">Test-materiaal op blad
-              <select id="sel-medium">
-                <option value="polychromos" selected>Faber-Castell Polychromos</option>
-                <option value="inkt">Technische Pen / Inkt</option>
-                <option value="pastel">Soft Pastel / Krijt</option>
-                <option value="aquarel">Aquarel (Transparant)</option>
-                <option value="acryl">Acryl (Vol dekkend)</option>
-              </select>
-            </label>
-            <button type="button" class="btn btn-sm" id="btn-clear-pad" style="align-self: end;">Wis testblad</button>
+    <!-- SECTIE 6: EARTH-MAN-HEAVEN, 6D-HYPERKUBUS (Q6), AFGEKNOTTE TESSERACT & YI-GLOBE -->
+    <details class="acc" open>
+      <summary>6. Leerblad-Module A — Earth–Man–Heaven-kubus, 6D-Hyperkubus (Q₆), 4.096 Transities &amp; Yi-globe</summary>
+      <div class="acc-body">
+        <div class="grid-2">
+          <div class="card card-ivory">
+            <h3>Interactieve 6-bits Hexagram- &amp; Q₆-Knoopkiezer</h3>
+            <p style="margin: 0; font-size: 0.86rem;">Klik op een lijn om tussen <strong>Yang (1, heel)</strong> en <strong>Yin (0, gebroken)</strong> te schakelen. De 6 lijnen vormen de 3 Earth–Man–Heaven-paren (2+2+2) en één van de 64 hoekpunten van de 6D-hyperkubus Q₆.</p>
+            <div class="hex-stack" id="hex-stack"></div>
+            <div class="status-line" id="hex-status" aria-live="polite"></div>
           </div>
-          <div class="status-line" id="active-color-info" aria-live="polite">Actieve kleur: FC 232 Cold Grey III (#A3ABB3)</div>
-        </div>
-        <canvas id="preview-canvas" aria-label="Test-tekenblad voor het uitproberen van de gekozen kleur en het tekenmateriaal"></canvas>
-      </div>
-    </section>
 
-    <!-- 3. VOLLEDIGE REFERENTIETABEL -->
-    <section class="card" aria-labelledby="h-table">
-      <h2 id="h-table">4. Volledige Pigment- &amp; Materiaaltabel (<span id="tbl-count">70</span> kleuren)</h2>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr><th>Kleur</th><th>Groep</th><th>Polychromos</th><th>Aquarel / Pigment</th><th>Soft Pastel</th><th>Verf (NCS / RAL)</th><th>Actie</th></tr>
-          </thead>
-          <tbody id="materials-tbody"></tbody>
-        </table>
+          <div class="card">
+            <h3>Combinatoriek: Q₆, 4.096 Transities, Afgeknotte Tesseract &amp; Yi-globe</h3>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Structuur</th><th>Formule / Kerngetal</th><th>Wiskundige betekenis</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>Earth–Man–Heaven-kubus</strong></td><td class="mono">3 lagen × 2 bits = 6 bits</td><td>Onderste 2 lijnen = Aarde, midden = Mens, boven = Hemel; elk paar codeert 4 kwadranten (4³ = 64).</td></tr>
+                  <tr><td><strong>6D-Hyperkubus (Q₆)</strong></td><td class="mono">V = 64 · E = 192 · graad = 6</td><td>Elke ribbe verbindt twee hexagrammen op Hamming-afstand d_H = 1 (één veranderende lijn).</td></tr>
+                  <tr><td><strong>Transitiematrix</strong></td><td class="mono">64 × 64 = 4.096 (2¹²)</td><td>Alle mogelijke overgangen van begin- naar doelhexagram (veranderingslijnen in de I Tjing).</td></tr>
+                  <tr><td><strong>Afgeknotte Tesseract</strong></td><td class="mono">V = 64 (4D-polytoop)</td><td>De 4D-afknotting van de 16-toppige tesseract (16 × 4 = 64 toppen) biedt een 4D-symmetrische inbedding van de 64 staten.</td></tr>
+                  <tr><td><strong>Yi-globe</strong></td><td class="mono">S²-projectie (64 velden)</td><td>Sferische rangschikking van de 64 hexagrammen op breedte- en lengtegraden met antipodale inversie (complementaire paren).</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
       </div>
-    </section>
+    </details>
+
+    <!-- SECTIE 7: STERRENBEELD RAAF (CORVUS) & EDGAR ALLAN POE'S THE RAVEN -->
+    <details class="acc" open>
+      <summary>7. Leerblad-Module B — Sterrenbeeld Raaf (Corvus) &amp; Edgar Allan Poe's The Raven (108-regelige ritmiek)</summary>
+      <div class="acc-body">
+        <div class="grid-2">
+          <div class="card">
+            <h3>Sterrenconfiguratie van Corvus (Het Trapezium van de Raaf)</h3>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Ster</th><th>Naam</th><th>Vis. mag.</th><th>Rol in het asterisme</th></tr></thead>
+                <tbody>
+                  <tr><td class="mono">γ Crv</td><td><strong>Gienah</strong></td><td class="mono">2,59</td><td>Helderste ster; rechtervleugel / noordwestelijke hoek van het trapezium.</td></tr>
+                  <tr><td class="mono">β Crv</td><td><strong>Kraz</strong></td><td class="mono">2,65</td><td>Zuidoostelijke hoek (poot/steunbasis van de Raaf).</td></tr>
+                  <tr><td class="mono">δ Crv</td><td><strong>Algorab</strong></td><td class="mono">2,94</td><td>Noordoostelijke hoek (linkervleugel; wijst samen met γ richting Spica).</td></tr>
+                  <tr><td class="mono">ε Crv</td><td><strong>Minkar</strong></td><td class="mono">3,02</td><td>Zuidwestelijke hoek (borst/neusgat van de Raaf).</td></tr>
+                  <tr><td class="mono">α Crv</td><td><strong>Alchiba</strong></td><td class="mono">4,02</td><td>Snavelpunt/kop buiten het hoofdtrapezium.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card card-ivory">
+            <h3>The Raven (1845) — 18 Strofen × 6 Regels = 108 Regels</h3>
+            <div class="status-line">
+              <strong>Rijmschema:</strong> A B C B B B · <strong>Metrum:</strong> Trocheïsche octameter (regels 1–5) + catalektische tetrameter (regel 6, refrein <em>"Nevermore"</em>).<br>
+              <strong>Structuur-analogie:</strong> 6 regels per strofe ↔ 6 lijnen per hexagram; 18 strofen × 6 = <strong>108</strong> (ook de karakteristieke pentagonhoek 108° in het polaire raster).
+            </div>
+            <div class="poe-grid" id="poe-grid" aria-label="Schematisch overzicht van de 18 strofen van 6 regels"></div>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <!-- SECTIE 8: 10 OEFENVRAGEN MET ANTWOORDMODEL, 5 VERDIEPINGSVRAGEN & BEGRIPPENLIJST -->
+    <details class="acc">
+      <summary>8. Leerblad-Module C — 10 Oefenvragen (met antwoordmodel), 5 Verdiepingsvragen &amp; Begrippenlijst</summary>
+      <div class="acc-body">
+        <div class="grid-2">
+          <div style="display: grid; gap: 0.5rem;">
+            <h3>10 Oefenvragen (klik op een vraag voor het antwoordmodel)</h3>
+            <div id="qa-list" style="display: grid; gap: 0.45rem;"></div>
+          </div>
+
+          <div style="display: grid; gap: 0.75rem; align-content: start;">
+            <div class="card card-ivory">
+              <h3>5 Verdiepingsvragen</h3>
+              <ol id="deep-list" style="margin: 0; padding-left: 1.25rem; display: grid; gap: 0.45rem; font-size: 0.88rem;"></ol>
+            </div>
+            <div class="card">
+              <h3>Begrippenlijst</h3>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Begrip</th><th>Definitie</th></tr></thead>
+                  <tbody id="glossary-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </details>
   </main>
 
   <footer>
@@ -208,390 +405,635 @@
     "use strict";
 
     /* =====================================================================
-       COMPLETE 70-KLEUREN TEKENSTUDIO DATABASE (POLYCHROMOS 60 + GRIJZEN + ACCENTEN)
+       1. EXACT METRISCH MODEL VAN DE RAAF, CORVUS & 6D-HYPERKUBUS (Q6)
        ===================================================================== */
-    const COLOR_MATERIALS = [
-      /* WIT, IVOOR & GEEL */
-      { id: "FC 101", group: "geel",  name: "White",                  hex: "#FFFFFF", aquarel: "PW6 (Titanium White)",       pastel: "Rembrandt 100.5 Wit",         ncs: "NCS S 0300-N / RAL 9016" },
-      { id: "FC 102", group: "geel",  name: "Cream",                  hex: "#FFF6D6", aquarel: "PW6 + PY42 (Naples Light)",  pastel: "Rembrandt 100.5 Wit-Crème",   ncs: "NCS S 0505-Y10R / RAL 9001" },
-      { id: "FC 103", group: "geel",  name: "Ivory / Ivoor",          hex: "#FFF4D8", aquarel: "PW6 + PY43 (Buff Titanium)", pastel: "Rembrandt 100.5 Wit-Ivoor",   ncs: "NCS S 0505-Y20R / RAL 1015" },
-      { id: "FC 104", group: "geel",  name: "Light Yellow Glaze",     hex: "#FFF176", aquarel: "PY3 (Hansa Yellow Light)",   pastel: "Rembrandt 205.8 Citroengeel", ncs: "NCS S 0550-G90Y / RAL 1016" },
-      { id: "FC 107", group: "geel",  name: "Cadmium Yellow",         hex: "#FFD100", aquarel: "PY35 (Cadmium Yellow)",      pastel: "Rembrandt 202.5 Diepgeel",    ncs: "NCS S 0580-Y10R / RAL 1023" },
-      { id: "FC 108", group: "geel",  name: "Dark Cadmium Yellow",    hex: "#FFBA00", aquarel: "PY35 + PY83 (Cadmium Deep)", pastel: "Rembrandt 202.3 Diepgeel D",  ncs: "NCS S 1080-Y20R / RAL 1028" },
-      { id: "FC 109", group: "geel",  name: "Dark Chrome Yellow",     hex: "#F7A600", aquarel: "PY110 (Isoindolinone)",      pastel: "Rembrandt 236.5 Lichtoranje", ncs: "NCS S 1080-Y30R / RAL 1033" },
+    const X_MIN = -26, X_MAX = 26, Y_MIN = -15, Y_MAX = 16;
 
-      /* ORANJE, ROOD & ROZE */
-      { id: "FC 111", group: "rood",  name: "Cadmium Orange",         hex: "#F26C21", aquarel: "PO20 (Cadmium Orange)",      pastel: "Rembrandt 235.5 Oranje",      ncs: "NCS S 1080-Y60R / RAL 2008" },
-      { id: "FC 115", group: "rood",  name: "Dark Cadmium Orange",    hex: "#E8501A", aquarel: "PO73 (Pyrrole Orange)",      pastel: "Rembrandt 235.3 Oranje D",    ncs: "NCS S 1085-Y70R / RAL 2002" },
-      { id: "FC 118", group: "rood",  name: "Scarlet Red",            hex: "#E33326", aquarel: "PR255 (Scarlet Pyrrole)",    pastel: "Rembrandt 311.5 Vermiljoen",  ncs: "NCS S 1085-Y80R / RAL 2002" },
-      { id: "FC 121", group: "rood",  name: "Pale Geranium Lake",     hex: "#DC2926", aquarel: "PR254 (Pyrrole Red)",        pastel: "Rembrandt 372.5 Kraplak L",   ncs: "NCS S 1085-Y90R / RAL 3020" },
-      { id: "FC 219", group: "rood",  name: "Deep Scarlet Red",       hex: "#C9222B", aquarel: "PR254 (Pyrrole Scarlet)",    pastel: "Rembrandt 372.5 Kraplak",     ncs: "NCS S 1580-Y90R / RAL 3020" },
-      { id: "FC 217", group: "rood",  name: "Middle Cadmium Red",     hex: "#B81D2B", aquarel: "PR108 (Cadmium Red Med)",    pastel: "Rembrandt 371.5 Perm.Rood",   ncs: "NCS S 2075-R / RAL 3001" },
-      { id: "FC 214", group: "rood",  name: "Thuliet / Meekrap",      hex: "#A31C1C", aquarel: "PR101 / PR209 (Venetian)",   pastel: "Rembrandt 331.3 Karmijn",     ncs: "NCS S 2570-Y90R / RAL 3003" },
-      { id: "FC 225", group: "rood",  name: "Dark Red",               hex: "#961A28", aquarel: "PR177 (Anthraquinone Red)",  pastel: "Rembrandt 331.5 Kraplak D",   ncs: "NCS S 3065-R / RAL 3004" },
-      { id: "FC 124", group: "rood",  name: "Rose Carmine",           hex: "#D64572", aquarel: "PV19 (Quinacridone Rose)",   pastel: "Rembrandt 318.5 Karmijn",     ncs: "NCS S 1565-R20B / RAL 4003" },
-      { id: "FC 125", group: "rood",  name: "Middle Purple Pink",     hex: "#D66494", aquarel: "PR122 (Quinacridone Pink)",  pastel: "Rembrandt 318.7 Karmijn L",   ncs: "NCS S 1550-R20B / RAL 4003" },
-      { id: "FC 133", group: "rood",  name: "Magenta",                hex: "#A62666", aquarel: "PR122 (Quin. Magenta)",      pastel: "Rembrandt 331.5 Magenta",     ncs: "NCS S 2565-R30B / RAL 4006" },
-      { id: "FC 129", group: "rood",  name: "Pink Madder Lake",       hex: "#E89EB5", aquarel: "PV19 + PW6 (Rose Madder)",   pastel: "Rembrandt 318.9 Roze",        ncs: "NCS S 1030-R20B / RAL 3015" },
-      { id: "FC 131", group: "rood",  name: "Medium Flesh",           hex: "#E8B59B", aquarel: "PR101 + PW6 (Flesh Ochre)",  pastel: "Rembrandt 370.8 Zalm",        ncs: "NCS S 1525-Y60R / RAL 3012" },
-      { id: "FC 132", group: "rood",  name: "Light Flesh",            hex: "#F2C9B6", aquarel: "PO43 + PW6 (Jaune Brillant)",pastel: "Rembrandt 370.9 Lichtzalm",   ncs: "NCS S 1020-Y60R / RAL 1015" },
+    const PTS = {
+      S:        { x: -11.2, y:  8.6, label: "Snavelpunt" },
+      B_TOP:    { x:  -7.2, y:  9.7, label: "Snavelaanzet boven" },
+      B_BOT:    { x:  -7.7, y:  7.6, label: "Snavelaanzet onder" },
+      O:        { x:  -5.8, y:  8.8, label: "Oogmiddelpunt" },
+      CROWN:    { x:  -4.8, y: 10.3, label: "Kruinpunt (hoogste punt)" },
+      C1:       { x:  -4.8, y:  8.3, label: "Kopcirkel-centrum (r₁ = 2,2)" },
+      C2:       { x:  -4.2, y:  2.8, label: "Borstcirkel-centrum (r₂ = 4,3)" },
+      E1:       { x:   2.0, y:  0.2, label: "Romp-ellips-centrum (a = 8,2; b = 4,1)" },
+      SHOULDER: { x:  -0.5, y:  5.2, label: "Schouderboog" },
+      V:        { x:  19.5, y: -1.2, label: "Vleugelpunt (uiterst rechts)" },
+      TAIL:     { x:  19.0, y: -2.3, label: "Staartpunt" },
+      P1:       { x:  -8.2, y: -10.8, label: "Voorste voet (stappend)" },
+      P1_ANK:   { x:  -5.0, y:  -8.3, label: "Enkel voorste poot" },
+      P2:       { x:   3.2, y: -10.8, label: "Achterste voet (standpoot)" },
+      P2_ANK:   { x:   3.6, y:  -8.2, label: "Enkel achterste poot" }
+    };
+    const Y_GROUND = -10.8;
 
-      /* PAARS & BLAUW */
-      { id: "FC 136", group: "blauw", name: "Purple Violet",          hex: "#6F367A", aquarel: "PV19 + PB29 (Red Violet)",   pastel: "Rembrandt 545.5 Roodviolet",  ncs: "NCS S 4045-R40B / RAL 4008" },
-      { id: "FC 138", group: "blauw", name: "Violet",                 hex: "#6F42A6", aquarel: "PV23 (Dioxazine Violet)",    pastel: "Rembrandt 536.5 Violet",      ncs: "NCS S 3550-R50B / RAL 4005" },
-      { id: "FC 141", group: "blauw", name: "Delft Blue",             hex: "#3A4785", aquarel: "PB29 + PV15 (Delft Blue)",   pastel: "Rembrandt 505.5 Ultram.L",    ncs: "NCS S 4540-R70B / RAL 5000" },
-      { id: "FC 247", group: "blauw", name: "Indanthrene Blue",       hex: "#2A3463", aquarel: "PB60 (Indanthrone Blue)",    pastel: "Rembrandt 508.3 Pruisisch",   ncs: "NCS S 6030-R70B / RAL 5003" },
-      { id: "FC 120", group: "blauw", name: "Ultramarine",            hex: "#274399", aquarel: "PB29 (French Ultramarine)",  pastel: "Rembrandt 505.5 Ultram.D",    ncs: "NCS S 4050-R70B / RAL 5002" },
-      { id: "FC 143", group: "blauw", name: "Cobalt Blue",            hex: "#1D5FA8", aquarel: "PB28 (Cobalt Blue)",         pastel: "Rembrandt 506.5 Ultramarijn", ncs: "NCS S 3055-R80B / RAL 5005" },
-      { id: "FC 140", group: "blauw", name: "Light Ultramarine",      hex: "#6D94D1", aquarel: "PB29 + PW6 (Sky Blue)",      pastel: "Rembrandt 506.8 Hemelsblauw", ncs: "NCS S 2040-R80B / RAL 5012" },
-      { id: "FC 110", group: "blauw", name: "Phthalo Blue",           hex: "#0067A5", aquarel: "PB15:3 (Phthalo Blue GS)",   pastel: "Rembrandt 570.5 Phthalo B",   ncs: "NCS S 2565-B / RAL 5015" },
-      { id: "FC 151", group: "blauw", name: "Helioblue-Reddish",      hex: "#1F74B5", aquarel: "PB15:1 (Phthalo Blue RS)",   pastel: "Rembrandt 570.7 Phthalo L",   ncs: "NCS S 2060-R90B / RAL 5015" },
+    /* Sterrenbeeld Corvus geprojecteerd op het mm-raster van de raaf */
+    const CORVUS_STARS = [
+      { id: "α", name: "Alchiba", x: -11.2, y:  8.6, mag: 4.02 },
+      { id: "ε", name: "Minkar",  x:  -6.8, y: -1.8, mag: 3.02 },
+      { id: "γ", name: "Gienah",  x:  -0.8, y:  7.8, mag: 2.59 },
+      { id: "δ", name: "Algorab", x:  11.8, y:  3.6, mag: 2.94 },
+      { id: "β", name: "Kraz",    x:   5.2, y: -6.2, mag: 2.65 }
+    ];
+    const CORVUS_EDGES = [[0, 1], [1, 2], [2, 3], [3, 4], [4, 1]];
 
-      /* GROEN & TURKOOIS */
-      { id: "FC 149", group: "groen", name: "Bluish Turquoise",       hex: "#00869E", aquarel: "PB16 (Phthalo Turquoise)",   pastel: "Rembrandt 522.5 Turkoois B",  ncs: "NCS S 2555-B20G / RAL 5018" },
-      { id: "FC 153", group: "groen", name: "Cobalt Turquoise",       hex: "#008A8A", aquarel: "PG50 (Cobalt Teal)",         pastel: "Rembrandt 522.7 Turkoois",    ncs: "NCS S 2555-B40G / RAL 5021" },
-      { id: "FC 155", group: "groen", name: "Helio Turquoise",        hex: "#007D94", aquarel: "PB15:3 + PG7 (Phthalo Turq)",pastel: "Rembrandt 522.5 Turkoois",    ncs: "NCS S 3050-B10G / RAL 5021" },
-      { id: "FC 156", group: "groen", name: "Cobalt Green",           hex: "#439E82", aquarel: "PG50 (Cobalt Green)",        pastel: "Rembrandt 640.7 Blauwgroen",  ncs: "NCS S 2545-B70G / RAL 6019" },
-      { id: "FC 161", group: "groen", name: "Phthalo Green",          hex: "#0B6E4F", aquarel: "PG7 (Viridian / Phthalo G)", pastel: "Rembrandt 619.5 Perm.Groen",  ncs: "NCS S 4050-B90G / RAL 6016" },
-      { id: "FC 264", group: "groen", name: "Dark Phthalo Green",     hex: "#0B573A", aquarel: "PG7 + PBk7 (Hooker's Deep)", pastel: "Rembrandt 619.3 Perm.Groen D",ncs: "NCS S 5040-G / RAL 6005" },
-      { id: "FC 163", group: "groen", name: "Emerald Green",          hex: "#1E8A4C", aquarel: "PG7 + PY3 (Permanent Green)",pastel: "Rembrandt 618.5 Smaragd",     ncs: "NCS S 2560-G10Y / RAL 6029" },
-      { id: "FC 171", group: "groen", name: "Light Green",            hex: "#7EC255", aquarel: "PG7 + PY3 (Light Green)",    pastel: "Rembrandt 633.8 Geelgroen",   ncs: "NCS S 1555-G40Y / RAL 6018" },
-      { id: "FC 112", group: "groen", name: "Leaf Green",             hex: "#4F9E3B", aquarel: "PG36 + PY150 (Sap Green L)", pastel: "Rembrandt 633.5 Bladgroen",   ncs: "NCS S 2560-G30Y / RAL 6018" },
-      { id: "FC 166", group: "groen", name: "Grass Green",            hex: "#568C35", aquarel: "PG36 + PY129 (Sap Green)",   pastel: "Rembrandt 620.5 Grasgroen",   ncs: "NCS S 3055-G30Y / RAL 6010" },
-      { id: "FC 168", group: "groen", name: "Earth Green Yellowish",  hex: "#7B913B", aquarel: "PG23 + PY43 (Green Earth)",  pastel: "Rembrandt 620.7 Olijf L",     ncs: "NCS S 3045-G50Y / RAL 6011" },
-      { id: "FC 170", group: "groen", name: "May Green",              hex: "#88B838", aquarel: "PY3 + PG7 (May Green)",      pastel: "Rembrandt 633.7 Meigroen",    ncs: "NCS S 2060-G50Y / RAL 6018" },
-      { id: "FC 173", group: "groen", name: "Olive Green Yellowish",  hex: "#616931", aquarel: "PY129 + PG7 (Olive Green)",  pastel: "Rembrandt 620.3 Olijfgroen",  ncs: "NCS S 5030-G70Y / RAL 6003" },
-      { id: "FC 261", group: "groen", name: "Green Jasper",           hex: "#3A7D56", aquarel: "PG17 (Chromium Oxide)",      pastel: "Rembrandt 620.5 Olijf",       ncs: "NCS S 4040-G10Y / RAL 6024" },
-      { id: "FC 165", group: "groen", name: "Juniper Green",          hex: "#365E46", aquarel: "PG17 + PB29 (Pine Green)",   pastel: "Rembrandt 640.3 Dennengroen", ncs: "NCS S 5525-G10Y / RAL 6009" },
+    /* 6D-Hyperkubus Q6: 64 toppen & 192 ribben */
+    const Q6_V = (function () {
+      const v = [];
+      for (let i = 0; i < 64; i++) {
+        v.push([
+          (i & 1) ? 1 : -1, (i & 2) ? 1 : -1, (i & 4) ? 1 : -1,
+          (i & 8) ? 0.72 : -0.72, (i & 16) ? 0.58 : -0.58, (i & 32) ? 0.46 : -0.46
+        ]);
+      }
+      return v;
+    })();
+    const Q6_E = (function () {
+      const e = [];
+      for (let i = 0; i < 64; i++) for (let b = 0; b < 6; b++) { const j = i ^ (1 << b); if (i < j) e.push([i, j, b]); }
+      return e;
+    })();
 
-      /* OKER & AARDETINTEN */
-      { id: "FC 184", group: "aarde", name: "Dark Naples Ochre",      hex: "#D99E36", aquarel: "PY43 (Yellow Ochre)",        pastel: "Rembrandt 227.5 Gele Oker",   ncs: "NCS S 2060-Y20R / RAL 1024" },
-      { id: "FC 187", group: "aarde", name: "Burnt Ochre",            hex: "#B86B2E", aquarel: "PBr7 (Raw Sienna Deep)",     pastel: "Rembrandt 231.5 Goudoker",    ncs: "NCS S 3055-Y40R / RAL 8001" },
-      { id: "FC 190", group: "aarde", name: "Venetian Red",           hex: "#A84532", aquarel: "PR101 (Venetian Red)",       pastel: "Rembrandt 411.5 Gebr.Sienna", ncs: "NCS S 3555-Y80R / RAL 3011" },
-      { id: "FC 191", group: "aarde", name: "Pompeian Red",           hex: "#B5584A", aquarel: "PR101 (English Red)",        pastel: "Rembrandt 343.5 Caput L",     ncs: "NCS S 3045-Y80R / RAL 3016" },
-      { id: "FC 192", group: "aarde", name: "Indian Red",             hex: "#94403B", aquarel: "PR101 (Indian Red)",         pastel: "Rembrandt 343.3 Caput M",     ncs: "NCS S 4540-Y90R / RAL 3009" },
-      { id: "FC 283", group: "aarde", name: "Burnt Sienna",           hex: "#8C4026", aquarel: "PBr7 (Burnt Sienna)",        pastel: "Rembrandt 411.3 Sienna D",    ncs: "NCS S 4545-Y70R / RAL 8004" },
-      { id: "FC 180", group: "aarde", name: "Raw Umber",              hex: "#7A603B", aquarel: "PBr7 (Raw Umber)",           pastel: "Rembrandt 408.5 Rauwe Omber", ncs: "NCS S 5525-Y30R / RAL 8008" },
-      { id: "FC 280", group: "aarde", name: "Burnt Umber",            hex: "#5C3A26", aquarel: "PBr7 (Burnt Umber)",         pastel: "Rembrandt 409.5 Gebr.Omber",  ncs: "NCS S 7020-Y60R / RAL 8011" },
-      { id: "FC 177", group: "aarde", name: "Walnut Brown",           hex: "#543A28", aquarel: "PBr7 + PBk7 (Sepia Warm)",   pastel: "Rembrandt 409.3 Omber D",     ncs: "NCS S 7515-Y50R / RAL 8017" },
-      { id: "FC 176", group: "aarde", name: "Van Dyck Brown",         hex: "#4A3528", aquarel: "PBr7 (Van Dyck Brown)",      pastel: "Rembrandt 403.3 Van Dijck",   ncs: "NCS S 8010-Y50R / RAL 8019" },
-      { id: "FC 175", group: "aarde", name: "Dark Sepia",             hex: "#3B2E28", aquarel: "PBr7 + PBk9 (Sepia)",        pastel: "Rembrandt 409.2 Sepia D",     ncs: "NCS S 8505-Y50R / RAL 8022" },
-
-      /* WARM GREY I–VI, COLD GREY I–VI, PAYNE'S GREY & ZWART */
-      { id: "FC 270", group: "grijs", name: "Warm Grey I",            hex: "#DED9CE", aquarel: "PW6 + PBr7 (Warm Grey I)",   pastel: "Rembrandt 709.9 Warmgrijs I", ncs: "NCS S 1505-Y20R / RAL 9002" },
-      { id: "FC 271", group: "grijs", name: "Warm Grey II",           hex: "#C7C0B3", aquarel: "PW6 + PBr7 (Warm Grey II)",  pastel: "Rembrandt 709.8 Warmgrijs II",ncs: "NCS S 2505-Y20R / RAL 7044" },
-      { id: "FC 272", group: "grijs", name: "Warm Grey III",          hex: "#ABA396", aquarel: "PBr7 + PBk7 (Warm Grey III)",pastel: "Rembrandt 709.7 Warmgrijs",   ncs: "NCS S 3505-Y20R / RAL 7032" },
-      { id: "FC 273", group: "grijs", name: "Warm Grey IV",           hex: "#857E73", aquarel: "PBr7 + PBk7 (Warm Grey IV)", pastel: "Rembrandt 709.5 Warmgrijs M", ncs: "NCS S 5005-Y20R / RAL 7039" },
-      { id: "FC 274", group: "grijs", name: "Warm Grey V",            hex: "#5E5850", aquarel: "PBk9 + PBr7 (Warm Grey V)",  pastel: "Rembrandt 709.3 Warmgrijs D", ncs: "NCS S 6505-Y20R / RAL 7022" },
-      { id: "FC 275", group: "grijs", name: "Warm Grey VI",           hex: "#3B3732", aquarel: "PBk9 + PBr7 (Warm Grey VI)", pastel: "Rembrandt 709.2 Warmgrijs ZD",ncs: "NCS S 8005-Y20R / RAL 7021" },
-      { id: "FC 230", group: "grijs", name: "Cold Grey I",            hex: "#E0E3E6", aquarel: "PW6 + PBk7 (Cold Grey I)",   pastel: "Rembrandt 704.9 Koudgrijs I", ncs: "NCS S 1002-B / RAL 7035" },
-      { id: "FC 231", group: "grijs", name: "Cold Grey II",           hex: "#C5CBD1", aquarel: "PW6 + PBk7 (Cold Grey II)",  pastel: "Rembrandt 704.8 Koudgrijs II",ncs: "NCS S 2002-B / RAL 7047" },
-      { id: "FC 232", group: "grijs", name: "Cold Grey III",          hex: "#A3ABB3", aquarel: "PBk7 + PB29 (Cold Grey III)",pastel: "Rembrandt 704.7 Koudgrijs",   ncs: "NCS S 3502-B / RAL 7040" },
-      { id: "FC 233", group: "grijs", name: "Cold Grey IV",           hex: "#7E8791", aquarel: "PBk7 + PB29 (Cold Grey IV)", pastel: "Rembrandt 704.5 Koudgrijs M", ncs: "NCS S 5005-R80B / RAL 7005" },
-      { id: "FC 234", group: "grijs", name: "Cold Grey V",            hex: "#565E66", aquarel: "PBk7 + PB29 (Cold Grey V)",  pastel: "Rembrandt 704.3 Koudgrijs D", ncs: "NCS S 6505-R80B / RAL 7015" },
-      { id: "FC 235", group: "grijs", name: "Cold Grey VI",           hex: "#343A40", aquarel: "PBk7 + PB29 (Cold Grey VI)", pastel: "Rembrandt 704.2 Koudgrijs ZD",ncs: "NCS S 8005-R80B / RAL 7016" },
-      { id: "FC 181", group: "grijs", name: "Payne's Grey",           hex: "#3B4B5E", aquarel: "PB29 + PBk9 (Payne's Grey)", pastel: "Rembrandt 704.3 Grijsblauw",  ncs: "NCS S 6515-R90B / RAL 7016" },
-      { id: "FC 199", group: "grijs", name: "Black / Zwart",          hex: "#1C1D1F", aquarel: "PBk7 / PBk9 (Ivory Black)",  pastel: "Rembrandt 700.5 Zwart",       ncs: "NCS S 8502-B / RAL 9011" }
+    const RAVEN_SWATCHES = [
+      { hex: "#202030", fc: "FC 199", role: "Verenkleed / Zwart" },
+      { hex: "#A0A0A0", fc: "FC 232", role: "Koudgrijs III" },
+      { hex: "#B0B0B0", fc: "FC 232", role: "Glans licht" },
+      { hex: "#C0C0C0", fc: "FC 231", role: "Koudgrijs II" },
+      { hex: "#C0B0B0", fc: "FC 271", role: "Warmgrijs II" },
+      { hex: "#C0C0B0", fc: "FC 271", role: "Poot / Schaduw" },
+      { hex: "#D0C0B0", fc: "FC 270", role: "Warmgrijs I" },
+      { hex: "#C0B0A0", fc: "FC 271", role: "Grondschaduw" }
     ];
 
-    /* =====================================================================
-       KLEURWISKUNDE: RGB, HSL, CMYK, OKLab / OKLCH & PERCEPTUELE ΔE MATCHING
-       ===================================================================== */
-    function clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
+    const QA_DATA = [
+      ["1. Hoeveel hoekpunten en ribben heeft de 6D-hyperkubus Q₆?", "Q₆ heeft 2⁶ = 64 hoekpunten en 6 × 2⁵ = 192 ribben. Elk hoekpunt heeft graad 6 (zes directe Hamming-buren)."],
+      ["2. Hoe verdeelt de Earth–Man–Heaven-kubus een hexagram?", "In drie lagen van elk 2 bits: lijnen 1–2 (Aarde), lijnen 3–4 (Mens) en lijnen 5–6 (Hemel). Omdat elke laag 2² = 4 staten heeft, levert dit 4 × 4 × 4 = 64 combinaties op."],
+      ["3. Waarom zijn er precies 4.096 mogelijke transities tussen hexagrammen?", "Elke van de 64 begintoestanden kan via 0 tot 6 veranderende lijnen overgaan naar elk van de 64 eindtoestanden: 64 × 64 = 2¹² = 4.096 transities."],
+      ["4. Welk 4D-polytoop heeft net als Q₆ precies 64 hoekpunten?", "De afgeknotte tesseract (truncated tesseract): de 16 hoekpunten van de 4D-kubus worden elk vervangen door een tetraëder met 4 toppen (16 × 4 = 64)."],
+      ["5. Wat is de functie van de Yi-globe?", "De Yi-globe projecteert de 64 hexagrammen op het oppervlak van een bol (S²), zodat complementaire (bit-geïnverteerde) hexagrammen antipodaal tegenover elkaar liggen."],
+      ["6. Welke vier sterren vormen het herkenbare trapezium ('zeil') van Corvus?", "γ Corvi (Gienah), δ Corvi (Algorab), β Corvi (Kraz) en ε Corvi (Minkar); α Corvi (Alchiba) ligt erbuiten bij de kop/snavel."],
+      ["7. Welke heldere ster wordt aangewezen door de lijn van γ naar δ Corvi?", "Spica (α Virginis) in het sterrenbeeld Maagd (Virgo)."],
+      ["8. Hoe is het totaal van 108 regels in Edgar Allan Poe's The Raven opgebouwd?", "Uit 18 strofen van elk 6 regels (18 × 6 = 108), met het vaste rijmschema ABCBBB en een verkort refrein op regel 6."],
+      ["9. Welke wiskundige verhouding heeft de romp-ellips E₁ van de raaf in de 1:1-studie?", "Halve lange as a = 8,2 mm en halve korte as b = 4,1 mm — een exacte 2:1-verhouding, geroteerd onder −21°."],
+      ["10. Hoe bepaal je de oppervlakte van de steundriehoek ZP₁P₂?", "Met A = ½ × basis × hoogte = ½ × |x_P2 − x_P1| × |y_grond| = ½ × 11,4 × 10,8 = 61,56 mm² op schaal 1:1."]
+    ];
+
+    const DEEP_QUESTIONS = [
+      "Vergelijk de symmetriegroep van de 6D-hyperkubus Q₆ (orde 2⁶ · 6! = 46.080) met de 3D-kubus van Earth–Man–Heaven (orde 48): welke symmetrieën gaan verloren bij de 3-laags projectie?",
+      "Hoe verhoudt de Hamming-afstand d_H tussen twee hexagrammen zich tot de kortste padlengte over de ribben van de afgeknotte tesseract?",
+      "Onderzoek hoe het 6-regelige ABCBBB-rijmschema van Poe's The Raven als een 6-bits vector gemodelleerd kan worden en welke deelverzameling van Q₆ dit beslaat.",
+      "Meet de hoeken van het sterrentrapezium van Corvus (γ–δ–β–ε) en vergelijk deze met de hellingshoek van de hoofdas (θ ≈ −21,4°) van de lopende raaf.",
+      "Hoe koppel je de 8 gekwantiseerde FC-kleurstalen van de raaf (3 bits = 2³) aan een 3D-subkubus (Earth, Man of Heaven) binnen Q₆?"
+    ];
+
+    const GLOSSARY = [
+      ["Earth–Man–Heaven", "Drielagige indeling van een 6-lijns hexagram in Aarde (1–2), Mens (3–4) en Hemel (5–6), isomorf met een 4×4×4-kubus."],
+      ["6D-Hyperkubus (Q₆)", "Zesdimensionale kubus met 64 hoekpunten (binaire 6-tupels) en 192 ribben (Hamming-afstand 1)."],
+      ["4.096 Transities", "De volledige graaf van gerichte overgangen tussen 64 begin- en 64 eindhexagrammen (64² = 2¹²)."],
+      ["Afgeknotte Tesseract", "Uniform 4D-polytoop met 64 hoekpunten en 128 ribben, verkregen door de 16 toppen van de tesseract af te knotten."],
+      ["Yi-globe", "Sferische weergave van de 64 hexagrammen op S² met symmetrische antipoden."],
+      ["Corvus (Raaf)", "Zuidelijk sterrenbeeld met vierhoekig trapezium (γ, δ, β, ε) en kopster α (Alchiba)."],
+      ["Trocheïsche octameter", "Metrum van 8 trocheeën (lang–kort) per versregel, kenmerkend voor Poe's 108-regelige The Raven."]
+    ];
+
+    const state = {
+      layers: { grid: true, circles: true, axes: true, contour: true, shading: true, annot: true, corvus: true, q6: false },
+      q6RotDeg: 24,
+      hexBits: [1, 0, 1, 1, 0, 1], /* [lijn1..lijn6] van onder (Aarde) naar boven (Hemel) */
+      scaleFactor: 1,
+      constrAlpha: 0.85,
+      penMm: 0.50,
+      penColor: "#202030",
+      penLabel: "FC 199",
+      userStrokes: [],
+      activeStroke: null,
+      isDown: false
+    };
+
     function fmtNL(n, d) { return Number(n).toFixed(d).replace(".", ","); }
-    function hexToRgb(hex) {
-      const h = hex.replace("#", "");
-      return { r: parseInt(h.slice(0, 2), 16), g: parseInt(h.slice(2, 4), 16), b: parseInt(h.slice(4, 6), 16) };
-    }
-    function rgbToHex(r, g, b) {
-      return "#" + [r, g, b].map(function (v) { return clamp(Math.round(v), 0, 255).toString(16).padStart(2, "0"); }).join("").toUpperCase();
-    }
-    function srgbToLin(c) { const u = c / 255; return u <= 0.04045 ? u / 12.92 : Math.pow((u + 0.055) / 1.055, 2.4); }
-    function rgbToOklch(r, g, b) {
-      const lr = srgbToLin(r), lg = srgbToLin(g), lb = srgbToLin(b);
-      const l = Math.cbrt(0.4122214708 * lr + 0.5363325363 * lg + 0.0514459929 * lb);
-      const m = Math.cbrt(0.2119034982 * lr + 0.6806995451 * lg + 0.1073969566 * lb);
-      const s = Math.cbrt(0.0883024619 * lr + 0.2817188376 * lg + 0.6299787005 * lb);
-      const L = 0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s;
-      const a = 1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s;
-      const bb = 0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s;
-      let H = (Math.atan2(bb, a) * 180) / Math.PI; if (H < 0) H += 360;
-      return { L: L, a: a, b: bb, C: Math.hypot(a, bb), H: H };
-    }
-    function rgbToHsl(r, g, b) {
-      const rn = r / 255, gn = g / 255, bn = b / 255, mx = Math.max(rn, gn, bn), mn = Math.min(rn, gn, bn), d = mx - mn;
-      let h = 0, s = 0, l = (mx + mn) / 2;
-      if (d !== 0) {
-        s = d / (1 - Math.abs(2 * l - 1));
-        if (mx === rn) h = ((gn - bn) / d + (gn < bn ? 6 : 0)) * 60;
-        else if (mx === gn) h = ((bn - rn) / d + 2) * 60;
-        else h = ((rn - gn) / d + 4) * 60;
-      }
-      return { h: Math.round(h), s: Math.round(s * 100), l: Math.round(l * 100) };
-    }
-    function rgbToCmyk(r, g, b) {
-      const rn = r / 255, gn = g / 255, bn = b / 255, k = 1 - Math.max(rn, gn, bn);
-      if (k >= 0.999) return { c: 0, m: 0, y: 0, k: 100 };
-      return { c: Math.round(((1 - rn - k) / (1 - k)) * 100), m: Math.round(((1 - gn - k) / (1 - k)) * 100), y: Math.round(((1 - bn - k) / (1 - k)) * 100), k: Math.round(k * 100) };
-    }
-    function wcagOnIvory(r, g, b) {
-      const lBg = 0.2126 * srgbToLin(255) + 0.7152 * srgbToLin(244) + 0.0722 * srgbToLin(216);
-      const lFg = 0.2126 * srgbToLin(r) + 0.7152 * srgbToLin(g) + 0.0722 * srgbToLin(b);
-      return (Math.max(lBg, lFg) + 0.05) / (Math.min(lBg, lFg) + 0.05);
-    }
+    function dist(a, b) { return Math.hypot(b.x - a.x, b.y - a.y); }
+    function angDeg(a, b) { return (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI; }
 
-    /* Pre-bereken RGB en OKLab voor alle 70 studio-kleuren */
-    COLOR_MATERIALS.forEach(function (m) {
-      const rgb = hexToRgb(m.hex);
-      m.r = rgb.r; m.g = rgb.g; m.b = rgb.b;
-      m.ok = rgbToOklch(rgb.r, rgb.g, rgb.b);
-    });
-
-    /* Perceptuele kleurmatch in OKLab (voorkomt foutieve grijs->violet matches) */
-    function nearestMaterial(r, g, b) {
-      const target = rgbToOklch(r, g, b);
-      let best = COLOR_MATERIALS[0], bestD = Infinity;
-      COLOR_MATERIALS.forEach(function (m) {
-        const dL = target.L - m.ok.L;
-        const da = (target.a - m.ok.a) * 1.45;
-        const db = (target.b - m.ok.b) * 1.45;
-        const d = Math.hypot(dL, da, db);
-        if (d < bestD) { bestD = d; best = m; }
-      });
-      return { material: best, deltaE: bestD };
-    }
-
-    function parseAnyColor(str) {
-      const s = String(str || "").trim().toLowerCase();
-      const mHex = s.match(/^#?([0-9a-f]{3}|[0-9a-f]{6})$/);
-      if (mHex) { let h = mHex[1]; if (h.length === 3) h = h[0]+h[0]+h[1]+h[1]+h[2]+h[2]; return { r: parseInt(h.slice(0,2),16), g: parseInt(h.slice(2,4),16), b: parseInt(h.slice(4,6),16) }; }
-      const mRgb = s.match(/^rgba?\(\s*(\d+)[\s,]+(\d+)[\s,]+(\d+)/);
-      if (mRgb) return { r: clamp(+mRgb[1],0,255), g: clamp(+mRgb[2],0,255), b: clamp(+mRgb[3],0,255) };
-      const mHsl = s.match(/^hsla?\(\s*([\d.]+)[\s,]+([\d.]+)%?[\s,]+([\d.]+)%?/);
-      if (mHsl) {
-        const h = (+mHsl[1] % 360) / 360, sat = clamp(+mHsl[2], 0, 100) / 100, l = clamp(+mHsl[3], 0, 100) / 100;
-        const h2r = function (p, q, t) { if (t < 0) t += 1; if (t > 1) t -= 1; if (t < 1/6) return p + (q-p)*6*t; if (t < 1/2) return q; if (t < 2/3) return p + (q-p)*(2/3-t)*6; return p; };
-        const q = l < 0.5 ? l * (1 + sat) : l + sat - l * sat, p = 2 * l - q;
-        return { r: Math.round(h2r(p,q,h+1/3)*255), g: Math.round(h2r(p,q,h)*255), b: Math.round(h2r(p,q,h-1/3)*255) };
-      }
-      const mCmyk = s.match(/^cmyk\(\s*([\d.]+)%?[\s,]+([\d.]+)%?[\s,]+([\d.]+)%?[\s,]+([\d.]+)%?/);
-      if (mCmyk) {
-        const c = +mCmyk[1]/100, m = +mCmyk[2]/100, y = +mCmyk[3]/100, k = +mCmyk[4]/100;
-        return { r: Math.round(255*(1-c)*(1-k)), g: Math.round(255*(1-m)*(1-k)), b: Math.round(255*(1-y)*(1-k)) };
-      }
-      return null;
-    }
-
-    /* =====================================================================
-       UI, FILTERING, FOTO-ANALYSE & TESTBLAD
-       ===================================================================== */
-    let activeHex = "#A3ABB3";
-    let activeMedium = "polychromos";
-    let isDrawing = false, lastPt = null;
-
-    function selectActiveColor(hex, label) {
-      activeHex = hex;
-      const rgb = hexToRgb(hex);
-      const match = nearestMaterial(rgb.r, rgb.g, rgb.b);
-      const m = match.material;
-      document.getElementById("active-color-info").textContent =
-        "Actieve kleur: " + (label || (m.id + " " + m.name)) + " (" + hex + ") · Aquarel: " + m.aquarel + " · " + m.ncs;
-      document.querySelectorAll("#swatch-grid .swatch-btn").forEach(function (b) {
-        b.classList.toggle("is-active", b.getAttribute("data-hex") === hex);
-      });
-    }
-
-    function updateParserView(rgb) {
-      if (!rgb) return;
-      const hex = rgbToHex(rgb.r, rgb.g, rgb.b);
-      const hsl = rgbToHsl(rgb.r, rgb.g, rgb.b);
-      const ok = rgbToOklch(rgb.r, rgb.g, rgb.b);
-      const cm = rgbToCmyk(rgb.r, rgb.g, rgb.b);
-      const cr = wcagOnIvory(rgb.r, rgb.g, rgb.b);
-      const res = nearestMaterial(rgb.r, rgb.g, rgb.b);
-      const m = res.material;
-
-      document.getElementById("inp-color-pick").value = hex;
-      const pv = document.getElementById("color-preview-box");
-      pv.style.backgroundColor = hex;
-      pv.style.color = ok.L > 0.62 ? "#1c1d1f" : "#ffffff";
-      pv.textContent = hex + " → " + m.id + " " + m.name + " (ΔE=" + fmtNL(res.deltaE, 3) + ")";
-
-      const rows = [
-        ["HEX / RGB", hex + " · rgb(" + rgb.r + ", " + rgb.g + ", " + rgb.b + ")"],
-        ["HSL / CMYK", "hsl(" + hsl.h + "° " + hsl.s + "% " + hsl.l + "%) · cmyk(" + cm.c + "," + cm.m + "," + cm.y + "," + cm.k + ")"],
-        ["OKLCH", "oklch(" + fmtNL(ok.L * 100, 2) + "% " + fmtNL(ok.C, 4) + " " + fmtNL(ok.H, 1) + "deg)"],
-        ["WCAG op Ivoor", fmtNL(cr, 2) + ":1 (" + (cr >= 7 ? "AAA" : cr >= 4.5 ? "AA" : "Contour") + ")"],
-        ["Polychromos (OKLab)", m.id + " — " + m.name + " (" + m.hex + ")"],
-        ["Aquarel / Pigment", m.aquarel],
-        ["Soft Pastel", m.pastel],
-        ["NCS / RAL", m.ncs]
-      ];
-      const tb = document.getElementById("color-conv-tbody"); tb.replaceChildren();
-      rows.forEach(function (r) {
-        const tr = document.createElement("tr");
-        const td1 = document.createElement("td"); const st = document.createElement("strong"); st.textContent = r[0]; td1.appendChild(st);
-        const td2 = document.createElement("td"); td2.className = "mono"; td2.textContent = r[1];
-        tr.append(td1, td2); tb.appendChild(tr);
-      });
-    }
-
-    function renderLibrary() {
-      const grp = document.getElementById("sel-group").value;
-      const q = document.getElementById("inp-search-color").value.trim().toLowerCase();
-      const filtered = COLOR_MATERIALS.filter(function (m) {
-        if (grp !== "all" && m.group !== grp) return false;
-        if (!q) return true;
-        return (m.id + " " + m.name + " " + m.hex + " " + m.aquarel + " " + m.pastel + " " + m.ncs).toLowerCase().includes(q);
-      });
-
-      document.getElementById("tbl-count").textContent = String(filtered.length);
-      const grid = document.getElementById("swatch-grid"); grid.replaceChildren();
-      const tb = document.getElementById("materials-tbody"); tb.replaceChildren();
-
-      filtered.forEach(function (m) {
-        const b = document.createElement("button");
-        b.type = "button"; b.className = "swatch-btn" + (m.hex === activeHex ? " is-active" : "");
-        b.setAttribute("data-hex", m.hex);
-        const dot = document.createElement("span"); dot.className = "swatch-dot"; dot.style.backgroundColor = m.hex;
-        b.append(dot, document.createTextNode(m.id + " " + m.name));
-        b.addEventListener("click", function () {
-          selectActiveColor(m.hex, m.id + " " + m.name);
-          document.getElementById("inp-color-parse").value = m.hex;
-          updateParserView({ r: m.r, g: m.g, b: m.b });
-        });
-        grid.appendChild(b);
-
-        const tr = document.createElement("tr");
-        const td0 = document.createElement("td");
-        const d2 = document.createElement("span"); d2.className = "swatch-dot"; d2.style.backgroundColor = m.hex; d2.style.display = "inline-block"; d2.style.verticalAlign = "middle"; d2.style.marginRight = "6px";
-        td0.append(d2, document.createTextNode(m.hex));
-        const td1 = document.createElement("td"); td1.textContent = m.group;
-        const td2 = document.createElement("td"); td2.textContent = m.id + " — " + m.name;
-        const td3 = document.createElement("td"); td3.className = "mono"; td3.textContent = m.aquarel;
-        const td4 = document.createElement("td"); td4.textContent = m.pastel;
-        const td5 = document.createElement("td"); td5.className = "mono"; td5.textContent = m.ncs;
-        const td6 = document.createElement("td");
-        const pick = document.createElement("button"); pick.type = "button"; pick.className = "btn btn-primary btn-sm"; pick.textContent = "Kies";
-        pick.addEventListener("click", function () { selectActiveColor(m.hex, m.id + " " + m.name); });
-        td6.appendChild(pick);
-        tr.append(td0, td1, td2, td3, td4, td5, td6); tb.appendChild(tr);
-      });
-    }
-
-    function extractColorsFromFile(file) {
-      const url = URL.createObjectURL(file);
-      const img = new Image();
-      img.onload = function () {
-        const tmp = document.createElement("canvas");
-        const sc = Math.min(1, 180 / Math.max(img.width || 180, img.height || 180));
-        tmp.width = Math.max(1, Math.round((img.width || 180) * sc));
-        tmp.height = Math.max(1, Math.round((img.height || 180) * sc));
-        const ctx = tmp.getContext("2d"); ctx.drawImage(img, 0, 0, tmp.width, tmp.height);
-        const data = ctx.getImageData(0, 0, tmp.width, tmp.height).data, bins = {};
-        for (let i = 0; i < data.length; i += 4) {
-          if (data[i + 3] < 128) continue;
-          const k = ((data[i] >> 4) << 4) + "," + ((data[i + 1] >> 4) << 4) + "," + ((data[i + 2] >> 4) << 4);
-          bins[k] = (bins[k] || 0) + 1;
-        }
-        const top = Object.keys(bins).map(function (k) {
-          const p = k.split(",").map(Number); return { r: p[0], g: p[1], b: p[2], cnt: bins[k] };
-        }).sort(function (a, b) { return b.cnt - a.cnt; }).slice(0, 8);
-
-        const tb = document.getElementById("extract-tbody"); tb.replaceChildren();
-        top.forEach(function (c) {
-          const hex = rgbToHex(c.r, c.g, c.b), ok = rgbToOklch(c.r, c.g, c.b), m = nearestMaterial(c.r, c.g, c.b).material;
-          const tr = document.createElement("tr");
-          const td1 = document.createElement("td");
-          const btn = document.createElement("button"); btn.type = "button"; btn.className = "swatch-btn";
-          const dot = document.createElement("span"); dot.className = "swatch-dot"; dot.style.backgroundColor = hex;
-          btn.append(dot, document.createTextNode("Teken"));
-          btn.addEventListener("click", function () { selectActiveColor(hex, hex + " ≈ " + m.id); });
-          td1.appendChild(btn);
-          const td2 = document.createElement("td"); td2.className = "mono"; td2.textContent = hex + " · L" + fmtNL(ok.L * 100, 0) + "%";
-          const td3 = document.createElement("td"); td3.textContent = m.id + " " + m.name + " (" + m.aquarel + ")";
-          const td4 = document.createElement("td"); td4.textContent = m.pastel + " · " + m.ncs;
-          tr.append(td1, td2, td3, td4); tb.appendChild(tr);
-        });
-        document.getElementById("extract-status").textContent = "8 dominante kleuren via OKLab gekoppeld uit: " + file.name;
-        URL.revokeObjectURL(url);
+    function getMathMetrics() {
+      const k = state.scaleFactor;
+      const totalLen = dist(PTS.S, PTS.V);
+      const dx = PTS.V.x - PTS.S.x;
+      const totalH = PTS.CROWN.y - Y_GROUND;
+      const axisAngle = angDeg(PTS.C1, PTS.V);
+      const beakWedge = Math.abs(angDeg(PTS.S, PTS.B_TOP) - angDeg(PTS.S, PTS.B_BOT));
+      const rEyeBeak = dist(PTS.O, PTS.S);
+      const stride = PTS.P2.x - PTS.P1.x;
+      const triArea = 0.5 * stride * Math.abs(Y_GROUND);
+      const leg1Ang = Math.abs(angDeg(PTS.P1, PTS.P1_ANK));
+      const leg2Ang = Math.abs(angDeg(PTS.P2, PTS.P2_ANK));
+      return {
+        k: k, totalLen: totalLen, dx: dx, totalH: totalH, ratio: totalLen / totalH,
+        axisAngle: axisAngle, beakWedge: beakWedge, rEyeBeak: rEyeBeak,
+        stride: stride, triArea: triArea, leg1Ang: leg1Ang, leg2Ang: leg2Ang
       };
-      img.src = url;
     }
 
-    function downloadText(filename, text, mime) {
-      const blob = new Blob([text], { type: mime + ";charset=utf-8" });
+    function getViewport(cw, ch) {
+      const padL = 36, padR = 16, padT = 26, padB = 18;
+      const spanX = X_MAX - X_MIN, spanY = Y_MAX - Y_MIN;
+      const pxPerMm = Math.min((cw - padL - padR) / spanX, (ch - padT - padB) / spanY);
+      const drawW = spanX * pxPerMm, drawH = spanY * pxPerMm;
+      const ox = padL + (cw - padL - padR - drawW) / 2 - X_MIN * pxPerMm;
+      const oy = padT + (ch - padT - padB - drawH) / 2 + Y_MAX * pxPerMm;
+      return {
+        pxPerMm: pxPerMm, ox: ox, oy: oy,
+        toC: function (x, y) { return { x: ox + x * pxPerMm, y: oy - y * pxPerMm }; },
+        toMm: function (cx, cy) { return { x: (cx - ox) / pxPerMm, y: (oy - cy) / pxPerMm }; }
+      };
+    }
+
+    function traceBodyPath(ctx, toC) {
+      function mv(x, y) { const p = toC(x, y); ctx.moveTo(p.x, p.y); }
+      function bz(x1, y1, x2, y2, x3, y3) {
+        const p1 = toC(x1, y1), p2 = toC(x2, y2), p3 = toC(x3, y3);
+        ctx.bezierCurveTo(p1.x, p1.y, p2.x, p2.y, p3.x, p3.y);
+      }
+      ctx.beginPath();
+      mv(PTS.S.x, PTS.S.y);
+      bz(-10.5, 9.7, -8.8, 10.1, PTS.B_TOP.x, PTS.B_TOP.y);
+      bz(-6.2, 10.3, -5.5, 10.4, PTS.CROWN.x, PTS.CROWN.y);
+      bz(-3.0, 10.3, -1.8, 9.4, -1.6, 7.6);
+      bz(-1.3, 6.2, -0.9, 5.6, PTS.SHOULDER.x, PTS.SHOULDER.y);
+      bz(3.5, 4.4, 8.2, 2.6, 12.2, 0.8);
+      bz(15.2, 0.1, 18.0, -0.4, PTS.V.x, PTS.V.y);
+      bz(18.6, -1.7, 19.4, -2.0, PTS.TAIL.x, PTS.TAIL.y);
+      bz(16.2, -2.7, 12.5, -2.8, 9.8, -3.5);
+      bz(10.6, -4.3, 11.3, -4.9, 11.0, -5.2);
+      bz(8.8, -4.8, 6.6, -5.2, 4.8, -5.8);
+      bz(4.2, -7.2, 2.6, -7.0, 1.2, -6.5);
+      bz(-0.5, -6.8, -1.6, -7.8, -2.3, -7.2);
+      bz(-3.5, -7.5, -4.6, -7.2, -4.8, -5.0);
+      bz(-6.4, -2.2, -8.2, 0.5, -8.6, 3.8);
+      bz(-8.7, 5.4, -7.8, 6.4, PTS.B_BOT.x, PTS.B_BOT.y);
+      bz(-9.0, 7.9, -10.2, 8.2, PTS.S.x, PTS.S.y);
+      ctx.closePath();
+    }
+
+    function traceWingPath(ctx, toC) {
+      const p0 = toC(-2.6, 4.4), c1 = toC(0.8, 5.0), c2 = toC(5.5, 3.3), p1 = toC(11.5, 0.9);
+      const pv = toC(PTS.V.x, PTS.V.y), c3 = toC(13.5, -1.6), c4 = toC(8.0, -2.3), p2 = toC(3.5, -2.6);
+      const c5 = toC(-0.5, -1.4), c6 = toC(-3.2, 0.8);
+      ctx.beginPath();
+      ctx.moveTo(p0.x, p0.y);
+      ctx.bezierCurveTo(c1.x, c1.y, c2.x, c2.y, p1.x, p1.y);
+      ctx.lineTo(pv.x, pv.y);
+      ctx.bezierCurveTo(c3.x, c3.y, c4.x, c4.y, p2.x, p2.y);
+      ctx.bezierCurveTo(c5.x, c5.y, c6.x, c6.y, p0.x, p0.y);
+      ctx.closePath();
+    }
+
+    function drawQ6Overlay(ctx, toC) {
+      const r = (state.q6RotDeg * Math.PI) / 180;
+      const planes = [[0, 2, r], [0, 3, r * 1.15], [1, 4, r * 0.8], [2, 5, r * 0.65]];
+      const activeIdx = state.hexBits.reduce(function (acc, bit, i) { return acc + (bit << i); }, 0);
+      const proj = Q6_V.map(function (orig) {
+        const v = orig.slice();
+        planes.forEach(function (pl) {
+          const c = Math.cos(pl[2]), s = Math.sin(pl[2]), a = v[pl[0]], b = v[pl[1]];
+          v[pl[0]] = a * c - b * s; v[pl[1]] = a * s + b * c;
+        });
+        const k = 7.6 * (3.8 / Math.max(1.2, 3.8 - v[5])) * (3.6 / Math.max(1.2, 3.6 - v[4])) * (3.5 / Math.max(1.2, 3.5 - v[3]));
+        return toC(v[0] * k, v[1] * k);
+      });
+
+      ctx.save();
+      const layerCols = ["rgba(19, 92, 54, 0.34)", "rgba(29, 95, 168, 0.34)", "rgba(163, 28, 28, 0.36)"]; /* Earth, Man, Heaven */
+      Q6_E.forEach(function (edge) {
+        const isInc = edge[0] === activeIdx || edge[1] === activeIdx;
+        ctx.strokeStyle = isInc ? "#A31C1C" : layerCols[Math.floor(edge[2] / 2)];
+        ctx.lineWidth = isInc ? 2.2 : 0.85;
+        ctx.beginPath(); ctx.moveTo(proj[edge[0]].x, proj[edge[0]].y); ctx.lineTo(proj[edge[1]].x, proj[edge[1]].y); ctx.stroke();
+      });
+      /* Markeer actief hexagram-hoekpunt */
+      const pa = proj[activeIdx];
+      ctx.fillStyle = "#FFD100"; ctx.strokeStyle = "#A31C1C"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(pa.x, pa.y, 5.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawCorvusOverlay(ctx, toC) {
+      ctx.save();
+      ctx.globalAlpha = state.constrAlpha;
+      ctx.strokeStyle = "#6F42A6"; ctx.lineWidth = 1.6; ctx.setLineDash([5, 3]);
+      CORVUS_EDGES.forEach(function (e) {
+        const p0 = toC(CORVUS_STARS[e[0]].x, CORVUS_STARS[e[0]].y);
+        const p1 = toC(CORVUS_STARS[e[1]].x, CORVUS_STARS[e[1]].y);
+        ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
+      });
+      ctx.setLineDash([]);
+      CORVUS_STARS.forEach(function (st) {
+        const p = toC(st.x, st.y);
+        const rad = Math.max(3.2, 6.2 - st.mag * 0.7);
+        ctx.fillStyle = "#FFD100"; ctx.strokeStyle = "#1C1D1F"; ctx.lineWidth = 1.3;
+        ctx.beginPath(); ctx.arc(p.x, p.y, rad, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#6F42A6"; ctx.font = "bold 10px ui-monospace, monospace"; ctx.textAlign = "left";
+        ctx.fillText(st.id + " " + st.name, p.x + 6, p.y - 5);
+      });
+      ctx.restore();
+    }
+
+    function render() {
+      const c = document.getElementById("raven-study-canvas");
+      const dpr = window.devicePixelRatio || 1;
+      const cw = c.clientWidth || 760, ch = c.clientHeight || 500;
+      if (c.width !== Math.round(cw * dpr) || c.height !== Math.round(ch * dpr)) {
+        c.width = Math.round(cw * dpr); c.height = Math.round(ch * dpr);
+      }
+      const ctx = c.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const vp = getViewport(cw, ch), toC = vp.toC, ppm = vp.pxPerMm, m = getMathMetrics();
+
+      ctx.fillStyle = "#FFF4D8"; ctx.fillRect(0, 0, cw, ch);
+      const topL = toC(X_MIN, Y_MAX), botR = toC(X_MAX, Y_MIN);
+      ctx.fillStyle = "rgba(255, 255, 255, 0.52)";
+      ctx.fillRect(topL.x, topL.y, botR.x - topL.x, botR.y - topL.y);
+
+      if (state.layers.grid) {
+        ctx.save();
+        for (let x = X_MIN; x <= X_MAX; x++) {
+          const p0 = toC(x, Y_MAX), p1 = toC(x, Y_MIN);
+          ctx.strokeStyle = x % 5 === 0 ? "rgba(114, 121, 130, 0.45)" : "rgba(114, 121, 130, 0.16)";
+          ctx.lineWidth = x % 5 === 0 ? 1.0 : 0.6;
+          ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
+          if (x % 5 === 0) {
+            ctx.fillStyle = "#1C1D1F"; ctx.font = "bold 10px ui-monospace, monospace"; ctx.textAlign = "center";
+            ctx.fillText(String(x * m.k), p0.x, topL.y - 6);
+          }
+        }
+        for (let y = Y_MIN; y <= Y_MAX; y++) {
+          const p0 = toC(X_MIN, y), p1 = toC(X_MAX, y);
+          ctx.strokeStyle = y % 5 === 0 ? "rgba(114, 121, 130, 0.45)" : "rgba(114, 121, 130, 0.16)";
+          ctx.lineWidth = y % 5 === 0 ? 1.0 : 0.6;
+          ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
+          if (y % 5 === 0) {
+            ctx.fillStyle = "#1C1D1F"; ctx.font = "bold 10px ui-monospace, monospace"; ctx.textAlign = "right";
+            ctx.fillText(String(y * m.k), topL.x - 6, p0.y + 3);
+          }
+        }
+        ctx.strokeStyle = "rgba(163, 28, 28, 0.72)"; ctx.lineWidth = 1.4;
+        const ax0 = toC(0, Y_MAX), ax1 = toC(0, Y_MIN), ay0 = toC(X_MIN, 0), ay1 = toC(X_MAX, 0);
+        ctx.beginPath(); ctx.moveTo(ax0.x, ax0.y); ctx.lineTo(ax1.x, ax1.y); ctx.moveTo(ay0.x, ay0.y); ctx.lineTo(ay1.x, ay1.y); ctx.stroke();
+        ctx.strokeStyle = "#1C1D1F"; ctx.lineWidth = 1.4;
+        ctx.strokeRect(topL.x, topL.y, botR.x - topL.x, botR.y - topL.y);
+        ctx.restore();
+      }
+
+      if (state.layers.q6) drawQ6Overlay(ctx, toC);
+
+      if (state.layers.circles) {
+        ctx.save(); ctx.globalAlpha = state.constrAlpha;
+        ctx.strokeStyle = "#1D5FA8"; ctx.lineWidth = 1.3; ctx.setLineDash([5, 4]);
+        const pC1 = toC(PTS.C1.x, PTS.C1.y), pC2 = toC(PTS.C2.x, PTS.C2.y), pE1 = toC(PTS.E1.x, PTS.E1.y);
+        ctx.beginPath(); ctx.arc(pC1.x, pC1.y, 2.2 * ppm, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(pC2.x, pC2.y, 4.3 * ppm, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(pE1.x, pE1.y, 8.2 * ppm, 4.1 * ppm, (21 * Math.PI) / 180, 0, Math.PI * 2); ctx.stroke();
+        const pO = toC(PTS.O.x, PTS.O.y);
+        ctx.strokeStyle = "#3B4B5E"; ctx.lineWidth = 1.0; ctx.setLineDash([3, 3]);
+        ctx.beginPath(); ctx.arc(pO.x, pO.y, m.rEyeBeak * ppm, 0, Math.PI * 2); ctx.stroke();
+        ctx.restore();
+      }
+
+      if (state.layers.axes) {
+        ctx.save(); ctx.globalAlpha = state.constrAlpha;
+        const g0 = toC(-14, Y_GROUND), g1 = toC(21, Y_GROUND);
+        ctx.strokeStyle = "#1D5FA8"; ctx.lineWidth = 1.5; ctx.setLineDash([6, 4]);
+        ctx.beginPath(); ctx.moveTo(g0.x, g0.y); ctx.lineTo(g1.x, g1.y); ctx.stroke();
+
+        const pZ = toC(0, 0), pP1 = toC(PTS.P1.x, PTS.P1.y), pP2 = toC(PTS.P2.x, PTS.P2.y);
+        ctx.setLineDash([]); ctx.fillStyle = "rgba(29, 95, 168, 0.12)"; ctx.strokeStyle = "#1D5FA8"; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(pZ.x, pZ.y); ctx.lineTo(pP1.x, pP1.y); ctx.lineTo(pP2.x, pP2.y); ctx.closePath(); ctx.fill(); ctx.stroke();
+
+        const h0 = toC(PTS.S.x - 1.5, PTS.S.y + 0.6), h1 = toC(PTS.V.x + 1.5, PTS.V.y - 0.6);
+        ctx.strokeStyle = "#A31C1C"; ctx.lineWidth = 1.4; ctx.setLineDash([10, 4, 2, 4]);
+        ctx.beginPath(); ctx.moveTo(h0.x, h0.y); ctx.lineTo(h1.x, h1.y); ctx.stroke();
+        ctx.restore();
+      }
+
+      if (state.layers.shading) {
+        ctx.save();
+        const shC = toC(-2.0, Y_GROUND);
+        ctx.fillStyle = "rgba(192, 176, 160, 0.55)";
+        ctx.beginPath(); ctx.ellipse(shC.x, shC.y + 2, 8.8 * ppm, 0.7 * ppm, 0, 0, Math.PI * 2); ctx.fill();
+        traceBodyPath(ctx, toC);
+        const grad = ctx.createLinearGradient(toC(-10, 10).x, toC(-10, 10).y, toC(12, -8).x, toC(12, -8).y);
+        grad.addColorStop(0, "rgba(160, 160, 160, 0.35)");
+        grad.addColorStop(0.35, "rgba(32, 32, 48, 0.42)");
+        grad.addColorStop(1, "rgba(32, 32, 48, 0.58)");
+        ctx.fillStyle = grad; ctx.fill();
+        traceWingPath(ctx, toC);
+        ctx.fillStyle = "rgba(160, 160, 160, 0.28)"; ctx.fill();
+        ctx.restore();
+      }
+
+      if (state.layers.contour) {
+        ctx.save(); ctx.lineCap = "round"; ctx.lineJoin = "round";
+        traceBodyPath(ctx, toC); ctx.strokeStyle = "#1C1D1F"; ctx.lineWidth = 2.4; ctx.stroke();
+        traceWingPath(ctx, toC); ctx.lineWidth = 1.65; ctx.stroke();
+        const feathers = [
+          [[-1.0, 2.8], [4.5, 1.8], [10.5, 0.2], [16.5, -1.0]],
+          [[-0.5, 1.3], [4.5, 0.5], [9.8, -0.8], [15.2, -1.6]],
+          [[0.5, -0.2], [4.8, -0.8], [9.0, -1.8], [13.2, -2.3]],
+          [[2.2, -1.6], [5.8, -2.2], [8.8, -3.0], [11.2, -3.6]]
+        ];
+        ctx.lineWidth = 1.15;
+        feathers.forEach(function (f) {
+          const p0 = toC(f[0][0], f[0][1]), c1 = toC(f[1][0], f[1][1]), c2 = toC(f[2][0], f[2][1]), p3 = toC(f[3][0], f[3][1]);
+          ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.bezierCurveTo(c1.x, c1.y, c2.x, c2.y, p3.x, p3.y); ctx.stroke();
+        });
+        const pS = toC(PTS.S.x, PTS.S.y), pQ = toC(-9.1, 8.7), pE = toC(-6.6, 8.3);
+        ctx.beginPath(); ctx.moveTo(pS.x, pS.y); ctx.quadraticCurveTo(pQ.x, pQ.y, pE.x, pE.y); ctx.stroke();
+
+        const pO = toC(PTS.O.x, PTS.O.y);
+        ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(pO.x, pO.y, 0.75 * ppm, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = "#202030"; ctx.beginPath(); ctx.arc(pO.x, pO.y, 0.44 * ppm, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#FFF4D8"; ctx.beginPath(); ctx.arc(pO.x - 0.18 * ppm, pO.y - 0.18 * ppm, 0.16 * ppm, 0, Math.PI * 2); ctx.fill();
+
+        function seg(coords, lw) {
+          ctx.lineWidth = lw; ctx.beginPath();
+          coords.forEach(function (xy, i) { const p = toC(xy[0], xy[1]); if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y); });
+          ctx.stroke();
+        }
+        seg([[-3.9, -6.4], [-5.2, -8.3], [-8.2, -10.8]], 1.7);
+        seg([[-3.1, -6.2], [-4.4, -8.4], [-7.3, -10.8]], 1.7);
+        seg([[-8.2, -10.8], [-10.8, -10.7]], 1.2); seg([[-8.2, -10.8], [-10.1, -11.1]], 1.2); seg([[-7.3, -10.8], [-5.5, -10.7]], 1.2);
+        seg([[3.1, -6.0], [3.2, -8.3], [2.8, -10.8]], 1.7);
+        seg([[4.0, -5.8], [4.1, -8.2], [3.7, -10.8]], 1.7);
+        seg([[2.8, -10.8], [0.0, -10.9]], 1.2); seg([[2.8, -10.8], [1.2, -11.2]], 1.2); seg([[3.7, -10.8], [6.6, -10.7]], 1.2);
+        ctx.restore();
+      }
+
+      if (state.layers.corvus) drawCorvusOverlay(ctx, toC);
+
+      if (state.layers.annot) {
+        ctx.save();
+        const k = m.k;
+        const dmL = toC(PTS.S.x, 13.4), dmR = toC(PTS.V.x, 13.4);
+        ctx.strokeStyle = "#A31C1C"; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(dmL.x, dmL.y); ctx.lineTo(dmR.x, dmR.y); ctx.stroke();
+        ctx.fillStyle = "#A31C1C"; ctx.font = "bold 11px ui-monospace, monospace"; ctx.textAlign = "center";
+        ctx.fillText("Δx = " + fmtNL(m.dx * k, 1) + " mm · L = " + fmtNL(m.totalLen * k, 1) + " mm · θ = " + fmtNL(m.axisAngle, 1) + "°", (dmL.x + dmR.x) / 2, dmL.y - 5);
+
+        const hT = toC(-16.2, PTS.CROWN.y), hB = toC(-16.2, Y_GROUND);
+        ctx.strokeStyle = "#1D5FA8"; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(hT.x, hT.y); ctx.lineTo(hB.x, hB.y); ctx.stroke();
+        ctx.fillStyle = "#1D5FA8"; ctx.textAlign = "right";
+        ctx.fillText("H = " + fmtNL(m.totalH * k, 1) + " mm", hT.x - 5, (hT.y + hB.y) / 2);
+        ctx.restore();
+      }
+
+      const strokes = state.activeStroke ? state.userStrokes.concat([state.activeStroke]) : state.userStrokes;
+      strokes.forEach(function (st) {
+        if (st.pts.length < 2) return;
+        ctx.save(); ctx.strokeStyle = st.color; ctx.lineWidth = Math.max(0.9, st.mm * 4.2); ctx.lineCap = "round"; ctx.lineJoin = "round";
+        ctx.beginPath(); st.pts.forEach(function (pt, i) { const p = toC(pt.x, pt.y); if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y); }); ctx.stroke();
+        ctx.restore();
+      });
+    }
+
+    function renderHexagramExplorer() {
+      const box = document.getElementById("hex-stack"); box.replaceChildren();
+      const layerNames = ["Aarde 1", "Aarde 2", "Mens 3", "Mens 4", "Hemel 5", "Hemel 6"];
+      /* Render van boven (Hemel 6) naar onder (Aarde 1) */
+      for (let i = 5; i >= 0; i--) {
+        const bit = state.hexBits[i];
+        const btn = document.createElement("button"); btn.type = "button"; btn.className = "hex-line-btn";
+        const lbl = document.createElement("span"); lbl.textContent = layerNames[i] + " (" + bit + ")";
+        const bar = document.createElement("div"); bar.className = "hex-bar" + (bit ? " is-yang" : "");
+        const s1 = document.createElement("span"), s2 = document.createElement("span");
+        if (bit) bar.appendChild(s1); else bar.append(s1, s2);
+        btn.append(lbl, bar);
+        btn.addEventListener("click", function () {
+          state.hexBits[i] = state.hexBits[i] ? 0 : 1;
+          renderHexagramExplorer();
+          render();
+        });
+        box.appendChild(btn);
+      }
+      const idx = state.hexBits.reduce(function (acc, b, i) { return acc + (b << i); }, 0);
+      const bin = state.hexBits.slice().reverse().join("");
+      const earth = (state.hexBits[1] << 1) | state.hexBits[0];
+      const man = (state.hexBits[3] << 1) | state.hexBits[2];
+      const heaven = (state.hexBits[5] << 1) | state.hexBits[4];
+      const comp = 63 - idx;
+      document.getElementById("hex-status").textContent =
+        "Q₆-hoekpunt #" + idx + " (binair " + bin + ") · Earth–Man–Heaven = (" + earth + ", " + man + ", " + heaven +
+        ") · Yi-globe antipode = #" + comp + " · 6 Hamming-buren · 64 uitgaande transities (van 4.096)";
+    }
+
+    function renderTablesAndLearningSheet() {
+      const m = getMathMetrics(), k = m.k;
+      document.getElementById("lbl-scale").textContent = k + " : 1 (" + fmtNL(m.totalLen * k, 1) + " × " + fmtNL(m.totalH * k, 1) + " mm)";
+
+      const fRows = [
+        ["Totale lengte L (S → V)", "√((x_V − x_S)² + (y_V − y_S)²)", fmtNL(m.totalLen * k, 2) + " mm (Δx = " + fmtNL(m.dx * k, 1) + " mm)"],
+        ["Totale hoogte H & Ratio", "y_kruin − y_grond · L / H", fmtNL(m.totalH * k, 1) + " mm · Ratio " + fmtNL(m.ratio, 2)],
+        ["Kopcirkel C₁", "(x − x₁)² + (y − y₁)² = r₁²", "r₁ = " + fmtNL(2.2 * k, 1) + " mm · A = " + fmtNL(Math.PI * Math.pow(2.2 * k, 2), 1) + " mm²"],
+        ["Borstcirkel C₂", "(x − x₂)² + (y − y₂)² = r₂²", "r₂ = " + fmtNL(4.3 * k, 1) + " mm · A = " + fmtNL(Math.PI * Math.pow(4.3 * k, 2), 1) + " mm²"],
+        ["Romp-ellips E₁ (−21°)", "(x'/a)² + (y'/b)² = 1", "a = " + fmtNL(8.2 * k, 1) + " mm · b = " + fmtNL(4.1 * k, 1) + " mm (2:1)"],
+        ["Hoofdas θ & Snavelwig α", "atan2(Δy, Δx)", "θ = " + fmtNL(m.axisAngle, 1) + "° · α = " + fmtNL(m.beakWedge, 1) + "°"],
+        ["Steundriehoek ZP₁P₂", "A = ½ · |P₁P₂| · |y_grond|", "Basis " + fmtNL(m.stride * k, 1) + " mm · A = " + fmtNL(m.triArea * k * k, 1) + " mm²"]
+      ];
+      const fTb = document.getElementById("formulas-tbody"); fTb.replaceChildren();
+      fRows.forEach(function (r) {
+        const tr = document.createElement("tr");
+        r.forEach(function (val, idx) {
+          const td = document.createElement("td");
+          if (idx === 0) { const st = document.createElement("strong"); st.textContent = val; td.appendChild(st); }
+          else { td.className = "mono"; td.textContent = val; }
+          tr.appendChild(td);
+        });
+        fTb.appendChild(tr);
+      });
+
+      const cTb = document.getElementById("coords-tbody"); cTb.replaceChildren();
+      ["S", "O", "C1", "C2", "E1", "CROWN", "V", "P1", "P2"].forEach(function (key) {
+        const p = PTS[key], tr = document.createElement("tr");
+        [key, p.label, "(" + fmtNL(p.x, 1) + "; " + fmtNL(p.y, 1) + ")", "(" + fmtNL(p.x * k, 1) + "; " + fmtNL(p.y * k, 1) + ")"].forEach(function (val, idx) {
+          const td = document.createElement("td");
+          if (idx === 0) { const st = document.createElement("strong"); st.className = "mono"; st.textContent = val; td.appendChild(st); }
+          else { if (idx >= 2) td.className = "mono"; td.textContent = val; }
+          tr.appendChild(td);
+        });
+        cTb.appendChild(tr);
+      });
+    }
+
+    function buildStaticLearningBlocks() {
+      /* 18 strofen x 6 regels = 108 regels van The Raven */
+      const poe = document.getElementById("poe-grid"); poe.replaceChildren();
+      for (let s = 1; s <= 18; s++) {
+        const box = document.createElement("div"); box.className = "poe-stanza";
+        const hd = document.createElement("strong"); hd.textContent = "Str. " + s + " (" + ((s - 1) * 6 + 1) + "–" + (s * 6) + ")";
+        const bars = document.createElement("div"); bars.className = "poe-bars";
+        for (let r = 1; r <= 6; r++) {
+          const sp = document.createElement("span"); if (r === 6) sp.className = "is-refrain";
+          bars.appendChild(sp);
+        }
+        box.append(hd, bars); poe.appendChild(box);
+      }
+
+      /* 10 Oefenvragen */
+      const qaBox = document.getElementById("qa-list"); qaBox.replaceChildren();
+      QA_DATA.forEach(function (item) {
+        const det = document.createElement("details"); det.className = "qa-item";
+        const sum = document.createElement("summary"); sum.textContent = item[0];
+        const ans = document.createElement("div"); ans.textContent = "Antwoordmodel: " + item[1];
+        det.append(sum, ans); qaBox.appendChild(det);
+      });
+
+      /* 5 Verdiepingsvragen */
+      const dList = document.getElementById("deep-list"); dList.replaceChildren();
+      DEEP_QUESTIONS.forEach(function (q) { const li = document.createElement("li"); li.textContent = q; dList.appendChild(li); });
+
+      /* Begrippenlijst */
+      const gTb = document.getElementById("glossary-tbody"); gTb.replaceChildren();
+      GLOSSARY.forEach(function (g) {
+        const tr = document.createElement("tr");
+        const td1 = document.createElement("td"); const st = document.createElement("strong"); st.textContent = g[0]; td1.appendChild(st);
+        const td2 = document.createElement("td"); td2.textContent = g[1];
+        tr.append(td1, td2); gTb.appendChild(tr);
+      });
+    }
+
+    function exportSvg() {
+      const k = state.scaleFactor, wMm = (X_MAX - X_MIN) * k, hMm = (Y_MAX - Y_MIN) * k;
+      function p(x, y) { return (x * k).toFixed(2) + "," + (-y * k).toFixed(2); }
+      const bodyD =
+        "M " + p(PTS.S.x, PTS.S.y) +
+        " C " + p(-10.5, 9.7) + " " + p(-8.8, 10.1) + " " + p(PTS.B_TOP.x, PTS.B_TOP.y) +
+        " C " + p(-6.2, 10.3) + " " + p(-5.5, 10.4) + " " + p(PTS.CROWN.x, PTS.CROWN.y) +
+        " C " + p(-3.0, 10.3) + " " + p(-1.8, 9.4) + " " + p(-1.6, 7.6) +
+        " C " + p(-1.3, 6.2) + " " + p(-0.9, 5.6) + " " + p(PTS.SHOULDER.x, PTS.SHOULDER.y) +
+        " C " + p(3.5, 4.4) + " " + p(8.2, 2.6) + " " + p(12.2, 0.8) +
+        " C " + p(15.2, 0.1) + " " + p(18.0, -0.4) + " " + p(PTS.V.x, PTS.V.y) +
+        " C " + p(18.6, -1.7) + " " + p(19.4, -2.0) + " " + p(PTS.TAIL.x, PTS.TAIL.y) +
+        " C " + p(16.2, -2.7) + " " + p(12.5, -2.8) + " " + p(9.8, -3.5) +
+        " C " + p(10.6, -4.3) + " " + p(11.3, -4.9) + " " + p(11.0, -5.2) +
+        " C " + p(8.8, -4.8) + " " + p(6.6, -5.2) + " " + p(4.8, -5.8) +
+        " C " + p(4.2, -7.2) + " " + p(2.6, -7.0) + " " + p(1.2, -6.5) +
+        " C " + p(-0.5, -6.8) + " " + p(-1.6, -7.8) + " " + p(-2.3, -7.2) +
+        " C " + p(-3.5, -7.5) + " " + p(-4.6, -7.2) + " " + p(-4.8, -5.0) +
+        " C " + p(-6.4, -2.2) + " " + p(-8.2, 0.5) + " " + p(-8.6, 3.8) +
+        " C " + p(-8.7, 5.4) + " " + p(-7.8, 6.4) + " " + p(PTS.B_BOT.x, PTS.B_BOT.y) +
+        " C " + p(-9.0, 7.9) + " " + p(-10.2, 8.2) + " " + p(PTS.S.x, PTS.S.y) + " Z";
+
+      const lines = [
+        '<?xml version="1.0" encoding="UTF-8"?>',
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + (X_MIN * k) + ' ' + (-Y_MAX * k) + ' ' + wMm + ' ' + hMm + '" width="' + wMm + 'mm" height="' + hMm + 'mm">',
+        '  <rect x="' + (X_MIN * k) + '" y="' + (-Y_MAX * k) + '" width="' + wMm + '" height="' + hMm + '" fill="#FFF4D8"/>',
+        '  <path d="' + bodyD + '" fill="rgba(32,32,48,0.16)" stroke="#1C1D1F" stroke-width="' + (0.50 * k).toFixed(2) + '" stroke-linejoin="round"/>',
+        '  <circle cx="' + (PTS.O.x * k).toFixed(2) + '" cy="' + (-PTS.O.y * k).toFixed(2) + '" r="' + (0.75 * k).toFixed(2) + '" fill="none" stroke="#1C1D1F" stroke-width="' + (0.35 * k).toFixed(2) + '"/>',
+        '  <circle cx="' + (PTS.O.x * k).toFixed(2) + '" cy="' + (-PTS.O.y * k).toFixed(2) + '" r="' + (0.42 * k).toFixed(2) + '" fill="#202030"/>'
+      ];
+      if (state.layers.corvus) {
+        CORVUS_EDGES.forEach(function (e) {
+          const s0 = CORVUS_STARS[e[0]], s1 = CORVUS_STARS[e[1]];
+          lines.push('  <line x1="' + (s0.x * k).toFixed(2) + '" y1="' + (-s0.y * k).toFixed(2) + '" x2="' + (s1.x * k).toFixed(2) + '" y2="' + (-s1.y * k).toFixed(2) + '" stroke="#6F42A6" stroke-width="' + (0.25 * k).toFixed(2) + '" stroke-dasharray="' + (1 * k) + ' ' + (0.8 * k) + '"/>');
+        });
+      }
+      state.userStrokes.forEach(function (st) {
+        if (st.pts.length < 2) return;
+        const d = st.pts.map(function (pt, i) { return (i ? "L" : "M") + p(pt.x, pt.y); }).join(" ");
+        lines.push('  <path d="' + d + '" fill="none" stroke="' + st.color + '" stroke-width="' + (st.mm * k).toFixed(2) + '" stroke-linecap="round"/>');
+      });
+      lines.push("</svg>");
+      const blob = new Blob([lines.join("\n")], { type: "image/svg+xml;charset=utf-8" });
       const url = URL.createObjectURL(blob);
-      const a = document.createElement("a"); a.href = url; a.download = filename;
+      const a = document.createElement("a"); a.href = url; a.download = "raaf_corvus_q6_" + k + "op1.svg";
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
     }
 
-    function initTestPad() {
-      const c = document.getElementById("preview-canvas");
-      function clearPad() {
-        const dpr = window.devicePixelRatio || 1;
-        c.width = Math.round(c.clientWidth * dpr); c.height = Math.round(c.clientHeight * dpr);
-        const ctx = c.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        ctx.fillStyle = "#FFF4D8"; ctx.fillRect(0, 0, c.clientWidth, c.clientHeight);
-      }
-      function pos(ev) { const r = c.getBoundingClientRect(); return { x: ev.clientX - r.left, y: ev.clientY - r.top }; }
-      c.addEventListener("pointerdown", function (ev) { isDrawing = true; lastPt = pos(ev); c.setPointerCapture(ev.pointerId); });
-      c.addEventListener("pointermove", function (ev) {
-        if (!isDrawing || !lastPt) return;
-        const p = pos(ev), ctx = c.getContext("2d");
-        ctx.save(); ctx.strokeStyle = activeHex; ctx.lineCap = "round"; ctx.lineJoin = "round";
-        if (activeMedium === "aquarel") { ctx.globalAlpha = 0.25; ctx.lineWidth = 14; ctx.shadowColor = activeHex; ctx.shadowBlur = 8; }
-        else if (activeMedium === "pastel") { ctx.globalAlpha = 0.72; ctx.lineWidth = 11; ctx.shadowColor = activeHex; ctx.shadowBlur = 3; }
-        else if (activeMedium === "inkt") { ctx.globalAlpha = 1.0; ctx.lineWidth = 2.2; }
-        else if (activeMedium === "acryl") { ctx.globalAlpha = 1.0; ctx.lineWidth = 10; }
-        else { ctx.globalAlpha = 0.88; ctx.lineWidth = 4.5; }
-        ctx.beginPath(); ctx.moveTo(lastPt.x, lastPt.y); ctx.lineTo(p.x, p.y); ctx.stroke();
-        ctx.restore(); lastPt = p;
-      });
-      c.addEventListener("pointerup", function () { isDrawing = false; lastPt = null; });
-      document.getElementById("btn-clear-pad").addEventListener("click", clearPad);
-      window.addEventListener("resize", clearPad);
-      clearPad();
-    }
-
     function init() {
-      document.getElementById("btn-parse-color").addEventListener("click", function () {
-        const rgb = parseAnyColor(document.getElementById("inp-color-parse").value);
-        if (rgb) updateParserView(rgb);
-      });
-      document.getElementById("inp-color-pick").addEventListener("input", function (e) {
-        document.getElementById("inp-color-parse").value = e.target.value.toUpperCase();
-        updateParserView(hexToRgb(e.target.value));
-      });
-      document.getElementById("btn-use-parsed").addEventListener("click", function () {
-        const rgb = parseAnyColor(document.getElementById("inp-color-parse").value);
-        if (rgb) selectActiveColor(rgbToHex(rgb.r, rgb.g, rgb.b));
-      });
-      document.getElementById("inp-extract-img").addEventListener("change", function (e) {
-        if (e.target.files && e.target.files[0]) extractColorsFromFile(e.target.files[0]);
-      });
-      document.getElementById("sel-group").addEventListener("change", renderLibrary);
-      document.getElementById("inp-search-color").addEventListener("input", renderLibrary);
-      document.getElementById("sel-medium").addEventListener("change", function (e) { activeMedium = e.target.value; });
-
-      document.getElementById("btn-export-json").addEventListener("click", function () {
-        const clean = COLOR_MATERIALS.map(function (m) {
-          return { id: m.id, group: m.group, name: m.name, hex: m.hex, r: m.r, g: m.g, b: m.b, aquarel: m.aquarel, pastel: m.pastel, ncs: m.ncs };
+      const fontMap = { "btn-font-md": "", "btn-font-lg": "lg", "btn-font-xl": "xl" };
+      Object.keys(fontMap).forEach(function (id) {
+        document.getElementById(id).addEventListener("click", function () {
+          if (fontMap[id]) document.documentElement.setAttribute("data-font", fontMap[id]); else document.documentElement.removeAttribute("data-font");
+          Object.keys(fontMap).forEach(function (k) {
+            const b = document.getElementById(k); b.classList.toggle("is-active", k === id); b.setAttribute("aria-pressed", k === id ? "true" : "false");
+          });
         });
-        downloadText("tekenstudio_70_kleuren.json", JSON.stringify(clean, null, 2), "application/json");
       });
-      document.getElementById("btn-export-js").addEventListener("click", function () {
-        const clean = COLOR_MATERIALS.map(function (m) {
-          return { id: m.id, name: m.name, hex: m.hex, r: m.r, g: m.g, b: m.b, aquarel: m.aquarel, pastel: m.pastel, ncs: m.ncs };
-        });
-        downloadText("color_materials_70fc.js", "const COLOR_MATERIALS = " + JSON.stringify(clean, null, 2) + ";\n", "text/javascript");
+      document.getElementById("btn-contrast").addEventListener("click", function (ev) {
+        const on = document.documentElement.getAttribute("data-contrast") !== "max";
+        if (on) document.documentElement.setAttribute("data-contrast", "max"); else document.documentElement.removeAttribute("data-contrast");
+        ev.currentTarget.classList.toggle("is-active", on); ev.currentTarget.setAttribute("aria-pressed", on ? "true" : "false");
       });
 
-      renderLibrary();
-      updateParserView(parseAnyColor("#A0A0A0"));
-      selectActiveColor("#A3ABB3", "FC 232 Cold Grey III");
-      initTestPad();
+      const swRow = document.getElementById("swatch-row");
+      RAVEN_SWATCHES.forEach(function (sw, idx) {
+        const b = document.createElement("button"); b.type = "button"; b.className = "swatch-btn" + (idx === 0 ? " is-active" : "");
+        const dot = document.createElement("span"); dot.className = "swatch-dot"; dot.style.backgroundColor = sw.hex;
+        b.append(dot, document.createTextNode(sw.hex + " · " + sw.fc)); b.title = sw.fc + " — " + sw.role;
+        b.addEventListener("click", function () {
+          state.penColor = sw.hex; state.penLabel = sw.fc;
+          swRow.querySelectorAll(".swatch-btn").forEach(function (x) { x.classList.toggle("is-active", x === b); });
+        });
+        swRow.appendChild(b);
+      });
+
+      [["tog-grid", "grid"], ["tog-circles", "circles"], ["tog-axes", "axes"], ["tog-contour", "contour"], ["tog-shading", "shading"], ["tog-annot", "annot"], ["tog-corvus", "corvus"], ["tog-q6", "q6"]].forEach(function (p) {
+        document.getElementById(p[0]).addEventListener("click", function (ev) {
+          state.layers[p[1]] = !state.layers[p[1]];
+          ev.currentTarget.classList.toggle("is-active", state.layers[p[1]]);
+          ev.currentTarget.setAttribute("aria-pressed", state.layers[p[1]] ? "true" : "false");
+          render();
+        });
+      });
+
+      document.getElementById("sl-q6-rot").addEventListener("input", function (e) {
+        state.q6RotDeg = +e.target.value;
+        document.getElementById("lbl-q6-rot").textContent = e.target.value + "°";
+        if (!state.layers.q6) { state.layers.q6 = true; document.getElementById("tog-q6").classList.add("is-active"); document.getElementById("tog-q6").setAttribute("aria-pressed", "true"); }
+        render();
+      });
+
+      document.getElementById("sel-scale").addEventListener("change", function (e) { state.scaleFactor = parseInt(e.target.value, 10) || 1; renderTablesAndLearningSheet(); render(); });
+      document.getElementById("sl-cop").addEventListener("input", function (e) { state.constrAlpha = (+e.target.value) / 100; document.getElementById("lbl-cop").textContent = e.target.value + "%"; render(); });
+      document.querySelectorAll("[data-pen]").forEach(function (b) {
+        b.addEventListener("click", function () { state.penMm = parseFloat(b.getAttribute("data-pen")); document.querySelectorAll("[data-pen]").forEach(function (x) { x.classList.toggle("is-active", x === b); }); });
+      });
+
+      document.getElementById("btn-undo").addEventListener("click", function () { state.userStrokes.pop(); render(); });
+      document.getElementById("btn-clear").addEventListener("click", function () { state.userStrokes = []; render(); });
+      document.getElementById("btn-dl-svg").addEventListener("click", exportSvg);
+      document.getElementById("btn-dl-png").addEventListener("click", function () {
+        document.getElementById("raven-study-canvas").toBlob(function (blob) {
+          if (!blob) return;
+          const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = "raaf_corvus_q6_studie.png";
+          document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+        }, "image/png");
+      });
+
+      const c = document.getElementById("raven-study-canvas");
+      function getMm(ev) { const r = c.getBoundingClientRect(); return getViewport(c.clientWidth, c.clientHeight).toMm(ev.clientX - r.left, ev.clientY - r.top); }
+      c.addEventListener("pointerdown", function (ev) { state.isDown = true; c.setPointerCapture(ev.pointerId); state.activeStroke = { mm: state.penMm, color: state.penColor, pts: [getMm(ev)] }; render(); });
+      c.addEventListener("pointermove", function (ev) {
+        const mm = getMm(ev), k = state.scaleFactor;
+        document.getElementById("telemetry").textContent =
+          "Positie: (" + fmtNL(mm.x * k, 1) + "; " + fmtNL(mm.y * k, 1) + ") mm · Schaal " + k + ":1 · Pen: " + fmtNL(state.penMm, 2) + " mm (" + state.penColor + " " + state.penLabel + ") · Eigen lijnen: " + state.userStrokes.length;
+        if (state.isDown && state.activeStroke) { state.activeStroke.pts.push(mm); render(); }
+      });
+      c.addEventListener("pointerup", function () { if (state.isDown && state.activeStroke) { state.userStrokes.push(state.activeStroke); state.activeStroke = null; } state.isDown = false; render(); });
+
+      document.addEventListener("keydown", function (e) {
+        if (/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return;
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); state.userStrokes.pop(); render(); return; }
+        if (/^[1-4]$/.test(e.key)) { document.querySelectorAll("[data-pen]")[parseInt(e.key, 10) - 1].click(); }
+      });
+
+      window.addEventListener("resize", render);
+      buildStaticLearningBlocks();
+      renderHexagramExplorer();
+      renderTablesAndLearningSheet();
+      render();
     }
 
     init();
