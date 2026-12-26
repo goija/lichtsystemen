@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <title>Solid Pod Portaal — Volledige Repository-Binding</title>
+  <link rel="describedby" type="text/turtle" href="./solid-binding.ttl">
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #fff4d8;       /* FC 103 Ivoor */
+      --surface-alt: #f8f6f1;
+      --ink: #1c1d1f;           /* FC 199 Zwart */
+      --muted: #3d4147;
+      --accent: #a31c1c;        /* Zeeuws Meekrap-rood (AAA op wit) */
+      --accent-ink: #ffffff;
+      --border: #1c1d1f;
+      --focus: #0044cc;
+      --ok: #135c36;
+      --warn: #8a4b00;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, Cantarell, sans-serif;
+      --font-mono: ui-monospace, "Cascadia Mono", "DejaVu Sans Mono", Menlo, Consolas, monospace;
+      --base-size: 16px;
+      --radius: 6px;
+    }
+    html[data-font="lg"] { --base-size: 18px; }
+    html[data-font="xl"] { --base-size: 20px; }
+    html[data-contrast="max"] {
+      --bg: #ffffff; --surface: #ffffff; --surface-alt: #ffffff;
+      --ink: #000000; --muted: #000000; --accent: #7a0000; --border: #000000;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; background: var(--bg); color: var(--ink);
+      font-family: var(--font-sans); font-size: var(--base-size); line-height: 1.55; overflow-x: clip;
+    }
+    :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+    .skip-link {
+      position: absolute; left: -9999px; top: 0; background: var(--accent); color: var(--accent-ink);
+      padding: 0.75rem 1rem; font-weight: 700; text-decoration: none; z-index: 500; border-radius: var(--radius);
+    }
+    .skip-link:focus { left: 0.5rem; top: 0.5rem; }
+
+    header { border-bottom: 4px solid var(--accent); background: var(--surface); padding: 1rem; }
+    .wrap, main { max-width: 1320px; margin: 0 auto; display: grid; gap: 1rem; }
+    main { padding: 1rem; }
+
+    .topbar, .btn-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.55rem; }
+    .btn-row { justify-content: flex-start; }
+
+    h1 { margin: 0; font-size: clamp(1.2rem, 1rem + 1vw, 1.7rem); line-height: 1.2; }
+    h2 { margin: 0 0 0.45rem; font-size: clamp(1.05rem, 0.95rem + 0.5vw, 1.35rem); border-bottom: 3px solid var(--accent); padding-bottom: 0.25rem; }
+    h3 { margin: 0 0 0.3rem; font-size: 1.02rem; }
+    .subtitle { margin: 0.2rem 0 0; color: var(--muted); font-size: 0.88rem; }
+
+    .btn, a.btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-height: 44px; min-width: 44px; padding: 0.45rem 0.85rem;
+      border: 2px solid var(--border); border-radius: var(--radius);
+      background: var(--bg); color: var(--ink); font-family: inherit;
+      font-size: 0.94rem; font-weight: 700; text-decoration: none; cursor: pointer;
+    }
+    .btn:hover, a.btn:hover { background: var(--surface-alt); }
+    .btn.is-active, .btn-primary, a.btn-primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+    .btn-primary:hover, a.btn-primary:hover { filter: brightness(0.92); }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: 1rem; align-items: start; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 1rem; align-items: stretch; }
+
+    .card { border: 2px solid var(--border); border-radius: var(--radius); background: var(--surface-alt); padding: 1rem; display: grid; gap: 0.65rem; align-content: start; }
+    .card-ivory { background: var(--surface); }
+
+    .badge {
+      display: inline-block; padding: 0.14rem 0.48rem; border-radius: var(--radius);
+      font-family: var(--font-mono); font-size: 0.78rem; font-weight: 700;
+      border: 1px solid var(--border); background: var(--bg);
+    }
+    .b-ok { background: var(--ok); color: #ffffff; border-color: var(--ok); }
+    .b-warn { background: var(--warn); color: #ffffff; border-color: var(--warn); }
+
+    .status-line {
+      padding: 0.55rem 0.75rem; border-left: 5px solid var(--accent);
+      background: var(--bg); font-family: var(--font-mono); font-size: 0.85rem; word-break: break-word;
+    }
+    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+    label.field { display: grid; gap: 0.25rem; font-weight: 700; font-size: 0.88rem; }
+    input[type="text"], textarea {
+      width: 100%; min-height: 44px; padding: 0.5rem 0.65rem;
+      border: 2px solid var(--border); border-radius: var(--radius);
+      background: var(--bg); color: var(--ink); font-family: var(--font-mono); font-size: 0.84rem;
+    }
+    textarea { min-height: 220px; resize: vertical; }
+    video { width: 100%; max-height: 420px; border: 2px solid var(--border); border-radius: var(--radius); background: #000000; display: block; }
+
+    footer { max-width: 1320px; margin: 1rem auto 2rem; padding: 0.85rem 1rem; border-top: 3px solid var(--border); font-size: 0.9rem; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Direct naar hoofdinhoud</a>
+
+  <header>
+    <div class="wrap">
+      <div class="topbar">
+        <div>
+          <h1>Solid Pod Portaal — Volledige Repository-Binding (6 Resources)</h1>
+          <p class="subtitle">100% Offline-First · Zero-Cloud · Geen iframes · W3C Solid / LDP Binding · WCAG 2.2 AAA</p>
+        </div>
+        <div class="btn-row" role="group" aria-label="Tekstgrootte en contrast">
+          <button type="button" class="btn is-active" id="btn-font-md" aria-pressed="true">16px</button>
+          <button type="button" class="btn" id="btn-font-lg" aria-pressed="false">18px</button>
+          <button type="button" class="btn" id="btn-font-xl" aria-pressed="false">20px</button>
+          <button type="button" class="btn" id="btn-contrast" aria-pressed="false">Max Contrast</button>
+        </div>
+      </div>
+      <div class="status-line" id="global-status" aria-live="polite">
+        Solid-binding actief · Alle 6 repository-resources gekoppeld in één LDP-container.
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" tabindex="-1">
+
+    <!-- 1. ALLE GEKOPPELDE VIEWPORTS & MEDIA -->
+    <section aria-labelledby="h-resources">
+      <h2 id="h-resources">1. Gekoppelde Repository-Resources (LDP Container)</h2>
+      <div class="grid-3">
+        <article class="card card-ivory">
+          <div class="topbar"><h3>1. Totaalcockpit v17</h3><span class="badge b-ok">HTML5</span></div>
+          <p class="subtitle">Lichtsystemen, VORTEX, Xerte Pro &amp; Solid/LWS Suite in één omgeving.</p>
+          <p class="mono" style="font-size: 0.76rem; margin: 0; word-break: break-all;">totaalcockpit_v17_lichtsystemen_vortex_xerte_pro_solid_lws_suite(1).html</p>
+          <div class="btn-row">
+            <a class="btn btn-primary" href="./totaalcockpit_v17_lichtsystemen_vortex_xerte_pro_solid_lws_suite(1).html">Open Cockpit</a>
+          </div>
+        </article>
+
+        <article class="card card-ivory">
+          <div class="topbar"><h3>2. Uitgebreid Leerblad</h3><span class="badge b-ok">HTML5</span></div>
+          <p class="subtitle">Earth–Man–Heaven-kubus, 6D-hyperkubus (Q₆), Raaf (Corvus) &amp; <em>The Raven</em>.</p>
+          <p class="mono" style="font-size: 0.76rem; margin: 0;">./leerblad.html</p>
+          <div class="btn-row">
+            <a class="btn btn-primary" href="./leerblad.html">Open Leerblad</a>
+          </div>
+        </article>
+
+        <article class="card card-ivory">
+          <div class="topbar"><h3>3. Observatorium</h3><span class="badge b-ok">HTML5</span></div>
+          <p class="subtitle">De Architectuur van het Zichtbare — Sterrenkunde, Waarneming &amp; Modelvorming.</p>
+          <p class="mono" style="font-size: 0.76rem; margin: 0; word-break: break-all;">De_Architectuur_van_het_Zichtbare_—_Observatorium_voor_Ste(1).html</p>
+          <div class="btn-row">
+            <a class="btn btn-primary" href="./De_Architectuur_van_het_Zichtbare_%E2%80%94_Observatorium_voor_Ste(1).html">Open Observatorium</a>
+          </div>
+        </article>
+
+        <article class="card card-ivory">
+          <div class="topbar"><h3>4. Kleurenkaart &amp; Code</h3><span class="badge b-ok">HTML5</span></div>
+          <p class="subtitle">Redundantie &amp; Codeersystemen — IALA, 8-Ankerpalet, OKLCH, Stereogram &amp; IPv6.</p>
+          <p class="mono" style="font-size: 0.76rem; margin: 0; word-break: break-all;">./Kleurenkaart_en_Lichtechtheidsoverzicht.html</p>
+          <div class="btn-row">
+            <a class="btn btn-primary" href="./Kleurenkaart_en_Lichtechtheidsoverzicht.html">Open Kleurenkaart</a>
+          </div>
+        </article>
+
+        <article class="card card-ivory">
+          <div class="topbar"><h3>5. Media-Resource</h3><span class="badge b-warn">MP4</span></div>
+          <p class="subtitle"><em>How Your Brain Actively Edits Reality</em> — gekoppeld aan de videospeler.</p>
+          <p class="mono" style="font-size: 0.76rem; margin: 0; word-break: break-all;">./How_Your_Brain_Actively_Edits_Reality.mp4</p>
+          <div class="btn-row">
+            <a class="btn" href="#media-section">Naar speler</a>
+            <a class="btn" href="./How_Your_Brain_Actively_Edits_Reality.mp4" download>Download MP4</a>
+          </div>
+        </article>
+
+        <article class="card card-ivory">
+          <div class="topbar"><h3>6. Solid Manifest</h3><span class="badge">TTL / ACL</span></div>
+          <p class="subtitle">Startportaal (<code>index.html</code>) met RDF/Turtle-binding en WAC-rechten.</p>
+          <p class="mono" style="font-size: 0.76rem; margin: 0;">./solid-binding.ttl</p>
+          <div class="btn-row">
+            <a class="btn" href="#solid-section">Open Inspector</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 2. VIDEOSPELER MET SOLID-SYNC -->
+    <section id="media-section" class="card card-ivory" aria-labelledby="h-media">
+      <div class="topbar">
+        <div>
+          <h2 id="h-media" style="margin-bottom: 0.2rem;">2. Gekoppelde Videospeler — How Your Brain Actively Edits Reality</h2>
+          <p class="subtitle">Tijdcode wordt lokaal gesynchroniseerd via BroadcastChannel &amp; localStorage tussen alle open tabbladen.</p>
+        </div>
+        <span class="badge" id="video-time-badge">00:00</span>
+      </div>
+      <video id="bound-video" controls preload="metadata" src="./How_Your_Brain_Actively_Edits_Reality.mp4">
+        Je browser ondersteunt geen HTML5-video.
+      </video>
+      <div class="status-line" id="video-status" aria-live="polite">
+        Klaar om af te spelen · Bestand: ./How_Your_Brain_Actively_Edits_Reality.mp4
+      </div>
+    </section>
+
+    <!-- 3. SOLID / LWS BINDING INSPECTOR & EXPORT -->
+    <section id="solid-section" class="card" aria-labelledby="h-solid">
+      <div class="topbar">
+        <div>
+          <h2 id="h-solid" style="margin-bottom: 0.2rem;">3. Solid / LWS Binding Inspector (.ttl &amp; .acl)</h2>
+          <p class="subtitle">Download de complete 6-resource binding of stuur een N3 PATCH naar je eigen Solid Pod.</p>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary" id="btn-check-ttl">Lees ./solid-binding.ttl</button>
+          <button type="button" class="btn" id="btn-dl-ttl">Download .ttl</button>
+          <button type="button" class="btn" id="btn-dl-acl">Download .acl</button>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <label class="field">RDF/Turtle Manifest (solid-binding.ttl)
+          <textarea id="ttl-view" readonly></textarea>
+        </label>
+        <label class="field">Web Access Control (solid-binding.ttl.acl)
+          <textarea id="acl-view" readonly></textarea>
+        </label>
+      </div>
+
+      <div class="grid-2">
+        <label class="field">Optionele Solid Pod URL (voor live N3 PATCH)
+          <input type="text" id="pod-url-input" placeholder="https://jouw-pod.example/public/solid-binding.ttl">
+        </label>
+        <div class="btn-row" style="align-self: end;">
+          <button type="button" class="btn btn-primary" id="btn-sync-local">Synchroniseer tabbladen (Lokaal)</button>
+          <button type="button" class="btn" id="btn-patch-pod">Verstuur N3 PATCH naar Pod</button>
+        </div>
+      </div>
+
+      <div class="status-line" id="solid-status" aria-live="polite">
+        Geen externe verbindingen gemaakt (Zero-Trust offline-first).
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    Alleen voor particulier en persoonlijk gebruik. Bedrijven en overheid hebben geen toestemming tot gebruik van deze code of lay-out.
+  </footer>
+
+  <script>
+    "use strict";
+
+    const DEFAULT_TTL = [
+      "@prefix ldp:    <http://www.w3.org/ns/ldp#> .",
+      "@prefix solid:  <http://www.w3.org/ns/solid/terms#> .",
+      "@prefix dct:    <http://purl.org/dc/terms/> .",
+      "@prefix dcat:   <http://www.w3.org/ns/dcat#> .",
+      "@prefix schema: <https://schema.org/> .",
+      "@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .",
+      "",
+      "<> a ldp:BasicContainer, ldp:Container ;",
+      '   dct:title "Solid Pod Portaal — Volledige Repository-Binding (6 Resources)" ;',
+      '   dct:created "2026-12-26T08:53:00Z"^^xsd:dateTime ;',
+      '   dct:license "Alleen voor particulier en persoonlijk gebruik. Bedrijven en overheid hebben geen toestemming." ;',
+      "   ldp:contains",
+      "     <./index.html>,",
+      "     <./totaalcockpit_v17_lichtsystemen_vortex_xerte_pro_solid_lws_suite%281%29.html>,",
+      "     <./leerblad.html>,",
+      "     <./De_Architectuur_van_het_Zichtbare_%E2%80%94_Observatorium_voor_Ste%281%29.html>,",
+      "     <./Kleurenkaart_en_Lichtechtheidsoverzicht.html>,",
+      "     <./How_Your_Brain_Actively_Edits_Reality.mp4> ."
+    ].join("\n");
+
+    const DEFAULT_ACL = [
+      "@prefix acl:  <http://www.w3.org/ns/auth/acl#> .",
+      "@prefix foaf: <http://xmlns.com/foaf/0.1/> .",
+      "",
+      "<#owner>",
+      "   a acl:Authorization ;",
+      "   acl:agent <https://jouw-pod.example/profile/card#me> ;",
+      "   acl:accessTo",
+      "     <./solid-binding.ttl>,",
+      "     <./index.html>,",
+      "     <./totaalcockpit_v17_lichtsystemen_vortex_xerte_pro_solid_lws_suite%281%29.html>,",
+      "     <./leerblad.html>,",
+      "     <./De_Architectuur_van_het_Zichtbare_%E2%80%94_Observatorium_voor_Ste%281%29.html>,",
+      "     <./Kleurenkaart_en_Lichtechtheidsoverzicht.html>,",
+      "     <./How_Your_Brain_Actively_Edits_Reality.mp4> ;",
+      "   acl:default <./ > ;",
+      "   acl:mode acl:Read, acl:Write, acl:Control ."
+    ].join("\n");
+
+    const SolidBinding = (function () {
+      const CHANNEL_NAME = "solid_binding_repo_v3";
+      const STORAGE_KEY  = "solid_binding_state_v3";
+      const bc = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel(CHANNEL_NAME) : null;
+
+      function broadcast(payload) {
+        const msg = Object.assign({ updated: new Date().toISOString() }, payload);
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(msg)); } catch (_) {}
+        if (bc) bc.postMessage(msg);
+        return msg;
+      }
+
+      function subscribe(handler) {
+        if (bc) bc.addEventListener("message", function (ev) { handler(ev.data); });
+        window.addEventListener("storage", function (ev) {
+          if (ev.key === STORAGE_KEY && ev.newValue) {
+            try { handler(JSON.parse(ev.newValue)); } catch (_) {}
+          }
+        });
+      }
+
+      async function patchPod(podUrl, subject, predicate, literalValue) {
+        const safeVal = String(literalValue).replace(/"/g, "'");
+        const n3 = [
+          "@prefix solid: <http://www.w3.org/ns/solid/terms#> .",
+          "<> a solid:InsertDeletePatch ;",
+          "   solid:inserts { <" + subject + "> <" + predicate + '> "' + safeVal + '" . } .'
+        ].join("\n");
+        const res = await fetch(podUrl, {
+          method: "PATCH",
+          headers: { "Content-Type": "text/n3" },
+          body: n3
+        });
+        return res.ok;
+      }
+
+      return { broadcast: broadcast, subscribe: subscribe, patchPod: patchPod };
+    })();
+
+    function downloadText(filename, text, mime) {
+      const blob = new Blob([text], { type: mime || "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    }
+
+    function fmtTime(sec) {
+      const s = Math.max(0, Math.floor(sec || 0));
+      return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+    }
+
+    (function init() {
+      const ttlView = document.getElementById("ttl-view");
+      const aclView = document.getElementById("acl-view");
+      const solidStatus = document.getElementById("solid-status");
+      const videoEl = document.getElementById("bound-video");
+      const videoBadge = document.getElementById("video-time-badge");
+      const videoStatus = document.getElementById("video-status");
+
+      ttlView.value = DEFAULT_TTL;
+      aclView.value = DEFAULT_ACL;
+
+      const fontMap = { "btn-font-md": "", "btn-font-lg": "lg", "btn-font-xl": "xl" };
+      Object.keys(fontMap).forEach(function (id) {
+        document.getElementById(id).addEventListener("click", function () {
+          if (fontMap[id]) document.documentElement.setAttribute("data-font", fontMap[id]);
+          else document.documentElement.removeAttribute("data-font");
+          Object.keys(fontMap).forEach(function (k) {
+            const btn = document.getElementById(k);
+            btn.classList.toggle("is-active", k === id);
+            btn.setAttribute("aria-pressed", k === id ? "true" : "false");
+          });
+        });
+      });
+
+      document.getElementById("btn-contrast").addEventListener("click", function (ev) {
+        const on = document.documentElement.getAttribute("data-contrast") !== "max";
+        if (on) document.documentElement.setAttribute("data-contrast", "max");
+        else document.documentElement.removeAttribute("data-contrast");
+        ev.currentTarget.classList.toggle("is-active", on);
+        ev.currentTarget.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+
+      videoEl.addEventListener("timeupdate", function () { videoBadge.textContent = fmtTime(videoEl.currentTime); });
+      videoEl.addEventListener("play", function () {
+        videoStatus.textContent = "Speelt af (" + fmtTime(videoEl.currentTime) + ") · gesynchroniseerd via SolidBinding.";
+        SolidBinding.broadcast({ type: "video", time: videoEl.currentTime, paused: false });
+      });
+      videoEl.addEventListener("pause", function () {
+        videoStatus.textContent = "Gepauzeerd op " + fmtTime(videoEl.currentTime) + " · tijdcode gedeeld.";
+        SolidBinding.broadcast({ type: "video", time: videoEl.currentTime, paused: true });
+      });
+
+      SolidBinding.subscribe(function (msg) {
+        if (!msg) return;
+        if (msg.type === "video" && typeof msg.time === "number" && Math.abs(videoEl.currentTime - msg.time) > 0.5) {
+          videoEl.currentTime = msg.time;
+        }
+        solidStatus.textContent = "Sync ontvangen (" + (msg.updated || "nu") + "): " + JSON.stringify(msg);
+      });
+
+      document.getElementById("btn-check-ttl").addEventListener("click", async function () {
+        try {
+          const res = await fetch("./solid-binding.ttl", { headers: { Accept: "text/turtle" } });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          ttlView.value = await res.text();
+          solidStatus.textContent = "Live ./solid-binding.ttl succesvol ingelezen.";
+        } catch (err) {
+          solidStatus.textContent = "Lokale fallback actief (./solid-binding.ttl niet bereikbaar via fetch: " + err.message + ").";
+        }
+      });
+
+      document.getElementById("btn-dl-ttl").addEventListener("click", function () {
+        downloadText("solid-binding.ttl", ttlView.value, "text/turtle;charset=utf-8");
+        solidStatus.textContent = "solid-binding.ttl gedownload.";
+      });
+
+      document.getElementById("btn-dl-acl").addEventListener("click", function () {
+        downloadText("solid-binding.ttl.acl", aclView.value, "text/turtle;charset=utf-8");
+        solidStatus.textContent = "solid-binding.ttl.acl gedownload.";
+      });
+
+      document.getElementById("btn-sync-local").addEventListener("click", function () {
+        const msg = SolidBinding.broadcast({ type: "portal-sync", source: "index.html", resources: 6, videoTime: Math.floor(videoEl.currentTime || 0) });
+        solidStatus.textContent = "Lokale sync verstuurd naar gekoppelde tabbladen (" + msg.updated + ").";
+      });
+
+      document.getElementById("btn-patch-pod").addEventListener("click", async function () {
+        const url = document.getElementById("pod-url-input").value.trim();
+        if (!url) { solidStatus.textContent = "Vul eerst een geldige Solid Pod URL in."; return; }
+        try {
+          const ok = await SolidBinding.patchPod(url, "./index.html", "http://purl.org/dc/terms/modified", new Date().toISOString());
+          solidStatus.textContent = ok ? "N3 PATCH succesvol verzonden naar " + url : "Pod weigerde PATCH (controleer WAC/ACL-rechten).";
+        } catch (err) {
+          solidStatus.textContent = "PATCH mislukt: " + err.message;
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
