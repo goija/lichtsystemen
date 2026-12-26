@@ -1,6 +1,6 @@
 {
   "base": "https://lichtsystemen.vercel.app/",
-  "updated": "2026-12-26T16:05:00.028Z",
+  "updated": "2026-12-26T16:22:53.856Z",
   "external": [
     {
       "title": "Uitgebreid Leerblad: C2PA Content Credentials",
@@ -123,6 +123,11 @@
       "name": "meetkundigeescher.jpeg",
       "href": "./meetkundigeescher.jpeg",
       "format": "application/octet-stream"
+    },
+    {
+      "name": "metrum.html",
+      "href": "./metrum.html",
+      "format": "text/html"
     },
     {
       "name": "miro.jpeg",
