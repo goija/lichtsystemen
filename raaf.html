@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light">
+  <title>Raaf — Wiskundige Constructie &amp; Facet-Geometrie</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #fff4d8;       /* FC 103 Ivoor */
+      --surface-alt: #f8f6f1;
+      --ink: #1c1d1f;           /* FC 199 Zwart */
+      --accent: #a31c1c;        /* Zeeuws Meekrap-rood */
+      --info: #1d5fa8;
+      --ok: #135c36;
+      --border: #1c1d1f;
+      --focus: #0044cc;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, sans-serif;
+      --font-mono: ui-monospace, "Cascadia Mono", "DejaVu Sans Mono", Menlo, Consolas, monospace;
+      --radius: 8px;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; background: var(--bg); color: var(--ink);
+      font-family: var(--font-sans); font-size: 16px; line-height: 1.5;
+    }
+    :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+    header { border-bottom: 4px solid var(--accent); background: var(--surface); padding: 0.75rem 1rem; }
+    .wrap, main { max-width: 1420px; margin: 0 auto; display: grid; gap: 0.85rem; }
+    main { padding: 0.9rem 1rem; }
+    h1 { margin: 0; font-size: clamp(1.15rem, 1rem + 0.8vw, 1.55rem); }
+    h2 { margin: 0 0 0.4rem; font-size: 1.02rem; border-bottom: 2px solid var(--accent); padding-bottom: 0.2rem; }
+    .subtitle { margin: 0.15rem 0 0; font-size: 0.86rem; color: #3d4147; }
+    .layout { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(330px, 1fr); gap: 0.9rem; align-items: start; }
+    .card { border: 2px solid var(--border); border-radius: var(--radius); background: var(--surface-alt); padding: 0.8rem; display: grid; gap: 0.6rem; }
+    .card-ivory { background: var(--surface); }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; }
+    .btn {
+      min-height: 44px; min-width: 44px; padding: 0.35rem 0.7rem;
+      border: 2px solid var(--border); border-radius: var(--radius);
+      background: var(--bg); color: var(--ink); font-family: inherit;
+      font-size: 0.85rem; font-weight: 700; cursor: pointer;
+    }
+    .btn:hover { background: var(--surface-alt); }
+    .btn.is-active, .btn-primary { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+    .btn-ok { background: var(--ok); color: #ffffff; border-color: var(--border); }
+    label.field { display: grid; gap: 0.2rem; font-weight: 700; font-size: 0.84rem; }
+    input[type="range"] { width: 100%; min-height: 36px; accent-color: var(--accent); cursor: pointer; }
+    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+    .status-line {
+      padding: 0.55rem 0.7rem; border-left: 5px solid var(--accent);
+      background: var(--bg); font-family: var(--font-mono); font-size: 0.82rem;
+    }
+    .canvas-wrap {
+      border: 3px solid var(--border); border-radius: var(--radius);
+      background: var(--surface); overflow: hidden;
+    }
+    #raven-canvas { display: block; width: 100%; height: clamp(440px, 66dvh, 680px); }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.55rem; }
+    footer {
+      max-width: 1420px; margin: 1rem auto 2rem; padding: 0.85rem 1rem;
+      border-top: 3px solid var(--border); font-size: 0.88rem; font-weight: 700;
+    }
+    @media (max-width: 980px) { .layout { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div>
+        <h1>Raaf — Wiskundige Constructie &amp; Facet-Geometrie</h1>
+        <p class="subtitle">Ellipsoïdale romp &amp; kop · Kubische Bézier-snavel · Gefacetteerde houtsnij-mesh (Lambert-licht) · Anisodactyle klauwen · SVG-export</p>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="layout">
+      <!-- LINKER KOLOM: CANVAS + METRIEKEN -->
+      <div style="display: grid; gap: 0.65rem;">
+        <div class="canvas-wrap">
+          <canvas id="raven-canvas" aria-label="Wiskundige constructietekening van de gefacetteerde raaf"></canvas>
+        </div>
+        <div class="status-line" id="raven-metrics" aria-live="polite">Berekenen…</div>
+      </div>
+
+      <!-- RECHTER KOLOM: LAGEN & PARAMETERS -->
+      <div style="display: grid; gap: 0.75rem;">
+
+        <!-- 1. CONSTRUCTIELAGEN -->
+        <section class="card card-ivory" aria-labelledby="h-layers">
+          <h2 id="h-layers">1. Constructie- &amp; Tekenlagen</h2>
+          <div class="btn-row">
+            <button type="button" class="btn is-active" id="tog-grid" aria-pressed="true">mm-Raster</button>
+            <button type="button" class="btn is-active" id="tog-axis" aria-pressed="true">Hoofdas &amp; Cirkels</button>
+            <button type="button" class="btn is-active" id="tog-facets" aria-pressed="true">Snijfacetten (Mesh)</button>
+            <button type="button" class="btn is-active" id="tog-feathers" aria-pressed="true">Vleugel &amp; Staart</button>
+            <button type="button" class="btn is-active" id="tog-legs" aria-pressed="true">Poten &amp; Sokkel</button>
+            <button type="button" class="btn" id="tog-wire" aria-pressed="false">Alleen Draadmodel</button>
+          </div>
+        </section>
+
+        <!-- 2. GEOMETRISCHE PARAMETERS -->
+        <section class="card" aria-labelledby="h-params">
+          <h2 id="h-params">2. Geometrie &amp; Lichtval</h2>
+          <div class="grid-2">
+            <label class="field">Lichaamshoek θ: <span class="mono" id="lbl-angle">-34°</span>
+              <input type="range" id="sl-angle" min="-48" max="-18" step="1" value="-34">
+            </label>
+            <label class="field">Facet-dichtheid: <span class="mono" id="lbl-facets">8</span>
+              <input type="range" id="sl-facets" min="4" max="14" step="1" value="8">
+            </label>
+            <label class="field">Lichthoek φ: <span class="mono" id="lbl-light">130°</span>
+              <input type="range" id="sl-light" min="0" max="360" step="5" value="130">
+            </label>
+            <label class="field">Snavellengte (mm): <span class="mono" id="lbl-beak">28</span>
+              <input type="range" id="sl-beak" min="18" max="38" step="1" value="28">
+            </label>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn" id="btn-reset">Herstel standaard</button>
+            <button type="button" class="btn btn-ok" id="btn-svg">Download .svg</button>
+          </div>
+        </section>
+
+        <!-- 3. WISKUNDIGE SAMENVATTING -->
+        <section class="card card-ivory" aria-labelledby="h-eq">
+          <h2 id="h-eq">3. Wiskundige Opbouw</h2>
+          <div class="status-line">
+            <strong>Romp:</strong> (u/a)² + (v/b)² = 1 geroteerd over θ<br>
+            <strong>Facet-tint:</strong> I = max(0, n̂ · L̂) (Lambert-reflectie)<br>
+            <strong>Snavel:</strong> Kubische Bézier B(t), t ∈ [0, 1]<br>
+            <strong>Sokkel:</strong> Afgeplatte halve ellipsoïde op y = 0
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    Alleen voor particulier en persoonlijk gebruik. Bedrijven en overheid hebben geen toestemming tot gebruik van deze code of lay-out.
+  </footer>
+
+  <script>
+    "use strict";
+
+    const state = {
+      angleDeg: -34,
+      facets: 8,
+      lightDeg: 130,
+      beakLen: 28,
+      grid: true, axis: true, showFacets: true, feathers: true, legs: true, wireframe: false
+    };
+
+    function fmtNL(n, d) { return Number(n).toFixed(d).replace(".", ","); }
+
+    /* Roteer lokaal (u, v) rond centrum (cx, cy) over hoek rad */
+    function rotPt(u, v, cx, cy, rad) {
+      const c = Math.cos(rad), s = Math.sin(rad);
+      return { x: cx + u * c - v * s, y: cy + u * s + v * c };
+    }
+
+    /* Bouw gefacetteerde ellips-driehoeken met Lambert-schaduwering */
+    function buildEllipsoidFacets(cx, cy, rx, ry, rotRad, rings, segs, baseRGB) {
+      const polys = [];
+      const lRad = (state.lightDeg * Math.PI) / 180;
+      const lx = Math.cos(lRad), ly = Math.sin(lRad);
+
+      for (let r = 0; r < rings; r++) {
+        const f0 = r / rings, f1 = (r + 1) / rings;
+        for (let s = 0; s < segs; s++) {
+          const a0 = (s / segs) * Math.PI * 2;
+          const a1 = ((s + 1) / segs) * Math.PI * 2;
+          const p00 = rotPt(Math.cos(a0) * rx * f0, Math.sin(a0) * ry * f0, cx, cy, rotRad);
+          const p10 = rotPt(Math.cos(a0) * rx * f1, Math.sin(a0) * ry * f1, cx, cy, rotRad);
+          const p11 = rotPt(Math.cos(a1) * rx * f1, Math.sin(a1) * ry * f1, cx, cy, rotRad);
+          const p01 = rotPt(Math.cos(a1) * rx * f0, Math.sin(a1) * ry * f0, cx, cy, rotRad);
+
+          /* Oppervlaktenormaal (2.5D bol-benadering) */
+          const am = (a0 + a1) / 2, fm = (f0 + f1) / 2;
+          const nx = Math.cos(am + rotRad) * fm, ny = Math.sin(am + rotRad) * fm;
+          const nz = Math.sqrt(Math.max(0.05, 1 - fm * fm));
+          const dot = Math.max(0, nx * lx + ny * ly + nz * 0.45);
+          const shade = 0.25 + 0.75 * dot;
+
+          /* Subtiele blauwgroene/paarse glans zoals op het houtsnijwerk */
+          const irid = (s % 3 === 0) ? 10 : 0;
+          const R = Math.min(255, Math.round(baseRGB[0] * shade));
+          const G = Math.min(255, Math.round(baseRGB[1] * shade + irid * 0.6));
+          const B = Math.min(255, Math.round(baseRGB[2] * shade + irid));
+          polys.push({ pts: [p00, p10, p11, p01], fill: "rgb(" + R + "," + G + "," + B + ")" });
+        }
+      }
+      return polys;
+    }
+
+    function render() {
+      const c = document.getElementById("raven-canvas");
+      const dpr = window.devicePixelRatio || 1;
+      const cw = c.clientWidth || 760, ch = c.clientHeight || 540;
+      if (c.width !== Math.round(cw * dpr) || c.height !== Math.round(ch * dpr)) {
+        c.width = Math.round(cw * dpr); c.height = Math.round(ch * dpr);
+      }
+      const ctx = c.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      /* Wereldruimte in mm: x in [-110, 120], y in [-15, 175] */
+      const scale = Math.min(cw / 235, ch / 195);
+      const ox = cw * 0.48, oy = ch * 0.88;
+      function toC(x, y) { return { x: ox + x * scale, y: oy - y * scale }; }
+
+      ctx.fillStyle = "#FFF4D8";
+      ctx.fillRect(0, 0, cw, ch);
+
+      /* 1. MM-RASTER */
+      if (state.grid) {
+        ctx.save();
+        ctx.strokeStyle = "rgba(114, 121, 130, 0.22)";
+        ctx.lineWidth = 1;
+        for (let x = -110; x <= 120; x += 10) {
+          const p0 = toC(x, -15), p1 = toC(x, 175);
+          ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
+        }
+        for (let y = -10; y <= 170; y += 10) {
+          const p0 = toC(-110, y), p1 = toC(120, y);
+          ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
+        }
+        /* Basislijn y = 0 & zwaartelijn x = 0 */
+        ctx.strokeStyle = "rgba(163, 28, 28, 0.45)";
+        ctx.lineWidth = 1.4;
+        let a0 = toC(-110, 0), a1 = toC(120, 0);
+        ctx.beginPath(); ctx.moveTo(a0.x, a0.y); ctx.lineTo(a1.x, a1.y); ctx.stroke();
+        let b0 = toC(0, -15), b1 = toC(0, 175);
+        ctx.setLineDash([6, 4]);
+        ctx.beginPath(); ctx.moveTo(b0.x, b0.y); ctx.lineTo(b1.x, b1.y); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+      }
+
+      const rad = (state.angleDeg * Math.PI) / 180;
+      const bodyCx = -2, bodyCy = 86;
+      const headPos = rotPt(-52, 16, bodyCx, bodyCy, rad);
+      const tailBase = rotPt(46, -2, bodyCx, bodyCy, rad);
+      const tailTip = rotPt(104, -6, bodyCx, bodyCy, rad);
+
+      /* 2. POTEN & GEFACETTEERDE SOKKEL (y = 0) */
+      if (state.legs) {
+        ctx.save();
+        /* Sokkel: afgeplatte halve ellipsoïde in facetten */
+        const baseSegs = Math.max(6, state.facets);
+        const lRad = (state.lightDeg * Math.PI) / 180;
+        const lx = Math.cos(lRad), ly = Math.sin(lRad);
+        for (let i = 0; i < baseSegs; i++) {
+          const t0 = Math.PI * (1 - i / baseSegs), t1 = Math.PI * (1 - (i + 1) / baseSegs);
+          const x0 = Math.cos(t0) * 38, y0 = Math.sin(t0) * 19;
+          const x1 = Math.cos(t1) * 38, y1 = Math.sin(t1) * 19;
+          const tm = (t0 + t1) / 2;
+          const shade = 0.55 + 0.45 * Math.max(0, Math.cos(tm) * lx + Math.sin(tm) * ly);
+          const p0 = toC(x0, 0), p1 = toC(x0, y0), p2 = toC(x1, y1), p3 = toC(x1, 0);
+          ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.lineTo(p3.x, p3.y); ctx.closePath();
+          if (!state.wireframe) {
+            ctx.fillStyle = "rgb(" + Math.round(205 * shade) + "," + Math.round(192 * shade) + "," + Math.round(170 * shade) + ")";
+            ctx.fill();
+          }
+          ctx.strokeStyle = "#1C1D1F"; ctx.lineWidth = 1.2; ctx.stroke();
+        }
+
+        /* Twee poten (cilinders onder ~62°) */
+        [[-8, 56, -18, 17], [4, 54, -8, 16]].forEach(function (lg) {
+          const p0 = toC(lg[0], lg[1]), p1 = toC(lg[2], lg[3]);
+          ctx.strokeStyle = "#524d47"; ctx.lineWidth = 4.5; ctx.lineCap = "round";
+          ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
+          ctx.strokeStyle = "#1C1D1F"; ctx.lineWidth = 1.2;
+          ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
+
+          /* Klauwen (3 voorwaarts, 1 achterwaarts) */
+          [[-12, -5], [-8, -9], [-2, -10], [8, -2]].forEach(function (cl) {
+            const pc = toC(lg[2] + cl[0], lg[3] + cl[1]);
+            ctx.strokeStyle = "#3a393d"; ctx.lineWidth = 2.4;
+            ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(pc.x, pc.y); ctx.stroke();
+          });
+        });
+        ctx.restore();
+      }
+
+      /* 3. STAART (TAPS TOELOPEND TRAPEZIUM) */
+      if (state.feathers) {
+        ctx.save();
+        const t1 = rotPt(36, 8, bodyCx, bodyCy, rad);
+        const t2 = rotPt(104, 2, bodyCx, bodyCy, rad);
+        const t3 = rotPt(102, -12, bodyCx, bodyCy, rad);
+        const t4 = rotPt(34, -10, bodyCx, bodyCy, rad);
+        ctx.beginPath();
+        [t1, t2, t3, t4].forEach(function (pt, i) { const p = toC(pt.x, pt.y); if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y); });
+        ctx.closePath();
+        if (!state.wireframe) { ctx.fillStyle = "#2b2d34"; ctx.fill(); }
+        ctx.strokeStyle = "#1C1D1F"; ctx.lineWidth = 1.8; ctx.stroke();
+
+        /* Staartveer-ribben */
+        for (let k = 1; k <= 3; k++) {
+          const f = k / 4;
+          const s0 = rotPt(38, 8 - f * 18, bodyCx, bodyCy, rad);
+          const s1 = rotPt(102, 2 - f * 14, bodyCx, bodyCy, rad);
+          const p0 = toC(s0.x, s0.y), p1 = toC(s1.x, s1.y);
+          ctx.strokeStyle = "rgba(255, 244, 216, 0.35)"; ctx.lineWidth = 1.1;
+          ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      /* 4. GEFACETTEERDE ROMP & KOP */
+      let facetCount = 0;
+      if (state.showFacets) {
+        const rings = Math.max(2, Math.round(state.facets / 2));
+        const segs = state.facets * 2;
+        const bodyPolys = buildEllipsoidFacets(bodyCx, bodyCy, 52, 24, rad, rings, segs, [52, 56, 66]);
+        const headPolys = buildEllipsoidFacets(headPos.x, headPos.y, 17, 15, rad * 0.4, Math.max(2, rings - 1), segs, [58, 62, 72]);
+        const allPolys = bodyPolys.concat(headPolys);
+        facetCount = allPolys.length;
+
+        ctx.save();
+        allPolys.forEach(function (pl) {
+          ctx.beginPath();
+          pl.pts.forEach(function (pt, i) { const p = toC(pt.x, pt.y); if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y); });
+          ctx.closePath();
+          if (!state.wireframe) { ctx.fillStyle = pl.fill; ctx.fill(); }
+          ctx.strokeStyle = state.wireframe ? "#1C1D1F" : "rgba(28, 29, 31, 0.45)";
+          ctx.lineWidth = 0.85;
+          ctx.stroke();
+        });
+        ctx.restore();
+      }
+
+      /* 5. SNAVEL (KUBISCHE BÉZIER) & OOG */
+      ctx.save();
+      const bLen = state.beakLen;
+      const bTop = toC(headPos.x - 13, headPos.y + 6);
+      const bCp1 = toC(headPos.x - 13 - bLen * 0.55, headPos.y + 7);
+      const bCp2 = toC(headPos.x - 13 - bLen * 0.95, headPos.y + 1);
+      const bTip = toC(headPos.x - 13 - bLen, headPos.y - 7);
+      const bBot = toC(headPos.x - 12, headPos.y - 6);
+      const bMid = toC(headPos.x - 13 - bLen * 0.5, headPos.y - 5);
+
+      ctx.beginPath();
+      ctx.moveTo(bTop.x, bTop.y);
+      ctx.bezierCurveTo(bCp1.x, bCp1.y, bCp2.x, bCp2.y, bTip.x, bTip.y);
+      ctx.quadraticCurveTo(bMid.x, bMid.y, bBot.x, bBot.y);
+      ctx.closePath();
+      if (!state.wireframe) { ctx.fillStyle = "#4d525c"; ctx.fill(); }
+      ctx.strokeStyle = "#1C1D1F"; ctx.lineWidth = 1.8; ctx.stroke();
+
+      /* Oog (passercirkel) */
+      const eyeP = toC(headPos.x - 4, headPos.y + 4);
+      ctx.fillStyle = "#1C1D1F";
+      ctx.beginPath(); ctx.arc(eyeP.x, eyeP.y, 2.8 * scale, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#FFF4D8";
+      ctx.beginPath(); ctx.arc(eyeP.x - 1.2, eyeP.y - 1.2, 1.0 * scale, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+
+      /* 6. VLEUGEL-BOOG & GELAAGDE PENNEN */
+      if (state.feathers) {
+        ctx.save();
+        const w0 = rotPt(-18, 12, bodyCx, bodyCy, rad);
+        const w1 = rotPt(16, 18, bodyCx, bodyCy, rad);
+        const w2 = rotPt(56, 4, bodyCx, bodyCy, rad);
+        const w3 = rotPt(12, -10, bodyCx, bodyCy, rad);
+        const p0 = toC(w0.x, w0.y), p1 = toC(w1.x, w1.y), p2 = toC(w2.x, w2.y), p3 = toC(w3.x, w3.y);
+
+        ctx.beginPath();
+        ctx.moveTo(p0.x, p0.y);
+        ctx.quadraticCurveTo(p1.x, p1.y, p2.x, p2.y);
+        ctx.quadraticCurveTo(p3.x, p3.y, p0.x, p0.y);
+        ctx.closePath();
+        if (!state.wireframe) { ctx.fillStyle = "rgba(42, 46, 58, 0.85)"; ctx.fill(); }
+        ctx.strokeStyle = "#1C1D1F"; ctx.lineWidth = 2.0; ctx.stroke();
+
+        /* 5 parallelle slagpen-lijnen */
+        for (let f = 1; f <= 5; f++) {
+          const u0 = rotPt(-6 + f * 7, 8 - f * 2.2, bodyCx, bodyCy, rad);
+          const u1 = rotPt(26 + f * 6, 4 - f * 2.4, bodyCx, bodyCy, rad);
+          const q0 = toC(u0.x, u0.y), q1 = toC(u1.x, u1.y);
+          ctx.strokeStyle = state.wireframe ? "#1D5FA8" : "rgba(255, 244, 216, 0.48)";
+          ctx.lineWidth = 1.2;
+          ctx.beginPath(); ctx.moveTo(q0.x, q0.y); ctx.lineTo(q1.x, q1.y); ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      /* 7. WISKUNDIGE HULPLIJNEN (HOOFDAS & PROPORTIECIRKELS) */
+      if (state.axis) {
+        ctx.save();
+        const axStart = toC(headPos.x - bLen - 18, headPos.y + 12);
+        const axEnd = toC(tailTip.x + 12, tailTip.y - 6);
+        ctx.strokeStyle = "#A31C1C"; ctx.lineWidth = 1.5; ctx.setLineDash([8, 4, 2, 4]);
+        ctx.beginPath(); ctx.moveTo(axStart.x, axStart.y); ctx.lineTo(axEnd.x, axEnd.y); ctx.stroke();
+
+        ctx.strokeStyle = "#1D5FA8"; ctx.lineWidth = 1.3; ctx.setLineDash([4, 3]);
+        const pH = toC(headPos.x, headPos.y), pB = toC(bodyCx, bodyCy);
+        ctx.beginPath(); ctx.arc(pH.x, pH.y, 17 * scale, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(pB.x, pB.y, 24 * scale, 0, Math.PI * 2); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+      }
+
+      document.getElementById("raven-metrics").textContent =
+        "Hoofdas θ = " + state.angleDeg + "° · Facetten: " + facetCount +
+        " · Kop: (" + fmtNL(headPos.x, 1) + "; " + fmtNL(headPos.y, 1) + ") mm · Snavel: " + state.beakLen + " mm · Licht φ = " + state.lightDeg + "°";
+    }
+
+    function exportSvg() {
+      const rad = (state.angleDeg * Math.PI) / 180;
+      const bodyCx = -2, bodyCy = 86;
+      const headPos = rotPt(-52, 16, bodyCx, bodyCy, rad);
+      const rings = Math.max(2, Math.round(state.facets / 2)), segs = state.facets * 2;
+      const polys = buildEllipsoidFacets(bodyCx, bodyCy, 52, 24, rad, rings, segs, [52, 56, 66])
+        .concat(buildEllipsoidFacets(headPos.x, headPos.y, 17, 15, rad * 0.4, Math.max(2, rings - 1), segs, [58, 62, 72]));
+
+      const lines = [
+        '<?xml version="1.0" encoding="UTF-8"?>',
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-115 -175 235 190" width="235mm" height="190mm">',
+        '  <rect x="-115" y="-175" width="235" height="190" fill="#FFF4D8"/>'
+      ];
+      polys.forEach(function (pl) {
+        const pts = pl.pts.map(function (p) { return p.x.toFixed(1) + "," + (-p.y).toFixed(1); }).join(" ");
+        lines.push('  <polygon points="' + pts + '" fill="' + (state.wireframe ? "none" : pl.fill) + '" stroke="#1C1D1F" stroke-width="0.35"/>');
+      });
+      lines.push('  <circle cx="' + (headPos.x - 4).toFixed(1) + '" cy="' + (-(headPos.y + 4)).toFixed(1) + '" r="2.8" fill="#1C1D1F"/>');
+      lines.push('</svg>');
+
+      const blob = new Blob([lines.join("\n")], { type: "image/svg+xml;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a"); a.href = url; a.download = "raaf_wiskundige_constructie.svg";
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    }
+
+    function init() {
+      [["tog-grid", "grid"], ["tog-axis", "axis"], ["tog-facets", "showFacets"], ["tog-feathers", "feathers"], ["tog-legs", "legs"], ["tog-wire", "wireframe"]].forEach(function (p) {
+        document.getElementById(p[0]).addEventListener("click", function (ev) {
+          state[p[1]] = !state[p[1]];
+          ev.currentTarget.classList.toggle("is-active", state[p[1]]);
+          ev.currentTarget.setAttribute("aria-pressed", state[p[1]] ? "true" : "false");
+          render();
+        });
+      });
+
+      [["sl-angle", "lbl-angle", "angleDeg", "°"], ["sl-facets", "lbl-facets", "facets", ""], ["sl-light", "lbl-light", "lightDeg", "°"], ["sl-beak", "lbl-beak", "beakLen", ""]].forEach(function (cfg) {
+        document.getElementById(cfg[0]).addEventListener("input", function (ev) {
+          state[cfg[2]] = parseFloat(ev.target.value);
+          document.getElementById(cfg[1]).textContent = state[cfg[2]] + cfg[3];
+          render();
+        });
+      });
+
+      document.getElementById("btn-reset").addEventListener("click", function () {
+        Object.assign(state, { angleDeg: -34, facets: 8, lightDeg: 130, beakLen: 28 });
+        [["sl-angle", "lbl-angle", -34, "°"], ["sl-facets", "lbl-facets", 8, ""], ["sl-light", "lbl-light", 130, "°"], ["sl-beak", "lbl-beak", 28, ""]].forEach(function (r) {
+          document.getElementById(r[0]).value = String(r[2]);
+          document.getElementById(r[1]).textContent = r[2] + r[3];
+        });
+        render();
+      });
+
+      document.getElementById("btn-svg").addEventListener("click", exportSvg);
+      window.addEventListener("resize", render);
+      render();
+    }
+
+    init();
+  </script>
+</body>
+</html>
