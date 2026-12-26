@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="light">
-  <title>Leer-Teken-Map Studio v7 — Hoog-Contrast Onderleggers, Geen Dubbele Beelden &amp; Bewerkt Beeld Opslaan</title>
+  <title>Leer-Teken-Map Studio v7.1 — Inlijstingen, Schalen, Hoog-Contrast Onderleggers &amp; Beeldopslag</title>
   <link rel="describedby" type="text/turtle" href="./solid-binding.ttl">
   <style>
     :root {
@@ -223,8 +223,8 @@
     <div class="wrap">
       <div class="topbar">
         <div>
-          <h1>Leer-Teken-Map Studio v7 — Hoog-Contrast Onderleggers &amp; Beeldopslag</h1>
-          <p class="subtitle">Hoog-Contrast Onderleggers + Lijn-Halo · Geen Dubbele Beelden · Beelden Wissen &amp; Bewerkt Beeld Opslaan (PNG/JPG/Solid Pod) · WCAG 2.2 AAA</p>
+          <h1>Leer-Teken-Map Studio v7.1 — Inlijstingen, Schalen &amp; Beeldopslag</h1>
+          <p class="subtitle">Inlijst-Schalen &amp; Passe-Partout · Hoog-Contrast Onderleggers + Lijn-Halo · Geen Dubbele Beelden · PNG/JPG/SVG/Solid Pod · WCAG 2.2 AAA</p>
         </div>
         <div class="btn-row toolbar-compact" role="group" aria-label="Tekstgrootte, contrast en menu's">
           <button type="button" class="btn btn-sm is-active" id="btn-font-md" aria-pressed="true">16px</button>
@@ -240,10 +240,10 @@
         <summary>Stap 1 · Kies je werkruimte (Hoofdmenu)</summary>
         <div class="acc-body">
           <nav class="btn-row" aria-label="Hoofd-viewports">
-            <button type="button" class="btn is-active" data-vp="vp-draw" aria-pressed="true">1. Tekenstudio (0.1–2.0 mm, Shaders, 3D/6D)</button>
+            <button type="button" class="btn is-active" data-vp="vp-draw" aria-pressed="true">1. Tekenstudio (Inlijsting, 0.1–2.0 mm, Shaders, 3D/6D)</button>
             <button type="button" class="btn" data-vp="vp-solid" aria-pressed="false">2. Opslaan (Solid Pod &amp; Bureaublad)</button>
             <button type="button" class="btn" data-vp="vp-colors" aria-pressed="false">3. Potloden &amp; Kleurmaterialen</button>
-            <button type="button" class="btn" data-vp="vp-math" aria-pressed="false">4. Rekenhulp &amp; SVG-Code</button>
+            <button type="button" class="btn" data-vp="vp-math" aria-pressed="false">4. Rekenhulp, Inlijst-Calculator &amp; SVG</button>
           </nav>
         </div>
       </details>
@@ -262,7 +262,7 @@
     <section id="vp-draw" class="vp-panel is-visible" aria-labelledby="h-draw">
       <div class="topbar">
         <div>
-          <h2 id="h-draw" style="margin: 0;">1. Tekenstudio — Technische Lijnen (0.1–2.0 mm), Toetsenbord+Muis &amp; Shaders</h2>
+          <h2 id="h-draw" style="margin: 0;">1. Tekenstudio — Inlijstingen, Technische Lijnen (0.1–2.0 mm) &amp; Shaders</h2>
         </div>
         <div class="btn-row">
           <button type="button" class="btn btn-primary btn-sm" id="btn-fs-open">Beeldvullend <span class="kbd-pill">F</span></button>
@@ -335,7 +335,7 @@
               </div>
             </div>
 
-            <canvas id="draw-canvas" tabindex="0" aria-label="Interactief 2D, 3D en 6D tekenblad met technische lijnen en shaders"></canvas>
+            <canvas id="draw-canvas" tabindex="0" aria-label="Interactief 2D, 3D en 6D tekenblad met inlijst-schalen, technische lijnen en shaders"></canvas>
           </div>
 
           <div class="status-line" id="draw-telemetry" aria-live="polite">
@@ -346,8 +346,90 @@
         <!-- RECHTER KOLOM: INKLAPMENU'S -->
         <div style="display: grid; gap: 0.7rem;">
 
+          <!-- NIEUW MENU: INLIJSTINGEN & SCHALEN -->
+          <details class="acc acc-ivory" id="acc-frame" open>
+            <summary>Inlijstingen &amp; Schalen (Lijst, Passe-Partout &amp; Schaal)</summary>
+            <div class="acc-body">
+              <div class="btn-row">
+                <button type="button" class="btn btn-sm is-active" id="btn-frame-toggle" aria-pressed="true">Lijstkader: Aan</button>
+                <button type="button" class="btn btn-primary btn-sm" id="btn-frame-zoom">Zoom op lijst</button>
+                <button type="button" class="btn btn-sm is-active" id="btn-frame-port" aria-pressed="true">Staand</button>
+                <button type="button" class="btn btn-sm" id="btn-frame-land" aria-pressed="false">Liggend</button>
+              </div>
+
+              <div class="grid-2">
+                <label class="field">Lijstformaat (glasmaat)
+                  <select id="sel-frame-preset">
+                    <option value="100x150">10 × 15 cm (100 × 150 mm)</option>
+                    <option value="130x180">13 × 18 cm (130 × 180 mm)</option>
+                    <option value="150x200">15 × 20 cm (150 × 200 mm)</option>
+                    <option value="200x300">20 × 30 cm (200 × 300 mm)</option>
+                    <option value="210x297">A4 — 21 × 29,7 cm</option>
+                    <option value="240x300">24 × 30 cm (240 × 300 mm)</option>
+                    <option value="300x400" selected>30 × 40 cm (300 × 400 mm)</option>
+                    <option value="297x420">A3 — 29,7 × 42 cm</option>
+                    <option value="400x500">40 × 50 cm (400 × 500 mm)</option>
+                    <option value="500x700">50 × 70 cm (500 × 700 mm)</option>
+                    <option value="600x800">60 × 80 cm (600 × 800 mm)</option>
+                    <option value="700x1000">70 × 100 cm (700 × 1000 mm)</option>
+                    <option value="custom">Eigen maat (mm)</option>
+                  </select>
+                </label>
+                <label class="field">Tekenschaal (Blad : Lijst)
+                  <select id="sel-frame-scale">
+                    <option value="1:1">1 : 1 (Ware grootte)</option>
+                    <option value="1:2" selected>1 : 2 (Half formaat)</option>
+                    <option value="1:2.5">1 : 2,5</option>
+                    <option value="1:5">1 : 5</option>
+                    <option value="1:10">1 : 10</option>
+                    <option value="1:20">1 : 20</option>
+                    <option value="1:50">1 : 50</option>
+                    <option value="2:1">2 : 1 (2× vergroot)</option>
+                  </select>
+                </label>
+              </div>
+
+              <div class="grid-2">
+                <label class="field">Lijst breedte (mm)
+                  <input type="number" id="inp-frame-w" value="300" min="20" max="2000" step="1">
+                </label>
+                <label class="field">Lijst hoogte (mm)
+                  <input type="number" id="inp-frame-h" value="400" min="20" max="2000" step="1">
+                </label>
+              </div>
+
+              <label class="field">Passe-partout rand (mm): <span class="mono" id="lbl-pp-margin">40 mm</span>
+                <input type="range" id="sl-pp-margin" min="0" max="120" step="5" value="40">
+              </label>
+
+              <div class="grid-2">
+                <label class="field">Passe-partout weergave
+                  <select id="sel-pp-style">
+                    <option value="outline" selected>Transparant (kaderlijnen)</option>
+                    <option value="ivory">Ivoor masker (FC 103)</option>
+                    <option value="white">Museumwit masker</option>
+                    <option value="black">Zwart masker (FC 199)</option>
+                  </select>
+                </label>
+                <div style="display: grid; align-content: end;">
+                  <button type="button" class="btn btn-sm" id="btn-pp-optical" aria-pressed="false">Optisch midden: Uit</button>
+                </div>
+              </div>
+
+              <div class="btn-row">
+                <button type="button" class="btn btn-sm" id="btn-fit-bg-contain">Foto passend in venster</button>
+                <button type="button" class="btn btn-sm" id="btn-fit-bg-cover">Foto vullend in venster</button>
+                <button type="button" class="btn btn-sm" id="btn-stamp-frame">Zet kader in lijnen</button>
+              </div>
+
+              <div class="status-line" id="frame-summary-out" aria-live="polite">
+                Lijst: 300 × 400 mm (30,0 × 40,0 cm) · Venster: 220 × 320 mm · Schaal 1:2 (blad: 150 × 200 mm)
+              </div>
+            </div>
+          </details>
+
           <!-- MENU 0: HOOG-CONTRAST ONDERLEGGERS & LIJN-HALO -->
-          <details class="acc acc-ivory" open>
+          <details class="acc acc-ivory">
             <summary>Contrast Onderlegger &amp; Zichtbaarheid Tekening (6 Keuzes)</summary>
             <div class="acc-body">
               <div class="btn-row" role="group" aria-label="Kies contrast-modus voor onderlegger">
@@ -396,7 +478,7 @@
           </details>
 
           <!-- MENU 2: WOLKEN & ANDERE SHADER-PRESETS -->
-          <details class="acc acc-ivory" open>
+          <details class="acc acc-ivory">
             <summary>Shader-Presets (Wolken, Sterrenhemel, Water, Reliëf…)</summary>
             <div class="acc-body">
               <div class="btn-row" role="group" aria-label="Kies shader-preset">
@@ -423,7 +505,7 @@
           </details>
 
           <!-- MENU 3: TOETSENBORD + MUIS LIJNBEWERKING -->
-          <details class="acc acc-ivory" id="acc-kbd-edit" open>
+          <details class="acc acc-ivory" id="acc-kbd-edit">
             <summary>Lijnen &amp; Bézier Bewerken (Toetsenbord + Muis)</summary>
             <div class="acc-body">
               <div class="btn-row">
@@ -501,7 +583,6 @@
               </div>
               <div class="btn-row">
                 <button type="button" class="btn btn-sm" id="btn-close-poly">Sluit veelhoek (Enter)</button>
-                
               </div>
               <div class="status-line" id="grid-step-info" style="font-size: 0.78rem;">Zoom 100% → Hoofdstap: 10 mm</div>
             </div>
@@ -688,10 +769,23 @@
     </section>
 
     <!-- =================================================================
-         VP4: REKENHULP & LIVE SVG-CODE
+         VP4: REKENHULP, INLIJST-CALCULATOR & LIVE SVG-CODE
          ================================================================= -->
     <section id="vp-math" class="vp-panel" aria-labelledby="h-math">
-      <h2 id="h-math">4. Rekenhulp &amp; Live SVG / Bézier-Code (mm lijndiktes)</h2>
+      <h2 id="h-math">4. Rekenhulp, Inlijst-Calculator &amp; Live SVG / Bézier-Code</h2>
+
+      <details class="acc acc-ivory" open>
+        <summary>Inlijst- &amp; Schaalcalculator (Gesynchroniseerd met Tekenstudio)</summary>
+        <div class="acc-body">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Inlijst-onderdeel</th><th>Werkelijke maat (Lijst)</th><th>Op tekenblad (Schaal)</th><th>Opmerking / 300 DPI</th></tr></thead>
+              <tbody id="frame-calc-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </details>
+
       <div class="grid-2">
         <details class="acc acc-ivory" open>
           <summary>Harris 2065 &amp; Autostereogram (1 : 166,6667)</summary>
@@ -739,7 +833,7 @@
        1. TECHNISCHE PENMATEN (0.1 - 2.0 MM), MATERIALEN & HELPERS
        ===================================================================== */
     const TECH_PENS = [0.10, 0.18, 0.25, 0.35, 0.50, 0.70, 1.00, 1.40, 2.00];
-    const PX_PER_MM = 10; /* 10 wereld-px = 1 mm */
+    const PX_PER_MM = 10; /* 10 wereld-px = 1 mm op het tekenblad */
     const RULER_W = 38, RULER_H = 24;
 
     const COLOR_MATERIALS = [
@@ -847,6 +941,223 @@
     function setStatus(msg) { document.getElementById("global-status").textContent = msg; }
 
     /* =====================================================================
+       1B. INLIJSTINGEN & SCHALEN ENGINE
+       ===================================================================== */
+    const frameState = {
+      enabled: true,
+      preset: "300x400",
+      orientation: "portrait", /* portrait | landscape */
+      widthMm: 300,
+      heightMm: 400,
+      scaleLabel: "1:2",
+      scaleNum: 1,
+      scaleDenom: 2,
+      ppMarginMm: 40,
+      ppOptical: false,
+      ppStyle: "outline"       /* outline | ivory | white | black */
+    };
+
+    function getFrameMetrics() {
+      const w = Math.max(20, frameState.widthMm || 300);
+      const h = Math.max(20, frameState.heightMm || 400);
+      const s = (frameState.scaleNum || 1) / (frameState.scaleDenom || 1);
+      const m = clamp(frameState.ppMarginMm || 0, 0, Math.floor(Math.min(w, h) / 2 - 5));
+      const mLeft = m;
+      const mRight = m;
+      const mTop = (frameState.ppOptical && m > 0) ? Math.round(m * 0.92) : m;
+      const mBottom = (frameState.ppOptical && m > 0) ? Math.round(m * 1.15) : m;
+      const winW = Math.max(10, w - mLeft - mRight);
+      const winH = Math.max(10, h - mTop - mBottom);
+      const overlapMm = m > 0 ? 5 : 0; /* 5 mm papier-overlap per zijde achter passe-partout */
+
+      /* Maten op het tekenblad in mm en in wereld-pixels */
+      const drawW_mm = w * s;
+      const drawH_mm = h * s;
+      const drawW_px = drawW_mm * PX_PER_MM;
+      const drawH_px = drawH_mm * PX_PER_MM;
+
+      const winLeft_px = (-w / 2 + mLeft) * s * PX_PER_MM;
+      const winTop_px = (-h / 2 + mTop) * s * PX_PER_MM;
+      const winW_px = winW * s * PX_PER_MM;
+      const winH_px = winH * s * PX_PER_MM;
+      const winCx_px = winLeft_px + winW_px / 2;
+      const winCy_px = winTop_px + winH_px / 2;
+
+      return {
+        w: w, h: h, s: s,
+        mLeft: mLeft, mRight: mRight, mTop: mTop, mBottom: mBottom,
+        winW: winW, winH: winH, overlapMm: overlapMm,
+        paperW: Math.min(w, winW + overlapMm * 2),
+        paperH: Math.min(h, winH + overlapMm * 2),
+        drawW_mm: drawW_mm, drawH_mm: drawH_mm,
+        drawW_px: drawW_px, drawH_px: drawH_px,
+        winLeft_px: winLeft_px, winTop_px: winTop_px,
+        winW_px: winW_px, winH_px: winH_px,
+        winCx_px: winCx_px, winCy_px: winCy_px
+      };
+    }
+
+    function updateFrameUI() {
+      const fm = getFrameMetrics();
+      document.getElementById("inp-frame-w").value = String(Math.round(fm.w));
+      document.getElementById("inp-frame-h").value = String(Math.round(fm.h));
+      document.getElementById("sl-pp-margin").value = String(frameState.ppMarginMm);
+      document.getElementById("lbl-pp-margin").textContent = frameState.ppMarginMm + " mm";
+      document.getElementById("sel-frame-scale").value = frameState.scaleLabel;
+      document.getElementById("sel-pp-style").value = frameState.ppStyle;
+
+      const btnTog = document.getElementById("btn-frame-toggle");
+      btnTog.classList.toggle("is-active", frameState.enabled);
+      btnTog.setAttribute("aria-pressed", frameState.enabled ? "true" : "false");
+      btnTog.textContent = frameState.enabled ? "Lijstkader: Aan" : "Lijstkader: Uit";
+
+      const isPort = fm.h >= fm.w;
+      document.getElementById("btn-frame-port").classList.toggle("is-active", isPort);
+      document.getElementById("btn-frame-port").setAttribute("aria-pressed", isPort ? "true" : "false");
+      document.getElementById("btn-frame-land").classList.toggle("is-active", !isPort);
+      document.getElementById("btn-frame-land").setAttribute("aria-pressed", !isPort ? "true" : "false");
+
+      const btnOpt = document.getElementById("btn-pp-optical");
+      btnOpt.classList.toggle("is-active", frameState.ppOptical);
+      btnOpt.setAttribute("aria-pressed", frameState.ppOptical ? "true" : "false");
+      btnOpt.textContent = frameState.ppOptical ? "Optisch midden: Aan" : "Optisch midden: Uit";
+
+      document.getElementById("frame-summary-out").textContent =
+        "Lijst: " + fmtNL(fm.w, 0) + " × " + fmtNL(fm.h, 0) + " mm (" + fmtNL(fm.w / 10, 1) + " × " + fmtNL(fm.h / 10, 1) + " cm) · " +
+        "Venster: " + fmtNL(fm.winW, 0) + " × " + fmtNL(fm.winH, 0) + " mm · " +
+        "Schaal " + frameState.scaleLabel + " (blad: " + fmtNL(fm.drawW_mm, 1) + " × " + fmtNL(fm.drawH_mm, 1) + " mm)";
+
+      /* Update Rekenhulp tabel in VP4 */
+      const tb = document.getElementById("frame-calc-tbody");
+      if (tb) {
+        tb.replaceChildren();
+        const dpi300W = Math.round((fm.w / 25.4) * 300), dpi300H = Math.round((fm.h / 25.4) * 300);
+        const dpiWinW = Math.round((fm.winW / 25.4) * 300), dpiWinH = Math.round((fm.winH / 25.4) * 300);
+        const ratio = (Math.max(fm.w, fm.h) / Math.min(fm.w, fm.h));
+        const rows = [
+          ["Lijstmaat (glas / binnenmaat)", fmtNL(fm.w, 0) + " × " + fmtNL(fm.h, 0) + " mm (" + fmtNL(fm.w / 10, 1) + " × " + fmtNL(fm.h / 10, 1) + " cm)", fmtNL(fm.drawW_mm, 1) + " × " + fmtNL(fm.drawH_mm, 1) + " mm", "300 DPI: " + dpi300W + " × " + dpi300H + " px · Verhouding 1:" + fmtNL(ratio, 3)],
+          ["Dagmaat (zichtbaar venster)", fmtNL(fm.winW, 0) + " × " + fmtNL(fm.winH, 0) + " mm (" + fmtNL(fm.winW / 10, 1) + " × " + fmtNL(fm.winH / 10, 1) + " cm)", fmtNL(fm.winW * fm.s, 1) + " × " + fmtNL(fm.winH * fm.s, 1) + " mm", "300 DPI: " + dpiWinW + " × " + dpiWinH + " px"],
+          ["Passe-partout randen (B / O / L / R)", fm.mTop + " / " + fm.mBottom + " / " + fm.mLeft + " / " + fm.mRight + " mm", fmtNL(fm.mTop * fm.s, 1) + " / " + fmtNL(fm.mBottom * fm.s, 1) + " / " + fmtNL(fm.mLeft * fm.s, 1) + " / " + fmtNL(fm.mRight * fm.s, 1) + " mm", frameState.ppOptical ? "Optisch midden actief (+15% onder)" : "Gelijke randen rondom"],
+          ["Min. papiermaat (incl. " + fm.overlapMm + " mm overlap)", fmtNL(fm.paperW, 0) + " × " + fmtNL(fm.paperH, 0) + " mm", fmtNL(fm.paperW * fm.s, 1) + " × " + fmtNL(fm.paperH * fm.s, 1) + " mm", "Schaal " + frameState.scaleLabel + " (1 mm blad = " + fmtNL(1 / fm.s, 2) + " mm lijst)"]
+        ];
+        rows.forEach(function (r) {
+          const tr = document.createElement("tr");
+          r.forEach(function (cell, idx) {
+            const td = document.createElement("td");
+            if (idx === 0) { const st = document.createElement("strong"); st.textContent = cell; td.appendChild(st); }
+            else { td.className = "mono"; td.textContent = cell; }
+            tr.appendChild(td);
+          });
+          tb.appendChild(tr);
+        });
+      }
+    }
+
+    function zoomToFrame() {
+      const fm = getFrameMetrics();
+      const c = document.getElementById("draw-canvas");
+      const cw = c.clientWidth || 720, ch = c.clientHeight || 500;
+      const visW = cw - (drawState.showGridNums ? RULER_W : 0);
+      const visH = ch - (drawState.showGridNums ? RULER_H : 0);
+      const cx = (drawState.showGridNums ? RULER_W : 0) + visW / 2;
+      const cy = (drawState.showGridNums ? RULER_H : 0) + visH / 2;
+      cam.zoom = clamp(Math.min((visW * 0.78) / fm.drawW_px, (visH * 0.78) / fm.drawH_px), 0.04, 10.0);
+      cam.ox = cx; cam.oy = cy;
+      renderCanvas();
+    }
+
+    function fitBgToFrame(mode) {
+      if (!drawState.bgImg || !drawState.bgImg.img) {
+        setStatus("Laad eerst een foto of onderlegger om deze in het lijstvenster te passen.");
+        return;
+      }
+      const fm = getFrameMetrics();
+      const natW = drawState.bgImg.img.naturalWidth || drawState.bgImg.w || 400;
+      const natH = drawState.bgImg.img.naturalHeight || drawState.bgImg.h || 300;
+      const targetW = fm.winW_px, targetH = fm.winH_px;
+      const sc = mode === "cover"
+        ? Math.max(targetW / natW, targetH / natH)
+        : Math.min(targetW / natW, targetH / natH);
+      drawState.bgImg.w = natW * sc;
+      drawState.bgImg.h = natH * sc;
+      drawState.bgImg.ox = fm.winCx_px;
+      drawState.bgImg.oy = fm.winCy_px;
+      zoomToFrame();
+      setStatus("Onderlegger " + (mode === "cover" ? "vullend" : "passend") + " geplaatst in het venster (" + fmtNL(fm.winW, 0) + " × " + fmtNL(fm.winH, 0) + " mm).");
+    }
+
+    function drawFrameOverlay(ctx) {
+      if (!frameState.enabled) return;
+      const fm = getFrameMetrics();
+      const x0 = -fm.drawW_px / 2, y0 = -fm.drawH_px / 2;
+
+      ctx.save();
+      ctx.translate(cam.ox, cam.oy);
+      ctx.scale(cam.zoom, cam.zoom);
+
+      /* 1. Passe-partout masker (indien gekozen en rand > 0) */
+      if (fm.mLeft > 0 || fm.mTop > 0) {
+        if (frameState.ppStyle !== "outline") {
+          const fillMap = {
+            ivory: "rgba(255, 244, 216, 0.94)",
+            white: "rgba(255, 255, 255, 0.95)",
+            black: "rgba(28, 29, 31, 0.92)"
+          };
+          ctx.fillStyle = fillMap[frameState.ppStyle] || "rgba(255, 244, 216, 0.9)";
+          ctx.beginPath();
+          ctx.rect(x0, y0, fm.drawW_px, fm.drawH_px);
+          ctx.rect(fm.winLeft_px, fm.winTop_px, fm.winW_px, fm.winH_px);
+          ctx.fill("evenodd");
+        }
+
+        /* 2. Papier-overlap lijn (+5 mm achter passe-partout) */
+        const ovPx = fm.overlapMm * fm.s * PX_PER_MM;
+        ctx.strokeStyle = "rgba(29, 95, 168, 0.55)";
+        ctx.lineWidth = 1.2 / cam.zoom;
+        ctx.setLineDash([5 / cam.zoom, 4 / cam.zoom]);
+        ctx.strokeRect(
+          Math.max(x0, fm.winLeft_px - ovPx),
+          Math.max(y0, fm.winTop_px - ovPx),
+          Math.min(fm.drawW_px, fm.winW_px + ovPx * 2),
+          Math.min(fm.drawH_px, fm.winH_px + ovPx * 2)
+        );
+        ctx.setLineDash([]);
+
+        /* 3. Passe-partout venster (dagmaat) met subtiele schuine snede */
+        ctx.strokeStyle = "#1d5fa8";
+        ctx.lineWidth = 2.0 / cam.zoom;
+        ctx.strokeRect(fm.winLeft_px, fm.winTop_px, fm.winW_px, fm.winH_px);
+      }
+
+      /* 4. Lijst-buitenmaat (glasmaat) */
+      ctx.strokeStyle = "#a31c1c";
+      ctx.lineWidth = 2.6 / cam.zoom;
+      ctx.strokeRect(x0, y0, fm.drawW_px, fm.drawH_px);
+
+      /* 5. Maatlijnen & Labels */
+      const fSize = Math.max(10, 12) / cam.zoom;
+      const pad = 12 / cam.zoom;
+      ctx.font = "bold " + fSize + "px ui-monospace, monospace";
+      ctx.fillStyle = "#a31c1c";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "bottom";
+      ctx.fillText(
+        "Lijst " + fmtNL(fm.w, 0) + " × " + fmtNL(fm.h, 0) + " mm (" + fmtNL(fm.w / 10, 1) + " × " + fmtNL(fm.h / 10, 1) + " cm) · Schaal " + frameState.scaleLabel,
+        0, y0 - pad * 0.5
+      );
+
+      if (fm.mLeft > 0 || fm.mTop > 0) {
+        ctx.fillStyle = "#1d5fa8";
+        ctx.textBaseline = "top";
+        ctx.fillText(
+          "Venster (dagmaat): " + fmtNL(fm.winW, 0) + " × " + fmtNL(fm.winH, 0) + " mm · Passe-partout: " + fm.mTop + "/" + fm.mBottom + "/" + fm.mLeft + "/" + fm.mRight + " mm",
+          0, y0 + fm.drawH_px + pad * 0.5
+        );
+      }
+      ctx.restore();
+    }
+
+    /* =====================================================================
        2. PROCEDURALE SHADER-ENGINE (WOLKEN fBm, STERREN, WATER, RELIËF, PAPIER, CORONA)
        ===================================================================== */
     const shaderState = { preset: "none", opacity: 0.55, scale: 1.0, seed: 42, canvas: null };
@@ -891,7 +1202,6 @@
           if (shaderState.preset === "clouds") {
             const n = fbm(u * sc, v * sc * 0.75, seed, 5);
             const cl = clamp((n - 0.34) * 2.1, 0, 1);
-            /* Zachte wolkenlucht: hemelsblauw -> warm wolkenwit */
             r = Math.round(130 + cl * 125);
             g = Math.round(175 + cl * 80);
             b = Math.round(225 + cl * 30);
@@ -952,7 +1262,10 @@
       const cy = (drawState.showGridNums ? RULER_H : 0) + visH / 2;
       cam.zoom = 1.0;
       if (fitImage && drawState.bgImg && drawState.bgImg.w > 0) {
-        cam.zoom = clamp(Math.min((visW * 0.86) / drawState.bgImg.w, (visH * 0.86) / drawState.bgImg.h), 0.25, 4.0);
+        cam.zoom = clamp(Math.min((visW * 0.86) / drawState.bgImg.w, (visH * 0.86) / drawState.bgImg.h), 0.04, 4.0);
+      } else if (frameState.enabled) {
+        const fm = getFrameMetrics();
+        cam.zoom = clamp(Math.min((visW * 0.78) / fm.drawW_px, (visH * 0.78) / fm.drawH_px), 0.04, 4.0);
       }
       cam.ox = cx; cam.oy = cy;
       renderCanvas();
@@ -960,9 +1273,9 @@
 
     function getAdaptiveGridStepMm() {
       const pxPerMmScreen = PX_PER_MM * cam.zoom;
-      const candidates = [1, 2, 5, 10, 20, 50, 100];
+      const candidates = [1, 2, 5, 10, 20, 50, 100, 200, 500];
       for (let i = 0; i < candidates.length; i++) if (candidates[i] * pxPerMmScreen >= 48) return candidates[i];
-      return 100;
+      return 500;
     }
 
     const dimState = { mode: "off", shape3d: "cube", yaw: 30, pitch: 22, persp: 40, rot6d: { xz: 20, xw: 25, yu: 18, zv: 22 }, spin: false, animId: null };
@@ -1033,7 +1346,7 @@
       tool: "pen",
       medium: "inkt",
       color: "#1C1D1F",
-      lwMm: 0.35,       /* Technische lijndikte 0.10 t/m 2.00 mm */
+      lwMm: 0.35,
       lineType: "solid",
       grid: "cartesian",
       showGridNums: true,
@@ -1177,7 +1490,6 @@
         const s = Math.max(Math.abs(dx), Math.abs(dy));
         return { x: p0.x + (dx >= 0 ? s : -s), y: p0.y + (dy >= 0 ? s : -s) };
       }
-      /* Snap hoek op veelvouden van 15 graden */
       const r = Math.hypot(dx, dy);
       const ang = Math.round(Math.atan2(dy, dx) / (Math.PI / 12)) * (Math.PI / 12);
       return { x: p0.x + Math.cos(ang) * r, y: p0.y + Math.sin(ang) * r };
@@ -1275,8 +1587,10 @@
         }
       } else if (sh.type === "rect") {
         const w = sh.x2 - sh.x1, h = sh.y2 - sh.y1; strokeWithOptionalHalo(ctx, sh, function () { ctx.beginPath(); ctx.rect(sh.x1, sh.y1, w, h); });
-        ctx.globalAlpha = 1; ctx.shadowBlur = 0; ctx.setLineDash([]); ctx.fillStyle = "#1c1d1f";
-        ctx.fillText(fmtNL(Math.abs(w) / PX_PER_MM, 1) + "×" + fmtNL(Math.abs(h) / PX_PER_MM, 1) + " mm", sh.x1 + 4, sh.y1 - 6);
+        if (!sh.noLabel) {
+          ctx.globalAlpha = 1; ctx.shadowBlur = 0; ctx.setLineDash([]); ctx.fillStyle = "#1c1d1f";
+          ctx.fillText(fmtNL(Math.abs(w) / PX_PER_MM, 1) + "×" + fmtNL(Math.abs(h) / PX_PER_MM, 1) + " mm", sh.x1 + 4, sh.y1 - 6);
+        }
       } else if (sh.type === "circle") {
         const r = Math.hypot(sh.x2 - sh.x1, sh.y2 - sh.y1); strokeWithOptionalHalo(ctx, sh, function () { ctx.beginPath(); ctx.arc(sh.x1, sh.y1, r, 0, Math.PI * 2); });
         const rMm = r / PX_PER_MM; ctx.globalAlpha = 1; ctx.shadowBlur = 0; ctx.setLineDash([]); ctx.fillStyle = "#1c1d1f";
@@ -1407,7 +1721,7 @@
       /* 0. Basis FC 103 Ivoor */
       ctx.fillStyle = "#fff4d8"; ctx.fillRect(0, 0, cw, ch);
 
-      /* 1. Procedurale Shader-laag (Wolken, Sterren, Water, Reliëf, Papier, Corona) */
+      /* 1. Procedurale Shader-laag */
       if (shaderState.canvas) {
         ctx.save();
         ctx.globalAlpha = shaderState.opacity;
@@ -1415,7 +1729,7 @@
         ctx.restore();
       }
 
-      /* 2. Geopend beeld — ALTIJD GECENTREERD OP (0,0) MET HOOG-CONTRAST FILTER */
+      /* 2. Geopend beeld — GECENTREERD OP (0,0) OF VENSTER-OFFSET MET HOOG-CONTRAST FILTER */
       if (drawState.bgImg) {
         ctx.save();
         if (drawState.bgMode === "darkbox") {
@@ -1424,13 +1738,18 @@
         ctx.translate(cam.ox, cam.oy); ctx.scale(cam.zoom, cam.zoom);
         ctx.globalAlpha = drawState.bgOpacity;
         ctx.filter = getBgFilterString();
-        ctx.drawImage(drawState.bgImg.img, -drawState.bgImg.w / 2, -drawState.bgImg.h / 2, drawState.bgImg.w, drawState.bgImg.h);
+        const bx = (drawState.bgImg.ox || 0) - drawState.bgImg.w / 2;
+        const by = (drawState.bgImg.oy || 0) - drawState.bgImg.h / 2;
+        ctx.drawImage(drawState.bgImg.img, bx, by, drawState.bgImg.w, drawState.bgImg.h);
         ctx.filter = "none";
         ctx.restore();
       }
 
       /* 3. Genummerd Zoom-Grid */
       drawNumberedGridAndRulers(ctx, cw, ch);
+
+      /* 3B. Inlijst-kader & Passe-partout (onder de tekenlijnen, boven onderlegger/grid) */
+      drawFrameOverlay(ctx);
 
       /* 4. 3D/6D & Vormen */
       ctx.save(); ctx.translate(cam.ox, cam.oy); ctx.scale(cam.zoom, cam.zoom);
@@ -1484,7 +1803,7 @@
       const c = document.getElementById("draw-canvas");
       const cx = sx !== undefined ? sx : (c.clientWidth || 720) / 2, cy = sy !== undefined ? sy : (c.clientHeight || 500) / 2;
       const before = screenToWorld(cx, cy);
-      cam.zoom = clamp(cam.zoom * factor, 0.25, 10.0);
+      cam.zoom = clamp(cam.zoom * factor, 0.04, 10.0);
       cam.ox = cx - before.x * cam.zoom; cam.oy = cy - before.y * cam.zoom;
       renderCanvas();
     }
@@ -1498,7 +1817,7 @@
       const img = new Image(); img.crossOrigin = "anonymous";
       img.onload = function () {
         const sc = Math.min(1, 420 / Math.max(img.naturalWidth || 400, img.naturalHeight || 300));
-        drawState.bgImg = { img: img, w: (img.naturalWidth || 400) * sc, h: (img.naturalHeight || 300) * sc, name: label };
+        drawState.bgImg = { img: img, w: (img.naturalWidth || 400) * sc, h: (img.naturalHeight || 300) * sc, ox: 0, oy: 0, name: label };
         switchVp("vp-draw"); centerCamera(true);
         setStatus("Beeld exact in het midden (0,0) geplaatst: " + label);
       };
@@ -1588,16 +1907,44 @@
 
     function buildProjectPayload() {
       const name = (document.getElementById("proj-name").value || "mijn_technische_tekening").trim();
-      return { schema: "leerstudio-project-v6", name: name, updated: new Date().toISOString(), medium: drawState.medium, lwMm: drawState.lwMm, shader: shaderState.preset, shapes: drawState.shapes };
+      return {
+        schema: "leerstudio-project-v7.1",
+        name: name,
+        updated: new Date().toISOString(),
+        medium: drawState.medium,
+        lwMm: drawState.lwMm,
+        shader: shaderState.preset,
+        frame: Object.assign({}, frameState),
+        shapes: drawState.shapes
+      };
+    }
+
+    function applyProjectFrame(f) {
+      if (!f || typeof f !== "object") return;
+      Object.assign(frameState, f);
+      document.getElementById("sel-frame-preset").value = frameState.preset || "custom";
+      updateFrameUI();
     }
 
     function buildSvgExport() {
-      const w = 800, h = 600;
+      const fm = getFrameMetrics();
+      const w = frameState.enabled ? fm.drawW_px : 800;
+      const h = frameState.enabled ? fm.drawH_px : 600;
+      const wMm = (w / PX_PER_MM).toFixed(1);
+      const hMm = (h / PX_PER_MM).toFixed(1);
       const lines = [
         '<?xml version="1.0" encoding="UTF-8"?>',
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + (-w / 2) + ' ' + (-h / 2) + ' ' + w + ' ' + h + '" width="' + w + '" height="' + h + '">',
-        '  <rect x="' + (-w / 2) + '" y="' + (-h / 2) + '" width="' + w + '" height="' + h + '" fill="#FFF4D8"/>'
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + (-w / 2).toFixed(1) + ' ' + (-h / 2).toFixed(1) + ' ' + w.toFixed(1) + ' ' + h.toFixed(1) + '" width="' + wMm + 'mm" height="' + hMm + 'mm">',
+        '  <rect x="' + (-w / 2).toFixed(1) + '" y="' + (-h / 2).toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + h.toFixed(1) + '" fill="#FFF4D8"/>'
       ];
+      if (frameState.enabled) {
+        lines.push('  <g id="inlijsting-kader" data-lijst-mm="' + fm.w + 'x' + fm.h + '" data-schaal="' + frameState.scaleLabel + '">');
+        lines.push('    <rect x="' + (-fm.drawW_px / 2).toFixed(1) + '" y="' + (-fm.drawH_px / 2).toFixed(1) + '" width="' + fm.drawW_px.toFixed(1) + '" height="' + fm.drawH_px.toFixed(1) + '" fill="none" stroke="#A31C1C" stroke-width="2"/>');
+        if (fm.mLeft > 0 || fm.mTop > 0) {
+          lines.push('    <rect x="' + fm.winLeft_px.toFixed(1) + '" y="' + fm.winTop_px.toFixed(1) + '" width="' + fm.winW_px.toFixed(1) + '" height="' + fm.winH_px.toFixed(1) + '" fill="none" stroke="#1D5FA8" stroke-width="1.5" stroke-dasharray="6 4"/>');
+        }
+        lines.push('  </g>');
+      }
       drawState.shapes.forEach(function (sh) {
         const col = sh.type === "eraser" ? "#FFF4D8" : sh.color;
         const sw = lwMmToWorldPx(sh.lwMm || 0.35).toFixed(2);
@@ -1693,6 +2040,7 @@
         const bLoad = document.createElement("button"); bLoad.type = "button"; bLoad.className = "btn btn-primary btn-sm"; bLoad.textContent = "Open op tekenblad";
         bLoad.addEventListener("click", function () {
           drawState.shapes = (it.shapes || []).slice(); drawState.selIdx = drawState.shapes.length - 1; drawState.selPtIdx = -1;
+          if (it.frame) applyProjectFrame(it.frame);
           document.getElementById("proj-name").value = it.name; updateSelectionBadge(); switchVp("vp-draw"); renderCanvas();
         });
         const bDel = document.createElement("button"); bDel.type = "button"; bDel.className = "btn btn-sm"; bDel.textContent = "Wis";
@@ -1812,7 +2160,7 @@
       if (window.innerWidth <= 640) document.getElementById("acc-main-nav").open = false;
       if (id === "vp-draw") renderCanvas();
       if (id === "vp-solid") { buildPodTtlAndAcl(buildProjectPayload()); refreshPodList(); }
-      if (id === "vp-math") document.getElementById("svg-code-out").value = buildSvgExport();
+      if (id === "vp-math") { updateFrameUI(); document.getElementById("svg-code-out").value = buildSvgExport(); }
     }
 
     function setFullscreen(on) {
@@ -1848,6 +2196,89 @@
 
     function init() {
       if (window.innerWidth <= 640) document.getElementById("acc-main-nav").open = false;
+
+      /* Inlijstingen & Schalen Events */
+      document.getElementById("btn-frame-toggle").addEventListener("click", function () {
+        frameState.enabled = !frameState.enabled;
+        updateFrameUI(); renderCanvas();
+      });
+      document.getElementById("btn-frame-zoom").addEventListener("click", function () {
+        frameState.enabled = true; updateFrameUI(); zoomToFrame();
+      });
+      document.getElementById("btn-frame-port").addEventListener("click", function () {
+        frameState.orientation = "portrait";
+        if (frameState.widthMm > frameState.heightMm) {
+          const tmp = frameState.widthMm; frameState.widthMm = frameState.heightMm; frameState.heightMm = tmp;
+        }
+        updateFrameUI(); zoomToFrame();
+      });
+      document.getElementById("btn-frame-land").addEventListener("click", function () {
+        frameState.orientation = "landscape";
+        if (frameState.heightMm > frameState.widthMm) {
+          const tmp = frameState.widthMm; frameState.widthMm = frameState.heightMm; frameState.heightMm = tmp;
+        }
+        updateFrameUI(); zoomToFrame();
+      });
+      document.getElementById("sel-frame-preset").addEventListener("change", function (e) {
+        const val = e.target.value;
+        frameState.preset = val;
+        if (val !== "custom") {
+          const parts = val.split("x").map(Number);
+          const lo = Math.min(parts[0], parts[1]), hi = Math.max(parts[0], parts[1]);
+          frameState.widthMm = frameState.orientation === "landscape" ? hi : lo;
+          frameState.heightMm = frameState.orientation === "landscape" ? lo : hi;
+          frameState.enabled = true;
+          updateFrameUI(); zoomToFrame();
+        }
+      });
+      document.getElementById("sel-frame-scale").addEventListener("change", function (e) {
+        const val = e.target.value;
+        const p = val.split(":").map(Number);
+        frameState.scaleLabel = val;
+        frameState.scaleNum = p[0] || 1;
+        frameState.scaleDenom = p[1] || 1;
+        updateFrameUI(); zoomToFrame();
+        setStatus("Inlijst-schaal ingesteld op " + val);
+      });
+      ["inp-frame-w", "inp-frame-h"].forEach(function (id) {
+        document.getElementById(id).addEventListener("input", function () {
+          frameState.widthMm = clamp(parseFloat(document.getElementById("inp-frame-w").value) || 300, 20, 2000);
+          frameState.heightMm = clamp(parseFloat(document.getElementById("inp-frame-h").value) || 400, 20, 2000);
+          frameState.preset = "custom";
+          document.getElementById("sel-frame-preset").value = "custom";
+          updateFrameUI(); renderCanvas();
+        });
+      });
+      document.getElementById("sl-pp-margin").addEventListener("input", function (e) {
+        frameState.ppMarginMm = parseInt(e.target.value, 10) || 0;
+        updateFrameUI(); renderCanvas();
+      });
+      document.getElementById("sel-pp-style").addEventListener("change", function (e) {
+        frameState.ppStyle = e.target.value;
+        renderCanvas();
+      });
+      document.getElementById("btn-pp-optical").addEventListener("click", function () {
+        frameState.ppOptical = !frameState.ppOptical;
+        updateFrameUI(); renderCanvas();
+      });
+      document.getElementById("btn-fit-bg-contain").addEventListener("click", function () { fitBgToFrame("contain"); });
+      document.getElementById("btn-fit-bg-cover").addEventListener("click", function () { fitBgToFrame("cover"); });
+      document.getElementById("btn-stamp-frame").addEventListener("click", function () {
+        const fm = getFrameMetrics();
+        drawState.shapes.push({
+          type: "rect", x1: -fm.drawW_px / 2, y1: -fm.drawH_px / 2, x2: fm.drawW_px / 2, y2: fm.drawH_px / 2,
+          color: "#A31C1C", medium: "inkt", lwMm: 0.50, lineType: "solid", noLabel: false
+        });
+        if (fm.mLeft > 0 || fm.mTop > 0) {
+          drawState.shapes.push({
+            type: "rect", x1: fm.winLeft_px, y1: fm.winTop_px, x2: fm.winLeft_px + fm.winW_px, y2: fm.winTop_px + fm.winH_px,
+            color: "#1D5FA8", medium: "inkt", lwMm: 0.35, lineType: "dashed", noLabel: false
+          });
+        }
+        drawState.selIdx = drawState.shapes.length - 1; drawState.selPtIdx = -1;
+        updateSelectionBadge(); renderCanvas();
+        setStatus("Lijst- en passe-partoutkader als bewerkbare rechthoeken op het tekenblad gezet.");
+      });
 
       /* Technische pen-knoppen 0.1 t/m 2.0 mm (sneltoetsen 1-9) */
       const penBox = document.getElementById("tech-pen-presets");
@@ -1976,7 +2407,13 @@
       document.getElementById("inp-desk-open-json").addEventListener("change", function (ev) {
         const f = ev.target.files && ev.target.files[0]; if (!f) return;
         const rd = new FileReader(); rd.onload = function () {
-          try { const p = JSON.parse(String(rd.result)); drawState.shapes = Array.isArray(p.shapes) ? p.shapes : []; drawState.selIdx = drawState.shapes.length - 1; drawState.selPtIdx = -1; updateSelectionBadge(); switchVp("vp-draw"); renderCanvas(); } catch (_) {}
+          try {
+            const p = JSON.parse(String(rd.result));
+            drawState.shapes = Array.isArray(p.shapes) ? p.shapes : [];
+            drawState.selIdx = drawState.shapes.length - 1; drawState.selPtIdx = -1;
+            if (p.frame) applyProjectFrame(p.frame);
+            updateSelectionBadge(); switchVp("vp-draw"); renderCanvas();
+          } catch (_) {}
         }; rd.readAsText(f);
       });
       document.getElementById("btn-pod-save-local").addEventListener("click", saveWorkToLocalPod);
@@ -2070,8 +2507,13 @@
       c.addEventListener("pointermove", function (ev) {
         const sp = getScreenPos(ev), wpRaw = screenToWorld(sp.x, sp.y), wp = applySnap(wpRaw, ev.altKey);
         drawState.hoverWorld = wp;
+        const fm = getFrameMetrics();
+        const xMm = wp.x / PX_PER_MM, yMm = -wp.y / PX_PER_MM;
+        const scaleInfo = frameState.enabled
+          ? " · Lijst " + frameState.scaleLabel + " (" + fmtNL(xMm / fm.s, 1) + "; " + fmtNL(yMm / fm.s, 1) + " mm)"
+          : "";
         document.getElementById("draw-telemetry").textContent =
-          "Zoom: " + Math.round(cam.zoom * 100) + "% · Pen: " + fmtNL(drawState.lwMm, 2) + " mm · Positie: (" + fmtNL(wp.x / PX_PER_MM, 1) + "; " + fmtNL(-wp.y / PX_PER_MM, 1) + ") mm · Shader: " + shaderState.preset;
+          "Zoom: " + Math.round(cam.zoom * 100) + "% · Pen: " + fmtNL(drawState.lwMm, 2) + " mm · Blad: (" + fmtNL(xMm, 1) + "; " + fmtNL(yMm, 1) + ") mm" + scaleInfo + " · Shader: " + shaderState.preset;
 
         if (drawState.panStart) {
           cam.ox = drawState.panStart.ox + (sp.x - drawState.panStart.sx);
@@ -2127,7 +2569,6 @@
         if (e.key === "Escape") { drawState.bezierPts = []; drawState.anglePts = []; drawState.polyPts = []; setFullscreen(false); renderCanvas(); return; }
         if (e.key === "Enter" && drawState.polyPts.length >= 3) { e.preventDefault(); finishPolygon(); return; }
 
-        /* 1 t/m 9 = Technische pen-dikte (0.10 t/m 2.00 mm) */
         if (/^[1-9]$/.test(e.key)) { e.preventDefault(); setTechLineWidth(TECH_PENS[parseInt(e.key, 10) - 1]); return; }
         if (e.key === "0") { e.preventDefault(); centerCamera(!!drawState.bgImg); return; }
 
@@ -2179,7 +2620,7 @@
       /* Beeldscanner & Kleuren */
       document.getElementById("btn-scan-gh").addEventListener("click", scanGitHubImagesOnly);
       document.getElementById("sel-img-ext").addEventListener("change", renderImageFolders);
-      /* Contrast-presets & Lijn-Halo */
+
       document.querySelectorAll("[data-bgmode]").forEach(function (b) {
         b.addEventListener("click", function () {
           drawState.bgMode = b.getAttribute("data-bgmode");
@@ -2202,12 +2643,10 @@
         renderCanvas();
       });
 
-      /* Snel opslaan bewerkte beelden (PNG / JPG) */
       document.getElementById("btn-quick-save-png").addEventListener("click", function () { exportEditedImage("png"); });
       document.getElementById("btn-quick-save-jpg").addEventListener("click", function () { exportEditedImage("jpg"); });
       document.getElementById("btn-desk-save-jpg").addEventListener("click", function () { exportEditedImage("jpg"); });
 
-      /* Wis alle gescande beelden */
       document.getElementById("btn-clear-all-imgs").addEventListener("click", function () {
         scannedImages.forEach(function (it) { if (it.isObjectUrl) { try { URL.revokeObjectURL(it.url); } catch (_) {} } });
         scannedImages = [];
@@ -2217,7 +2656,6 @@
         setStatus("Alle gescande beelden en onderlegger zijn gewist.");
       });
 
-      /* Lokale beelden kiezen (strikte deduplicatie, geen dubbele beelden) */
       document.getElementById("inp-local-imgs").addEventListener("change", function (e) {
         const arr = Array.from(e.target.files || []).filter(function (f) { return isImageFile(f.name); });
         if (!arr.length) return;
@@ -2252,6 +2690,7 @@
       renderMaterialsTable();
       updateColorTable(parseAnyColor("#A31C1C"));
       updateMathTools();
+      updateFrameUI();
       centerCamera(false);
       updateSelectionBadge();
       refreshPodList();
