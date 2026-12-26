@@ -1,6 +1,6 @@
 {
   "base": "https://lichtsystemen.vercel.app/",
-  "updated": "2026-12-26T08:16:06.088Z",
+  "updated": "2026-12-26T08:19:19.186Z",
   "external": [
     {
       "title": "Uitgebreid Leerblad: C2PA Content Credentials",
@@ -38,6 +38,11 @@
       "name": "gemini-code-1798272209828.html",
       "href": "./gemini-code-1798272209828.html",
       "format": "text/html"
+    },
+    {
+      "name": "gemini-code-1798273011456.md",
+      "href": "./gemini-code-1798273011456.md",
+      "format": "text/markdown"
     },
     {
       "name": "How_Your_Brain_Actively_Edits_Reality.mp4",
