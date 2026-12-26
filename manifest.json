@@ -1,6 +1,6 @@
 {
   "base": "https://lichtsystemen.vercel.app/",
-  "updated": "2026-12-26T17:47:08.201Z",
+  "updated": "2026-12-26T17:54:31.353Z",
   "external": [
     {
       "title": "Uitgebreid Leerblad: C2PA Content Credentials",
@@ -205,9 +205,19 @@
       "format": "text/html"
     },
     {
+      "name": "raaf_corvus_q6_studie.png",
+      "href": "./raaf_corvus_q6_studie.png",
+      "format": "application/octet-stream"
+    },
+    {
       "name": "raaf.html",
       "href": "./raaf.html",
       "format": "text/html"
+    },
+    {
+      "name": "raaf.webp",
+      "href": "./raaf.webp",
+      "format": "application/octet-stream"
     },
     {
       "name": "rene margerite .jpeg",
