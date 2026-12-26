@@ -1,6 +1,6 @@
 {
   "base": "https://lichtsystemen.vercel.app/",
-  "updated": "2026-12-26T11:00:14.455Z",
+  "updated": "2026-12-26T14:55:39.303Z",
   "external": [
     {
       "title": "Uitgebreid Leerblad: C2PA Content Credentials",
@@ -168,6 +168,11 @@
       "name": "renemargarite meetkundig.jpeg",
       "href": "./renemargarite%20meetkundig.jpeg",
       "format": "application/octet-stream"
+    },
+    {
+      "name": "roodbaars.html",
+      "href": "./roodbaars.html",
+      "format": "text/html"
     },
     {
       "name": "totaalcockpit_v17_lichtsystemen_vortex_xerte_pro_solid_lws_suite(1).html",
