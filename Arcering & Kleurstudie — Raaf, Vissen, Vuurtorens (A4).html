@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arcering &amp; Kleurstudie — Raaf, Vissen, Vuurtorens (A4)</title>
+<style>
+  @page { size: A4 portrait; margin: 9mm; }
+  :root{ --paper:#faf4e4; --ink:#1c1c2b; --line:#2a2a3a; }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:#e9e4d6;color:var(--ink);
+    font-family:"Segoe UI",system-ui,-apple-system,sans-serif;line-height:1.3}
+  .printbar{position:sticky;top:0;z-index:10;background:#202030;color:#fff;
+    padding:9px 16px;font-size:.82rem;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+  .printbar button{background:#6d4aff;border:0;color:#fff;padding:6px 14px;border-radius:6px;
+    font:inherit;font-weight:600;cursor:pointer}
+  .printbar span{opacity:.8}
+  .pages{max-width:210mm;margin:14px auto 30px;background:#fff;padding:9mm;
+    box-shadow:0 4px 18px rgba(0,0,0,.18)}
+  header.top{border-bottom:3px solid var(--line);padding-bottom:8px;margin-bottom:12px}
+  header.top h1{font-size:1.35rem;margin:0 0 3px;letter-spacing:.2px}
+  header.top p{margin:0;font-size:.8rem;opacity:.82}
+  section.part{margin:0 0 12px;page-break-before:always;break-before:page}
+  section.part.first{page-break-before:auto;break-before:auto}
+  section.part > h2{font-size:1.08rem;margin:0 0 2px;border-bottom:2px solid var(--line);
+    padding-bottom:3px;display:inline-block}
+  .partsub{margin:4px 0 0;font-size:.76rem;opacity:.82}
+  .legend{display:flex;flex-wrap:wrap;gap:5px;margin:7px 0 4px}
+  .chip{display:flex;align-items:center;gap:5px;border:1.2px solid var(--line);
+    border-radius:7px;padding:3px 6px;background:#fff8ea;font-size:.62rem}
+  .chip i{display:block;width:14px;height:14px;border-radius:3px;border:1px solid rgba(0,0,0,.35)}
+  .rule{margin:6px 0 9px;padding:6px 10px;border-left:4px solid #8a1f1f;
+    background:#fff8ea;border-radius:3px;font-size:.68rem}
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+  .box{border:1.5px solid var(--line);border-radius:8px;background:#fffdf6;
+    padding:7px 9px 9px;break-inside:avoid;page-break-inside:avoid}
+  .box h3{font-size:.8rem;margin:0 0 1px;display:flex;gap:6px;align-items:baseline}
+  .num{display:inline-flex;width:18px;height:18px;border-radius:50%;
+    background:#8a1f1f;color:#fff;font-size:.64rem;align-items:center;
+    justify-content:center;flex:none}
+  .pair{font-size:.62rem;margin:2px 0 4px;opacity:.9;display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+  .dot{width:9px;height:9px;border-radius:50%;display:inline-block;border:1px solid rgba(0,0,0,.35);vertical-align:-1px}
+  .preview{width:100%;height:auto;display:block;border:1px solid #c9bfa6;border-radius:5px;background:#fffdf6}
+  dl{margin:5px 0 0;font-size:.66rem}
+  dt{font-weight:700;display:inline}
+  dd{margin:0 0 2px;display:inline}
+  .tip{color:#6d1a1a}
+  @media print{
+    html,body{background:#fff}
+    .printbar{display:none}
+    .pages{max-width:none;margin:0;padding:0;box-shadow:none}
+    .box,.chip,.rule{background:#fff}
+    .grid{grid-template-columns:repeat(2,1fr);gap:5mm}
+  }
+  @media (max-width:700px){ .grid{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+  <div class="printbar">
+    <button onclick="window.print()">Bewaar als PDF / Afdrukken</button>
+    <span>Kies in het afdrukvenster “Opslaan als PDF”, papierformaat A4 en schaal 100% (geen marges aanpassen).</span>
+  </div>
+
+  <div class="pages">
+    <header class="top">
+      <h1>Arcering &amp; kleurstudie — werkbladen</h1>
+      <p>Raaf · Vissen · Vuurtorens — 30 vakjes met complementaire kleurparen, opbouw en tips. Elke sectie begint op een nieuwe A4-pagina.</p>
+    </header>
+    <div id="mount"></div>
+  </div>
+
+<script>
+const NS="http://www.w3.org/2000/svg";
+const W=320,H=120;
+
+function mulberry32(a){return function(){let t=a+=0x6D2B79F5;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
+function svgEl(n,a){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);return e;}
+function line(g,x1,y1,x2,y2,color,w,op,rnd,round){
+  const j=round?0:0.6;
+  g.appendChild(svgEl("line",{
+    x1:(x1+(rnd()-.5)*j).toFixed(1), y1:(y1+(rnd()-.5)*j).toFixed(1),
+    x2:(x2+(rnd()-.5)*j).toFixed(1), y2:(y2+(rnd()-.5)*j).toFixed(1),
+    stroke:color,"stroke-width":w,"stroke-opacity":op,
+    "stroke-linecap":round?"round":"butt"
+  }));
+}
+function path(g,d,color,w,op,round){
+  g.appendChild(svgEl("path",{d,fill:"none",stroke:color,"stroke-width":w,"stroke-opacity":op,"stroke-linecap":round===false?"butt":"round"}));
+}
+
+const T = {
+  single(g,c1,c2,rnd){
+    for(let x=-H;x<W;x+=9) line(g,x,0,x+H,H,c2,1.2,.8,rnd);
+    for(let x=-H;x<W;x+=9) if(rnd()<.75) line(g,x+3.5,0,x+3.5+H,H,c1,1.25,.9,rnd);
+  },
+  cross(g,c1,c2,rnd){
+    for(let x=-H;x<W;x+=9) line(g,x,0,x+H,H,c1,1.2,.85,rnd);
+    for(let x=0;x<W+H;x+=9) line(g,x,0,x-H,H,c2,1.2,.78,rnd);
+    for(let i=0;i<38;i++) g.appendChild(svgEl("circle",{cx:rnd()*W,cy:rnd()*H,r:1.1,fill:c1,"fill-opacity":.5}));
+  },
+  cross3(g,c1,c2,rnd){
+    for(let x=-H;x<W;x+=10) line(g,x,0,x+H*.6,H,c1,1.1,.8,rnd);
+    for(let x=0;x<W+H;x+=10) line(g,x,0,x-H*.6,H,c1,1.1,.65,rnd);
+    for(let y=8;y<H;y+=10) line(g,0,y,W,y+3,c2,1.0,.75,rnd);
+  },
+  flick(g,c1,c2,rnd){
+    for(let y=10;y<H-6;y+=9){
+      for(let x=6;x<W-6;x+=8+rnd()*3){
+        const ang=(75+Math.sin((x/W)*Math.PI)*55)*Math.PI/180, len=7+rnd()*6;
+        line(g,x,y,x+Math.cos(ang)*len,y+Math.sin(ang)*len,rnd()<.55?c1:c2,1.25,.85,rnd,true);
+      }
+    }
+  },
+  dash(g,c1,c2,rnd){
+    for(let y=10;y<H-6;y+=8){
+      let x=4+rnd()*10;
+      while(x<W-6){
+        const len=10+rnd()*14;
+        line(g,x,y,Math.min(W-4,x+len),y+2,rnd()<.5?c1:c2,1.3,.85,rnd);
+        x+=len+5+rnd()*7;
+      }
+    }
+  },
+  curved(g,c1,c2,rnd){
+    const cx=W*0.5, cy=H+46;
+    for(let r=40;r<cy+16;r+=8){
+      path(g,"M "+(cx-r)+" "+cy+" A "+r+" "+r+" 0 0 1 "+(cx+r)+" "+cy,(Math.round(r/8)%3===0)?c2:c1,1.4,.85);
+      for(let k=0;k<4;k++){
+        const x=6+rnd()*(W-12), y=cy-Math.sqrt(Math.max(0,r*r-(x-cx)*(x-cx)));
+        if(y>6&&y<H-4) line(g,x,y-4,x+2+rnd()*3,y+2,c1,1.2,.7,rnd,true);
+      }
+    }
+  },
+  scale(g,c1,c2,rnd){
+    for(let row=0;row<8;row++){
+      const y=4+row*15, off=(row%2)?11:0;
+      for(let x=-14+off;x<W+14;x+=22){
+        path(g,"M "+x+" "+y+" a 11 11 0 0 0 22 0",c1,1.6,.9);
+        path(g,"M "+(x+3)+" "+(y-3)+" a 8 8 0 0 0 16 0",c2,1.5,.95);
+      }
+    }
+  },
+  stipple(g,c1,c2,rnd){
+    for(let y=6;y<H-4;y+=4){
+      for(let x=5;x<W-4;x+=4){
+        const dens=x/W;
+        if(rnd()<dens*.85) g.appendChild(svgEl("circle",{cx:x+(rnd()-.5)*3,cy:y+(rnd()-.5)*3,r:.8+rnd()*1.4,fill:c1,"fill-opacity":.85}));
+        if(rnd()<.22) g.appendChild(svgEl("circle",{cx:x+(rnd()-.5)*3,cy:y+(rnd()-.5)*3,r:.7+rnd(),fill:c2,"fill-opacity":.8}));
+      }
+    }
+    for(let i=0;i<26;i++){
+      const x=6+rnd()*(W-24), y=8+rnd()*(H-16);
+      line(g,x,y,x+5+rnd()*5,y+(rnd()-.5)*4,rnd()<.5?c1:c2,1.1,.8,rnd,true);
+    }
+  },
+  adjacent(g,c1,c2,rnd){
+    let i=0;
+    for(let x=-H;x<W;x+=7){ line(g,x,0,x+H,H,(i%2)?c2:c1,1.5,.95,rnd); i++; }
+  },
+  glaze(g,c1,c2,rnd){
+    for(let x=-H;x<W;x+=5) line(g,x,0,x+H,H,c2,1.4,.55,rnd);
+    for(let x=0;x<W+H;x+=5) line(g,x,0,x-H,H,c1,1.4,.5,rnd);
+    for(let x=-H;x<W;x+=5) line(g,x,0,x+H,H,c2,1.0,.25,rnd);
+  },
+  fin(g,c1,c2,rnd){
+    const ox=2, oy=H*0.55;
+    for(let a=-34;a<=34;a+=3.2){
+      const rad=(a-8)*Math.PI/180;
+      const x2=ox+Math.cos(rad)*360, y2=oy+Math.sin(rad)*360;
+      line(g,ox,oy,x2,y2,((Math.round(a/3.2))%2)?c1:c2,1.25,.85,rnd,true);
+    }
+    for(let k=0;k<3;k++){
+      path(g,"M "+(ox+20+k*34)+" "+(oy-30-k*10)+" Q "+(ox+26+k*34)+" "+oy+" "+(ox+20+k*34)+" "+(oy+30+k*10),c1,1.1,.6);
+    }
+  },
+  wave(g,c1,c2,rnd){
+    for(let y=8;y<H;y+=11){
+      let d="M 0 "+y;
+      for(let x=0;x<W;x+=20) d+=" q 5 -6 10 0 t 10 0";
+      path(g,d,(Math.round(y/11)%2)?c1:c2,1.35,.82);
+      if(rnd()<.6){
+        const x=rnd()*(W-40);
+        path(g,"M "+x+" "+(y+5)+" q 5 -5 10 0 t 10 0",(Math.round(y/11)%2)?c2:c1,1.1,.6);
+      }
+    }
+  },
+  chevron(g,c1,c2,rnd){
+    for(let y=0;y<H;y+=13){
+      let d="M 0 "+y;
+      for(let x=0;x<W+12;x+=12) d+=" L "+(x+6)+" "+(y+7)+" L "+(x+12)+" "+y;
+      path(g,d,(Math.round(y/13)%2)?c1:c2,1.3,.85,false);
+    }
+  },
+  brick(g,c1,c2,rnd){
+    for(let y=14;y<H;y+=17) line(g,0,y,W,y,c1,1.35,.85,rnd);
+    for(let row=0;row<8;row++){
+      const y=row*17, off=(row%2)?17:0;
+      for(let x=off;x<W;x+=34) line(g,x,y+1,x,y+15,c2,1.25,.85,rnd);
+    }
+  },
+  radial(g,c1,c2,rnd){
+    const ox=W*0.5, oy=18;
+    for(let a=18;a<=162;a+=3.4){
+      const rad=a*Math.PI/180;
+      line(g,ox,oy,ox+Math.cos(rad)*420,oy+Math.sin(rad)*420,(Math.round(a/3.4)%2)?c1:c2,1.25,.82,rnd,true);
+    }
+    for(let r=30;r<120;r+=14){
+      path(g,"M "+(ox-r*0.75)+" "+(oy+r*0.55)+" Q "+ox+" "+(oy+r*1.25)+" "+(ox+r*0.75)+" "+(oy+r*0.55),c1,1.0,.45);
+    }
+  }
+};
+
+const SECTIONS=[
+ {
+  id:"raaf",
+  title:"Deel 1 — Raaf (Polychromos 8 ankers)",
+  sub:"Arceringen voor verenkleed, schubben op de poten en donzige kop. Complementaire paren uit de raaf-kleurstudie: blauwzwart ↔ warm zand, koel grijs ↔ warm taupe.",
+  palette:[
+    ["FC 199 Black","#202030"],["FC 232 Cold Grey III","#A0A0A0"],["FC 232 Cold Grey III","#B0B0B0"],
+    ["FC 231 Cold Grey II","#C0C0C0"],["FC 271 Warm Grey","#C0B0B0"],["FC 271 Warm Grey","#C0B0A0"],["FC 270 Warm Grey","#D0C0B0"]
+  ],
+  rule:"<strong>Kernregel complementair:</strong> naast elkaar houden ze elkaar levend, over elkaar heen neutraliseren ze tot grijs. #202030 (blauwzwart) ↔ #D0C0B0 (warm zand); #A0A0A0/#B0B0B0 (koel grijs) ↔ #C0B0A0/#C0B0B0 (warm taupe); #C0C0C0 ↔ #C0B0B0. Glans: turquoise/groen (155/161) naast warm bruin, nooit erdoor.",
+  boxes:[
+   {n:1,title:"Rechte arcering",tech:"single",pair:["FC 270 #D0C0B0","FC 199 #202030"],
+    what:"Evenwijdige lijnen onder 45°, ± 2 mm uit elkaar.",
+    comp:"Warm zand als vlak, koud blauwzwart als arcering erover: het zwart laat het beige oplichten.",
+    how:"Druk 1: eerst FC 270 het hele vak licht vullen; daarna FC 199 als losse lijnen.",
+    tip:"Houd de afstand gelijk; varieer alleen de druk."},
+   {n:2,title:"Kruisarcering",tech:"cross",pair:["FC 199 #202030","FC 270 #D0C0B0"],
+    what:"Twee richtingen (45° en 135°) als ruitjes over elkaar.",
+    comp:"Waar ze kruisen neutraliseren ze tot grijs; naast de kruising blijft de warm-koude trilling zichtbaar.",
+    how:"Eerste laag FC 199 (45°, druk 1–2), tweede laag FC 270 (135°, druk 1). In de donkerste holte een klein FC 199-dotje.",
+    tip:"Opbouwen van licht naar donker; de tweede laag mag de eerste niet doodslaan."},
+   {n:3,title:"Kruisarcering fijn (3 richtingen)",tech:"cross3",pair:["FC 232 #A0A0A0","FC 271 #C0B0A0"],
+    what:"Drie richtingen: schuin op, schuin neer en horizontaal.",
+    comp:"Koel grijs tegen warm taupe: samen neutraal grijs met een warme gloed.",
+    how:"Alleen in schaduwranden van de vleugel; druk 1–2. De horizontale laag in FC 271 is het dunst.",
+    tip:"Pas gebruiken als twee richtingen niet donker genoeg zijn — anders wordt het een klont."},
+   {n:4,title:"Korte tikarcering (veren)",tech:"flick",pair:["FC 232 #B0B0B0","FC 270 #D0C0B0"],
+    what:"Korte, schuin aflopende streepjes met de klok mee, als veerbaardjes.",
+    comp:"Het koele grijs geeft de schaduw, het warme beige de lichtrand — samen krijgen de tikkjes reliëf.",
+    how:"Druk 1–2, punt scherp. In het licht staan de tikkjes verder uit elkaar; in de schaduw dichter en iets schuiner.",
+    tip:"Beweeg vanuit de pols, alsof je een veer wegveegt; niet drukken als een schrijflijn."},
+   {n:5,title:"Liggende streepjes (vacht)",tech:"dash",pair:["FC 231 #C0C0C0","FC 271 #C0B0B0"],
+    what:"Korte horizontale streepjes, verspringend in rijen.",
+    comp:"Licht koel grijs naast warm mauve-grijs: zachte vacht zonder harde lijn.",
+    how:"Druk 1. Eerst FC 231 als losse liggende streepjes, dan FC 271 ertussen waar het licht schuin valt.",
+    tip:"Laat de uiteinden verspringen; rechte rijen ogen als een patroontje."},
+   {n:6,title:"Gebogen arcering (contour)",tech:"curved",pair:["FC 232 #A0A0A0","FC 270 #D0C0B0"],
+    what:"Bogen die de vorm van de vogel volgen — rond borst en hals.",
+    comp:"Elke derde boog in warm beige maakt dat het koude grijs gaat trillen.",
+    how:"Druk 1–2, lijnen dicht bij elkaar maar nooit rakend. Bogen langer maken naarmate de vorm groter is.",
+    tip:"Teken vanuit de elleboog, niet vanuit de vingers — dan blijven de bogen vloeiend."},
+   {n:7,title:"Dakpan-arcering (schubben)",tech:"scale",pair:["FC 199 #202030","FC 270 #D0C0B0"],
+    what:"Overlappende rijen halve maantjes, verspringend als dakpannen.",
+    comp:"Donkere onderrand (199) tegen lichte bovenrand (270) geeft reliëf; de warme rand boven de koude maan laat elke schub loskomen.",
+    how:"Druk 2–3: eerst alle schubben in FC 199, dan de bovenrand dun in FC 270. Voor glans een turquoise streepje (FC 155) op de bovenrand.",
+    tip:"Werk van boven naar beneden; elke nieuwe rij valt over de vorige heen."},
+   {n:8,title:"Stippen en lijnen",tech:"stipple",pair:["FC 232 #B0B0B0","FC 271 #C0B0A0"],
+    what:"Puntjes die naar rechts dichter worden, met korte verbindingslijntjes.",
+    comp:"Koele puntjes tegen warme puntjes: dicht mengt het tot grijs, in de speling blijft de tint apart.",
+    how:"Druk 1–2, punt van het potlood loodrecht op het papier. Links verder uit elkaar, rechts dichter.",
+    tip:"Prikken, niet slepen: de punt even laten vallen en weer opnemen."},
+   {n:9,title:"Naast elkaar (optisch mengen)",tech:"adjacent",pair:["FC 199 #202030","FC 270 #D0C0B0"],
+    what:"Afwisselend één koude en één warme lijn, 1–2 mm uit elkaar.",
+    comp:"Van dichtbij twee kleuren; van een afstand mengen ze optisch tot grijs — glans zonder modder.",
+    how:"Druk 1–2, hetzelfde ritme. Bij glansranden de koude lijn iets zwaarder zetten.",
+    tip:"Alleen voor kleine vlakken; te groot oogt het als streepjespapier."},
+   {n:10,title:"Over elkaar (glazing)",tech:"glaze",pair:["FC 231 #C0C0C0","FC 271 #C0B0B0"],
+    what:"Twee dichte lagen kruisend over elkaar, beide heel licht van druk.",
+    comp:"Over elkaar heffen de complementen elkaar op tot grijs — de neutralisatietechniek.",
+    how:"Druk 1, drie lagen (231, 271, 231) met de punt schuin. Alleen in schaduwvlakken; nooit in de glans.",
+    tip:"Als het grijs doods wordt: stoppen met de warme laag en de koude lijn laten staan."}
+  ]
+ },
+ {
+  id:"vis",
+  title:"Deel 2 — Vissen",
+  sub:"Arceringen voor schubben, vinnen, buikschaduw en water. Complementaire paren: koraal ↔ turquoise, goud ↔ violet, groen ↔ rood, diepzee-blauw ↔ warm bruin, zilver ↔ warm zand.",
+  palette:[
+    ["Koraal","#E07A4F"],["Turquoise","#2E8B8B"],["Goudgeel","#E3B23C"],["Violet","#5B3A6B"],
+    ["Diepzee-blauw","#1F3A5F"],["Warm bruin","#8A5A3C"],["Zeegroen","#3E7C59"],["Rood","#C2453A"],
+    ["Zilvergrijs","#B8BFC4"],["Warm zand","#D9C3A0"]
+  ],
+  rule:"<strong>Complementair bij vissen:</strong> schubben glanzen door de koude kleur op de bovenrand en de warme kleur daarnaast — koraal naast turquoise, goud naast violet, groen naast rood. Over elkaar heen neutraliseren ze tot grijs (glazing); naast elkaar versterken ze de glans.",
+  boxes:[
+   {n:1,title:"Rechte arcering — schubbenbasis",tech:"single",pair:["Koraal #E07A4F","Turquoise #2E8B8B"],
+    what:"Evenwijdige lijnen onder 45°, ± 2 mm uit elkaar.",
+    comp:"Warm koraal als vlak, koel turquoise als arcering erover: het waterkoude turquoise laat het koraal oplichten.",
+    how:"Druk 1: eerst koraal het hele vak licht vullen; daarna turquoise als losse lijnen.",
+    tip:"Houd de afstand gelijk; varieer alleen de druk."},
+   {n:2,title:"Kruisarcering — buikschaduw",tech:"cross",pair:["Goudgeel #E3B23C","Violet #5B3A6B"],
+    what:"Twee richtingen (45° en 135°) als ruitjes over elkaar.",
+    comp:"Goud tegen violet: waar ze kruisen wordt het een neutraal bruin-grijs, ernaast trilt de goud-violette glans.",
+    how:"Eerste laag goud (druk 1–2), tweede laag violet (druk 1). In de donkerste holte één klein violet puntje.",
+    tip:"Opbouwen van licht naar donker; de tweede laag mag het patroon van de eerste niet doodslaan."},
+   {n:3,title:"Dakpan-arcering — schubben op de flank",tech:"scale",pair:["Zeegroen #3E7C59","Rood #C2453A"],
+    what:"Overlappende rijen halve maantjes, verspringend als dakpannen.",
+    comp:"Groen en rood zijn echte complementen: de rode bovenrand boven de groene schub laat elke schub loskomen.",
+    how:"Druk 2–3: eerst alle schubben in zeegroen, dan de bovenrand van elke schub dun in rood. Voor extra glans turquoise op de bovenrand.",
+    tip:"Werk van boven naar beneden; elke nieuwe rij valt over de vorige heen."},
+   {n:4,title:"Waaierarcering — vinstralen",tech:"fin",pair:["Koraal #E07A4F","Turquoise #2E8B8B"],
+    what:"Lijnen die vanuit één punt aan de vinbasis uitwaaieren naar de rand.",
+    comp:"Om en om koraal en turquoise geeft een iriserende vin; koraal warmt op, turquoise houdt hem waterig.",
+    how:"Druk 1–2, vanuit de pols. De lijnen aan de buitenrand iets lichter en dunner laten eindigen.",
+    tip:"Sla aan de rand één of twee stralen over, zodat de vin niet als een kam oogt."},
+   {n:5,title:"Contourarcering — langs de rug",tech:"curved",pair:["Diepzee-blauw #1F3A5F","Warm bruin #8A5A3C"],
+    what:"Bogen die de lichaamsvorm volgen — over de rug naar de staart.",
+    comp:"Diepzee-blauw met warm bruin ernaast: koud water tegen warme rug, de complementaire spanning van een vis boven water.",
+    how:"Druk 1–2, bogen dicht bij elkaar maar niet rakend; elke derde boog in warm bruin.",
+    tip:"Teken vanuit de elleboog, niet vanuit de vingers — dan blijven de bogen vloeiend."},
+   {n:6,title:"Visgraatarcering — zijlijn",tech:"chevron",pair:["Zilvergrijs #B8BFC4","Warm zand #D9C3A0"],
+    what:"Zigzagrijen die als een visgraat over de flank lopen.",
+    comp:"Koel zilver tegen warm zand: een zachte, bijna neutrale trilling die de zilverglans nabootst.",
+    how:"Druk 1–2. Om en om een rij zilver en een rij warm zand; de zigzag 5–7 mm hoog.",
+    tip:"Houd de rijafstand gelijk — dan leest het patroon als schubben, niet als zaagtand."},
+   {n:7,title:"Stippen — schubvonkjes en water",tech:"stipple",pair:["Turquoise #2E8B8B","Koraal #E07A4F"],
+    what:"Puntjes die naar rechts dichter worden, met korte verbindingslijntjes.",
+    comp:"Turquoise puntjes tegen koraal puntjes: in de dichte zone mengen ze tot grijs, in de speling blijft de tint apart.",
+    how:"Druk 1–2, punt loodrecht op het papier (95°). Links verder uit elkaar, rechts dichter.",
+    tip:"Prikken, niet slepen: de punt even laten vallen en weer opnemen."},
+   {n:8,title:"Golfarcering — water rond de vis",tech:"wave",pair:["Diepzee-blauw #1F3A5F","Warm bruin #8A5A3C"],
+    what:"Golvende horizontale lijnen in rijen onder elkaar.",
+    comp:"Diepzee-blauw met een warme bruine golf ertussen: het water blijft blauw maar krijgt warmte van de bodem.",
+    how:"Druk 1–2, elke golf 10–12 mm hoog. Eerst de donkere golf, dan de lichtere ertussen.",
+    tip:"Laat de golven naar de rand toe dunner en lichter worden — dat geeft diepte."},
+   {n:9,title:"Naast elkaar — iriserende glans",tech:"adjacent",pair:["Turquoise #2E8B8B","Koraal #E07A4F"],
+    what:"Afwisselend één turquoise en één koraallijn, 1–2 mm uit elkaar.",
+    comp:"Van dichtbij twee kleuren, van verre mengen ze optisch tot een parelmoeren grijs — glans zonder modder.",
+    how:"Druk 1–2, hetzelfde ritme. Bij glansranden de turquoise lijn iets zwaarder zetten.",
+    tip:"Alleen voor kleine vlakken; te groot oogt het als streepjespapier."},
+   {n:10,title:"Over elkaar — diep water (glazing)",tech:"glaze",pair:["Diepzee-blauw #1F3A5F","Warm bruin #8A5A3C"],
+    what:"Twee dichte lagen kruisend over elkaar, beide heel licht van druk.",
+    comp:"Over elkaar heffen blauw en bruin elkaar op tot een warm grijs — de neutralisatietechniek voor de diepe rug.",
+    how:"Druk 1, drie lagen (blauw, bruin, blauw) met de punt schuin. Alleen in de schaduwvlakken; nooit op de glans.",
+    tip:"Als het grijs doods wordt: stoppen met de warme laag en de blauwe lijn laten staan."}
+  ]
+ },
+ {
+  id:"toren",
+  title:"Deel 3 — Vuurtorens",
+  sub:"Arceringen voor steen, metselwerk, lichtbundels, zee en avondlucht. Complementaire paren: rood ↔ turquoise, lichtgeel ↔ avondviolet, oker ↔ zee-blauw en gebroken wit ↔ marineblauw.",
+  palette:[
+    ["Rood","#C0392B"],["Turquoise","#3E8E8A"],["Lichtgeel","#F2C94C"],["Avondviolet","#4A3B6B"],
+    ["Steen-oker","#C9A66B"],["Zee-blauw","#2B5D7E"],["Gebroken wit","#F0EAD8"],["Marine","#17324D"],["Zandgrijs","#A89C8A"]
+  ],
+  rule:"<strong>Complementair bij vuurtorens:</strong> rood van de toren tegen het turquoise van de zee, geel licht tegen violette avondlucht, okersteen tegen zee-blauw. Zet ze naast elkaar voor gloed en contrast; over elkaar heen neutraliseren ze tot grijs (schaduw).",
+  boxes:[
+   {n:1,title:"Rechte arcering — steenlagen",tech:"single",pair:["Steen-oker #C9A66B","Zee-blauw #2B5D7E"],
+    what:"Evenwijdige lijnen onder 45°, ± 2 mm uit elkaar.",
+    comp:"Warme okersteen met koele zee-blauwe lijnen erover: de toren oogt koud in de schaduw en warm in het licht.",
+    how:"Druk 1: eerst oker licht vullen, dan zee-blauw als losse lijnen, iets korter binnen de torenomtrek.",
+    tip:"Laat de lijnen aan de rand van het vlak uitdoven in plaats van hard af te kappen."},
+   {n:2,title:"Kruisarcering — schaduwzijde toren",tech:"cross",pair:["Marine #17324D","Gebroken wit #F0EAD8"],
+    what:"Twee richtingen als ruitjes over elkaar.",
+    comp:"Marineblauw en gebroken wit zijn bijna elkaars tegenpool: wit koelt af naar blauwgrijs, marine licht op naast wit.",
+    how:"Druk 1–2. Eerst marine (45°), dan gebroken wit (135°) — zeer dun, anders krijg je geen schaduw.",
+    tip:"Bouw de schaduw op in drie trappen: licht, midden (kruis), donker (vol)."},
+   {n:3,title:"Metselarcering — baksteen en voegen",tech:"brick",pair:["Rood #C0392B","Turquoise #3E8E8A"],
+    what:"Horizontale lagen met verspringende verticale voegen (halfsteensverband).",
+    comp:"Rood en turquoise zijn complementen: de rode steen trilt tegen de groenblauwe voeg.",
+    how:"Druk 2: horizontale lijnen in rood, verticale voegen verspringend in turquoise (1,25 mm).",
+    tip:"Werk van boven naar beneden en laat elke voeg iets verspringen ten opzichte van de vorige rij."},
+   {n:4,title:"Radiale arcering — lichtbundel",tech:"radial",pair:["Lichtgeel #F2C94C","Avondviolet #4A3B6B"],
+    what:"Lijnen die vanuit één punt (de lamp) uitwaaieren naar de randen.",
+    comp:"Geel licht tegen violette avond: de complementaire spanning maakt de bundel echt heet.",
+    how:"Druk 1–2, vanuit de lamp naar buiten. Geel om en om met violet; hoe verder van de lamp, hoe dunner en lichter.",
+    tip:"Teken de stralen vanuit de pols en laat ze aan het uiteinde uitdoven."},
+   {n:5,title:"Golfarcering — zee en branding",tech:"wave",pair:["Zee-blauw #2B5D7E","Steen-oker #C9A66B"],
+    what:"Golvende horizontale lijnen in rijen onder elkaar.",
+    comp:"Koel zee-blauw met een warme okeren golf ertussen: het water blijft blauw maar krijgt de warmte van het steen.",
+    how:"Druk 1–2, elke golf 9–11 mm hoog. Eerst de donkere golf, dan de lichtere oker ertussen.",
+    tip:"Laat de golven naar de horizon toe korter en dichter worden — dat geeft diepte."},
+   {n:6,title:"Stippen — schuim en zeewater",tech:"stipple",pair:["Turquoise #3E8E8A","Rood #C0392B"],
+    what:"Puntjes die naar rechts dichter worden, met korte verbindingslijntjes.",
+    comp:"Turquoise water tegen rood schuim: in de dichte zone mengen ze tot grijs, in de speling blijft de tint apart.",
+    how:"Druk 1–2, punt loodrecht. Links verder uit elkaar (ver water), rechts dichter (schuim bij de rots).",
+    tip:"Prikken, niet slepen; wissel van kleur om de paar puntjes."},
+   {n:7,title:"Visgraatarcering — lantaarnhuis en dak",tech:"chevron",pair:["Marine #17324D","Gebroken wit #F0EAD8"],
+    what:"Zigzagrijen als een visgraat over het vlak.",
+    comp:"Marineblauw met gebroken wit: het dak blijft donker, maar de witte toppen lichten op.",
+    how:"Druk 1–2. Om en om een rij marine en een rij gebroken wit; zigzag 5–7 mm hoog.",
+    tip:"Houd de rijafstand gelijk; anders leest het als een losse zaagtand."},
+   {n:8,title:"Gebogen arcering — cilindervorm toren",tech:"curved",pair:["Avondviolet #4A3B6B","Lichtgeel #F2C94C"],
+    what:"Bogen die de ronde vorm van de toren volgen.",
+    comp:"Violette schaduw met gele lichtranden: samen geven ze de illusie van een rond, verlicht oppervlak.",
+    how:"Druk 1–2, bogen dicht bij elkaar maar niet rakend; elke derde boog in lichtgeel.",
+    tip:"Teken vanuit de elleboog zodat de bogen vloeiend blijven."},
+   {n:9,title:"Naast elkaar — rood-witte banden",tech:"adjacent",pair:["Rood #C0392B","Turquoise #3E8E8A"],
+    what:"Afwisselend één rode en één turquoise lijn, 1–2 mm uit elkaar.",
+    comp:"Van dichtbij twee kleuren, van verre mengen ze tot een bijna grijs-wit band: rood-wit zonder modder.",
+    how:"Druk 1–2, hetzelfde ritme. De rode lijn iets zwaarder in de schaduwband, de turquoise lichter.",
+    tip:"Alleen voor smalle banden; te breed wordt het streepjespapier."},
+   {n:10,title:"Over elkaar — avondlucht (glazing)",tech:"glaze",pair:["Avondviolet #4A3B6B","Lichtgeel #F2C94C"],
+    what:"Twee dichte lagen kruisend over elkaar, beide heel licht van druk.",
+    comp:"Violet en geel heffen elkaar op tot een neutraal grijs — de lucht wordt grijs, de sterren en het licht blijven warm.",
+    how:"Druk 1, drie lagen (violet, geel, violet) met de punt schuin. Alleen in de lucht; de gele bundel niet meebewerken.",
+    tip:"Stoppen met de gele laag zodra het grijs doods wordt."}
+  ]
+ }
+];
+
+const mount=document.getElementById("mount");
+SECTIONS.forEach((sec,si)=>{
+  const part=document.createElement("section"); part.className="part"+(si===0?" first":"");
+  const h=document.createElement("h2"); h.textContent=sec.title; part.appendChild(h);
+  const ps=document.createElement("p"); ps.className="partsub"; ps.textContent=sec.sub; part.appendChild(ps);
+
+  const legend=document.createElement("div"); legend.className="legend";
+  sec.palette.forEach(([name,hex])=>{
+    const c=document.createElement("span"); c.className="chip";
+    c.innerHTML='<i style="background:'+hex+'"></i>'+name+' <span style="opacity:.65">'+hex+'</span>';
+    legend.appendChild(c);
+  });
+  part.appendChild(legend);
+
+  const rule=document.createElement("div"); rule.className="rule"; rule.innerHTML=sec.rule; part.appendChild(rule);
+
+  const grid=document.createElement("div"); grid.className="grid";
+  sec.boxes.forEach((b,idx)=>{
+    const card=document.createElement("section"); card.className="box";
+    const h3=document.createElement("h3");
+    h3.innerHTML='<span class="num">'+b.n+'</span>'+b.title;
+    card.appendChild(h3);
+
+    const pair=document.createElement("div"); pair.className="pair";
+    b.pair.forEach((p,i)=>{
+      const hex=p.match(/#[0-9A-Fa-f]{6}/)[0];
+      const sp=document.createElement("span");
+      sp.innerHTML='<span class="dot" style="background:'+hex+'"></span> '+p;
+      pair.appendChild(sp);
+      if(i===0){ const x=document.createElement("span"); x.textContent="↔"; x.style.opacity=".6"; pair.appendChild(x); }
+    });
+    card.appendChild(pair);
+
+    const clipId=sec.id+"-b"+idx;
+    const svg=svgEl("svg",{viewBox:"0 0 "+W+" "+H,class:"preview","aria-label":b.title});
+    const cp=svgEl("clipPath",{id:clipId});
+    cp.appendChild(svgEl("rect",{x:0,y:0,width:W,height:H}));
+    svg.appendChild(cp);
+    const g=svgEl("g",{"clip-path":"url(#"+clipId+")"});
+    svg.appendChild(g);
+
+    const c1=b.pair[0].match(/#[0-9A-Fa-f]{6}/)[0];
+    const c2=b.pair[1].match(/#[0-9A-Fa-f]{6}/)[0];
+    T[b.tech](g,c1,c2,mulberry32(1000+si*500+idx*77));
+    card.appendChild(svg);
+
+    const dl=document.createElement("dl");
+    dl.innerHTML=
+      "<div><dt>Wat:</dt> <dd>"+b.what+"</dd></div>"+
+      "<div><dt>Complement:</dt> <dd>"+b.comp+"</dd></div>"+
+      "<div><dt>Zo:</dt> <dd>"+b.how+"</dd></div>"+
+      "<div class='tip'><dt>Tip:</dt> <dd>"+b.tip+"</dd></div>";
+    card.appendChild(dl);
+    grid.appendChild(card);
+  });
+  part.appendChild(grid);
+  mount.appendChild(part);
+});
+</script>
+</body>
+</html>
