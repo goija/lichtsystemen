@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light">
+  <title>Lipvis p1-Tessellatie &amp; Omhullende Contour — Wiskundige Studie</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #fff4d8;       /* FC 103 Ivoor */
+      --surface-alt: #f8f6f1;
+      --ink: #1c1d1f;           /* FC 199 Zwart */
+      --accent: #a31c1c;        /* Zeeuws Meekrap-rood */
+      --info: #1d5fa8;
+      --ok: #135c36;
+      --border: #1c1d1f;
+      --focus: #0044cc;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, sans-serif;
+      --font-mono: ui-monospace, "Cascadia Mono", "DejaVu Sans Mono", Menlo, Consolas, monospace;
+      --radius: 8px;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; background: var(--bg); color: var(--ink);
+      font-family: var(--font-sans); font-size: 16px; line-height: 1.5;
+    }
+    :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+    header { border-bottom: 4px solid var(--accent); background: var(--surface); padding: 0.75rem 1rem; }
+    .wrap, main { max-width: 1420px; margin: 0 auto; display: grid; gap: 0.85rem; }
+    main { padding: 0.9rem 1rem; }
+    h1 { margin: 0; font-size: clamp(1.15rem, 1rem + 0.8vw, 1.55rem); }
+    h2 { margin: 0 0 0.4rem; font-size: 1.02rem; border-bottom: 2px solid var(--accent); padding-bottom: 0.2rem; }
+    .subtitle { margin: 0.15rem 0 0; font-size: 0.86rem; color: #3d4147; }
+    .layout { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(330px, 1fr); gap: 0.9rem; align-items: start; }
+    .card { border: 2px solid var(--border); border-radius: var(--radius); background: var(--surface-alt); padding: 0.8rem; display: grid; gap: 0.6rem; }
+    .card-ivory { background: var(--surface); }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; }
+    .btn {
+      min-height: 44px; min-width: 44px; padding: 0.35rem 0.7rem;
+      border: 2px solid var(--border); border-radius: var(--radius);
+      background: var(--bg); color: var(--ink); font-family: inherit;
+      font-size: 0.85rem; font-weight: 700; cursor: pointer;
+    }
+    .btn:hover { background: var(--surface-alt); }
+    .btn.is-active, .btn-primary { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+    .btn-ok { background: var(--ok); color: #ffffff; border-color: var(--border); }
+    label.field { display: grid; gap: 0.2rem; font-weight: 700; font-size: 0.84rem; }
+    input[type="range"] { width: 100%; min-height: 36px; accent-color: var(--accent); cursor: pointer; }
+    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+    .status-line {
+      padding: 0.55rem 0.7rem; border-left: 5px solid var(--accent);
+      background: var(--bg); font-family: var(--font-mono); font-size: 0.82rem;
+    }
+    .canvas-wrap {
+      border: 3px solid var(--border); border-radius: var(--radius);
+      background: var(--surface); overflow: hidden;
+    }
+    #tess-canvas { display: block; width: 100%; height: clamp(420px, 64dvh, 660px); }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.55rem; }
+    .swatch-strip { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+    .swatch-chip {
+      display: inline-flex; align-items: center; gap: 0.3rem;
+      padding: 0.2rem 0.45rem; border: 1.5px solid var(--border); border-radius: 5px;
+      background: var(--bg); font-family: var(--font-mono); font-size: 0.74rem; font-weight: 700;
+    }
+    .swatch-box { width: 14px; height: 14px; border: 1px solid var(--border); display: inline-block; }
+    footer {
+      max-width: 1420px; margin: 1rem auto 2rem; padding: 0.85rem 1rem;
+      border-top: 3px solid var(--border); font-size: 0.88rem; font-weight: 700;
+    }
+    @media (max-width: 980px) { .layout { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div>
+        <h1>Lipvis — p1-Tessellatie &amp; Omhullende Contour</h1>
+        <p class="subtitle">Symmetriegroep p1: v₁ = (a, 0), v₂ = (δ·a, b) · Druppelkromme y = ±c·xᵅ(1−x)ᵝ · Live pakkingsdichtheid η &amp; SVG-export</p>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="layout">
+      <!-- LINKER KOLOM: CANVAS + METRIEKEN -->
+      <div style="display: grid; gap: 0.65rem;">
+        <div class="canvas-wrap">
+          <canvas id="tess-canvas" aria-label="Interactieve wiskundige p1-tessellatie binnen de lipvis-contour"></canvas>
+        </div>
+        <div class="status-line" id="metrics-out" aria-live="polite">
+          Berekenen…
+        </div>
+        <div class="swatch-strip" id="swatch-strip" aria-label="8 gekwantiseerde kleurstalen"></div>
+      </div>
+
+      <!-- RECHTER KOLOM: REGELAARS -->
+      <div style="display: grid; gap: 0.75rem;">
+
+        <!-- 1. P1-ROOSTER & SCHAALFACTOR -->
+        <section class="card card-ivory" aria-labelledby="h-p1">
+          <h2 id="h-p1">1. p1-Rooster &amp; Schaalfactor</h2>
+          <div class="grid-2">
+            <label class="field">Periode a (mm): <span class="mono" id="lbl-a">42</span>
+              <input type="range" id="sl-a" min="18" max="75" step="1" value="42">
+            </label>
+            <label class="field">Rijafstand b (mm): <span class="mono" id="lbl-b">22</span>
+              <input type="range" id="sl-b" min="12" max="50" step="1" value="22">
+            </label>
+            <label class="field">Schaalfactor s: <span class="mono" id="lbl-s">0,21</span>
+              <input type="range" id="sl-s" min="0.10" max="0.34" step="0.01" value="0.21">
+            </label>
+            <label class="field">Verschuiving δ: <span class="mono" id="lbl-shift">0,50</span>
+              <input type="range" id="sl-shift" min="0" max="1" step="0.05" value="0.50">
+            </label>
+          </div>
+          <div class="status-line" id="vec-out">v₁ = (42,0; 0,0) mm · v₂ = (21,0; 22,0) mm</div>
+        </section>
+
+        <!-- 2. OMHULLENDE CONTOUR -->
+        <section class="card" aria-labelledby="h-omega">
+          <h2 id="h-omega">2. Omhullende Contour Ω (y = ±c·xᵅ(1−x)ᵝ)</h2>
+          <div class="grid-2">
+            <label class="field">Rugwelving c₁: <span class="mono" id="lbl-c1">1,42</span>
+              <input type="range" id="sl-c1" min="0.80" max="2.10" step="0.02" value="1.42">
+            </label>
+            <label class="field">Buikwelving c₂: <span class="mono" id="lbl-c2">1,12</span>
+              <input type="range" id="sl-c2" min="0.60" max="1.90" step="0.02" value="1.12">
+            </label>
+            <label class="field">Exponent α (kop): <span class="mono" id="lbl-alpha">0,68</span>
+              <input type="range" id="sl-alpha" min="0.35" max="1.20" step="0.02" value="0.68">
+            </label>
+            <label class="field">Exponent β (staart): <span class="mono" id="lbl-beta">0,92</span>
+              <input type="range" id="sl-beta" min="0.45" max="1.50" step="0.02" value="0.92">
+            </label>
+          </div>
+        </section>
+
+        <!-- 3. WEERGAVE & EXPORT -->
+        <section class="card card-ivory" aria-labelledby="h-view">
+          <h2 id="h-view">3. Weergave &amp; Vector-Export</h2>
+          <div class="btn-row">
+            <button type="button" class="btn is-active" id="tog-clip" aria-pressed="true">Clip op romp Ω</button>
+            <button type="button" class="btn is-active" id="tog-vectors" aria-pressed="true">Vectoren v₁, v₂</button>
+            <button type="button" class="btn is-active" id="tog-lattice" aria-pressed="true">Roosterpunten</button>
+            <button type="button" class="btn is-active" id="tog-palette" aria-pressed="true">8-Kleur Stalen</button>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn" id="btn-reset">Herstel standaard</button>
+            <button type="button" class="btn btn-ok" id="btn-svg">Download .svg</button>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    Alleen voor particulier en persoonlijk gebruik. Bedrijven en overheid hebben geen toestemming tot gebruik van deze code of lay-out.
+  </footer>
+
+  <script>
+    "use strict";
+
+    const SWATCHES = [
+      { hex: "#F0F0F0", code: "FC 103" },
+      { hex: "#E0E0F0", code: "FC 103" },
+      { hex: "#E0E0E0", code: "FC 103" },
+      { hex: "#605050", code: "FC 181" },
+      { hex: "#E0F0F0", code: "FC 103" },
+      { hex: "#B0B0B0", code: "FC 103" },
+      { hex: "#706060", code: "FC 181" },
+      { hex: "#705050", code: "FC 181" }
+    ];
+
+    const L_MM = 200; /* Totale romplengte (exclusief staartvin) in mm */
+    const PX_PER_MM = 2.6;
+
+    const state = {
+      a: 42, b: 22, s: 0.21, shift: 0.50,
+      c1: 1.42, c2: 1.12, alpha: 0.68, beta: 0.92,
+      clip: true, showVectors: true, showLattice: true, usePalette: true
+    };
+
+    function fmtNL(n, d) { return Number(n).toFixed(d).replace(".", ","); }
+
+    /* Asymmetrische druppelkromme voor x in [0, 1] */
+    function contourY(t, isUpper) {
+      const tt = Math.max(0, Math.min(1, t));
+      const base = Math.pow(tt, state.alpha) * Math.pow(1 - tt, state.beta);
+      const scale = L_MM * 0.52;
+      return isUpper ? (state.c1 * base * scale) : (-state.c2 * base * scale);
+    }
+
+    /* Bouw punten van de gesloten rompcontour (x in [-100, +100] mm) */
+    function buildTorsoPoints(steps) {
+      const pts = [];
+      for (let i = 0; i <= steps; i++) {
+        const t = i / steps;
+        pts.push({ x: (t - 0.5) * L_MM, y: contourY(t, true) });
+      }
+      for (let i = steps; i >= 0; i--) {
+        const t = i / steps;
+        pts.push({ x: (t - 0.5) * L_MM, y: contourY(t, false) });
+      }
+      return pts;
+    }
+
+    function isInsideTorso(xMm, yMm) {
+      const t = xMm / L_MM + 0.5;
+      if (t <= 0 || t >= 1) return false;
+      return yMm <= contourY(t, true) && yMm >= contourY(t, false);
+    }
+
+    /* Pad van één kleine deelvis gecentreerd rond (cx, cy) met lengte lenMm */
+    function drawMiniFishPath(ctx, cx, cy, lenMm, pxPerMm, toCanvas) {
+      const half = lenMm * 0.5;
+      const bodyEnd = lenMm * 0.30;
+      const hTop = lenMm * 0.26;
+      const hBot = lenMm * 0.22;
+
+      const pNose = toCanvas(cx - half, cy);
+      const pTop1 = toCanvas(cx - half * 0.4, cy + hTop * 1.15);
+      const pTop2 = toCanvas(cx + half * 0.15, cy + hTop * 1.05);
+      const pPedT = toCanvas(cx + bodyEnd, cy + hTop * 0.16);
+      const pTailT = toCanvas(cx + half, cy + hTop * 0.72);
+      const pTailM = toCanvas(cx + half * 0.78, cy);
+      const pTailB = toCanvas(cx + half, cy - hBot * 0.78);
+      const pPedB = toCanvas(cx + bodyEnd, cy - hBot * 0.18);
+      const pBot2 = toCanvas(cx + half * 0.15, cy - hBot * 1.05);
+      const pBot1 = toCanvas(cx - half * 0.4, cy - hBot * 1.10);
+
+      ctx.beginPath();
+      ctx.moveTo(pNose.x, pNose.y);
+      ctx.bezierCurveTo(pTop1.x, pTop1.y, pTop2.x, pTop2.y, pPedT.x, pPedT.y);
+      ctx.lineTo(pTailT.x, pTailT.y);
+      ctx.quadraticCurveTo(pTailM.x, pTailM.y, pTailB.x, pTailB.y);
+      ctx.lineTo(pPedB.x, pPedB.y);
+      ctx.bezierCurveTo(pBot2.x, pBot2.y, pBot1.x, pBot1.y, pNose.x, pNose.y);
+      ctx.closePath();
+    }
+
+    function generateLatticeCenters() {
+      const centers = [];
+      const a = state.a, b = state.b;
+      const rows = Math.ceil(130 / b) + 1;
+      const cols = Math.ceil(230 / a) + 1;
+      for (let j = -rows; j <= rows; j++) {
+        for (let i = -cols; i <= cols; i++) {
+          const x = i * a + j * state.shift * a;
+          const y = j * b;
+          if (Math.abs(x) <= 135 && Math.abs(y) <= 95) {
+            centers.push({ x: x, y: y, i: i, j: j });
+          }
+        }
+      }
+      return centers;
+    }
+
+    function computeStats(centers) {
+      const len = L_MM * state.s;
+      const half = len * 0.48, h = len * 0.22;
+      let full = 0, partial = 0;
+      centers.forEach(function (c) {
+        const samples = [
+          [c.x - half, c.y], [c.x + half, c.y],
+          [c.x, c.y + h], [c.x, c.y - h], [c.x, c.y]
+        ];
+        const inside = samples.filter(function (pt) { return isInsideTorso(pt[0], pt[1]); }).length;
+        if (inside === 5) full++;
+        else if (inside > 0) partial++;
+      });
+
+      /* Numerieke schatting van rompoppervlak en pakkingsdichtheid */
+      let torsoArea = 0;
+      const N = 120, dx = L_MM / N;
+      for (let i = 0; i < N; i++) {
+        const t = (i + 0.5) / N;
+        torsoArea += (contourY(t, true) - contourY(t, false)) * dx;
+      }
+      const singleFishArea = 0.56 * len * (len * 0.48);
+      const effCount = full + partial * 0.45;
+      const eta = Math.min(1, (effCount * singleFishArea) / Math.max(1, torsoArea));
+      return { full: full, partial: partial, torsoArea: torsoArea, eta: eta };
+    }
+
+    function render() {
+      const c = document.getElementById("tess-canvas");
+      const dpr = window.devicePixelRatio || 1;
+      const cw = c.clientWidth || 760, ch = c.clientHeight || 500;
+      if (c.width !== Math.round(cw * dpr) || c.height !== Math.round(ch * dpr)) {
+        c.width = Math.round(cw * dpr); c.height = Math.round(ch * dpr);
+      }
+      const ctx = c.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const scale = Math.min(cw / 290, ch / 175);
+      const ox = cw * 0.46, oy = ch * 0.52;
+      function toCanvas(xMm, yMm) { return { x: ox + xMm * scale, y: oy - yMm * scale }; }
+
+      /* Achtergrond FC 103 Ivoor */
+      ctx.fillStyle = "#fff4d8";
+      ctx.fillRect(0, 0, cw, ch);
+
+      /* Subtiel mm-grid (20 mm) */
+      ctx.save();
+      ctx.strokeStyle = "rgba(114, 121, 130, 0.18)";
+      ctx.lineWidth = 1;
+      for (let x = -140; x <= 160; x += 20) {
+        const p0 = toCanvas(x, -90), p1 = toCanvas(x, 90);
+        ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
+      }
+      for (let y = -80; y <= 80; y += 20) {
+        const p0 = toCanvas(-140, y), p1 = toCanvas(160, y);
+        ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
+      }
+      ctx.restore();
+
+      const torsoPts = buildTorsoPoints(80);
+      const centers = generateLatticeCenters();
+      const lenMm = L_MM * state.s;
+
+      /* Clip-regio voor de romp */
+      ctx.save();
+      if (state.clip) {
+        ctx.beginPath();
+        torsoPts.forEach(function (pt, idx) {
+          const p = toCanvas(pt.x, pt.y);
+          if (idx === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
+        });
+        ctx.closePath();
+        ctx.clip();
+      }
+
+      /* Teken p1 deelvissen */
+      centers.forEach(function (ct) {
+        drawMiniFishPath(ctx, ct.x, ct.y, lenMm, scale, toCanvas);
+        if (state.usePalette) {
+          const rowNorm = Math.max(0, Math.min(1, (ct.y + 45) / 90));
+          const swIdx = rowNorm > 0.72 ? 3 : (rowNorm > 0.55 ? 6 : (rowNorm < 0.22 ? 7 : ((Math.abs(ct.i + ct.j) % 3))));
+          ctx.fillStyle = SWATCHES[swIdx].hex;
+        } else {
+          ctx.fillStyle = "#ffffff";
+        }
+        ctx.fill();
+        ctx.strokeStyle = "#1c1d1f";
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+
+        /* Klein oogje op deelvis */
+        const pe = toCanvas(ct.x - lenMm * 0.34, ct.y + lenMm * 0.04);
+        ctx.fillStyle = "#1c1d1f";
+        ctx.beginPath(); ctx.arc(pe.x, pe.y, Math.max(1.4, lenMm * 0.03 * scale), 0, Math.PI * 2); ctx.fill();
+      });
+      ctx.restore();
+
+      /* Omhullende hoofdcontour + staartvin */
+      ctx.save();
+      ctx.strokeStyle = "#1c1d1f";
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      torsoPts.forEach(function (pt, idx) {
+        const p = toCanvas(pt.x, pt.y);
+        if (idx === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
+      });
+      ctx.closePath();
+      ctx.stroke();
+
+      /* Staartvin voor x > +100 mm */
+      const t0 = toCanvas(L_MM * 0.48, 5);
+      const t1 = toCanvas(L_MM * 0.68, 34);
+      const t2 = toCanvas(L_MM * 0.60, 0);
+      const t3 = toCanvas(L_MM * 0.68, -32);
+      const t4 = toCanvas(L_MM * 0.48, -5);
+      ctx.fillStyle = state.usePalette ? "rgba(112, 80, 80, 0.35)" : "rgba(255, 244, 216, 0.5)";
+      ctx.beginPath();
+      ctx.moveTo(t0.x, t0.y); ctx.lineTo(t1.x, t1.y);
+      ctx.quadraticCurveTo(t2.x, t2.y, t3.x, t3.y);
+      ctx.lineTo(t4.x, t4.y); ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      ctx.restore();
+
+      /* Roosterpunten */
+      if (state.showLattice) {
+        ctx.save();
+        ctx.fillStyle = "#1d5fa8";
+        centers.forEach(function (ct) {
+          if (state.clip && !isInsideTorso(ct.x, ct.y)) return;
+          const p = toCanvas(ct.x, ct.y);
+          ctx.beginPath(); ctx.arc(p.x, p.y, 2.6, 0, Math.PI * 2); ctx.fill();
+        });
+        ctx.restore();
+      }
+
+      /* Basisvectoren v1 en v2 vanuit oorsprong (0,0) */
+      if (state.showVectors) {
+        const p0 = toCanvas(0, 0);
+        const pv1 = toCanvas(state.a, 0);
+        const pv2 = toCanvas(state.shift * state.a, state.b);
+        function drawVec(from, to, col, label) {
+          ctx.save();
+          ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = 2.6;
+          ctx.beginPath(); ctx.moveTo(from.x, from.y); ctx.lineTo(to.x, to.y); ctx.stroke();
+          const ang = Math.atan2(to.y - from.y, to.x - from.x);
+          ctx.beginPath();
+          ctx.moveTo(to.x, to.y);
+          ctx.lineTo(to.x - 9 * Math.cos(ang - 0.4), to.y - 9 * Math.sin(ang - 0.4));
+          ctx.lineTo(to.x - 9 * Math.cos(ang + 0.4), to.y - 9 * Math.sin(ang + 0.4));
+          ctx.closePath(); ctx.fill();
+          ctx.font = "bold 13px ui-monospace, monospace";
+          ctx.fillText(label, to.x + 6, to.y - 6);
+          ctx.restore();
+        }
+        drawVec(p0, pv1, "#a31c1c", "v₁");
+        drawVec(p0, pv2, "#1d5fa8", "v₂");
+      }
+
+      /* Update live statistieken */
+      const st = computeStats(centers);
+      document.getElementById("vec-out").textContent =
+        "v₁ = (" + fmtNL(state.a, 1) + "; 0,0) mm · v₂ = (" + fmtNL(state.shift * state.a, 1) + "; " + fmtNL(state.b, 1) + ") mm";
+      document.getElementById("metrics-out").textContent =
+        "Volledige deelvissen: " + st.full + " · Afgesneden randvissen: " + st.partial +
+        " · Pakkingsdichtheid η ≈ " + fmtNL(st.eta * 100, 1) + "% · Rompoppervlak A ≈ " + fmtNL(st.torsoArea, 0) + " mm²";
+    }
+
+    function exportSvg() {
+      const torsoPts = buildTorsoPoints(80);
+      const centers = generateLatticeCenters();
+      const len = L_MM * state.s;
+      const half = len * 0.5, bodyEnd = len * 0.30, hTop = len * 0.26, hBot = len * 0.22;
+      const torsoD = torsoPts.map(function (p, i) { return (i ? "L" : "M") + p.x.toFixed(1) + "," + (-p.y).toFixed(1); }).join(" ") + " Z";
+
+      const lines = [
+        '<?xml version="1.0" encoding="UTF-8"?>',
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-130 -80 280 160" width="280mm" height="160mm">',
+        '  <defs><clipPath id="romp-clip"><path d="' + torsoD + '"/></clipPath></defs>',
+        '  <rect x="-130" y="-80" width="280" height="160" fill="#FFF4D8"/>',
+        '  <g' + (state.clip ? ' clip-path="url(#romp-clip)"' : '') + '>'
+      ];
+      centers.forEach(function (c) {
+        const d = "M " + (c.x - half).toFixed(1) + "," + (-c.y).toFixed(1) +
+          " C " + (c.x - half * 0.4).toFixed(1) + "," + (-(c.y + hTop * 1.15)).toFixed(1) +
+          " " + (c.x + half * 0.15).toFixed(1) + "," + (-(c.y + hTop * 1.05)).toFixed(1) +
+          " " + (c.x + bodyEnd).toFixed(1) + "," + (-(c.y + hTop * 0.16)).toFixed(1) +
+          " L " + (c.x + half).toFixed(1) + "," + (-(c.y + hTop * 0.72)).toFixed(1) +
+          " Q " + (c.x + half * 0.78).toFixed(1) + "," + (-c.y).toFixed(1) +
+          " " + (c.x + half).toFixed(1) + "," + (-(c.y - hBot * 0.78)).toFixed(1) +
+          " L " + (c.x + bodyEnd).toFixed(1) + "," + (-(c.y - hBot * 0.18)).toFixed(1) +
+          " C " + (c.x + half * 0.15).toFixed(1) + "," + (-(c.y - hBot * 1.05)).toFixed(1) +
+          " " + (c.x - half * 0.4).toFixed(1) + "," + (-(c.y - hBot * 1.10)).toFixed(1) +
+          " " + (c.x - half).toFixed(1) + "," + (-c.y).toFixed(1) + " Z";
+        lines.push('    <path d="' + d + '" fill="#E0E0E0" stroke="#1C1D1F" stroke-width="0.45"/>');
+      });
+      lines.push('  </g>');
+      lines.push('  <path d="' + torsoD + '" fill="none" stroke="#1C1D1F" stroke-width="0.8"/>');
+      lines.push('</svg>');
+
+      const blob = new Blob([lines.join("\n")], { type: "image/svg+xml;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a"); a.href = url; a.download = "lipvis_p1_tessellatie.svg";
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    }
+
+    function init() {
+      /* Bouw 8 kleurstalen zonder innerHTML */
+      const strip = document.getElementById("swatch-strip");
+      SWATCHES.forEach(function (sw) {
+        const chip = document.createElement("span"); chip.className = "swatch-chip";
+        const box = document.createElement("span"); box.className = "swatch-box"; box.style.backgroundColor = sw.hex;
+        chip.append(box, document.createTextNode(sw.hex + " (" + sw.code + ")"));
+        strip.appendChild(chip);
+      });
+
+      const sliders = [
+        ["sl-a", "lbl-a", "a", 0], ["sl-b", "lbl-b", "b", 0],
+        ["sl-s", "lbl-s", "s", 2], ["sl-shift", "lbl-shift", "shift", 2],
+        ["sl-c1", "lbl-c1", "c1", 2], ["sl-c2", "lbl-c2", "c2", 2],
+        ["sl-alpha", "lbl-alpha", "alpha", 2], ["sl-beta", "lbl-beta", "beta", 2]
+      ];
+      sliders.forEach(function (cfg) {
+        document.getElementById(cfg[0]).addEventListener("input", function (ev) {
+          state[cfg[2]] = parseFloat(ev.target.value);
+          document.getElementById(cfg[1]).textContent = fmtNL(state[cfg[2]], cfg[3]);
+          render();
+        });
+      });
+
+      [["tog-clip", "clip"], ["tog-vectors", "showVectors"], ["tog-lattice", "showLattice"], ["tog-palette", "usePalette"]].forEach(function (pair) {
+        document.getElementById(pair[0]).addEventListener("click", function (ev) {
+          state[pair[1]] = !state[pair[1]];
+          ev.currentTarget.classList.toggle("is-active", state[pair[1]]);
+          ev.currentTarget.setAttribute("aria-pressed", state[pair[1]] ? "true" : "false");
+          render();
+        });
+      });
+
+      document.getElementById("btn-reset").addEventListener("click", function () {
+        Object.assign(state, { a: 42, b: 22, s: 0.21, shift: 0.50, c1: 1.42, c2: 1.12, alpha: 0.68, beta: 0.92 });
+        sliders.forEach(function (cfg) {
+          document.getElementById(cfg[0]).value = String(state[cfg[2]]);
+          document.getElementById(cfg[1]).textContent = fmtNL(state[cfg[2]], cfg[3]);
+        });
+        render();
+      });
+      document.getElementById("btn-svg").addEventListener("click", exportSvg);
+      window.addEventListener("resize", render);
+      render();
+    }
+
+    init();
+  </script>
+</body>
+</html>
