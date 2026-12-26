@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="light">
-  <title>Leer-Teken-Map Studio — Mappen, Beeldscanner, Kleurcoderingen &amp; Wiskundige Tools</title>
+  <title>Leer-Teken-Map Studio v4 — Bézier, Genummerd Zoom-Grid, Kleurmaterialen &amp; Solid Pod / Bureaublad</title>
   <link rel="describedby" type="text/turtle" href="./solid-binding.ttl">
   <style>
     :root {
@@ -36,7 +36,10 @@
     *, *::before, *::after { box-sizing: border-box; }
     html, body {
       margin: 0; padding: 0; background: var(--bg); color: var(--ink);
-      font-family: var(--font-sans); font-size: var(--base-size); line-height: 1.5; overflow-x: clip;
+      font-family: var(--font-sans); font-size: var(--base-size); line-height: 1.5;
+      overflow-x: clip;
+      padding-left: env(safe-area-inset-left);
+      padding-right: env(safe-area-inset-right);
     }
     :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 
@@ -46,44 +49,71 @@
     }
     .skip-link:focus { left: 0.5rem; top: 0.5rem; }
 
-    header { border-bottom: 4px solid var(--accent); background: var(--surface); padding: 0.85rem 1rem; }
-    .wrap, main { max-width: 1420px; margin: 0 auto; display: grid; gap: 0.9rem; }
-    main { padding: 1rem; }
+    header { border-bottom: 4px solid var(--accent); background: var(--surface); padding: 0.75rem 1rem; }
+    .wrap, main { max-width: 1480px; margin: 0 auto; display: grid; gap: 0.85rem; }
+    main { padding: 0.9rem 1rem; }
 
-    .topbar, .btn-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem; }
+    .topbar, .btn-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.45rem; }
     .btn-row { justify-content: flex-start; }
 
-    h1 { margin: 0; font-size: clamp(1.15rem, 0.95rem + 1vw, 1.65rem); line-height: 1.2; }
-    h2 { margin: 0 0 0.45rem; font-size: clamp(1.05rem, 0.92rem + 0.5vw, 1.32rem); border-bottom: 3px solid var(--accent); padding-bottom: 0.25rem; }
-    h3 { margin: 0 0 0.3rem; font-size: 1rem; }
-    .subtitle { margin: 0.15rem 0 0; color: var(--muted); font-size: 0.86rem; }
+    h1 { margin: 0; font-size: clamp(1.1rem, 0.92rem + 1vw, 1.6rem); line-height: 1.2; }
+    h2 { margin: 0 0 0.4rem; font-size: clamp(1.02rem, 0.9rem + 0.5vw, 1.3rem); border-bottom: 3px solid var(--accent); padding-bottom: 0.2rem; }
+    h3 { margin: 0 0 0.25rem; font-size: 0.98rem; }
+    .subtitle { margin: 0.15rem 0 0; color: var(--muted); font-size: 0.85rem; }
 
     .btn, a.btn {
-      display: inline-flex; align-items: center; justify-content: center;
-      min-height: 44px; min-width: 44px; padding: 0.4rem 0.78rem;
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem;
+      min-height: 44px; min-width: 44px; padding: 0.38rem 0.74rem;
       border: 2px solid var(--border); border-radius: var(--radius);
       background: var(--bg); color: var(--ink); font-family: inherit;
-      font-size: 0.9rem; font-weight: 700; text-decoration: none; cursor: pointer;
+      font-size: 0.88rem; font-weight: 700; text-decoration: none; cursor: pointer;
+      touch-action: manipulation;
     }
     .btn:hover:not(:disabled), a.btn:hover { background: var(--surface-alt); }
     .btn:disabled { opacity: 0.45; cursor: not-allowed; }
     .btn.is-active, .btn-primary, a.btn-primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
     .btn-ok { background: var(--ok); color: #ffffff; border-color: var(--border); }
-    .btn-sm { min-height: 44px; padding: 0.3rem 0.65rem; font-size: 0.84rem; }
+    .btn-info { background: var(--info); color: #ffffff; border-color: var(--border); }
+    .btn-sm { min-height: 44px; padding: 0.28rem 0.58rem; font-size: 0.82rem; }
 
-    .vp-panel { display: none; border: 2px solid var(--border); border-radius: var(--radius); background: var(--bg); padding: 1rem; gap: 1rem; }
+    /* Open- en dichtklapmenu's */
+    details.acc {
+      border: 2px solid var(--border); border-radius: var(--radius);
+      background: var(--bg); overflow: hidden;
+    }
+    details.acc-ivory { background: var(--surface); }
+    details.acc > summary {
+      list-style: none; cursor: pointer; min-height: 46px; padding: 0.5rem 0.82rem;
+      background: var(--surface); font-weight: 700;
+      display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
+      user-select: none; touch-action: manipulation;
+    }
+    details.acc > summary::-webkit-details-marker { display: none; }
+    details.acc > summary::after {
+      content: "▸ Open"; font-family: var(--font-mono); font-size: 0.76rem;
+      padding: 0.14rem 0.45rem; border: 1.5px solid var(--border); border-radius: 4px;
+      background: var(--bg); color: var(--ink); flex-shrink: 0;
+    }
+    details.acc[open] > summary { border-bottom: 2px solid var(--border); }
+    details.acc[open] > summary::after {
+      content: "▾ Sluit"; background: var(--accent); color: var(--accent-ink); border-color: var(--accent);
+    }
+    .acc-body { padding: 0.8rem; display: grid; gap: 0.65rem; background: var(--bg); }
+    details.acc-ivory > .acc-body { background: var(--surface-alt); }
+
+    .vp-panel { display: none; border: 2px solid var(--border); border-radius: var(--radius); background: var(--bg); padding: 0.9rem; gap: 0.9rem; }
     .vp-panel.is-visible { display: grid; }
 
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: 1rem; align-items: start; }
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(270px, 100%), 1fr)); gap: 0.85rem; align-items: stretch; }
-    .grid-studio { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(300px, 1fr); gap: 1rem; align-items: start; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 0.85rem; align-items: start; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(235px, 100%), 1fr)); gap: 0.75rem; align-items: stretch; }
+    .grid-studio { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(310px, 1fr); gap: 0.9rem; align-items: start; }
 
-    .card { border: 2px solid var(--border); border-radius: var(--radius); background: var(--surface-alt); padding: 0.9rem; display: grid; gap: 0.6rem; align-content: start; }
+    .card { border: 2px solid var(--border); border-radius: var(--radius); background: var(--surface-alt); padding: 0.85rem; display: grid; gap: 0.55rem; align-content: start; }
     .card-ivory { background: var(--surface); }
 
     .badge {
       display: inline-block; padding: 0.14rem 0.45rem; border-radius: var(--radius);
-      font-family: var(--font-mono); font-size: 0.76rem; font-weight: 700;
+      font-family: var(--font-mono); font-size: 0.75rem; font-weight: 700;
       border: 1px solid var(--border); background: var(--bg);
     }
     .b-ok { background: var(--ok); color: #ffffff; border-color: var(--ok); }
@@ -91,27 +121,53 @@
     .b-info { background: var(--info); color: #ffffff; border-color: var(--info); }
 
     .status-line {
-      padding: 0.5rem 0.75rem; border-left: 5px solid var(--accent);
-      background: var(--bg); font-family: var(--font-mono); font-size: 0.84rem; word-break: break-word;
+      padding: 0.5rem 0.7rem; border-left: 5px solid var(--accent);
+      background: var(--bg); font-family: var(--font-mono); font-size: 0.82rem; word-break: break-word;
     }
 
     .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
-    label.field { display: grid; gap: 0.2rem; font-weight: 700; font-size: 0.85rem; }
-    input[type="text"], input[type="number"], input[type="color"], select, textarea {
-      width: 100%; min-height: 44px; padding: 0.42rem 0.6rem;
+    label.field { display: grid; gap: 0.2rem; font-weight: 700; font-size: 0.84rem; }
+    input[type="text"], input[type="number"], input[type="color"], input[type="file"], select, textarea {
+      width: 100%; min-height: 44px; padding: 0.4rem 0.58rem;
       border: 2px solid var(--border); border-radius: var(--radius);
-      background: var(--bg); color: var(--ink); font-family: var(--font-mono); font-size: 0.86rem;
+      background: var(--bg); color: var(--ink); font-family: var(--font-mono); font-size: 0.85rem;
     }
     input[type="range"] { width: 100%; min-height: 38px; accent-color: var(--accent); cursor: pointer; }
     textarea { min-height: 150px; resize: vertical; }
 
-    .canvas-wrap {
+    /* Tekenblad & Beeldvullende Stage */
+    .canvas-stage {
       border: 2px solid var(--border); border-radius: var(--radius);
       background: var(--surface); overflow: hidden; touch-action: none; position: relative;
     }
-    #draw-canvas { display: block; width: 100%; height: 540px; cursor: crosshair; }
+    #draw-canvas {
+      display: block; width: 100%;
+      height: clamp(380px, 62dvh, 680px);
+      cursor: crosshair; touch-action: none;
+    }
+    .canvas-stage.is-fullscreen {
+      position: fixed !important; inset: 0 !important;
+      width: 100vw !important; height: 100dvh !important;
+      z-index: 400 !important; border: none !important; border-radius: 0 !important;
+      margin: 0 !important; background: var(--surface);
+    }
+    .canvas-stage.is-fullscreen #draw-canvas {
+      width: 100vw !important; height: 100dvh !important;
+    }
 
-    .swatch-row { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+    .fs-hud {
+      display: none; position: fixed; top: 0.65rem; left: 0.65rem; right: 0.65rem;
+      z-index: 420; pointer-events: none; gap: 0.4rem; flex-wrap: wrap; align-items: flex-start;
+    }
+    .canvas-stage.is-fullscreen .fs-hud { display: flex; }
+    .fs-hud-group {
+      pointer-events: auto; background: rgba(255, 244, 216, 0.95);
+      border: 2px solid var(--border); border-radius: var(--radius);
+      padding: 0.35rem; display: flex; flex-wrap: wrap; gap: 0.32rem; align-items: center;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    .swatch-row { display: flex; flex-wrap: wrap; gap: 0.32rem; }
     .swatch-btn {
       min-width: 44px; min-height: 44px; padding: 0.2rem 0.45rem;
       border: 2px solid var(--border); border-radius: var(--radius);
@@ -121,19 +177,29 @@
     .swatch-btn.is-active { box-shadow: 0 0 0 3px var(--focus); }
     .swatch-dot { width: 18px; height: 18px; border: 1.5px solid var(--border); border-radius: 3px; display: inline-block; flex-shrink: 0; }
 
-    .folder-box { border: 2px solid var(--border); border-radius: var(--radius); background: var(--bg); padding: 0.75rem; display: grid; gap: 0.55rem; }
-    .thumb-img { width: 100%; height: 140px; object-fit: contain; background: var(--surface); border: 1px solid var(--border-soft); border-radius: 4px; }
+    .thumb-img {
+      width: 100%; height: 120px; object-fit: contain;
+      background: var(--surface); border: 1px solid var(--border-soft); border-radius: 4px;
+    }
 
     .table-wrap { overflow-x: auto; border: 2px solid var(--border); border-radius: var(--radius); background: var(--bg); }
-    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
-    th, td { padding: 0.45rem 0.55rem; border-bottom: 1px solid var(--border-soft); text-align: left; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th, td { padding: 0.42rem 0.52rem; border-bottom: 1px solid var(--border-soft); text-align: left; }
     thead th { background: var(--surface); border-bottom: 2px solid var(--border); }
 
-    footer { max-width: 1420px; margin: 1rem auto 2rem; padding: 0.85rem 1rem; border-top: 3px solid var(--border); font-size: 0.9rem; font-weight: 700; }
+    footer {
+      max-width: 1480px; margin: 1rem auto 2rem;
+      padding: 0.85rem 1rem calc(0.85rem + env(safe-area-inset-bottom));
+      border-top: 3px solid var(--border); font-size: 0.88rem; font-weight: 700;
+    }
 
-    @media (max-width: 980px) {
-      .grid-studio { grid-template-columns: 1fr; }
-      #draw-canvas { height: 420px; }
+    @media (max-width: 1024px) { .grid-studio { grid-template-columns: 1fr; } }
+    @media (max-width: 640px) {
+      header, main { padding: 0.6rem; }
+      .vp-panel { padding: 0.6rem; }
+      .btn, a.btn { flex: 1 1 auto; }
+      .toolbar-compact .btn { flex: 0 1 auto; }
+      #draw-canvas { height: clamp(320px, 54dvh, 460px); }
     }
   </style>
 </head>
@@ -144,26 +210,33 @@
     <div class="wrap">
       <div class="topbar">
         <div>
-          <h1>Leer-Teken-Map Studio — Mappen, Beeldscanner, Kleurcoderingen &amp; Wiskundige Tools</h1>
-          <p class="subtitle">100% Offline-First · Zero-Trust · Geen iframes · Geen innerHTML · WCAG 2.2 AAA · FC 103 Ivoor &amp; Polychromos</p>
+          <h1>Leer-Teken-Map Studio v4 — Bézier, Genummerd Zoom-Grid, Kleurmaterialen &amp; Solid Pod</h1>
+          <p class="subtitle">Solid Pod UI/UX &amp; Bureaublad-opslag · Potloden/Aquarel/Pastel/Inkt · Kwadratische &amp; Kubische Bézier · 2D/3D/6D · WCAG 2.2 AAA</p>
         </div>
-        <div class="btn-row" role="group" aria-label="Tekstgrootte en contrast">
-          <button type="button" class="btn is-active" id="btn-font-md" aria-pressed="true">16px</button>
-          <button type="button" class="btn" id="btn-font-lg" aria-pressed="false">18px</button>
-          <button type="button" class="btn" id="btn-font-xl" aria-pressed="false">20px</button>
-          <button type="button" class="btn" id="btn-contrast" aria-pressed="false">Max Contrast</button>
+        <div class="btn-row toolbar-compact" role="group" aria-label="Tekstgrootte, contrast en menu's">
+          <button type="button" class="btn btn-sm is-active" id="btn-font-md" aria-pressed="true">16px</button>
+          <button type="button" class="btn btn-sm" id="btn-font-lg" aria-pressed="false">18px</button>
+          <button type="button" class="btn btn-sm" id="btn-font-xl" aria-pressed="false">20px</button>
+          <button type="button" class="btn btn-sm" id="btn-contrast" aria-pressed="false">Max Contrast</button>
+          <button type="button" class="btn btn-sm" id="btn-open-all">Alles open</button>
+          <button type="button" class="btn btn-sm" id="btn-close-all">Alles dicht</button>
         </div>
       </div>
 
-      <nav class="btn-row" aria-label="Hoofd-viewports">
-        <button type="button" class="btn is-active" data-vp="vp-draw" aria-pressed="true">1. Tekenblad &amp; Meetgereedschap</button>
-        <button type="button" class="btn" data-vp="vp-folders" aria-pressed="false">2. Mappen- &amp; Beeldscanner (JPEG/PNG/SVG)</button>
-        <button type="button" class="btn" data-vp="vp-colors" aria-pressed="false">3. Alle Kleurcoderingen &amp; Extractor</button>
-        <button type="button" class="btn" data-vp="vp-math" aria-pressed="false">4. Wiskundige Tools &amp; Solid-Export</button>
-      </nav>
+      <details class="acc" id="acc-main-nav" open>
+        <summary>Hoofdmenu &amp; Viewports</summary>
+        <div class="acc-body">
+          <nav class="btn-row" aria-label="Hoofd-viewports">
+            <button type="button" class="btn is-active" data-vp="vp-draw" aria-pressed="true">1. Tekenstudio (Bézier, Grid, 3D/6D &amp; Beelden)</button>
+            <button type="button" class="btn" data-vp="vp-colors" aria-pressed="false">2. Kleurmaterialen &amp; Extractor</button>
+            <button type="button" class="btn" data-vp="vp-solid" aria-pressed="false">3. Solid Pod UI/UX &amp; Bureaublad-Opslag</button>
+            <button type="button" class="btn" data-vp="vp-math" aria-pressed="false">4. Wiskundige Tools</button>
+          </nav>
+        </div>
+      </details>
 
       <div class="status-line" id="global-status" aria-live="polite">
-        Studio gereed · Kies een tekengereedschap, scan een lokale map of GitHub-repository, of analyseer kleurcoderingen.
+        Studio v4 gereed · Genummerd in-/uitzoom-grid actief · Kies Bézier, potlood/aquarel/pastel of sla direct op in je Solid Pod of op je bureaublad.
       </div>
     </div>
   </header>
@@ -171,213 +244,376 @@
   <main id="main-content" tabindex="-1">
 
     <!-- =================================================================
-         VP1: TEKENBLAD & WISKUNDIG MEETGEREEDSCHAP
+         VP1: TEKENSTUDIO (BÉZIER, GENUMMERD ZOOM-GRID, MATERIALEN, 3D/6D)
          ================================================================= -->
     <section id="vp-draw" class="vp-panel is-visible" aria-labelledby="h-draw">
       <div class="topbar">
         <div>
-          <h2 id="h-draw" style="margin: 0;">1. Interactief Leer-Tekenblad &amp; Meetgereedschap</h2>
-          <p class="subtitle">Teken op FC 103 Ivoor met Polychromos-ankers, meet lengtes/hoeken/cirkels/oppervlaktes, of leg een gescande JPEG als onderlegger.</p>
+          <h2 id="h-draw" style="margin: 0;">1. Tekenstudio — Genummerd Zoom-Grid, Bézier, Materialen &amp; 3D/6D</h2>
+          <p class="subtitle">Scrollwiel = adaptief in-/uitzoomen met automatische gridnummers (mm) · F = Beeldvullend · Klik punten voor Bézier-krommen.</p>
         </div>
         <div class="btn-row">
-          <button type="button" class="btn" id="btn-undo">Ongedaan maken</button>
-          <button type="button" class="btn" id="btn-clear-canvas">Wis tekenblad</button>
-          <button type="button" class="btn btn-ok" id="btn-export-png">Exporteer PNG</button>
+          <button type="button" class="btn btn-primary btn-sm" id="btn-fs-open">Beeldvullend (F)</button>
+          <button type="button" class="btn btn-sm" id="btn-zoom-in">Zoom +</button>
+          <button type="button" class="btn btn-sm" id="btn-zoom-out">Zoom −</button>
+          <button type="button" class="btn btn-sm" id="btn-zoom-reset">100%</button>
+          <button type="button" class="btn btn-sm" id="btn-undo">Ongedaan</button>
+          <button type="button" class="btn btn-sm" id="btn-clear-canvas">Wis blad</button>
+          <button type="button" class="btn btn-ok btn-sm" id="btn-quick-save-desk">Sla op (Bureaublad)</button>
+          <button type="button" class="btn btn-info btn-sm" id="btn-quick-save-pod">Sla op (Solid Pod)</button>
         </div>
       </div>
 
       <div class="grid-studio">
+        <!-- LINKER KOLOM: TOOLS + CANVAS -->
         <div style="display: grid; gap: 0.65rem;">
-          <div class="btn-row" role="group" aria-label="Tekengereedschap">
-            <button type="button" class="btn btn-sm is-active" data-tool="pen">Potlood</button>
-            <button type="button" class="btn btn-sm" data-tool="line">Liniaal (Lijn + Azimut)</button>
-            <button type="button" class="btn btn-sm" data-tool="circle">Passer (Cirkel r, O, A)</button>
-            <button type="button" class="btn btn-sm" data-tool="angle">Hoekmeter (3 punten)</button>
-            <button type="button" class="btn btn-sm" data-tool="poly">Planimeter (Veelhoek A)</button>
-            <button type="button" class="btn btn-sm" data-tool="eyedrop">Kleurpipet</button>
-          </div>
+          <details class="acc" open>
+            <summary>Alle Tekengereedschappen &amp; Bézier-Tools (14 tools)</summary>
+            <div class="acc-body">
+              <div class="btn-row" role="group" aria-label="Tekengereedschappen">
+                <button type="button" class="btn btn-sm is-active" data-tool="pen">Potlood / Penseel</button>
+                <button type="button" class="btn btn-sm" data-tool="line">Liniaal (mm+°)</button>
+                <button type="button" class="btn btn-sm" data-tool="bezier2">Bézier Kwadratisch (3pt)</button>
+                <button type="button" class="btn btn-sm" data-tool="bezier3">Bézier Kubisch (4pt)</button>
+                <button type="button" class="btn btn-sm" data-tool="rect">Rechthoek</button>
+                <button type="button" class="btn btn-sm" data-tool="circle">Passer (Cirkel)</button>
+                <button type="button" class="btn btn-sm" data-tool="ellipse">Ellips</button>
+                <button type="button" class="btn btn-sm" data-tool="angle">Hoekmeter (3pt)</button>
+                <button type="button" class="btn btn-sm" data-tool="poly">Planimeter (A)</button>
+                <button type="button" class="btn btn-sm" data-tool="text">Tekst/Label</button>
+                <button type="button" class="btn btn-sm" data-tool="eyedrop">Kleurpipet</button>
+                <button type="button" class="btn btn-sm" data-tool="eraser">Gum</button>
+                <button type="button" class="btn btn-sm" data-tool="pan">Handje (Pan)</button>
+                <button type="button" class="btn btn-sm" id="btn-toggle-geo" aria-pressed="false">Geodriehoek: Uit</button>
+              </div>
+              <div class="status-line" id="bezier-hint" style="font-size: 0.8rem;">
+                Tip Bézier: Klik bij <strong>Kwadratisch</strong> 3 punten (Start → Controle → Eind) of bij <strong>Kubisch</strong> 4 punten (Start → C1 → C2 → Eind). Controlelijnen en booglengte in mm worden direct getoond.
+              </div>
+            </div>
+          </details>
 
-          <div class="canvas-wrap">
-            <canvas id="draw-canvas" aria-label="Interactief wiskundig tekenblad"></canvas>
+          <div class="canvas-stage" id="canvas-stage">
+            <!-- BEELDVULLENDE HUD -->
+            <div class="fs-hud" role="toolbar" aria-label="Beeldvullend tekengereedschap">
+              <div class="fs-hud-group">
+                <button type="button" class="btn btn-primary btn-sm" id="fs-btn-exit">Sluit (Esc)</button>
+                <button type="button" class="btn btn-sm" id="fs-zoom-in">Zoom +</button>
+                <button type="button" class="btn btn-sm" id="fs-zoom-out">Zoom −</button>
+                <button type="button" class="btn btn-sm" id="fs-zoom-reset">100%</button>
+                <button type="button" class="btn btn-sm" id="fs-undo">Ongedaan</button>
+              </div>
+              <div class="fs-hud-group">
+                <button type="button" class="btn btn-sm is-active" data-tool="pen">Potlood</button>
+                <button type="button" class="btn btn-sm" data-tool="line">Liniaal</button>
+                <button type="button" class="btn btn-sm" data-tool="bezier2">Bézier 3pt</button>
+                <button type="button" class="btn btn-sm" data-tool="bezier3">Bézier 4pt</button>
+                <button type="button" class="btn btn-sm" data-tool="circle">Passer</button>
+                <button type="button" class="btn btn-sm" data-tool="poly">Planimeter</button>
+                <button type="button" class="btn btn-sm" data-tool="eraser">Gum</button>
+                <button type="button" class="btn btn-sm" data-tool="pan">Handje</button>
+              </div>
+              <div class="fs-hud-group">
+                <button type="button" class="btn btn-sm" data-dim="off">2D</button>
+                <button type="button" class="btn btn-sm" data-dim="3d">3D</button>
+                <button type="button" class="btn btn-sm" data-dim="6d">6D</button>
+              </div>
+            </div>
+
+            <canvas id="draw-canvas" aria-label="Interactief tekenblad met genummerd zoom-grid, Bézier-tools en 3D/6D onderlegger"></canvas>
           </div>
 
           <div class="status-line" id="draw-telemetry" aria-live="polite">
-            Coördinaten: (0, 0) px · Gereedschap: Potlood · Schaal: 10 px = 1,0 mm (1:166,67 → 0,167 m)
+            Zoom: 100% · Gridstap: 10 mm · Coördinaten: (0,0; 0,0) mm · Materiaal: Polychromos Potlood
           </div>
         </div>
 
-        <div class="card card-ivory">
-          <h3>Gereedschapsinstellingen &amp; Rasters</h3>
+        <!-- RECHTER KOLOM: INKLAPBARE ZIJMENU'S -->
+        <div style="display: grid; gap: 0.7rem;">
 
-          <label class="field">Raster / Projectie-overlay
-            <select id="sel-grid">
-              <option value="cartesian" selected>Cartesisch mm-raster (ds_A)</option>
-              <option value="polar">Polair raster (r, θ · 15° / 45° / 108°)</option>
-              <option value="hex">Hexagonaal / Isometrisch raster (60°)</option>
-              <option value="both">Dubbel raster (Cartesisch + Polair)</option>
-              <option value="none">Geen raster (puur Ivoor)</option>
-            </select>
-          </label>
+          <!-- MENU 1: KLEURMATERIALEN & POTLODEN -->
+          <details class="acc acc-ivory" open>
+            <summary>Kleurmaterialen &amp; Potloden (Koppeling met Tekenblad)</summary>
+            <div class="acc-body">
+              <label class="field">Kies fysiek kleurmateriaal (past textuur &amp; dekking aan)
+                <select id="sel-material">
+                  <option value="polychromos" selected>Faber-Castell Polychromos (Kleurpotlood · droog, korrel)</option>
+                  <option value="aquarel">Albrecht Dürer / Aquarel (transparant, vloeiend)</option>
+                  <option value="pastel">Pitt Pastel / Krijt (zacht, breed, poederig)</option>
+                  <option value="inkt">Rotring / Oost-Indische Inkt (haarscherp, 100% dekkend)</option>
+                  <option value="acryl">Olieverf / Acryl Pigment (vol, krachtig dekkend)</option>
+                </select>
+              </label>
 
-          <div class="grid-2">
-            <label class="field">Lijndikte: <span class="mono" id="lbl-lw">3 px</span>
-              <input type="range" id="sl-lw" min="1" max="16" step="1" value="3">
-            </label>
-            <label class="field">Onderlegger-dekking: <span class="mono" id="lbl-bgop">35%</span>
-              <input type="range" id="sl-bgop" min="0" max="100" step="5" value="35">
-            </label>
-          </div>
+              <div class="grid-2">
+                <label class="field">Lijndikte: <span class="mono" id="lbl-lw">3 px</span>
+                  <input type="range" id="sl-lw" min="1" max="24" step="1" value="3">
+                </label>
+                <label class="field">Dekking / Druk: <span class="mono" id="lbl-alpha">90%</span>
+                  <input type="range" id="sl-alpha" min="15" max="100" step="5" value="90">
+                </label>
+              </div>
 
-          <div>
-            <strong style="font-size: 0.86rem;">8 Polychromos-Ankerkleuren (klik om te tekenen):</strong>
-            <div class="swatch-row" id="draw-palette" style="margin-top: 0.35rem;"></div>
-          </div>
+              <div>
+                <strong style="font-size: 0.84rem;" id="lbl-mat-palette">Polychromos-Kleuren (klik om te tekenen):</strong>
+                <div class="swatch-row" id="draw-palette" style="margin-top: 0.35rem;"></div>
+              </div>
 
-          <label class="field">Eigen kleur (HEX / Picker)
-            <input type="color" id="inp-custom-color" value="#1c1d1f">
-          </label>
+              <label class="field">Eigen kleur (HEX / Picker)
+                <input type="color" id="inp-custom-color" value="#1c1d1f">
+              </label>
 
-          <div class="btn-row">
-            <button type="button" class="btn btn-sm" id="btn-close-poly">Sluit Planimeter-veelhoek</button>
-            <button type="button" class="btn btn-sm" id="btn-clear-bg">Verwijder onderlegger</button>
-          </div>
+              <div class="status-line" id="pipet-out" aria-live="polite">
+                Actief: FC 199 Black (#1C1D1F) · Polychromos · Pigment PBk7
+              </div>
+            </div>
+          </details>
 
-          <div class="status-line" id="pipet-out" aria-live="polite">
-            Pipet / Actieve kleur: #1C1D1F · OKLCH(23,1% 0,004 264°)
-          </div>
+          <!-- MENU 2: GENUMMERD ZOOM-GRID SYSTEEM -->
+          <details class="acc acc-ivory" open>
+            <summary>Inzoom/Uitzoom Grid-Systeem met Nummers</summary>
+            <div class="acc-body">
+              <label class="field">Grid-stijl
+                <select id="sel-grid">
+                  <option value="cartesian" selected>Genummerd Cartesisch Zoom-Grid (X/Y in mm)</option>
+                  <option value="polar">Polair raster met graadnummers (r, θ)</option>
+                  <option value="both">Dubbel (Genummerd Cartesisch + Polair)</option>
+                  <option value="hex">Hexagonaal / Isometrisch raster (60°)</option>
+                  <option value="none">Geen raster (puur Ivoor)</option>
+                </select>
+              </label>
+              <div class="btn-row">
+                <button type="button" class="btn btn-sm is-active" id="btn-grid-rulers" aria-pressed="true">Liniaalbalken (X/Y): Aan</button>
+                <button type="button" class="btn btn-sm is-active" id="btn-grid-cellnums" aria-pressed="true">Celnummers in veld: Aan</button>
+                <button type="button" class="btn btn-sm" id="btn-grid-snap" aria-pressed="false">Snap op Grid: Uit</button>
+              </div>
+              <div class="grid-2">
+                <label class="field">Onderlegger-dekking: <span class="mono" id="lbl-bgop">35%</span>
+                  <input type="range" id="sl-bgop" min="0" max="100" step="5" value="35">
+                </label>
+                <div class="btn-row" style="align-self: end;">
+                  <button type="button" class="btn btn-sm" id="btn-close-poly">Sluit veelhoek</button>
+                  <button type="button" class="btn btn-sm" id="btn-clear-bg">Wis beeld</button>
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <!-- MENU 3: 3D & 6D LEREN TEKENEN -->
+          <details class="acc acc-ivory" id="acc-3d6d">
+            <summary>3D &amp; 6D Leren Tekenen (Overteken-Modellen)</summary>
+            <div class="acc-body">
+              <div class="btn-row" role="group" aria-label="Kies 2D, 3D of 6D">
+                <button type="button" class="btn btn-sm is-active" data-dim="off">Alleen 2D</button>
+                <button type="button" class="btn btn-sm" data-dim="3d">3D Perspectief</button>
+                <button type="button" class="btn btn-sm" data-dim="6d">6D Hyperkubus (Q₆)</button>
+              </div>
+
+              <div id="panel-3d-opts" hidden style="display: grid; gap: 0.45rem;">
+                <label class="field">3D-Vorm
+                  <select id="sel-3d-shape">
+                    <option value="cube">Kubus (1-/2-/3-punts perspectief)</option>
+                    <option value="pyramid">Piramide</option>
+                    <option value="prism">Zeshoekig Prisma</option>
+                    <option value="octa">Octaëder</option>
+                    <option value="cylinder">Cilinder (ellipsen)</option>
+                    <option value="house">Vuurtoren / Toren</option>
+                  </select>
+                </label>
+                <div class="grid-2">
+                  <label class="field">Yaw: <span class="mono" id="lbl-3d-yaw">30°</span><input type="range" id="sl-3d-yaw" min="-180" max="180" value="30"></label>
+                  <label class="field">Pitch: <span class="mono" id="lbl-3d-pitch">22°</span><input type="range" id="sl-3d-pitch" min="-85" max="85" value="22"></label>
+                </div>
+                <label class="field">Perspectief: <span class="mono" id="lbl-3d-persp">40%</span><input type="range" id="sl-3d-persp" min="0" max="100" value="40"></label>
+              </div>
+
+              <div id="panel-6d-opts" hidden style="display: grid; gap: 0.45rem;">
+                <div class="grid-2">
+                  <label class="field">XZ (3D): <span class="mono" id="lbl-6d-xz">20°</span><input type="range" id="sl-6d-xz" min="-180" max="180" value="20"></label>
+                  <label class="field">XW (4D): <span class="mono" id="lbl-6d-xw">25°</span><input type="range" id="sl-6d-xw" min="-180" max="180" value="25"></label>
+                  <label class="field">YU (5D): <span class="mono" id="lbl-6d-yu">18°</span><input type="range" id="sl-6d-yu" min="-180" max="180" value="18"></label>
+                  <label class="field">ZV (6D): <span class="mono" id="lbl-6d-zv">22°</span><input type="range" id="sl-6d-zv" min="-180" max="180" value="22"></label>
+                </div>
+              </div>
+
+              <div class="btn-row" id="panel-dim-actions" hidden>
+                <button type="button" class="btn btn-ok btn-sm" id="btn-dim-spin">Auto-draai: Uit</button>
+                <button type="button" class="btn btn-sm" id="btn-dim-stamp">Zet om in tekenlijnen</button>
+              </div>
+            </div>
+          </details>
+
+          <!-- MENU 4: BEELDSCANNER (ALLEEN BEELDEN) -->
+          <details class="acc acc-ivory" id="acc-img-scanner">
+            <summary>Beeldscanner (Alleen JPG, PNG, SVG, WebP…)</summary>
+            <div class="acc-body">
+              <div class="grid-2">
+                <label class="field">GitHub Repo<input type="text" id="gh-repo" value="goija/lichtsystemen"></label>
+                <label class="field">Branch<input type="text" id="gh-branch" value="main"></label>
+              </div>
+              <button type="button" class="btn btn-primary btn-sm" id="btn-scan-gh">Scan alleen beelden (GitHub)</button>
+              <label class="field">Lokale map (alleen beelden + submappen)<input type="file" id="inp-local-dir" webkitdirectory multiple></label>
+              <label class="field">Losse beelden (JPG/PNG/SVG/WebP)<input type="file" id="inp-local-imgs" accept=".jpg,.jpeg,.png,.svg,.webp,.gif,.bmp,.avif,.ico,.tif,.tiff,image/*" multiple></label>
+              <div class="topbar">
+                <span class="badge b-info" id="scan-summary-badge">0 mappen · 0 beelden</span>
+                <select id="sel-img-ext" style="width: auto; min-width: 130px;" aria-label="Filter beeldformaat">
+                  <option value="all" selected>Alle beelden</option>
+                  <option value="jpg">JPG/JPEG</option>
+                  <option value="png">PNG</option>
+                  <option value="svg">SVG</option>
+                  <option value="other">WebP/GIF/Overig</option>
+                </select>
+              </div>
+            </div>
+          </details>
         </div>
       </div>
+
+      <details class="acc" id="acc-img-results">
+        <summary>Gescande Beeldmappen (<span id="img-folder-count">0</span> mappen)</summary>
+        <div class="acc-body" id="folders-container">
+          <div class="status-line">Nog geen beelden geladen. Gebruik de Beeldscanner rechts.</div>
+        </div>
+      </details>
     </section>
 
     <!-- =================================================================
-         VP2: MAPPEN- & BEELDSCANNER (GITHUB + LOKALE MAP)
-         ================================================================= -->
-    <section id="vp-folders" class="vp-panel" aria-labelledby="h-folders">
-      <div class="topbar">
-        <div>
-          <h2 id="h-folders" style="margin: 0;">2. Mappen- &amp; Beeldscanner (JPEG, PNG, WebP, SVG, GIF &amp; HTML)</h2>
-          <p class="subtitle">Herken automatisch alle submappen en beeldbestanden uit je GitHub-repo of direct uit een lokale map op je computer.</p>
-        </div>
-      </div>
-
-      <div class="grid-2">
-        <div class="card card-ivory">
-          <h3>A. Automatische GitHub-Scanner (Recursief)</h3>
-          <div class="grid-2">
-            <label class="field">Repository (eigenaar/repo)
-              <input type="text" id="gh-repo" value="goija/lichtsystemen">
-            </label>
-            <label class="field">Branch
-              <input type="text" id="gh-branch" value="main">
-            </label>
-          </div>
-          <div class="btn-row">
-            <button type="button" class="btn btn-primary" id="btn-scan-gh">Scan alle mappen &amp; bestanden (GitHub)</button>
-          </div>
-        </div>
-
-        <div class="card card-ivory">
-          <h3>B. Lokale Map &amp; Beelden Scannen (100% Offline)</h3>
-          <label class="field">Kies een lokale map (herkent alle submappen + JPEG/PNG/SVG/WebP)
-            <input type="file" id="inp-local-dir" webkitdirectory multiple>
-          </label>
-          <label class="field">Of kies losse beeldbestanden
-            <input type="file" id="inp-local-imgs" accept="image/*" multiple>
-          </label>
-        </div>
-      </div>
-
-      <div class="topbar">
-        <div class="btn-row" role="group" aria-label="Filter bestandstype">
-          <button type="button" class="btn btn-sm is-active" data-fmode="all">Alle bestanden</button>
-          <button type="button" class="btn btn-sm" data-fmode="image">Alleen beelden (JPEG/PNG/SVG/WebP)</button>
-          <button type="button" class="btn btn-sm" data-fmode="html">HTML / Documenten</button>
-          <button type="button" class="btn btn-sm" data-fmode="media">Video / Audio / PDF</button>
-        </div>
-        <span class="badge b-info" id="scan-summary-badge">0 mappen · 0 bestanden · 0 beelden</span>
-      </div>
-
-      <div id="folders-container" style="display: grid; gap: 1rem;"></div>
-    </section>
-
-    <!-- =================================================================
-         VP3: ALLE KLEURCODERINGEN & BEELD-KLEUREXTRACTOR
+         VP2: KLEURMATERIALEN, KLEURCODERINGEN & PALET-EXTRACTOR
          ================================================================= -->
     <section id="vp-colors" class="vp-panel" aria-labelledby="h-colors">
-      <div class="topbar">
-        <div>
-          <h2 id="h-colors" style="margin: 0;">3. Universele Kleurcodering-Herkenner &amp; Palet-Extractor</h2>
-          <p class="subtitle">Plak elke kleurcode (HEX, RGB, HSL, OKLCH, CMYK) of extraheer automatisch alle dominante kleuren uit een JPEG/PNG.</p>
-        </div>
-      </div>
-
+      <h2 id="h-colors">2. Leerstudio Kleurkoppeling met Potloden, Aquarel, Pastel, Inkt &amp; Acryl</h2>
       <div class="grid-2">
-        <div class="card card-ivory">
-          <h3>Kleurcode-Parser (HEX / RGB / HSL / OKLCH / CMYK)</h3>
-          <label class="field">Voer kleurcode in (bijv. #A31C1C, rgb(29,95,168), hsl(43,100%,92%), cmyk(0,83,83,36))
-            <input type="text" id="inp-color-parse" value="#A31C1C">
-          </label>
-          <div class="btn-row">
-            <button type="button" class="btn btn-primary btn-sm" id="btn-parse-color">Herken &amp; converteer</button>
-            <button type="button" class="btn btn-sm" id="btn-use-parsed-draw">Gebruik op tekenblad</button>
+        <details class="acc acc-ivory" open>
+          <summary>Kleurcode-Parser &amp; Materiaalkoppeling (HEX, RGB, HSL, OKLCH, CMYK)</summary>
+          <div class="acc-body">
+            <label class="field">Voer kleurcode in (bijv. #A31C1C, rgb(29,95,168), hsl(43,100%,92%), cmyk(0,83,83,36))
+              <input type="text" id="inp-color-parse" value="#A31C1C">
+            </label>
+            <div class="btn-row">
+              <button type="button" class="btn btn-primary btn-sm" id="btn-parse-color">Herken &amp; koppel materiaal</button>
+              <button type="button" class="btn btn-sm" id="btn-use-parsed-draw">Gebruik op tekenblad</button>
+            </div>
+            <div id="color-preview-box" style="height: 68px; border: 2px solid var(--border); border-radius: var(--radius); display: flex; align-items: center; justify-content: center; font-weight: 700; font-family: var(--font-mono);">#A31C1C</div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Kleursysteem / Materiaal</th><th>Waarde / Koppeling</th></tr></thead>
+                <tbody id="color-conv-tbody"></tbody>
+              </table>
+            </div>
           </div>
-          <div id="color-preview-box" style="height: 76px; border: 2px solid var(--border); border-radius: var(--radius); display: flex; align-items: center; justify-content: center; font-weight: 700; font-family: var(--font-mono);">#A31C1C</div>
-          <div class="table-wrap">
-            <table>
-              <thead><tr><th>Kleursysteem</th><th>Waarde</th></tr></thead>
-              <tbody id="color-conv-tbody"></tbody>
-            </table>
-          </div>
-        </div>
+        </details>
 
-        <div class="card">
-          <h3>Dominante Kleuren uit Beeld (JPEG/PNG/WebP)</h3>
-          <p class="subtitle">Klik bij een gescande afbeelding in Tab 2 op <strong>Extraheer kleuren</strong>, of laad hier direct een foto:</p>
-          <input type="file" id="inp-extract-img" accept="image/*">
-          <div class="status-line" id="extract-status">Nog geen afbeelding geanalyseerd.</div>
-          <div class="table-wrap">
-            <table>
-              <thead><tr><th>Kleur</th><th>HEX &amp; RGB</th><th>OKLCH &amp; CMYK</th><th>Polychromos-match</th></tr></thead>
-              <tbody id="extract-tbody"></tbody>
-            </table>
+        <details class="acc" open>
+          <summary>Dominante Kleuren uit Beeld koppelen aan Potloden &amp; Pigmenten</summary>
+          <div class="acc-body">
+            <input type="file" id="inp-extract-img" accept=".jpg,.jpeg,.png,.svg,.webp,.gif,.bmp,.avif,image/*">
+            <div class="status-line" id="extract-status">Laad een JPEG/PNG/WebP om automatisch de 8 beste potlood- en pigmentmatches te vinden.</div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Actie</th><th>HEX &amp; OKLCH</th><th>Polychromos / Aquarel</th><th>Pastel / Pigment</th></tr></thead>
+                <tbody id="extract-tbody"></tbody>
+              </table>
+            </div>
           </div>
-        </div>
+        </details>
       </div>
     </section>
 
     <!-- =================================================================
-         VP4: WISKUNDIGE TOOLS & SOLID-EXPORT
+         VP3: SOLID POD UI/UX & OPSLAAN OP EIGEN BUREAUBLAD
          ================================================================= -->
-    <section id="vp-math" class="vp-panel" aria-labelledby="h-math">
-      <h2 id="h-math">4. Wiskundige Tools (Harris 2065, Planimeter, Vector) &amp; Solid-Export</h2>
+    <section id="vp-solid" class="vp-panel" aria-labelledby="h-solid">
+      <h2 id="h-solid">3. Opslaan: Solid Pod UI/UX &amp; Eigen Bureaublad</h2>
+      <p class="subtitle">Bewaar al je tekenwerk (lijnen, Bézier-krommen, 3D/6D-instellingen, grid en kleurmaterialen) direct in je Solid Pod, in de lokale Pod-kluis (IndexedDB) of als bestand op je eigen bureaublad.</p>
 
       <div class="grid-2">
-        <div class="card card-ivory">
-          <h3>Harris 2065 &amp; Autostereogram Schaalcalculator (1 : 166,6667)</h3>
-          <div class="grid-3">
-            <label class="field">Oogafstand E (mm)<input type="number" id="m-e" value="63" step="0.5"></label>
-            <label class="field">Kijkafstand D (mm)<input type="number" id="m-d" value="400" step="10"></label>
-            <label class="field">Separatie s (mm)<input type="number" id="m-s" value="6" step="0.5"></label>
+        <!-- A. OPSLAAN OP EIGEN BUREAUBLAD -->
+        <details class="acc acc-ivory" open>
+          <summary>A. Opslaan op je Eigen Bureaublad (JSON, SVG, PNG, TTL &amp; ACL)</summary>
+          <div class="acc-body">
+            <label class="field">Projectnaam
+              <input type="text" id="proj-name" value="lichtsystemen_tekenwerk">
+            </label>
+            <div class="btn-row">
+              <button type="button" class="btn btn-ok" id="btn-desk-json">Sla project op (.json)</button>
+              <button type="button" class="btn btn-primary" id="btn-desk-svg">Exporteer vectoren (.svg)</button>
+              <button type="button" class="btn" id="btn-desk-png">Exporteer beeld (.png)</button>
+              <button type="button" class="btn" id="btn-desk-ttl">Download .ttl</button>
+              <button type="button" class="btn" id="btn-desk-acl">Download .acl</button>
+            </div>
+            <label class="field">Open eerder opgeslagen bureaublad-project (.json)
+              <input type="file" id="inp-load-json" accept=".json,application/json">
+            </label>
+            <div class="status-line" id="desk-status" aria-live="polite">Klaar om op te slaan op je bureaublad (ondersteunt "Opslaan als..." waar beschikbaar).</div>
           </div>
-          <div class="status-line" id="m-harris-out" aria-live="polite"></div>
-        </div>
+        </details>
 
-        <div class="card card-ivory">
-          <h3>2D-Vector, Azimut &amp; Driehoek (Pythagoras + atan2)</h3>
-          <div class="grid-2">
-            <label class="field">Δx (mm)<input type="number" id="m-dx" value="39.5" step="0.5"></label>
-            <label class="field">Δy (mm)<input type="number" id="m-dy" value="34.5" step="0.5"></label>
+        <!-- B. SOLID POD UI & UX (LOKAAL + LIVE POD) -->
+        <details class="acc acc-ivory" open>
+          <summary>B. Solid Pod UI/UX (Lokale Pod-Kluis + Live Solid Server PUT/PATCH)</summary>
+          <div class="acc-body">
+            <label class="field">Jouw WebID (voor .acl eigenaarschap)
+              <input type="text" id="pod-webid" value="https://jouw-pod.example/profile/card#me">
+            </label>
+            <label class="field">Solid Pod Container URL (bijv. https://jouw-pod.example/private/tekenstudio/)
+              <input type="text" id="pod-container" placeholder="https://jouw-pod.example/private/tekenstudio/">
+            </label>
+            <div class="btn-row">
+              <button type="button" class="btn btn-info" id="btn-pod-save-local">Bewaar in Lokale Solid Pod (IndexedDB)</button>
+              <button type="button" class="btn btn-primary" id="btn-pod-put-remote">Push naar Live Solid Pod (PUT)</button>
+            </div>
+            <div class="status-line" id="pod-status" aria-live="polite">Lokale Solid Pod-kluis gereed (Zero-Cloud offline-first).</div>
           </div>
-          <div class="status-line" id="m-vec-out" aria-live="polite"></div>
-        </div>
+        </details>
       </div>
 
-      <div class="card">
-        <div class="topbar">
-          <h3>Solid / LWS RDF-Turtle Export van alle herkende mappen &amp; beelden</h3>
-          <button type="button" class="btn btn-primary btn-sm" id="btn-dl-ttl">Download solid-binding.ttl</button>
+      <!-- OPGESLAGEN PROJECTEN IN LOKALE SOLID POD -->
+      <details class="acc" open>
+        <summary>Opgeslagen Werkstukken in Lokale Solid Pod (<span id="pod-count">0</span>)</summary>
+        <div class="acc-body">
+          <div class="grid-3" id="pod-list"></div>
         </div>
-        <textarea id="ttl-export-out" readonly></textarea>
+      </details>
+
+      <!-- LIVE RDF/TURTLE & ACL INSPECTOR -->
+      <details class="acc">
+        <summary>RDF/Turtle (.ttl) &amp; Web Access Control (.acl) Inspector</summary>
+        <div class="acc-body">
+          <div class="grid-2">
+            <label class="field">solid-project.ttl<textarea id="ttl-export-out" readonly></textarea></label>
+            <label class="field">solid-project.ttl.acl<textarea id="acl-export-out" readonly></textarea></label>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <!-- =================================================================
+         VP4: WISKUNDIGE TOOLS
+         ================================================================= -->
+    <section id="vp-math" class="vp-panel" aria-labelledby="h-math">
+      <h2 id="h-math">4. Wiskundige Tools (Harris 2065 &amp; 2D-Vector/Azimut)</h2>
+      <div class="grid-2">
+        <details class="acc acc-ivory" open>
+          <summary>Harris 2065 &amp; Autostereogram Schaalcalculator (1 : 166,6667)</summary>
+          <div class="acc-body">
+            <div class="grid-3">
+              <label class="field">Oogafstand E (mm)<input type="number" id="m-e" value="63" step="0.5"></label>
+              <label class="field">Kijkafstand D (mm)<input type="number" id="m-d" value="400" step="10"></label>
+              <label class="field">Separatie s (mm)<input type="number" id="m-s" value="6" step="0.5"></label>
+            </div>
+            <div class="status-line" id="m-harris-out" aria-live="polite"></div>
+          </div>
+        </details>
+
+        <details class="acc acc-ivory" open>
+          <summary>2D-Vector, Azimut &amp; Driehoek (Pythagoras + atan2)</summary>
+          <div class="acc-body">
+            <div class="grid-2">
+              <label class="field">Δx (mm)<input type="number" id="m-dx" value="39.5" step="0.5"></label>
+              <label class="field">Δy (mm)<input type="number" id="m-dy" value="34.5" step="0.5"></label>
+            </div>
+            <div class="status-line" id="m-vec-out" aria-live="polite"></div>
+          </div>
+        </details>
       </div>
     </section>
 
@@ -391,31 +627,107 @@
     "use strict";
 
     /* =====================================================================
-       1. POLYCHROMOS 8-ANKERS & KLEURCONVERSIES (HEX, RGB, HSL, OKLCH, CMYK)
+       1. KLEURMATERIALEN-BIBLIOTHEEK (POTLODEN, AQUAREL, PASTEL, INKT, ACRYL)
        ===================================================================== */
-    const POLYCHROMOS = [
-      { id: "FC 103 Ivory",            hex: "#FFF4D8", r: 255, g: 244, b: 216 },
-      { id: "FC 199 Black",            hex: "#1C1D1F", r: 28,  g: 29,  b: 31  },
-      { id: "FC 219 Deep Scarlet Red", hex: "#C9222B", r: 201, g: 34,  b: 43  },
-      { id: "FC 161 Phthalo Green",    hex: "#0B6E4F", r: 11,  g: 110, b: 79  },
-      { id: "FC 155 Helio Turquoise",  hex: "#007D94", r: 0,   g: 125, b: 148 },
-      { id: "FC 143 Cobalt Blue",      hex: "#1D5FA8", r: 29,  g: 95,  b: 168 },
-      { id: "FC 107 Cadmium Yellow",   hex: "#FFD100", r: 255, g: 209, b: 0   },
-      { id: "FC 232 Cold Grey III",    hex: "#727982", r: 114, g: 121, b: 130 }
-    ];
+    const MATERIALS = {
+      polychromos: {
+        label: "Faber-Castell Polychromos (Kleurpotlood)",
+        defaultAlpha: 0.90,
+        dash: [],
+        shadowBlur: 0,
+        colors: [
+          { code: "FC 103", name: "Ivory",            pigment: "PW6/PY42", hex: "#FFF4D8", r: 255, g: 244, b: 216 },
+          { code: "FC 199", name: "Black",            pigment: "PBk7",     hex: "#1C1D1F", r: 28,  g: 29,  b: 31  },
+          { code: "FC 219", name: "Deep Scarlet Red", pigment: "PR254",    hex: "#C9222B", r: 201, g: 34,  b: 43  },
+          { code: "FC 161", name: "Phthalo Green",    pigment: "PG7",      hex: "#0B6E4F", r: 11,  g: 110, b: 79  },
+          { code: "FC 155", name: "Helio Turquoise",  pigment: "PB15:3",   hex: "#007D94", r: 0,   g: 125, b: 148 },
+          { code: "FC 143", name: "Cobalt Blue",      pigment: "PB28",     hex: "#1D5FA8", r: 29,  g: 95,  b: 168 },
+          { code: "FC 107", name: "Cadmium Yellow",   pigment: "PY35",     hex: "#FFD100", r: 255, g: 209, b: 0   },
+          { code: "FC 232", name: "Cold Grey III",    pigment: "PW6/PBk7", hex: "#727982", r: 114, g: 121, b: 130 },
+          { code: "FC 214", name: "Thuliet Bruin",    pigment: "PBr7",     hex: "#7A4A36", r: 122, g: 74,  b: 54  },
+          { code: "FC 120", name: "Ultramarine",      pigment: "PB29",     hex: "#27419C", r: 39,  g: 65,  b: 156 }
+        ]
+      },
+      aquarel: {
+        label: "Albrecht Dürer / Aquarel (Transparant)",
+        defaultAlpha: 0.45,
+        dash: [],
+        shadowBlur: 4,
+        colors: [
+          { code: "AQ 103", name: "Ivoor-was",       pigment: "PW6",      hex: "#FFF4D8", r: 255, g: 244, b: 216 },
+          { code: "AQ 181", name: "Payne's Grey",    pigment: "PB29/PBk7",hex: "#3B4B5E", r: 59,  g: 75,  b: 94  },
+          { code: "AQ 217", name: "Middle Cadmium",  pigment: "PR108",    hex: "#D62828", r: 214, g: 40,  b: 40  },
+          { code: "AQ 151", name: "Helioblauw",      pigment: "PB15:1",   hex: "#1B6CA8", r: 27,  g: 108, b: 168 },
+          { code: "AQ 163", name: "Emerald Green",   pigment: "PG7/PY3",  hex: "#168F62", r: 22,  g: 143, b: 98  },
+          { code: "AQ 184", name: "Dark Naples",     pigment: "PY42",     hex: "#E6A82E", r: 230, g: 168, b: 46  },
+          { code: "AQ 138", name: "Violet",          pigment: "PV23",     hex: "#6F42A6", r: 111, g: 66,  b: 166 },
+          { code: "AQ 177", name: "Walnut Brown",    pigment: "PBr7",     hex: "#5E3A28", r: 94,  g: 58,  b: 40  }
+        ]
+      },
+      pastel: {
+        label: "Pitt Pastel / Krijt (Zacht & Poederig)",
+        defaultAlpha: 0.72,
+        dash: [],
+        shadowBlur: 6,
+        colors: [
+          { code: "PT 101", name: "White Chalk",     pigment: "PW6",      hex: "#FBF8F1", r: 251, g: 248, b: 241 },
+          { code: "PT 199", name: "Charcoal Black",  pigment: "PBk8",     hex: "#232528", r: 35,  g: 37,  b: 40  },
+          { code: "PT 188", name: "Sanguine",        pigment: "PR101",    hex: "#A33629", r: 163, g: 54,  b: 41  },
+          { code: "PT 183", name: "Light Ochre",     pigment: "PY43",     hex: "#D49B4B", r: 212, g: 155, b: 75  },
+          { code: "PT 140", name: "Light Ultramarine",pigment: "PB29",    hex: "#4B74C4", r: 75,  g: 116, b: 196 },
+          { code: "PT 168", name: "Earth Green",     pigment: "PG17",     hex: "#4A7757", r: 74,  g: 119, b: 87  },
+          { code: "PT 109", name: "Chrome Yellow",   pigment: "PY83",     hex: "#F5C211", r: 245, g: 194, b: 17  },
+          { code: "PT 175", name: "Dark Sepia",      pigment: "PBr7",     hex: "#47372E", r: 71,  g: 55,  b: 46  }
+        ]
+      },
+      inkt: {
+        label: "Rotring / Technische Inkt (Haarscherp)",
+        defaultAlpha: 1.0,
+        dash: [],
+        shadowBlur: 0,
+        colors: [
+          { code: "INK-K", name: "Oost-Indisch Zwart", pigment: "Carbon", hex: "#111214", r: 17,  g: 18,  b: 20  },
+          { code: "INK-R", name: "Meekrap / Techn. Rood", pigment: "PR122", hex: "#A31C1C", r: 163, g: 28,  b: 28  },
+          { code: "INK-B", name: "Blauwdruk / Cyaan",  pigment: "PB15",   hex: "#0055A4", r: 0,   g: 85,  b: 164 },
+          { code: "INK-G", name: "Topografisch Groen", pigment: "PG7",    hex: "#0B6E4F", r: 11,  g: 110, b: 79  },
+          { code: "INK-S", name: "Sepia Archief",      pigment: "PBr7",   hex: "#5B3A29", r: 91,  g: 58,  b: 41  },
+          { code: "INK-V", name: "Violet-Inkt",        pigment: "PV23",   hex: "#5C2D91", r: 92,  g: 45,  b: 145 }
+        ]
+      },
+      acryl: {
+        label: "Olieverf / Acryl Pigment (Vol Dekkend)",
+        defaultAlpha: 1.0,
+        dash: [],
+        shadowBlur: 1,
+        colors: [
+          { code: "AC-TW", name: "Titaanwit",        pigment: "PW6",      hex: "#FDFBF5", r: 253, g: 251, b: 245 },
+          { code: "AC-IZ", name: "Ivoorzwart",       pigment: "PBk9",     hex: "#1A1B1D", r: 26,  g: 27,  b: 29  },
+          { code: "AC-VM", name: "Vermiljoen",       pigment: "PR255",    hex: "#D9381E", r: 217, g: 56,  b: 30  },
+          { code: "AC-KB", name: "Kobaltblauw",      pigment: "PB28",     hex: "#0047AB", r: 0,   g: 71,  b: 171 },
+          { code: "AC-VG", name: "Viridiaan Groen",  pigment: "PG18",     hex: "#1B7A5C", r: 27,  g: 122, b: 92  },
+          { code: "AC-OG", name: "Okergeel",         pigment: "PY43",     hex: "#CC8E24", r: 204, g: 142, b: 36  },
+          { code: "AC-GO", name: "Gebrande Omber",   pigment: "PBr7",     hex: "#5C3A21", r: 92,  g: 58,  b: 33  },
+          { code: "AC-CG", name: "Cadmium Geel",     pigment: "PY35",     hex: "#FFD100", r: 255, g: 209, b: 0   }
+        ]
+      }
+    };
+
+    const IMAGE_EXT_RE = /\.(jpe?g|png|svg|webp|gif|bmp|avif|ico|tiff?)$/i;
+    function isImageFile(name) { return IMAGE_EXT_RE.test(String(name || "").trim()); }
+    function imageExtGroup(name) {
+      const ext = String(name || "").toLowerCase().split(".").pop();
+      if (ext === "jpg" || ext === "jpeg") return "jpg";
+      if (ext === "png") return "png";
+      if (ext === "svg") return "svg";
+      return "other";
+    }
 
     function clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
     function fmtNL(n, d) { return Number(n).toFixed(d).replace(".", ","); }
-
     function rgbToHex(r, g, b) {
       return "#" + [r, g, b].map(function (v) { return clamp(Math.round(v), 0, 255).toString(16).padStart(2, "0"); }).join("").toUpperCase();
     }
-
-    function srgbToLin(c) {
-      const u = c / 255;
-      return u <= 0.04045 ? u / 12.92 : Math.pow((u + 0.055) / 1.055, 2.4);
-    }
-
+    function srgbToLin(c) { const u = c / 255; return u <= 0.04045 ? u / 12.92 : Math.pow((u + 0.055) / 1.055, 2.4); }
     function rgbToOklch(r, g, b) {
       const lr = srgbToLin(r), lg = srgbToLin(g), lb = srgbToLin(b);
       const l = Math.cbrt(0.4122214708 * lr + 0.5363325363 * lg + 0.0514459929 * lb);
@@ -424,12 +736,9 @@
       const L = 0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s;
       const a = 1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s;
       const bb = 0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s;
-      const C = Math.hypot(a, bb);
-      let H = (Math.atan2(bb, a) * 180) / Math.PI;
-      if (H < 0) H += 360;
-      return { L: L, C: C, H: H, a: a, b: bb };
+      let H = (Math.atan2(bb, a) * 180) / Math.PI; if (H < 0) H += 360;
+      return { L: L, C: Math.hypot(a, bb), H: H };
     }
-
     function rgbToHsl(r, g, b) {
       const rn = r / 255, gn = g / 255, bn = b / 255;
       const mx = Math.max(rn, gn, bn), mn = Math.min(rn, gn, bn), d = mx - mn;
@@ -442,10 +751,8 @@
       }
       return { h: Math.round(h), s: Math.round(s * 100), l: Math.round(l * 100) };
     }
-
     function rgbToCmyk(r, g, b) {
-      const rn = r / 255, gn = g / 255, bn = b / 255;
-      const k = 1 - Math.max(rn, gn, bn);
+      const rn = r / 255, gn = g / 255, bn = b / 255, k = 1 - Math.max(rn, gn, bn);
       if (k >= 0.999) return { c: 0, m: 0, y: 0, k: 100 };
       return {
         c: Math.round(((1 - rn - k) / (1 - k)) * 100),
@@ -454,39 +761,30 @@
         k: Math.round(k * 100)
       };
     }
-
     function wcagOnIvory(r, g, b) {
-      const lumBg = 0.2126 * srgbToLin(255) + 0.7152 * srgbToLin(244) + 0.0722 * srgbToLin(216);
-      const lumFg = 0.2126 * srgbToLin(r) + 0.7152 * srgbToLin(g) + 0.0722 * srgbToLin(b);
-      return (Math.max(lumBg, lumFg) + 0.05) / (Math.min(lumBg, lumFg) + 0.05);
+      const lBg = 0.2126 * srgbToLin(255) + 0.7152 * srgbToLin(244) + 0.0722 * srgbToLin(216);
+      const lFg = 0.2126 * srgbToLin(r) + 0.7152 * srgbToLin(g) + 0.0722 * srgbToLin(b);
+      return (Math.max(lBg, lFg) + 0.05) / (Math.min(lBg, lFg) + 0.05);
     }
-
-    function nearestPolychromos(r, g, b) {
-      let best = POLYCHROMOS[0], bestD = Infinity;
-      POLYCHROMOS.forEach(function (p) {
-        const d = Math.hypot(r - p.r, g - p.g, b - p.b);
-        if (d < bestD) { bestD = d; best = p; }
-      });
+    function nearestInMaterial(matKey, r, g, b) {
+      const list = MATERIALS[matKey].colors;
+      let best = list[0], bestD = Infinity;
+      list.forEach(function (c) { const d = Math.hypot(r - c.r, g - c.g, b - c.b); if (d < bestD) { bestD = d; best = c; } });
       return best;
     }
-
     function parseAnyColor(str) {
       const s = String(str || "").trim().toLowerCase();
-      /* HEX */
       const mHex = s.match(/^#?([0-9a-f]{3}|[0-9a-f]{6})$/);
       if (mHex) {
-        let h = mHex[1];
-        if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+        let h = mHex[1]; if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
         return { r: parseInt(h.slice(0, 2), 16), g: parseInt(h.slice(2, 4), 16), b: parseInt(h.slice(4, 6), 16) };
       }
-      /* RGB */
       const mRgb = s.match(/^rgba?\(\s*(\d+)[\s,]+(\d+)[\s,]+(\d+)/);
       if (mRgb) return { r: clamp(+mRgb[1], 0, 255), g: clamp(+mRgb[2], 0, 255), b: clamp(+mRgb[3], 0, 255) };
-      /* HSL */
       const mHsl = s.match(/^hsla?\(\s*([\d.]+)[\s,]+([\d.]+)%?[\s,]+([\d.]+)%?/);
       if (mHsl) {
         const h = (+mHsl[1] % 360) / 360, sat = clamp(+mHsl[2], 0, 100) / 100, l = clamp(+mHsl[3], 0, 100) / 100;
-        const hue2rgb = function (p, q, t) {
+        const h2r = function (p, q, t) {
           if (t < 0) t += 1; if (t > 1) t -= 1;
           if (t < 1 / 6) return p + (q - p) * 6 * t;
           if (t < 1 / 2) return q;
@@ -494,21 +792,12 @@
           return p;
         };
         const q = l < 0.5 ? l * (1 + sat) : l + sat - l * sat, p = 2 * l - q;
-        return {
-          r: Math.round(hue2rgb(p, q, h + 1 / 3) * 255),
-          g: Math.round(hue2rgb(p, q, h) * 255),
-          b: Math.round(hue2rgb(p, q, h - 1 / 3) * 255)
-        };
+        return { r: Math.round(h2r(p, q, h + 1 / 3) * 255), g: Math.round(h2r(p, q, h) * 255), b: Math.round(h2r(p, q, h - 1 / 3) * 255) };
       }
-      /* CMYK */
       const mCmyk = s.match(/^cmyk\(\s*([\d.]+)%?[\s,]+([\d.]+)%?[\s,]+([\d.]+)%?[\s,]+([\d.]+)%?/);
       if (mCmyk) {
         const c = +mCmyk[1] / 100, m = +mCmyk[2] / 100, y = +mCmyk[3] / 100, k = +mCmyk[4] / 100;
-        return {
-          r: Math.round(255 * (1 - c) * (1 - k)),
-          g: Math.round(255 * (1 - m) * (1 - k)),
-          b: Math.round(255 * (1 - y) * (1 - k))
-        };
+        return { r: Math.round(255 * (1 - c) * (1 - k)), g: Math.round(255 * (1 - m) * (1 - k)), b: Math.round(255 * (1 - y) * (1 - k)) };
       }
       return null;
     }
@@ -516,111 +805,346 @@
     function setStatus(msg) { document.getElementById("global-status").textContent = msg; }
 
     /* =====================================================================
-       2. TEKENBLAD & WISKUNDIG MEETGEREEDSCHAP
+       2. CAMERA, ADAPTIEF GENUMMERD ZOOM-GRID & 3D/6D ENGINE
+       ===================================================================== */
+    const RULER_SIZE = 26;
+    const cam = { zoom: 1.0, ox: 40, oy: 40 }; /* 10 wereld-px = 1 mm */
+    function screenToWorld(sx, sy) { return { x: (sx - cam.ox) / cam.zoom, y: (sy - cam.oy) / cam.zoom }; }
+    function worldToScreen(wx, wy) { return { x: wx * cam.zoom + cam.ox, y: wy * cam.zoom + cam.oy }; }
+
+    /* Adaptieve grid-stap in wereld-px (10 px = 1 mm) op basis van zoom */
+    function adaptiveGridStepPx() {
+      const targetScreenPx = 55;
+      const rawWorld = targetScreenPx / cam.zoom;
+      const steps = [10, 20, 50, 100, 200, 500, 1000]; /* 1, 2, 5, 10, 20, 50, 100 mm */
+      for (let i = 0; i < steps.length; i++) {
+        if (steps[i] >= rawWorld) return steps[i];
+      }
+      return 1000;
+    }
+
+    const dimState = {
+      mode: "off", shape3d: "cube", yaw: 30, pitch: 22, persp: 40,
+      rot6d: { xz: 20, xw: 25, yu: 18, zv: 22 }, spin: false, animId: null
+    };
+
+    const HEX_V = (function () {
+      const v = [];
+      for (let i = 0; i < 64; i++) v.push([(i & 1) ? 1 : -1, (i & 2) ? 1 : -1, (i & 4) ? 1 : -1, (i & 8) ? 0.65 : -0.65, (i & 16) ? 0.55 : -0.55, (i & 32) ? 0.45 : -0.45]);
+      return v;
+    })();
+    const HEX_E = (function () {
+      const e = [];
+      for (let i = 0; i < 64; i++) for (let b = 0; b < 6; b++) { const j = i ^ (1 << b); if (i < j) e.push([i, j]); }
+      return e;
+    })();
+
+    function get3DModel(kind) {
+      if (kind === "pyramid") return { v: [[-1,-1,-1],[1,-1,-1],[1,-1,1],[-1,-1,1],[0,1.2,0]], e: [[0,1],[1,2],[2,3],[3,0],[0,4],[1,4],[2,4],[3,4]] };
+      if (kind === "octa") return { v: [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]], e: [[0,2],[1,2],[4,2],[5,2],[0,3],[1,3],[4,3],[5,3],[0,4],[4,1],[1,5],[5,0]] };
+      if (kind === "prism" || kind === "cylinder") {
+        const n = kind === "prism" ? 6 : 16, v = [], e = [];
+        for (let i = 0; i < n; i++) {
+          const a = (i / n) * Math.PI * 2;
+          v.push([Math.cos(a), -1, Math.sin(a)], [Math.cos(a), 1, Math.sin(a)]);
+          const ni = (i + 1) % n;
+          e.push([i * 2, ni * 2], [i * 2 + 1, ni * 2 + 1]);
+          if (kind === "prism" || i % 4 === 0) e.push([i * 2, i * 2 + 1]);
+        }
+        return { v: v, e: e };
+      }
+      if (kind === "house") {
+        const v = [], e = [];
+        for (let i = 0; i < 8; i++) {
+          const a = (i / 8) * Math.PI * 2;
+          v.push([Math.cos(a) * 0.9, -1.2, Math.sin(a) * 0.9], [Math.cos(a) * 0.55, 0.7, Math.sin(a) * 0.55]);
+          const ni = (i + 1) % 8;
+          e.push([i * 2, ni * 2], [i * 2 + 1, ni * 2 + 1], [i * 2, i * 2 + 1]);
+        }
+        v.push([0, 1.35, 0]);
+        for (let i = 0; i < 8; i++) e.push([i * 2 + 1, 16]);
+        return { v: v, e: e };
+      }
+      return { v: [[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]], e: [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]] };
+    }
+
+    function computeDimSegments(cw, ch) {
+      const cx = (cw / 2 - cam.ox) / cam.zoom, cy = (ch / 2 - cam.oy) / cam.zoom;
+      const baseScale = Math.min(cw, ch) * 0.24 / cam.zoom;
+      const segs = [];
+      if (dimState.mode === "3d") {
+        const m = get3DModel(dimState.shape3d);
+        const ry = (dimState.yaw * Math.PI) / 180, rp = (dimState.pitch * Math.PI) / 180;
+        const cy1 = Math.cos(ry), sy1 = Math.sin(ry), cp1 = Math.cos(rp), sp1 = Math.sin(rp), pF = dimState.persp / 100;
+        const proj = m.v.map(function (pt) {
+          const x1 = pt[0] * cy1 - pt[2] * sy1, z1 = pt[0] * sy1 + pt[2] * cy1;
+          const y2 = pt[1] * cp1 - z1 * sp1, z2 = pt[1] * sp1 + z1 * cp1;
+          const k = pF > 0.01 ? (3.5 / Math.max(1.0, 3.5 - z2 * pF * 1.4)) : 1.0;
+          return { x: cx + x1 * baseScale * k, y: cy - y2 * baseScale * k };
+        });
+        m.e.forEach(function (ed) { segs.push({ x1: proj[ed[0]].x, y1: proj[ed[0]].y, x2: proj[ed[1]].x, y2: proj[ed[1]].y, col: "rgba(29, 95, 168, 0.72)" }); });
+      } else if (dimState.mode === "6d") {
+        const d2r = Math.PI / 180;
+        const planes = [[0,2,dimState.rot6d.xz*d2r],[0,3,dimState.rot6d.xw*d2r],[1,4,dimState.rot6d.yu*d2r],[2,5,dimState.rot6d.zv*d2r]];
+        const proj = HEX_V.map(function (orig) {
+          const v = orig.slice();
+          planes.forEach(function (pl) { const c = Math.cos(pl[2]), s = Math.sin(pl[2]), a = v[pl[0]], b = v[pl[1]]; v[pl[0]] = a * c - b * s; v[pl[1]] = a * s + b * c; });
+          const k = baseScale * 0.62 * (3.8 / Math.max(1.2, 3.8 - v[5])) * (3.6 / Math.max(1.2, 3.6 - v[4])) * (3.5 / Math.max(1.2, 3.5 - v[3])) * (3.5 / Math.max(1.2, 3.5 - v[2]));
+          return { x: cx + v[0] * k, y: cy - v[1] * k };
+        });
+        HEX_E.forEach(function (ed) { segs.push({ x1: proj[ed[0]].x, y1: proj[ed[0]].y, x2: proj[ed[1]].x, y2: proj[ed[1]].y, col: "rgba(163, 28, 28, 0.45)" }); });
+      }
+      return segs;
+    }
+
+    /* =====================================================================
+       3. TEKENBLAD STATE, BÉZIER-LENGTE & RENDERING
        ===================================================================== */
     const drawState = {
       tool: "pen",
+      material: "polychromos",
       color: "#1C1D1F",
       lw: 3,
+      alpha: 0.90,
       grid: "cartesian",
+      showRulers: true,
+      showCellNums: true,
+      snapGrid: false,
+      showGeo: false,
       bgImg: null,
       bgOpacity: 0.35,
       shapes: [],
       tempShape: null,
-      anglePts: [],
-      polyPts: [],
-      isDown: false
+      clickPts: [], /* voor hoekmeter, polygoon en Bézier (3pt / 4pt) */
+      isDown: false,
+      panStart: null
     };
 
-    function drawGridOverlay(ctx, w, h) {
+    function bezierLengthMm(sh) {
+      const N = 24;
+      let len = 0, prev = sh.pts[0];
+      for (let i = 1; i <= N; i++) {
+        const t = i / N, mt = 1 - t;
+        let x, y;
+        if (sh.type === "bezier2") {
+          const p0 = sh.pts[0], p1 = sh.pts[1], p2 = sh.pts[2];
+          x = mt * mt * p0.x + 2 * mt * t * p1.x + t * t * p2.x;
+          y = mt * mt * p0.y + 2 * mt * t * p1.y + t * t * p2.y;
+        } else {
+          const p0 = sh.pts[0], p1 = sh.pts[1], p2 = sh.pts[2], p3 = sh.pts[3];
+          x = mt*mt*mt*p0.x + 3*mt*mt*t*p1.x + 3*mt*t*t*p2.x + t*t*t*p3.x;
+          y = mt*mt*mt*p0.y + 3*mt*mt*t*p1.y + 3*mt*t*t*p2.y + t*t*t*p3.y;
+        }
+        len += Math.hypot(x - prev.x, y - prev.y);
+        prev = { x: x, y: y };
+      }
+      return len / 10;
+    }
+
+    function drawGridAndRulers(ctx, w, h) {
       const g = drawState.grid;
       if (g === "none") return;
+      const step = adaptiveGridStepPx();
+      const subStep = step / 5;
+      const topL = screenToWorld(0, 0), botR = screenToWorld(w, h);
+
+      /* 1. Wereld-raster */
       ctx.save();
+      ctx.translate(cam.ox, cam.oy);
+      ctx.scale(cam.zoom, cam.zoom);
+
       if (g === "cartesian" || g === "both") {
-        ctx.strokeStyle = "rgba(114, 121, 130, 0.28)";
-        ctx.lineWidth = 1;
-        for (let x = 0; x < w; x += 20) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
-        for (let y = 0; y < h; y += 20) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
-        ctx.strokeStyle = "rgba(28, 29, 31, 0.35)";
-        ctx.beginPath(); ctx.moveTo(w / 2, 0); ctx.lineTo(w / 2, h); ctx.moveTo(0, h / 2); ctx.lineTo(w, h / 2); ctx.stroke();
-      }
-      if (g === "polar" || g === "both") {
-        const cx = w / 2, cy = h / 2, maxR = Math.hypot(cx, cy);
-        ctx.strokeStyle = "rgba(29, 95, 168, 0.28)";
-        ctx.lineWidth = 1.2;
-        for (let r = 40; r < maxR; r += 40) {
-          ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+        /* Sub-lijnen bij voldoende zoom */
+        if (subStep * cam.zoom >= 10) {
+          ctx.strokeStyle = "rgba(114, 121, 130, 0.16)";
+          ctx.lineWidth = 0.7 / cam.zoom;
+          const ssx = Math.floor(topL.x / subStep) * subStep, ssy = Math.floor(topL.y / subStep) * subStep;
+          for (let x = ssx; x <= botR.x; x += subStep) { ctx.beginPath(); ctx.moveTo(x, topL.y); ctx.lineTo(x, botR.y); ctx.stroke(); }
+          for (let y = ssy; y <= botR.y; y += subStep) { ctx.beginPath(); ctx.moveTo(topL.x, y); ctx.lineTo(botR.x, y); ctx.stroke(); }
         }
-        [0, 15, 30, 45, 60, 90, 108, 120, 135, 150, 180, 210, 225, 240, 270, 300, 315, 330].forEach(function (deg) {
+        /* Hoofdlijnen */
+        ctx.strokeStyle = "rgba(114, 121, 130, 0.36)";
+        ctx.lineWidth = 1.1 / cam.zoom;
+        const sx = Math.floor(topL.x / step) * step, sy = Math.floor(topL.y / step) * step;
+        for (let x = sx; x <= botR.x; x += step) { ctx.beginPath(); ctx.moveTo(x, topL.y); ctx.lineTo(x, botR.y); ctx.stroke(); }
+        for (let y = sy; y <= botR.y; y += step) { ctx.beginPath(); ctx.moveTo(topL.x, y); ctx.lineTo(botR.x, y); ctx.stroke(); }
+
+        /* Oorsprongassen (0,0) */
+        ctx.strokeStyle = "rgba(163, 28, 28, 0.55)";
+        ctx.lineWidth = 1.8 / cam.zoom;
+        ctx.beginPath(); ctx.moveTo(0, topL.y); ctx.lineTo(0, botR.y); ctx.moveTo(topL.x, 0); ctx.lineTo(botR.x, 0); ctx.stroke();
+
+        /* Genummerde cel-/kruispuntcoördinaten in het veld */
+        if (drawState.showCellNums) {
+          ctx.fillStyle = "rgba(61, 65, 71, 0.62)";
+          ctx.font = (10 / cam.zoom) + "px ui-monospace, monospace";
+          for (let x = sx; x <= botR.x; x += step) {
+            for (let y = sy; y <= botR.y; y += step) {
+              const gx = Math.round(x / 10), gy = Math.round(y / 10);
+              ctx.fillText(gx + "," + gy, x + 3 / cam.zoom, y - 3 / cam.zoom);
+            }
+          }
+        }
+      }
+
+      if (g === "polar" || g === "both") {
+        const maxR = Math.hypot(w, h) / cam.zoom + Math.hypot(cam.ox, cam.oy) / cam.zoom;
+        ctx.strokeStyle = "rgba(29, 95, 168, 0.25)";
+        ctx.lineWidth = 1.1 / cam.zoom;
+        for (let r = step; r < maxR; r += step) {
+          ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.stroke();
+          ctx.fillStyle = "rgba(29, 95, 168, 0.75)";
+          ctx.font = (10 / cam.zoom) + "px ui-monospace, monospace";
+          ctx.fillText((r / 10) + "mm", r + 3 / cam.zoom, -3 / cam.zoom);
+        }
+        [0, 30, 45, 60, 90, 108, 120, 150, 180, 210, 240, 270, 300, 330].forEach(function (deg) {
           const rad = (deg * Math.PI) / 180;
           ctx.strokeStyle = deg === 108 ? "rgba(163, 28, 28, 0.55)" : "rgba(29, 95, 168, 0.22)";
-          ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(rad) * maxR, cy - Math.sin(rad) * maxR); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(rad) * maxR, -Math.sin(rad) * maxR); ctx.stroke();
         });
       }
+
       if (g === "hex") {
-        const step = 36, dy = step * Math.sin(Math.PI / 3);
-        ctx.strokeStyle = "rgba(11, 110, 79, 0.25)";
-        ctx.lineWidth = 1;
-        for (let y = 0; y < h; y += dy) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
-        for (let x = -h; x < w + h; x += step) {
-          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + h / Math.tan(Math.PI / 3), h); ctx.stroke();
-          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x - h / Math.tan(Math.PI / 3), h); ctx.stroke();
+        const hStep = step, dy = hStep * Math.sin(Math.PI / 3);
+        ctx.strokeStyle = "rgba(11, 110, 79, 0.28)";
+        ctx.lineWidth = 1 / cam.zoom;
+        const sy = Math.floor(topL.y / dy) * dy, span = botR.y - topL.y;
+        for (let y = sy; y <= botR.y; y += dy) { ctx.beginPath(); ctx.moveTo(topL.x, y); ctx.lineTo(botR.x, y); ctx.stroke(); }
+        const sx = Math.floor((topL.x - span) / hStep) * hStep;
+        for (let x = sx; x <= botR.x + span; x += hStep) {
+          ctx.beginPath(); ctx.moveTo(x, topL.y); ctx.lineTo(x + span / Math.tan(Math.PI / 3), botR.y); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(x, topL.y); ctx.lineTo(x - span / Math.tan(Math.PI / 3), botR.y); ctx.stroke();
         }
       }
       ctx.restore();
+
+      /* 2. Vaste genummerde liniaalbalken (boven & links in schermcoördinaten) */
+      if (drawState.showRulers) {
+        ctx.save();
+        ctx.fillStyle = "rgba(255, 244, 216, 0.94)";
+        ctx.fillRect(0, 0, w, RULER_SIZE);
+        ctx.fillRect(0, 0, RULER_SIZE, h);
+        ctx.strokeStyle = "#1c1d1f"; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(0, RULER_SIZE); ctx.lineTo(w, RULER_SIZE); ctx.moveTo(RULER_SIZE, 0); ctx.lineTo(RULER_SIZE, h); ctx.stroke();
+
+        ctx.fillStyle = "#1c1d1f";
+        ctx.font = "bold 10px ui-monospace, monospace";
+        const sx = Math.floor(topL.x / step) * step;
+        for (let wx = sx; wx <= botR.x; wx += step) {
+          const px = wx * cam.zoom + cam.ox;
+          if (px < RULER_SIZE) continue;
+          ctx.beginPath(); ctx.moveTo(px, RULER_SIZE - 8); ctx.lineTo(px, RULER_SIZE); ctx.stroke();
+          ctx.fillText(String(Math.round(wx / 10)), px + 3, 15);
+        }
+        const sy = Math.floor(topL.y / step) * step;
+        for (let wy = sy; wy <= botR.y; wy += step) {
+          const py = wy * cam.zoom + cam.oy;
+          if (py < RULER_SIZE) continue;
+          ctx.beginPath(); ctx.moveTo(RULER_SIZE - 8, py); ctx.lineTo(RULER_SIZE, py); ctx.stroke();
+          ctx.save();
+          ctx.translate(12, py + 12);
+          ctx.rotate(-Math.PI / 2);
+          ctx.fillText(String(Math.round(wy / 10)), 0, 0);
+          ctx.restore();
+        }
+        ctx.fillStyle = "#a31c1c";
+        ctx.fillRect(0, 0, RULER_SIZE, RULER_SIZE);
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 9px ui-monospace, monospace";
+        ctx.fillText("mm", 4, 16);
+        ctx.restore();
+      }
     }
 
     function drawOneShape(ctx, sh) {
+      const mat = MATERIALS[sh.mat || "polychromos"] || MATERIALS.polychromos;
       ctx.save();
-      ctx.strokeStyle = sh.color;
+      ctx.globalAlpha = sh.type === "eraser" ? 1.0 : (sh.alpha !== undefined ? sh.alpha : mat.defaultAlpha);
+      ctx.strokeStyle = sh.type === "eraser" ? "#fff4d8" : sh.color;
       ctx.fillStyle = sh.color;
       ctx.lineWidth = sh.lw;
       ctx.lineCap = "round";
       ctx.lineJoin = "round";
-      ctx.font = "bold 12px ui-monospace, monospace";
+      if (sh.type !== "eraser" && mat.shadowBlur > 0) {
+        ctx.shadowColor = sh.color;
+        ctx.shadowBlur = mat.shadowBlur;
+      }
+      ctx.font = "bold " + Math.max(9, Math.round(11 / Math.sqrt(cam.zoom))) + "px ui-monospace, monospace";
 
-      if (sh.type === "pen" && sh.pts.length > 1) {
+      if ((sh.type === "pen" || sh.type === "eraser") && sh.pts.length > 1) {
         ctx.beginPath();
         sh.pts.forEach(function (p, i) { if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y); });
         ctx.stroke();
       } else if (sh.type === "line") {
         ctx.beginPath(); ctx.moveTo(sh.x1, sh.y1); ctx.lineTo(sh.x2, sh.y2); ctx.stroke();
-        const dx = sh.x2 - sh.x1, dy = sh.y1 - sh.y2;
-        const lenMm = Math.hypot(dx, dy) / 10;
-        let az = (Math.atan2(dx, dy) * 180) / Math.PI; if (az < 0) az += 360;
-        ctx.fillStyle = "#1c1d1f";
-        ctx.fillText(fmtNL(lenMm, 1) + " mm (" + fmtNL(az, 1) + "°)", (sh.x1 + sh.x2) / 2 + 6, (sh.y1 + sh.y2) / 2 - 6);
+        if (!sh.noLabel) {
+          ctx.shadowBlur = 0; ctx.globalAlpha = 1;
+          const dx = sh.x2 - sh.x1, dy = sh.y1 - sh.y2, lenMm = Math.hypot(dx, dy) / 10;
+          let az = (Math.atan2(dx, dy) * 180) / Math.PI; if (az < 0) az += 360;
+          ctx.fillStyle = "#1c1d1f";
+          ctx.fillText(fmtNL(lenMm, 1) + " mm (" + fmtNL(az, 1) + "°)", (sh.x1 + sh.x2) / 2 + 5, (sh.y1 + sh.y2) / 2 - 5);
+        }
+      } else if (sh.type === "bezier2" && sh.pts.length === 3) {
+        const p0 = sh.pts[0], p1 = sh.pts[1], p2 = sh.pts[2];
+        /* Hulplijnen controlepunt */
+        ctx.save(); ctx.shadowBlur = 0; ctx.globalAlpha = 0.65;
+        ctx.strokeStyle = "#1d5fa8"; ctx.lineWidth = 1.2 / cam.zoom; ctx.setLineDash([4 / cam.zoom, 3 / cam.zoom]);
+        ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+        ctx.fillStyle = "#ffd100"; ctx.strokeStyle = "#1c1d1f"; ctx.setLineDash([]);
+        ctx.beginPath(); ctx.arc(p1.x, p1.y, 4 / cam.zoom, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.restore();
+        /* Kwadratische Bézier-kromme */
+        ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.quadraticCurveTo(p1.x, p1.y, p2.x, p2.y); ctx.stroke();
+        ctx.shadowBlur = 0; ctx.globalAlpha = 1; ctx.fillStyle = "#1c1d1f";
+        ctx.fillText("B₂: L≈" + fmtNL(bezierLengthMm(sh), 1) + " mm", p1.x + 8, p1.y - 6);
+      } else if (sh.type === "bezier3" && sh.pts.length === 4) {
+        const p0 = sh.pts[0], p1 = sh.pts[1], p2 = sh.pts[2], p3 = sh.pts[3];
+        /* Tangent-hulplijnen C1 en C2 */
+        ctx.save(); ctx.shadowBlur = 0; ctx.globalAlpha = 0.65;
+        ctx.strokeStyle = "#1d5fa8"; ctx.lineWidth = 1.2 / cam.zoom; ctx.setLineDash([4 / cam.zoom, 3 / cam.zoom]);
+        ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.moveTo(p3.x, p3.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+        ctx.fillStyle = "#ffd100"; ctx.strokeStyle = "#1c1d1f"; ctx.setLineDash([]);
+        [p1, p2].forEach(function (cp) { ctx.beginPath(); ctx.arc(cp.x, cp.y, 4 / cam.zoom, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); });
+        ctx.restore();
+        /* Kubische Bézier-kromme */
+        ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.bezierCurveTo(p1.x, p1.y, p2.x, p2.y, p3.x, p3.y); ctx.stroke();
+        ctx.shadowBlur = 0; ctx.globalAlpha = 1; ctx.fillStyle = "#1c1d1f";
+        ctx.fillText("B₃: L≈" + fmtNL(bezierLengthMm(sh), 1) + " mm", (p1.x + p2.x) / 2 + 6, (p1.y + p2.y) / 2 - 6);
+      } else if (sh.type === "rect") {
+        const w = sh.x2 - sh.x1, h = sh.y2 - sh.y1;
+        ctx.strokeRect(sh.x1, sh.y1, w, h);
+        ctx.shadowBlur = 0; ctx.globalAlpha = 1; ctx.fillStyle = "#1c1d1f";
+        ctx.fillText(fmtNL(Math.abs(w) / 10, 1) + "×" + fmtNL(Math.abs(h) / 10, 1) + " mm", sh.x1 + 4, sh.y1 - 6);
       } else if (sh.type === "circle") {
         const r = Math.hypot(sh.x2 - sh.x1, sh.y2 - sh.y1);
         ctx.beginPath(); ctx.arc(sh.x1, sh.y1, r, 0, Math.PI * 2); ctx.stroke();
-        ctx.beginPath(); ctx.arc(sh.x1, sh.y1, 3, 0, Math.PI * 2); ctx.fill();
         const rMm = r / 10;
-        ctx.fillStyle = "#1c1d1f";
-        ctx.fillText("r=" + fmtNL(rMm, 1) + " mm · A=" + fmtNL(Math.PI * rMm * rMm, 1) + " mm²", sh.x1 + 8, sh.y1 - 8);
+        ctx.shadowBlur = 0; ctx.globalAlpha = 1; ctx.fillStyle = "#1c1d1f";
+        ctx.fillText("r=" + fmtNL(rMm, 1) + " mm · A=" + fmtNL(Math.PI * rMm * rMm, 1) + " mm²", sh.x1 + 6, sh.y1 - 6);
+      } else if (sh.type === "ellipse") {
+        ctx.beginPath(); ctx.ellipse(sh.x1, sh.y1, Math.abs(sh.x2 - sh.x1), Math.abs(sh.y2 - sh.y1), 0, 0, Math.PI * 2); ctx.stroke();
+      } else if (sh.type === "text") {
+        ctx.shadowBlur = 0; ctx.font = "bold " + Math.max(12, sh.lw * 5) + "px system-ui, sans-serif";
+        ctx.fillText(sh.text, sh.x, sh.y);
       } else if (sh.type === "angle" && sh.pts.length === 3) {
         const p0 = sh.pts[0], p1 = sh.pts[1], p2 = sh.pts[2];
         ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
         const v1x = p0.x - p1.x, v1y = p0.y - p1.y, v2x = p2.x - p1.x, v2y = p2.y - p1.y;
         const cosA = clamp((v1x * v2x + v1y * v2y) / (Math.hypot(v1x, v1y) * Math.hypot(v2x, v2y) || 1), -1, 1);
-        const deg = (Math.acos(cosA) * 180) / Math.PI;
-        ctx.fillStyle = "#a31c1c";
-        ctx.fillText(fmtNL(deg, 1) + "° (" + fmtNL(Math.acos(cosA), 2) + " rad)", p1.x + 10, p1.y - 10);
+        ctx.shadowBlur = 0; ctx.globalAlpha = 1; ctx.fillStyle = "#a31c1c";
+        ctx.fillText(fmtNL((Math.acos(cosA) * 180) / Math.PI, 1) + "°", p1.x + 8, p1.y - 8);
       } else if (sh.type === "poly" && sh.pts.length >= 3) {
         ctx.fillStyle = "rgba(29, 95, 168, 0.16)";
         ctx.beginPath();
         sh.pts.forEach(function (p, i) { if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y); });
         ctx.closePath(); ctx.fill(); ctx.stroke();
-        /* Shoelace oppervlakte in mm² (10 px = 1 mm) */
         let area2 = 0, perim = 0, cx = 0, cy = 0;
         for (let i = 0; i < sh.pts.length; i++) {
           const a = sh.pts[i], b = sh.pts[(i + 1) % sh.pts.length];
-          area2 += a.x * b.y - b.x * a.y;
-          perim += Math.hypot(b.x - a.x, b.y - a.y);
-          cx += a.x; cy += a.y;
+          area2 += a.x * b.y - b.x * a.y; perim += Math.hypot(b.x - a.x, b.y - a.y); cx += a.x; cy += a.y;
         }
-        const areaMm2 = Math.abs(area2) / 200;
-        ctx.fillStyle = "#1c1d1f";
-        ctx.fillText("A=" + fmtNL(areaMm2, 1) + " mm² · O=" + fmtNL(perim / 10, 1) + " mm", cx / sh.pts.length - 40, cy / sh.pts.length);
+        ctx.shadowBlur = 0; ctx.globalAlpha = 1; ctx.fillStyle = "#1c1d1f";
+        ctx.fillText("A=" + fmtNL(Math.abs(area2) / 200, 1) + " mm² · O=" + fmtNL(perim / 10, 1) + " mm", cx / sh.pts.length - 36, cy / sh.pts.length);
       }
       ctx.restore();
     }
@@ -629,253 +1153,314 @@
       const c = document.getElementById("draw-canvas");
       if (!c) return;
       const dpr = window.devicePixelRatio || 1;
-      const cw = c.clientWidth || 760, ch = c.clientHeight || 540;
+      const cw = c.clientWidth || 720, ch = c.clientHeight || 520;
       if (c.width !== Math.round(cw * dpr) || c.height !== Math.round(ch * dpr)) {
         c.width = Math.round(cw * dpr); c.height = Math.round(ch * dpr);
       }
       const ctx = c.getContext("2d");
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      /* FC 103 Ivoor basis */
       ctx.fillStyle = "#fff4d8";
       ctx.fillRect(0, 0, cw, ch);
 
-      /* Optionele beeld-onderlegger */
+      /* Onderlegger, vormen & 3D/6D in wereldcoördinaten */
+      ctx.save();
+      ctx.translate(cam.ox, cam.oy);
+      ctx.scale(cam.zoom, cam.zoom);
+
       if (drawState.bgImg) {
-        ctx.save();
-        ctx.globalAlpha = drawState.bgOpacity;
-        const img = drawState.bgImg;
-        const scale = Math.min(cw / img.width, ch / img.height);
-        const dw = img.width * scale, dh = img.height * scale;
-        ctx.drawImage(img, (cw - dw) / 2, (ch - dh) / 2, dw, dh);
+        ctx.save(); ctx.globalAlpha = drawState.bgOpacity;
+        const img = drawState.bgImg, sc = Math.min(cw / img.width, ch / img.height);
+        ctx.drawImage(img, 0, 0, img.width * sc, img.height * sc);
         ctx.restore();
       }
 
-      drawGridOverlay(ctx, cw, ch);
+      if (dimState.mode !== "off") {
+        const segs = computeDimSegments(cw, ch);
+        ctx.save(); ctx.lineWidth = 1.8 / cam.zoom; ctx.setLineDash([6 / cam.zoom, 4 / cam.zoom]);
+        segs.forEach(function (sg) { ctx.strokeStyle = sg.col; ctx.beginPath(); ctx.moveTo(sg.x1, sg.y1); ctx.lineTo(sg.x2, sg.y2); ctx.stroke(); });
+        ctx.restore();
+      }
+
       drawState.shapes.forEach(function (sh) { drawOneShape(ctx, sh); });
       if (drawState.tempShape) drawOneShape(ctx, drawState.tempShape);
 
-      /* Lopende hoekmeter / planimeter punten */
-      ctx.fillStyle = "#a31c1c";
-      drawState.anglePts.forEach(function (p) { ctx.beginPath(); ctx.arc(p.x, p.y, 4.5, 0, Math.PI * 2); ctx.fill(); });
-      if (drawState.polyPts.length) {
-        ctx.strokeStyle = "#1d5fa8"; ctx.lineWidth = 2;
+      /* Lopende klikpunten (Bézier, Hoekmeter, Planimeter) */
+      if (drawState.clickPts.length) {
+        ctx.save();
+        ctx.strokeStyle = "#1d5fa8"; ctx.lineWidth = 1.6 / cam.zoom; ctx.setLineDash([4 / cam.zoom, 3 / cam.zoom]);
         ctx.beginPath();
-        drawState.polyPts.forEach(function (p, i) { if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y); });
+        drawState.clickPts.forEach(function (p, i) { if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y); });
         ctx.stroke();
-        drawState.polyPts.forEach(function (p) { ctx.beginPath(); ctx.arc(p.x, p.y, 4, 0, Math.PI * 2); ctx.fill(); });
+        ctx.setLineDash([]);
+        drawState.clickPts.forEach(function (p, i) {
+          ctx.fillStyle = i === 0 ? "#135c36" : "#a31c1c";
+          ctx.beginPath(); ctx.arc(p.x, p.y, 4.5 / cam.zoom, 0, Math.PI * 2); ctx.fill();
+        });
+        ctx.restore();
       }
+      ctx.restore();
+
+      /* Genummerd Zoom-Grid & Liniaalbalken tekenen */
+      drawGridAndRulers(ctx, cw, ch);
+
+      if (drawState.showGeo) {
+        ctx.save();
+        const gx = cw * 0.5, gy = ch * 0.68, gw = 160, gh = 160;
+        ctx.fillStyle = "rgba(255, 255, 255, 0.35)"; ctx.strokeStyle = "#1d5fa8"; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(gx - gw, gy); ctx.lineTo(gx + gw, gy); ctx.lineTo(gx, gy - gh); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(gx, gy); ctx.lineTo(gx, gy - gh); ctx.stroke();
+        ctx.fillStyle = "#1d5fa8"; ctx.font = "bold 11px ui-monospace, monospace";
+        ctx.fillText("90° · 45° · 60° Geodriehoek", gx - 78, gy - 12);
+        ctx.restore();
+      }
+    }
+
+    function snapPoint(wp) {
+      if (!drawState.snapGrid) return wp;
+      const step = adaptiveGridStepPx() / 2;
+      return { x: Math.round(wp.x / step) * step, y: Math.round(wp.y / step) * step };
+    }
+
+    function zoomAt(factor, sx, sy) {
+      const c = document.getElementById("draw-canvas");
+      const cx = sx !== undefined ? sx : (c.clientWidth || 720) / 2;
+      const cy = sy !== undefined ? sy : (c.clientHeight || 520) / 2;
+      const before = screenToWorld(cx, cy);
+      cam.zoom = clamp(cam.zoom * factor, 0.2, 12.0);
+      cam.ox = cx - before.x * cam.zoom;
+      cam.oy = cy - before.y * cam.zoom;
+      renderCanvas();
+      document.getElementById("draw-telemetry").textContent =
+        "Zoom: " + Math.round(cam.zoom * 100) + "% · Gridstap: " + (adaptiveGridStepPx() / 10) + " mm · Tool: " + drawState.tool;
     }
 
     /* =====================================================================
-       3. MAPPEN- & BEELDSCANNER (GITHUB + LOKALE MAP)
+       4. SOLID POD UI/UX (INDEXEDDB + LIVE PUT) & BUREAUBLAD-OPSLAG
        ===================================================================== */
-    let scannedItems = []; /* { folder, name, path, kind, url, format } */
-    let activeFilterMode = "all";
+    const DB_NAME = "LeerTekenStudioSolidPodDB";
+    let dbInst = null, ramPod = [];
 
-    function classifyFile(name) {
-      const l = name.toLowerCase();
-      if (/\.(jpe?g|png|webp|gif|svg|bmp|avif)$/.test(l)) return { kind: "image", format: "image/" + l.split(".").pop().replace("jpg", "jpeg") };
-      if (/\.(html?|md|txt|json|ttl|acl)$/.test(l)) return { kind: "html", format: l.endsWith(".html") ? "text/html" : "text/plain" };
-      if (/\.(mp4|webm|mp3|wav|pdf)$/.test(l)) return { kind: "media", format: l.endsWith(".pdf") ? "application/pdf" : "video/mp4" };
-      return { kind: "other", format: "application/octet-stream" };
+    function openPodDb() {
+      return new Promise(function (res) {
+        if (dbInst) { res(dbInst); return; }
+        if (!window.indexedDB) { res(null); return; }
+        try {
+          const req = indexedDB.open(DB_NAME, 1);
+          req.onupgradeneeded = function (ev) {
+            const db = ev.target.result;
+            if (!db.objectStoreNames.contains("works")) db.createObjectStore("works", { keyPath: "id" });
+          };
+          req.onsuccess = function (ev) { dbInst = ev.target.result; res(dbInst); };
+          req.onerror = function () { res(null); };
+        } catch (_) { res(null); }
+      });
     }
 
-    function loadUrlAsBg(url, label) {
-      const img = new Image();
-      img.crossOrigin = "anonymous";
-      img.onload = function () {
-        drawState.bgImg = img;
-        switchVp("vp-draw");
-        renderCanvas();
-        setStatus("Afbeelding geladen als onderlegger op tekenblad: " + label);
+    async function podGetAll() {
+      const db = await openPodDb();
+      if (!db) return ramPod.slice();
+      return new Promise(function (res) {
+        const r = db.transaction("works", "readonly").objectStore("works").getAll();
+        r.onsuccess = function () { res(r.result || []); };
+        r.onerror = function () { res(ramPod.slice()); };
+      });
+    }
+
+    async function podPut(item) {
+      const db = await openPodDb();
+      if (!db) { ramPod = ramPod.filter(function (x) { return x.id !== item.id; }); ramPod.push(item); return; }
+      return new Promise(function (res) {
+        const tx = db.transaction("works", "readwrite");
+        tx.objectStore("works").put(item);
+        tx.oncomplete = function () { res(); };
+        tx.onerror = function () { res(); };
+      });
+    }
+
+    async function podDelete(id) {
+      const db = await openPodDb();
+      if (!db) { ramPod = ramPod.filter(function (x) { return x.id !== id; }); return; }
+      return new Promise(function (res) {
+        const tx = db.transaction("works", "readwrite");
+        tx.objectStore("works").delete(id);
+        tx.oncomplete = function () { res(); };
+        tx.onerror = function () { res(); };
+      });
+    }
+
+    function serializeProject() {
+      const name = (document.getElementById("proj-name").value || "lichtsystemen_tekenwerk").trim();
+      return {
+        schema: "leer-teken-studio-v4",
+        name: name,
+        savedAt: new Date().toISOString(),
+        material: drawState.material,
+        grid: drawState.grid,
+        cam: Object.assign({}, cam),
+        dimState: { mode: dimState.mode, shape3d: dimState.shape3d, yaw: dimState.yaw, pitch: dimState.pitch, persp: dimState.persp, rot6d: Object.assign({}, dimState.rot6d) },
+        shapes: drawState.shapes
       };
-      img.onerror = function () { setStatus("Kon afbeelding niet laden op tekenblad (CORS of ongeldig bestand)."); };
-      img.src = url;
     }
 
-    function extractColorsFromUrl(url, label) {
-      const img = new Image();
-      img.crossOrigin = "anonymous";
-      img.onload = function () {
-        const tmp = document.createElement("canvas");
-        const s = Math.min(1, 160 / Math.max(img.width, img.height));
-        tmp.width = Math.max(1, Math.round(img.width * s));
-        tmp.height = Math.max(1, Math.round(img.height * s));
-        const tctx = tmp.getContext("2d");
-        tctx.drawImage(img, 0, 0, tmp.width, tmp.height);
-        const data = tctx.getImageData(0, 0, tmp.width, tmp.height).data;
-        const bins = {};
-        for (let i = 0; i < data.length; i += 4) {
-          if (data[i + 3] < 128) continue;
-          const qr = (data[i] >> 4) << 4, qg = (data[i + 1] >> 4) << 4, qb = (data[i + 2] >> 4) << 4;
-          const key = qr + "," + qg + "," + qb;
-          bins[key] = (bins[key] || 0) + 1;
+    function exportProjectSvg() {
+      const c = document.getElementById("draw-canvas");
+      const w = c.clientWidth || 800, h = c.clientHeight || 560;
+      const parts = [
+        '<?xml version="1.0" encoding="UTF-8"?>',
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + w + ' ' + h + '" width="' + w + '" height="' + h + '">',
+        '  <rect width="100%" height="100%" fill="#FFF4D8"/>'
+      ];
+      drawState.shapes.forEach(function (sh) {
+        if (sh.type === "eraser") return;
+        const op = sh.alpha !== undefined ? sh.alpha : 1;
+        if (sh.type === "line") parts.push('  <line x1="' + sh.x1.toFixed(1) + '" y1="' + sh.y1.toFixed(1) + '" x2="' + sh.x2.toFixed(1) + '" y2="' + sh.y2.toFixed(1) + '" stroke="' + sh.color + '" stroke-width="' + sh.lw + '" stroke-opacity="' + op + '" stroke-linecap="round"/>');
+        else if (sh.type === "rect") parts.push('  <rect x="' + Math.min(sh.x1, sh.x2).toFixed(1) + '" y="' + Math.min(sh.y1, sh.y2).toFixed(1) + '" width="' + Math.abs(sh.x2 - sh.x1).toFixed(1) + '" height="' + Math.abs(sh.y2 - sh.y1).toFixed(1) + '" fill="none" stroke="' + sh.color + '" stroke-width="' + sh.lw + '" stroke-opacity="' + op + '"/>');
+        else if (sh.type === "circle") parts.push('  <circle cx="' + sh.x1.toFixed(1) + '" cy="' + sh.y1.toFixed(1) + '" r="' + Math.hypot(sh.x2 - sh.x1, sh.y2 - sh.y1).toFixed(1) + '" fill="none" stroke="' + sh.color + '" stroke-width="' + sh.lw + '" stroke-opacity="' + op + '"/>');
+        else if (sh.type === "ellipse") parts.push('  <ellipse cx="' + sh.x1.toFixed(1) + '" cy="' + sh.y1.toFixed(1) + '" rx="' + Math.abs(sh.x2 - sh.x1).toFixed(1) + '" ry="' + Math.abs(sh.y2 - sh.y1).toFixed(1) + '" fill="none" stroke="' + sh.color + '" stroke-width="' + sh.lw + '" stroke-opacity="' + op + '"/>');
+        else if (sh.type === "bezier2" && sh.pts.length === 3) parts.push('  <path d="M ' + sh.pts[0].x.toFixed(1) + ' ' + sh.pts[0].y.toFixed(1) + ' Q ' + sh.pts[1].x.toFixed(1) + ' ' + sh.pts[1].y.toFixed(1) + ' ' + sh.pts[2].x.toFixed(1) + ' ' + sh.pts[2].y.toFixed(1) + '" fill="none" stroke="' + sh.color + '" stroke-width="' + sh.lw + '" stroke-opacity="' + op + '" stroke-linecap="round"/>');
+        else if (sh.type === "bezier3" && sh.pts.length === 4) parts.push('  <path d="M ' + sh.pts[0].x.toFixed(1) + ' ' + sh.pts[0].y.toFixed(1) + ' C ' + sh.pts[1].x.toFixed(1) + ' ' + sh.pts[1].y.toFixed(1) + ' ' + sh.pts[2].x.toFixed(1) + ' ' + sh.pts[2].y.toFixed(1) + ' ' + sh.pts[3].x.toFixed(1) + ' ' + sh.pts[3].y.toFixed(1) + '" fill="none" stroke="' + sh.color + '" stroke-width="' + sh.lw + '" stroke-opacity="' + op + '" stroke-linecap="round"/>');
+        else if (sh.type === "pen" && sh.pts.length > 1) parts.push('  <polyline points="' + sh.pts.map(function (p) { return p.x.toFixed(1) + "," + p.y.toFixed(1); }).join(" ") + '" fill="none" stroke="' + sh.color + '" stroke-width="' + sh.lw + '" stroke-opacity="' + op + '" stroke-linecap="round"/>');
+        else if (sh.type === "poly" && sh.pts.length >= 3) parts.push('  <polygon points="' + sh.pts.map(function (p) { return p.x.toFixed(1) + "," + p.y.toFixed(1); }).join(" ") + '" fill="rgba(29,95,168,0.16)" stroke="' + sh.color + '" stroke-width="' + sh.lw + '"/>');
+      });
+      parts.push("</svg>");
+      return parts.join("\n");
+    }
+
+    function updateSolidManifestViews() {
+      const proj = serializeProject();
+      const webId = (document.getElementById("pod-webid").value || "https://jouw-pod.example/profile/card#me").trim();
+      const safeName = proj.name.replace(/[^a-z0-9_-]+/gi, "_");
+
+      document.getElementById("ttl-export-out").value = [
+        "@prefix ldp:   <http://www.w3.org/ns/ldp#> .",
+        "@prefix solid: <http://www.w3.org/ns/solid/terms#> .",
+        "@prefix dct:   <http://purl.org/dc/terms/> .",
+        "@prefix xsd:   <http://www.w3.org/2001/XMLSchema#> .",
+        "",
+        "<./" + safeName + ".json> a solid:Resource ;",
+        '   dct:title "' + proj.name.replace(/"/g, "'") + '" ;',
+        '   dct:modified "' + proj.savedAt + '"^^xsd:dateTime ;',
+        '   dct:format "application/json" ;',
+        '   dct:license "Alleen voor particulier en persoonlijk gebruik." ;',
+        '   dct:extent "' + proj.shapes.length + ' vector-objecten" .'
+      ].join("\n");
+
+      document.getElementById("acl-export-out").value = [
+        "@prefix acl: <http://www.w3.org/ns/auth/acl#> .",
+        "<#owner> a acl:Authorization ;",
+        "   acl:agent <" + webId + "> ;",
+        "   acl:accessTo <./" + safeName + ".json>, <./" + safeName + ".svg>, <./" + safeName + ".ttl> ;",
+        "   acl:mode acl:Read, acl:Write, acl:Control ."
+      ].join("\n");
+    }
+
+    /* Opslaan op bureaublad met File System Access API + directe download-fallback */
+    async function saveToDesktop(filename, content, mime) {
+      const blob = content instanceof Blob ? content : new Blob([content], { type: mime || "text/plain;charset=utf-8" });
+      if (window.showSaveFilePicker) {
+        try {
+          const handle = await window.showSaveFilePicker({ suggestedName: filename });
+          const w = await handle.createWritable();
+          await w.write(blob);
+          await w.close();
+          document.getElementById("desk-status").textContent = "Opgeslagen op bureaublad/schijf: " + filename;
+          setStatus("Bestand opgeslagen: " + filename);
+          return;
+        } catch (err) {
+          if (err && err.name === "AbortError") return;
         }
-        const top = Object.keys(bins)
-          .map(function (k) { const p = k.split(",").map(Number); return { r: p[0], g: p[1], b: p[2], cnt: bins[k] }; })
-          .sort(function (a, b) { return b.cnt - a.cnt; })
-          .slice(0, 8);
-
-        const tb = document.getElementById("extract-tbody");
-        tb.replaceChildren();
-        top.forEach(function (c) {
-          const hex = rgbToHex(c.r, c.g, c.b);
-          const ok = rgbToOklch(c.r, c.g, c.b);
-          const cm = rgbToCmyk(c.r, c.g, c.b);
-          const pm = nearestPolychromos(c.r, c.g, c.b);
-          const tr = document.createElement("tr");
-
-          const td1 = document.createElement("td");
-          const sw = document.createElement("button");
-          sw.type = "button"; sw.className = "swatch-btn";
-          const dot = document.createElement("span"); dot.className = "swatch-dot"; dot.style.backgroundColor = hex;
-          sw.append(dot, document.createTextNode("Teken"));
-          sw.addEventListener("click", function () {
-            drawState.color = hex;
-            document.getElementById("inp-custom-color").value = hex;
-            switchVp("vp-draw");
-            setStatus("Geëxtraheerde kleur " + hex + " actief op tekenblad.");
-          });
-          td1.appendChild(sw);
-
-          const td2 = document.createElement("td"); td2.className = "mono"; td2.textContent = hex + " · rgb(" + c.r + "," + c.g + "," + c.b + ")";
-          const td3 = document.createElement("td"); td3.className = "mono";
-          td3.textContent = "oklch(" + fmtNL(ok.L * 100, 1) + "% " + fmtNL(ok.C, 3) + " " + Math.round(ok.H) + "°) · cmyk(" + cm.c + "," + cm.m + "," + cm.y + "," + cm.k + ")";
-          const td4 = document.createElement("td"); td4.textContent = pm.id;
-          tr.append(td1, td2, td3, td4);
-          tb.appendChild(tr);
-        });
-        document.getElementById("extract-status").textContent = "8 dominante kleuren geëxtraheerd uit: " + label;
-        switchVp("vp-colors");
-      };
-      img.onerror = function () { setStatus("Kleurextractie mislukt (CORS of ongeldig bestand)."); };
-      img.src = url;
+      }
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a"); a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      document.getElementById("desk-status").textContent = "Gedownload naar je bureaublad/Downloads: " + filename;
+      setStatus("Bestand gedownload: " + filename);
     }
 
-    function renderFolders() {
-      const box = document.getElementById("folders-container");
-      box.replaceChildren();
-      const filtered = scannedItems.filter(function (it) { return activeFilterMode === "all" || it.kind === activeFilterMode; });
-
-      const byFolder = {};
-      filtered.forEach(function (it) {
-        if (!byFolder[it.folder]) byFolder[it.folder] = [];
-        byFolder[it.folder].push(it);
-      });
-
-      const folderNames = Object.keys(byFolder).sort(function (a, b) { return a.localeCompare(b, "nl"); });
-      const imgCount = scannedItems.filter(function (x) { return x.kind === "image"; }).length;
-      document.getElementById("scan-summary-badge").textContent =
-        folderNames.length + " mappen · " + scannedItems.length + " bestanden · " + imgCount + " beelden";
-
-      if (!folderNames.length) {
+    async function refreshPodList() {
+      const list = (await podGetAll()).sort(function (a, b) { return b.savedAt.localeCompare(a.savedAt); });
+      document.getElementById("pod-count").textContent = String(list.length);
+      const box = document.getElementById("pod-list"); box.replaceChildren();
+      if (!list.length) {
         const d = document.createElement("div"); d.className = "status-line";
-        d.textContent = "Geen bestanden in deze filterweergave. Scan je GitHub-repository of kies een lokale map.";
-        box.appendChild(d);
+        d.textContent = "Nog geen werkstukken in de lokale Solid Pod opgeslagen.";
+        box.appendChild(d); return;
       }
-
-      folderNames.forEach(function (fName) {
-        const sec = document.createElement("div"); sec.className = "folder-box";
-        const top = document.createElement("div"); top.className = "topbar";
-        const h3 = document.createElement("h3"); h3.textContent = "Map: " + fName;
-        const bd = document.createElement("span"); bd.className = "badge"; bd.textContent = byFolder[fName].length + " bestand(en)";
-        top.append(h3, bd);
-        sec.appendChild(top);
-
-        const grid = document.createElement("div"); grid.className = "grid-3";
-        byFolder[fName].forEach(function (it) {
-          const card = document.createElement("article"); card.className = "card card-ivory";
-          const cTop = document.createElement("div"); cTop.className = "topbar";
-          const title = document.createElement("strong"); title.style.wordBreak = "break-all"; title.textContent = it.name;
-          const tb = document.createElement("span"); tb.className = "badge " + (it.kind === "image" ? "b-ok" : "b-warn");
-          tb.textContent = it.name.split(".").pop().toUpperCase();
-          cTop.append(title, tb);
-          card.appendChild(cTop);
-
-          if (it.kind === "image") {
-            const imgEl = document.createElement("img");
-            imgEl.className = "thumb-img"; imgEl.src = it.url; imgEl.alt = it.name; imgEl.loading = "lazy";
-            card.appendChild(imgEl);
-          }
-
-          const row = document.createElement("div"); row.className = "btn-row";
-          if (it.kind === "image") {
-            const bBg = document.createElement("button"); bBg.type = "button"; bBg.className = "btn btn-primary btn-sm";
-            bBg.textContent = "Laad op tekenblad";
-            bBg.addEventListener("click", function () { loadUrlAsBg(it.url, it.path); });
-
-            const bCol = document.createElement("button"); bCol.type = "button"; bCol.className = "btn btn-sm";
-            bCol.textContent = "Extraheer kleuren";
-            bCol.addEventListener("click", function () { extractColorsFromUrl(it.url, it.path); });
-            row.append(bBg, bCol);
-          } else {
-            const aOpen = document.createElement("a"); aOpen.className = "btn btn-sm"; aOpen.href = it.url;
-            aOpen.target = "_blank"; aOpen.rel = "noopener noreferrer"; aOpen.textContent = "Open bestand";
-            row.appendChild(aOpen);
-          }
-          card.appendChild(row);
-          grid.appendChild(card);
+      list.forEach(function (item) {
+        const card = document.createElement("article"); card.className = "card card-ivory";
+        const h3 = document.createElement("h3"); h3.textContent = item.name;
+        const p = document.createElement("p"); p.className = "mono"; p.style.fontSize = "0.76rem"; p.style.margin = "0";
+        p.textContent = item.shapes.length + " objecten · " + item.savedAt.slice(0, 19).replace("T", " ");
+        const row = document.createElement("div"); row.className = "btn-row";
+        const bLoad = document.createElement("button"); bLoad.type = "button"; bLoad.className = "btn btn-primary btn-sm"; bLoad.textContent = "Laad op tekenblad";
+        bLoad.addEventListener("click", function () {
+          drawState.shapes = (item.shapes || []).slice();
+          if (item.cam) { cam.zoom = item.cam.zoom; cam.ox = item.cam.ox; cam.oy = item.cam.oy; }
+          switchVp("vp-draw");
+          renderCanvas();
+          setStatus("Werkstuk '" + item.name + "' geladen uit lokale Solid Pod.");
         });
-
-        sec.appendChild(grid);
-        box.appendChild(sec);
+        const bDel = document.createElement("button"); bDel.type = "button"; bDel.className = "btn btn-sm"; bDel.textContent = "Wis";
+        bDel.addEventListener("click", async function () { await podDelete(item.id); await refreshPodList(); });
+        row.append(bLoad, bDel);
+        card.append(h3, p, row);
+        box.appendChild(card);
       });
-
-      updateTtlExport();
     }
 
-    async function scanGitHubAll() {
-      const repo = document.getElementById("gh-repo").value.trim() || "goija/lichtsystemen";
-      const br   = document.getElementById("gh-branch").value.trim() || "main";
-      setStatus("Bezig met recursief scannen van mappen en beelden in " + repo + "...");
-      try {
-        const res = await fetch("https://api.github.com/repos/" + repo + "/git/trees/" + encodeURIComponent(br) + "?recursive=1");
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        const data = await res.json();
-        scannedItems = (data.tree || [])
-          .filter(function (x) { return x.type === "blob" && !x.path.startsWith(".") && !x.path.includes("/."); })
-          .map(function (x) {
-            const parts = x.path.split("/");
-            const name = parts[parts.length - 1];
-            const folder = parts.length > 1 ? parts.slice(0, -1).join("/") : "/ (hoofdmap)";
-            const cl = classifyFile(name);
-            const rawUrl = "https://raw.githubusercontent.com/" + repo + "/" + encodeURIComponent(br) + "/" + x.path.split("/").map(encodeURIComponent).join("/");
-            return { folder: folder, name: name, path: x.path, kind: cl.kind, format: cl.format, url: rawUrl };
-          });
-        renderFolders();
-        setStatus("GitHub-scan voltooid: " + scannedItems.length + " bestanden herkend in " + repo + ".");
-      } catch (err) {
-        setStatus("GitHub-scan mislukt (" + err.message + "). Je kunt altijd een lokale map scannen.");
-      }
+    /* =====================================================================
+       5. BEELDSCANNER & KLEURMATERIALEN UI
+       ===================================================================== */
+    let scannedImages = [];
+
+    function renderMaterialPalette() {
+      const mat = MATERIALS[drawState.material];
+      document.getElementById("lbl-mat-palette").textContent = mat.label + ":";
+      const pal = document.getElementById("draw-palette"); pal.replaceChildren();
+      mat.colors.forEach(function (c) {
+        const btn = document.createElement("button"); btn.type = "button";
+        btn.className = "swatch-btn" + (c.hex.toLowerCase() === drawState.color.toLowerCase() ? " is-active" : "");
+        const dot = document.createElement("span"); dot.className = "swatch-dot"; dot.style.backgroundColor = c.hex;
+        btn.append(dot, document.createTextNode(c.code));
+        btn.title = c.code + " " + c.name + " (" + c.pigment + ")";
+        btn.addEventListener("click", function () {
+          drawState.color = c.hex;
+          document.getElementById("inp-custom-color").value = c.hex;
+          document.querySelectorAll("#draw-palette .swatch-btn").forEach(function (x) { x.classList.toggle("is-active", x === btn); });
+          const ok = rgbToOklch(c.r, c.g, c.b);
+          document.getElementById("pipet-out").textContent =
+            "Actief: " + c.code + " " + c.name + " (" + c.hex + ") · " + c.pigment + " · OKLCH(" + fmtNL(ok.L * 100, 1) + "% " + fmtNL(ok.C, 3) + " " + Math.round(ok.H) + "°)";
+        });
+        pal.appendChild(btn);
+      });
     }
 
     function updateColorTable(rgb) {
       if (!rgb) return;
-      const hex = rgbToHex(rgb.r, rgb.g, rgb.b);
-      const hsl = rgbToHsl(rgb.r, rgb.g, rgb.b);
-      const ok  = rgbToOklch(rgb.r, rgb.g, rgb.b);
-      const cm  = rgbToCmyk(rgb.r, rgb.g, rgb.b);
-      const cr  = wcagOnIvory(rgb.r, rgb.g, rgb.b);
-      const pm  = nearestPolychromos(rgb.r, rgb.g, rgb.b);
+      const hex = rgbToHex(rgb.r, rgb.g, rgb.b), hsl = rgbToHsl(rgb.r, rgb.g, rgb.b), ok = rgbToOklch(rgb.r, rgb.g, rgb.b), cm = rgbToCmyk(rgb.r, rgb.g, rgb.b), cr = wcagOnIvory(rgb.r, rgb.g, rgb.b);
+      const mPoly = nearestInMaterial("polychromos", rgb.r, rgb.g, rgb.b);
+      const mAq   = nearestInMaterial("aquarel", rgb.r, rgb.g, rgb.b);
+      const mPast = nearestInMaterial("pastel", rgb.r, rgb.g, rgb.b);
+      const mInkt = nearestInMaterial("inkt", rgb.r, rgb.g, rgb.b);
+      const mAcry = nearestInMaterial("acryl", rgb.r, rgb.g, rgb.b);
 
       const pv = document.getElementById("color-preview-box");
-      pv.style.backgroundColor = hex;
-      pv.style.color = ok.L > 0.62 ? "#1c1d1f" : "#ffffff";
-      pv.textContent = hex + " · " + pm.id;
+      pv.style.backgroundColor = hex; pv.style.color = ok.L > 0.62 ? "#1c1d1f" : "#ffffff";
+      pv.textContent = hex + " · " + mPoly.code + " " + mPoly.name;
 
       const rows = [
-        ["HEX", hex],
-        ["RGB", "rgb(" + rgb.r + ", " + rgb.g + ", " + rgb.b + ")"],
-        ["HSL", "hsl(" + hsl.h + "deg " + hsl.s + "% " + hsl.l + "%)"],
-        ["OKLCH", "oklch(" + fmtNL(ok.L * 100, 2) + "% " + fmtNL(ok.C, 4) + " " + fmtNL(ok.H, 1) + "deg)"],
-        ["OKLab", "oklab(" + fmtNL(ok.L, 3) + " " + fmtNL(ok.a, 3) + " " + fmtNL(ok.b, 3) + ")"],
-        ["CMYK (benadering)", "cmyk(" + cm.c + "%, " + cm.m + "%, " + cm.y + "%, " + cm.k + "%)"],
-        ["WCAG op FC 103 Ivoor", fmtNL(cr, 2) + ":1 (" + (cr >= 7 ? "AAA" : cr >= 4.5 ? "AA" : cr >= 3 ? "AA-Groot" : "Contour vereist") + ")"],
-        ["Dichtstbijzijnde Polychromos", pm.id + " (" + pm.hex + ")"]
+        ["HEX / RGB", hex + " · rgb(" + rgb.r + ", " + rgb.g + ", " + rgb.b + ")"],
+        ["OKLCH / HSL", "oklch(" + fmtNL(ok.L * 100, 1) + "% " + fmtNL(ok.C, 3) + " " + Math.round(ok.H) + "°) · hsl(" + hsl.h + "° " + hsl.s + "% " + hsl.l + "%)"],
+        ["CMYK / WCAG (Ivoor)", "cmyk(" + cm.c + "," + cm.m + "," + cm.y + "," + cm.k + ") · " + fmtNL(cr, 2) + ":1"],
+        ["Polychromos Potlood", mPoly.code + " " + mPoly.name + " (" + mPoly.pigment + ")"],
+        ["Albrecht Dürer Aquarel", mAq.code + " " + mAq.name + " (" + mAq.pigment + ")"],
+        ["Pitt Pastel / Krijt", mPast.code + " " + mPast.name + " (" + mPast.pigment + ")"],
+        ["Technische Inkt", mInkt.code + " " + mInkt.name + " (" + mInkt.pigment + ")"],
+        ["Olieverf / Acryl", mAcry.code + " " + mAcry.name + " (" + mAcry.pigment + ")"]
       ];
-      const tb = document.getElementById("color-conv-tbody");
-      tb.replaceChildren();
+      const tb = document.getElementById("color-conv-tbody"); tb.replaceChildren();
       rows.forEach(function (r) {
         const tr = document.createElement("tr");
         const td1 = document.createElement("td"); const st = document.createElement("strong"); st.textContent = r[0]; td1.appendChild(st);
@@ -884,258 +1469,468 @@
       });
     }
 
-    function updateMathTools() {
-      const E = parseFloat(document.getElementById("m-e").value) || 63;
-      const D = parseFloat(document.getElementById("m-d").value) || 400;
-      const s = parseFloat(document.getElementById("m-s").value) || 6;
-      const z = (s * D) / Math.max(0.1, E - s);
-      const dzds = (E * D) / Math.pow(Math.max(0.1, E - s), 2);
-      document.getElementById("m-harris-out").textContent =
-        "z(s) = " + fmtNL(z, 2) + " mm · D+z = " + fmtNL(D + z, 2) + " mm · ΔH (1:166,67) = " + fmtNL(s / 6, 2) + " m · dz/ds = " + fmtNL(dzds, 2);
+    function extractColorsFromUrl(url, label) {
+      const img = new Image(); img.crossOrigin = "anonymous";
+      img.onload = function () {
+        const tmp = document.createElement("canvas");
+        const s = Math.min(1, 160 / Math.max(img.width || 160, img.height || 160));
+        tmp.width = Math.max(1, Math.round((img.width || 160) * s)); tmp.height = Math.max(1, Math.round((img.height || 160) * s));
+        const tctx = tmp.getContext("2d"); tctx.drawImage(img, 0, 0, tmp.width, tmp.height);
+        const data = tctx.getImageData(0, 0, tmp.width, tmp.height).data, bins = {};
+        for (let i = 0; i < data.length; i += 4) {
+          if (data[i + 3] < 128) continue;
+          const key = ((data[i] >> 4) << 4) + "," + ((data[i + 1] >> 4) << 4) + "," + ((data[i + 2] >> 4) << 4);
+          bins[key] = (bins[key] || 0) + 1;
+        }
+        const top = Object.keys(bins).map(function (k) { const p = k.split(",").map(Number); return { r: p[0], g: p[1], b: p[2], cnt: bins[k] }; })
+          .sort(function (a, b) { return b.cnt - a.cnt; }).slice(0, 8);
 
-      const dx = parseFloat(document.getElementById("m-dx").value) || 0;
-      const dy = parseFloat(document.getElementById("m-dy").value) || 0;
-      const c = Math.hypot(dx, dy);
-      const opp = 0.5 * Math.abs(dx * dy);
-      const h = c > 0 ? (Math.abs(dx * dy) / c) : 0;
-      let az = (Math.atan2(dx, dy) * 180) / Math.PI; if (az < 0) az += 360;
-      document.getElementById("m-vec-out").textContent =
-        "Lengte c = " + fmtNL(c, 2) + " mm · Oppervlakte = " + fmtNL(opp, 2) + " mm² · Loodlijn h = " + fmtNL(h, 2) + " mm · Azimut = " + fmtNL(az, 1) + "°";
+        const tb = document.getElementById("extract-tbody"); tb.replaceChildren();
+        top.forEach(function (c) {
+          const hex = rgbToHex(c.r, c.g, c.b), ok = rgbToOklch(c.r, c.g, c.b);
+          const mP = nearestInMaterial("polychromos", c.r, c.g, c.b), mA = nearestInMaterial("aquarel", c.r, c.g, c.b), mPa = nearestInMaterial("pastel", c.r, c.g, c.b);
+          const tr = document.createElement("tr");
+          const td1 = document.createElement("td");
+          const sw = document.createElement("button"); sw.type = "button"; sw.className = "swatch-btn";
+          const dot = document.createElement("span"); dot.className = "swatch-dot"; dot.style.backgroundColor = hex;
+          sw.append(dot, document.createTextNode("Teken"));
+          sw.addEventListener("click", function () { drawState.color = hex; document.getElementById("inp-custom-color").value = hex; switchVp("vp-draw"); });
+          td1.appendChild(sw);
+          const td2 = document.createElement("td"); td2.className = "mono"; td2.textContent = hex + " · L" + fmtNL(ok.L * 100, 0) + "%";
+          const td3 = document.createElement("td"); td3.textContent = mP.code + " " + mP.name + " / " + mA.code;
+          const td4 = document.createElement("td"); td4.textContent = mPa.code + " (" + mP.pigment + ")";
+          tr.append(td1, td2, td3, td4); tb.appendChild(tr);
+        });
+        document.getElementById("extract-status").textContent = "8 dominante kleuren gekoppeld aan potloden & pigmenten uit: " + label;
+        switchVp("vp-colors");
+      };
+      img.src = url;
     }
 
-    function updateTtlExport() {
-      const lines = [
-        "@prefix ldp: <http://www.w3.org/ns/ldp#> .",
-        "@prefix dct: <http://purl.org/dc/terms/> .",
-        "<> a ldp:BasicContainer ;",
-        '   dct:title "Leer-Teken-Map Studio — Gescande Mappen & Beelden" ;',
-        '   dct:modified "' + new Date().toISOString() + '" ;',
-        "   ldp:contains " + (scannedItems.length ? scannedItems.map(function (it) { return "<./" + encodeURI(it.path) + ">"; }).join(", ") : "<./index.html>") + " ."
-      ];
-      document.getElementById("ttl-export-out").value = lines.join("\n");
+    function renderImageFolders() {
+      const box = document.getElementById("folders-container"); box.replaceChildren();
+      const extMode = document.getElementById("sel-img-ext").value;
+      const filtered = scannedImages.filter(function (it) { return extMode === "all" || it.extGroup === extMode; });
+      const byFolder = {};
+      filtered.forEach(function (it) { if (!byFolder[it.folder]) byFolder[it.folder] = []; byFolder[it.folder].push(it); });
+      const folderNames = Object.keys(byFolder).sort(function (a, b) { return a.localeCompare(b, "nl"); });
+
+      document.getElementById("scan-summary-badge").textContent = folderNames.length + " mappen · " + filtered.length + " beelden";
+      document.getElementById("img-folder-count").textContent = String(folderNames.length);
+
+      if (!folderNames.length) {
+        const d = document.createElement("div"); d.className = "status-line";
+        d.textContent = "Geen beeldbestanden (JPG/PNG/SVG/WebP/GIF) gevonden. Kies een lokale map of upload beelden naar GitHub.";
+        box.appendChild(d); return;
+      }
+      folderNames.forEach(function (fName, fIdx) {
+        const det = document.createElement("details"); det.className = "acc"; if (fIdx < 2) det.open = true;
+        const sum = document.createElement("summary"); sum.textContent = "Map: " + fName + " (" + byFolder[fName].length + " beelden)";
+        const body = document.createElement("div"); body.className = "acc-body";
+        const grid = document.createElement("div"); grid.className = "grid-3";
+        byFolder[fName].forEach(function (it) {
+          const card = document.createElement("article"); card.className = "card card-ivory";
+          const cTop = document.createElement("div"); cTop.className = "topbar";
+          const title = document.createElement("strong"); title.style.wordBreak = "break-all"; title.textContent = it.name;
+          const tb = document.createElement("span"); tb.className = "badge b-ok"; tb.textContent = it.name.split(".").pop().toUpperCase();
+          cTop.append(title, tb);
+          const imgEl = document.createElement("img"); imgEl.className = "thumb-img"; imgEl.src = it.url; imgEl.alt = it.name; imgEl.loading = "lazy";
+          const row = document.createElement("div"); row.className = "btn-row";
+          const bBg = document.createElement("button"); bBg.type = "button"; bBg.className = "btn btn-primary btn-sm"; bBg.textContent = "Op tekenblad";
+          bBg.addEventListener("click", function () {
+            const img = new Image(); img.crossOrigin = "anonymous";
+            img.onload = function () { drawState.bgImg = img; renderCanvas(); setStatus("Beeld geladen als onderlegger: " + it.name); };
+            img.src = it.url;
+          });
+          const bCol = document.createElement("button"); bCol.type = "button"; bCol.className = "btn btn-sm"; bCol.textContent = "Kleuren";
+          bCol.addEventListener("click", function () { extractColorsFromUrl(it.url, it.path); });
+          row.append(bBg, bCol); card.append(cTop, imgEl, row); grid.appendChild(card);
+        });
+        body.appendChild(grid); det.append(sum, body); box.appendChild(det);
+      });
+    }
+
+    async function scanGitHubImagesOnly() {
+      const repo = document.getElementById("gh-repo").value.trim() || "goija/lichtsystemen";
+      const br   = document.getElementById("gh-branch").value.trim() || "main";
+      try {
+        const res = await fetch("https://api.github.com/repos/" + repo + "/git/trees/" + encodeURIComponent(br) + "?recursive=1");
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        scannedImages = (data.tree || [])
+          .filter(function (x) { return x.type === "blob" && !x.path.startsWith(".") && !x.path.includes("/.") && isImageFile(x.path); })
+          .map(function (x) {
+            const parts = x.path.split("/"), name = parts[parts.length - 1];
+            const folder = parts.length > 1 ? parts.slice(0, -1).join("/") : "/ (hoofdmap)";
+            const rawUrl = "https://raw.githubusercontent.com/" + repo + "/" + encodeURIComponent(br) + "/" + x.path.split("/").map(encodeURIComponent).join("/");
+            return { folder: folder, name: name, path: x.path, extGroup: imageExtGroup(name), url: rawUrl };
+          });
+        renderImageFolders();
+      } catch (_e) { renderImageFolders(); }
+    }
+
+    function handleLocalImageFiles(fileList) {
+      const arr = Array.from(fileList || []).filter(function (f) { return isImageFile(f.name); });
+      if (!arr.length) { setStatus("Geen beeldbestanden (JPG/PNG/SVG/WebP/GIF) gevonden."); return; }
+      scannedImages = arr.map(function (f) {
+        const rel = f.webkitRelativePath || f.name, parts = rel.split("/");
+        return { folder: parts.length > 1 ? parts.slice(0, -1).join("/") : "/ (lokaal)", name: f.name, path: rel, extGroup: imageExtGroup(f.name), url: URL.createObjectURL(f) };
+      });
+      document.getElementById("acc-img-results").open = true;
+      renderImageFolders();
+      setStatus(scannedImages.length + " beeldbestanden geladen.");
+    }
+
+    function updateMathTools() {
+      const E = parseFloat(document.getElementById("m-e").value) || 63, D = parseFloat(document.getElementById("m-d").value) || 400, s = parseFloat(document.getElementById("m-s").value) || 6;
+      const z = (s * D) / Math.max(0.1, E - s), dzds = (E * D) / Math.pow(Math.max(0.1, E - s), 2);
+      document.getElementById("m-harris-out").textContent = "z(s)=" + fmtNL(z, 2) + " mm · D+z=" + fmtNL(D + z, 2) + " mm · ΔH=" + fmtNL(s / 6, 2) + " m · dz/ds=" + fmtNL(dzds, 2);
+      const dx = parseFloat(document.getElementById("m-dx").value) || 0, dy = parseFloat(document.getElementById("m-dy").value) || 0, c = Math.hypot(dx, dy);
+      let az = (Math.atan2(dx, dy) * 180) / Math.PI; if (az < 0) az += 360;
+      document.getElementById("m-vec-out").textContent = "c=" + fmtNL(c, 2) + " mm · A=" + fmtNL(0.5 * Math.abs(dx * dy), 2) + " mm² · Azimut=" + fmtNL(az, 1) + "°";
     }
 
     function switchVp(id) {
       document.querySelectorAll(".vp-panel").forEach(function (p) { p.classList.toggle("is-visible", p.id === id); });
       document.querySelectorAll("[data-vp]").forEach(function (b) {
         const act = b.getAttribute("data-vp") === id;
-        b.classList.toggle("is-active", act);
-        b.setAttribute("aria-pressed", act ? "true" : "false");
+        b.classList.toggle("is-active", act); b.setAttribute("aria-pressed", act ? "true" : "false");
       });
+      if (window.innerWidth <= 640) document.getElementById("acc-main-nav").open = false;
       if (id === "vp-draw") renderCanvas();
+      if (id === "vp-solid") { updateSolidManifestViews(); refreshPodList(); }
+    }
+
+    function setFullscreen(on) {
+      const st = document.getElementById("canvas-stage");
+      st.classList.toggle("is-fullscreen", on);
+      if (on && st.requestFullscreen) st.requestFullscreen().catch(function () {});
+      else if (!on && document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(function () {});
+      setTimeout(renderCanvas, 50);
+    }
+
+    function setDimMode(mode) {
+      dimState.mode = mode;
+      document.querySelectorAll("[data-dim]").forEach(function (b) { b.classList.toggle("is-active", b.getAttribute("data-dim") === mode); });
+      document.getElementById("panel-3d-opts").hidden = (mode !== "3d");
+      document.getElementById("panel-6d-opts").hidden = (mode !== "6d");
+      document.getElementById("panel-dim-actions").hidden = (mode === "off");
+      renderCanvas();
+    }
+
+    function animateDim() {
+      if (!dimState.spin) { dimState.animId = null; return; }
+      if (dimState.mode === "3d") {
+        dimState.yaw = ((dimState.yaw + 0.6 + 180) % 360) - 180;
+        document.getElementById("sl-3d-yaw").value = String(Math.round(dimState.yaw));
+        document.getElementById("lbl-3d-yaw").textContent = Math.round(dimState.yaw) + "°";
+      } else if (dimState.mode === "6d") {
+        dimState.rot6d.xz = ((dimState.rot6d.xz + 0.5 + 180) % 360) - 180;
+        dimState.rot6d.xw = ((dimState.rot6d.xw + 0.35 + 180) % 360) - 180;
+      }
+      renderCanvas();
+      dimState.animId = requestAnimationFrame(animateDim);
     }
 
     function init() {
-      /* Navigatie & toegankelijkheid */
-      document.querySelectorAll("[data-vp]").forEach(function (b) {
-        b.addEventListener("click", function () { switchVp(b.getAttribute("data-vp")); });
-      });
+      if (window.innerWidth <= 640) document.getElementById("acc-main-nav").open = false;
+
+      document.querySelectorAll("[data-vp]").forEach(function (b) { b.addEventListener("click", function () { switchVp(b.getAttribute("data-vp")); }); });
+      document.getElementById("btn-open-all").addEventListener("click", function () { document.querySelectorAll("details.acc").forEach(function (d) { d.open = true; }); });
+      document.getElementById("btn-close-all").addEventListener("click", function () { document.querySelectorAll("details.acc").forEach(function (d) { d.open = false; }); });
+
       const fontMap = { "btn-font-md": "", "btn-font-lg": "lg", "btn-font-xl": "xl" };
       Object.keys(fontMap).forEach(function (id) {
         document.getElementById(id).addEventListener("click", function () {
-          if (fontMap[id]) document.documentElement.setAttribute("data-font", fontMap[id]);
-          else document.documentElement.removeAttribute("data-font");
-          Object.keys(fontMap).forEach(function (k) {
-            const btn = document.getElementById(k);
-            btn.classList.toggle("is-active", k === id);
-            btn.setAttribute("aria-pressed", k === id ? "true" : "false");
-          });
+          if (fontMap[id]) document.documentElement.setAttribute("data-font", fontMap[id]); else document.documentElement.removeAttribute("data-font");
+          Object.keys(fontMap).forEach(function (k) { const btn = document.getElementById(k); btn.classList.toggle("is-active", k === id); btn.setAttribute("aria-pressed", k === id ? "true" : "false"); });
         });
       });
       document.getElementById("btn-contrast").addEventListener("click", function (ev) {
         const on = document.documentElement.getAttribute("data-contrast") !== "max";
-        if (on) document.documentElement.setAttribute("data-contrast", "max");
-        else document.documentElement.removeAttribute("data-contrast");
-        ev.currentTarget.classList.toggle("is-active", on);
-        ev.currentTarget.setAttribute("aria-pressed", on ? "true" : "false");
+        if (on) document.documentElement.setAttribute("data-contrast", "max"); else document.documentElement.removeAttribute("data-contrast");
+        ev.currentTarget.classList.toggle("is-active", on); ev.currentTarget.setAttribute("aria-pressed", on ? "true" : "false");
       });
 
-      /* Polychromos palet op tekenblad */
-      const pal = document.getElementById("draw-palette");
-      POLYCHROMOS.forEach(function (p) {
-        const btn = document.createElement("button"); btn.type = "button";
-        btn.className = "swatch-btn" + (p.hex === drawState.color ? " is-active" : "");
-        const dot = document.createElement("span"); dot.className = "swatch-dot"; dot.style.backgroundColor = p.hex;
-        btn.append(dot, document.createTextNode(p.id.split(" ")[1]));
-        btn.title = p.id + " (" + p.hex + ")";
-        btn.addEventListener("click", function () {
-          drawState.color = p.hex;
-          document.getElementById("inp-custom-color").value = p.hex;
-          document.querySelectorAll("#draw-palette .swatch-btn").forEach(function (x) { x.classList.toggle("is-active", x === btn); });
-          const ok = rgbToOklch(p.r, p.g, p.b);
-          document.getElementById("pipet-out").textContent = "Actieve kleur: " + p.id + " (" + p.hex + ") · OKLCH(" + fmtNL(ok.L * 100, 1) + "% " + fmtNL(ok.C, 3) + " " + Math.round(ok.H) + "°)";
-        });
-        pal.appendChild(btn);
+      /* Kleurmaterialen */
+      document.getElementById("sel-material").addEventListener("change", function (e) {
+        drawState.material = e.target.value;
+        drawState.alpha = MATERIALS[drawState.material].defaultAlpha;
+        document.getElementById("sl-alpha").value = String(Math.round(drawState.alpha * 100));
+        document.getElementById("lbl-alpha").textContent = Math.round(drawState.alpha * 100) + "%";
+        renderMaterialPalette();
+      });
+      document.getElementById("sl-alpha").addEventListener("input", function (e) {
+        drawState.alpha = +e.target.value / 100;
+        document.getElementById("lbl-alpha").textContent = e.target.value + "%";
       });
 
-      document.getElementById("inp-custom-color").addEventListener("input", function (e) { drawState.color = e.target.value; });
-      document.getElementById("sel-grid").addEventListener("change", function (e) { drawState.grid = e.target.value; renderCanvas(); });
-      document.getElementById("sl-lw").addEventListener("input", function (e) {
-        drawState.lw = parseInt(e.target.value, 10);
-        document.getElementById("lbl-lw").textContent = drawState.lw + " px";
-      });
-      document.getElementById("sl-bgop").addEventListener("input", function (e) {
-        drawState.bgOpacity = parseInt(e.target.value, 10) / 100;
-        document.getElementById("lbl-bgop").textContent = e.target.value + "%";
+      /* Grid-knoppen */
+      document.getElementById("btn-grid-rulers").addEventListener("click", function (ev) {
+        drawState.showRulers = !drawState.showRulers;
+        ev.currentTarget.classList.toggle("is-active", drawState.showRulers);
+        ev.currentTarget.textContent = drawState.showRulers ? "Liniaalbalken (X/Y): Aan" : "Liniaalbalken (X/Y): Uit";
         renderCanvas();
       });
+      document.getElementById("btn-grid-cellnums").addEventListener("click", function (ev) {
+        drawState.showCellNums = !drawState.showCellNums;
+        ev.currentTarget.classList.toggle("is-active", drawState.showCellNums);
+        ev.currentTarget.textContent = drawState.showCellNums ? "Celnummers in veld: Aan" : "Celnummers in veld: Uit";
+        renderCanvas();
+      });
+      document.getElementById("btn-grid-snap").addEventListener("click", function (ev) {
+        drawState.snapGrid = !drawState.snapGrid;
+        ev.currentTarget.classList.toggle("is-active", drawState.snapGrid);
+        ev.currentTarget.textContent = drawState.snapGrid ? "Snap op Grid: Aan" : "Snap op Grid: Uit";
+      });
 
+      /* Tools */
       document.querySelectorAll("[data-tool]").forEach(function (b) {
         b.addEventListener("click", function () {
           drawState.tool = b.getAttribute("data-tool");
-          drawState.anglePts = [];
-          document.querySelectorAll("[data-tool]").forEach(function (x) { x.classList.toggle("is-active", x === b); });
+          drawState.clickPts = [];
+          document.querySelectorAll("[data-tool]").forEach(function (x) { x.classList.toggle("is-active", x.getAttribute("data-tool") === drawState.tool); });
+          document.getElementById("draw-canvas").style.cursor = drawState.tool === "pan" ? "grab" : "crosshair";
           renderCanvas();
         });
       });
 
-      document.getElementById("btn-undo").addEventListener("click", function () { drawState.shapes.pop(); renderCanvas(); });
-      document.getElementById("btn-clear-canvas").addEventListener("click", function () {
-        drawState.shapes = []; drawState.anglePts = []; drawState.polyPts = []; renderCanvas();
+      document.getElementById("btn-toggle-geo").addEventListener("click", function (ev) {
+        drawState.showGeo = !drawState.showGeo;
+        ev.currentTarget.classList.toggle("is-active", drawState.showGeo);
+        ev.currentTarget.textContent = drawState.showGeo ? "Geodriehoek: Aan" : "Geodriehoek: Uit";
+        renderCanvas();
       });
+
+      /* 3D & 6D */
+      document.querySelectorAll("[data-dim]").forEach(function (b) { b.addEventListener("click", function () { setDimMode(b.getAttribute("data-dim")); }); });
+      document.getElementById("sel-3d-shape").addEventListener("change", function (e) { dimState.shape3d = e.target.value; renderCanvas(); });
+      document.getElementById("sl-3d-yaw").addEventListener("input", function (e) { dimState.yaw = +e.target.value; document.getElementById("lbl-3d-yaw").textContent = e.target.value + "°"; renderCanvas(); });
+      document.getElementById("sl-3d-pitch").addEventListener("input", function (e) { dimState.pitch = +e.target.value; document.getElementById("lbl-3d-pitch").textContent = e.target.value + "°"; renderCanvas(); });
+      document.getElementById("sl-3d-persp").addEventListener("input", function (e) { dimState.persp = +e.target.value; document.getElementById("lbl-3d-persp").textContent = e.target.value + "%"; renderCanvas(); });
+      [["sl-6d-xz","lbl-6d-xz","xz"],["sl-6d-xw","lbl-6d-xw","xw"],["sl-6d-yu","lbl-6d-yu","yu"],["sl-6d-zv","lbl-6d-zv","zv"]].forEach(function (p) {
+        document.getElementById(p[0]).addEventListener("input", function (e) { dimState.rot6d[p[2]] = +e.target.value; document.getElementById(p[1]).textContent = e.target.value + "°"; renderCanvas(); });
+      });
+      document.getElementById("btn-dim-spin").addEventListener("click", function (ev) {
+        dimState.spin = !dimState.spin; ev.currentTarget.textContent = dimState.spin ? "Auto-draai: Aan" : "Auto-draai: Uit";
+        if (dimState.spin) dimState.animId = requestAnimationFrame(animateDim);
+      });
+      document.getElementById("btn-dim-stamp").addEventListener("click", function () {
+        const c = document.getElementById("draw-canvas"), segs = computeDimSegments(c.clientWidth || 720, c.clientHeight || 520);
+        segs.forEach(function (sg) {
+          drawState.shapes.push({ type: "line", x1: sg.x1, y1: sg.y1, x2: sg.x2, y2: sg.y2, color: drawState.color, lw: Math.max(1, drawState.lw - 1), alpha: drawState.alpha, mat: drawState.material, noLabel: true });
+        });
+        renderCanvas();
+        setStatus(segs.length + " projectielijnen vastgezet op het tekenblad.");
+      });
+
+      /* Zoom, Fullscreen, Undo */
+      document.getElementById("btn-fs-open").addEventListener("click", function () { setFullscreen(true); });
+      document.getElementById("fs-btn-exit").addEventListener("click", function () { setFullscreen(false); });
+      ["btn-zoom-in", "fs-zoom-in"].forEach(function (id) { document.getElementById(id).addEventListener("click", function () { zoomAt(1.25); }); });
+      ["btn-zoom-out", "fs-zoom-out"].forEach(function (id) { document.getElementById(id).addEventListener("click", function () { zoomAt(0.8); }); });
+      ["btn-zoom-reset", "fs-zoom-reset"].forEach(function (id) { document.getElementById(id).addEventListener("click", function () { cam.zoom = 1.0; cam.ox = 40; cam.oy = 40; renderCanvas(); }); });
+      ["btn-undo", "fs-undo"].forEach(function (id) { document.getElementById(id).addEventListener("click", function () { drawState.shapes.pop(); renderCanvas(); }); });
+
+      document.getElementById("inp-custom-color").addEventListener("input", function (e) { drawState.color = e.target.value; });
+      document.getElementById("sel-grid").addEventListener("change", function (e) { drawState.grid = e.target.value; renderCanvas(); });
+      document.getElementById("sl-lw").addEventListener("input", function (e) { drawState.lw = +e.target.value; document.getElementById("lbl-lw").textContent = e.target.value + " px"; });
+      document.getElementById("sl-bgop").addEventListener("input", function (e) { drawState.bgOpacity = +e.target.value / 100; document.getElementById("lbl-bgop").textContent = e.target.value + "%"; renderCanvas(); });
+      document.getElementById("btn-clear-canvas").addEventListener("click", function () { drawState.shapes = []; drawState.clickPts = []; renderCanvas(); });
       document.getElementById("btn-clear-bg").addEventListener("click", function () { drawState.bgImg = null; renderCanvas(); });
       document.getElementById("btn-close-poly").addEventListener("click", function () {
-        if (drawState.polyPts.length >= 3) {
-          drawState.shapes.push({ type: "poly", pts: drawState.polyPts.slice(), color: drawState.color, lw: drawState.lw });
-          drawState.polyPts = [];
-          renderCanvas();
+        if (drawState.tool === "poly" && drawState.clickPts.length >= 3) {
+          drawState.shapes.push({ type: "poly", pts: drawState.clickPts.slice(), color: drawState.color, lw: drawState.lw, alpha: drawState.alpha, mat: drawState.material });
+          drawState.clickPts = []; renderCanvas();
         }
       });
-      document.getElementById("btn-export-png").addEventListener("click", function () {
-        const a = document.createElement("a");
-        a.href = document.getElementById("draw-canvas").toDataURL("image/png");
-        a.download = "leer_tekenblad.png";
-        document.body.appendChild(a); a.click(); a.remove();
+
+      /* Snelknoppen opslaan (bureaublad & Solid Pod) */
+      document.getElementById("btn-quick-save-desk").addEventListener("click", function () {
+        const proj = serializeProject();
+        saveToDesktop(proj.name + ".json", JSON.stringify(proj, null, 2), "application/json;charset=utf-8");
+      });
+      document.getElementById("btn-quick-save-pod").addEventListener("click", async function () {
+        const proj = serializeProject();
+        proj.id = "work-" + Date.now();
+        await podPut(proj);
+        updateSolidManifestViews();
+        await refreshPodList();
+        setStatus("Werkstuk '" + proj.name + "' opgeslagen in je lokale Solid Pod!");
       });
 
-      /* Canvas pointer events */
+      /* VP3 Solid Pod & Bureaublad knoppen */
+      document.getElementById("btn-desk-json").addEventListener("click", function () {
+        const proj = serializeProject();
+        saveToDesktop(proj.name + ".json", JSON.stringify(proj, null, 2), "application/json;charset=utf-8");
+      });
+      document.getElementById("btn-desk-svg").addEventListener("click", function () {
+        const proj = serializeProject();
+        saveToDesktop(proj.name + ".svg", exportProjectSvg(), "image/svg+xml;charset=utf-8");
+      });
+      document.getElementById("btn-desk-png").addEventListener("click", function () {
+        const proj = serializeProject();
+        document.getElementById("draw-canvas").toBlob(function (blob) { if (blob) saveToDesktop(proj.name + ".png", blob, "image/png"); });
+      });
+      document.getElementById("btn-desk-ttl").addEventListener("click", function () {
+        updateSolidManifestViews();
+        saveToDesktop((document.getElementById("proj-name").value || "project") + ".ttl", document.getElementById("ttl-export-out").value, "text/turtle;charset=utf-8");
+      });
+      document.getElementById("btn-desk-acl").addEventListener("click", function () {
+        updateSolidManifestViews();
+        saveToDesktop((document.getElementById("proj-name").value || "project") + ".ttl.acl", document.getElementById("acl-export-out").value, "text/turtle;charset=utf-8");
+      });
+      document.getElementById("inp-load-json").addEventListener("change", function (e) {
+        const f = e.target.files && e.target.files[0]; if (!f) return;
+        const rd = new FileReader();
+        rd.onload = function () {
+          try {
+            const p = JSON.parse(rd.result);
+            drawState.shapes = Array.isArray(p.shapes) ? p.shapes : [];
+            if (p.cam) { cam.zoom = p.cam.zoom; cam.ox = p.cam.ox; cam.oy = p.cam.oy; }
+            if (p.name) document.getElementById("proj-name").value = p.name;
+            switchVp("vp-draw"); renderCanvas();
+            setStatus("Project geladen vanaf bureaublad: " + f.name);
+          } catch (err) { document.getElementById("desk-status").textContent = "Ongeldig JSON-bestand: " + err.message; }
+        };
+        rd.readAsText(f);
+      });
+
+      document.getElementById("btn-pod-save-local").addEventListener("click", async function () {
+        const proj = serializeProject(); proj.id = "work-" + Date.now();
+        await podPut(proj); updateSolidManifestViews(); await refreshPodList();
+        document.getElementById("pod-status").textContent = "Opgeslagen in lokale Solid Pod-kluis: " + proj.name + " (" + proj.shapes.length + " objecten).";
+      });
+      document.getElementById("btn-pod-put-remote").addEventListener("click", async function () {
+        const cont = document.getElementById("pod-container").value.trim();
+        if (!cont) { document.getElementById("pod-status").textContent = "Vul eerst een geldige Solid Pod Container URL in."; return; }
+        const proj = serializeProject();
+        const url = (cont.endsWith("/") ? cont : cont + "/") + proj.name.replace(/[^a-z0-9_-]+/gi, "_") + ".json";
+        try {
+          const res = await fetch(url, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(proj, null, 2) });
+          document.getElementById("pod-status").textContent = res.ok ? "Succesvol opgeslagen op Solid Pod: " + url : "Pod weigerde PUT (HTTP " + res.status + " — controleer authenticatie/ACL).";
+        } catch (err) {
+          document.getElementById("pod-status").textContent = "Solid Pod PUT mislukt (" + err.message + "). Werk is nog veilig lokaal op te slaan.";
+        }
+      });
+
+      /* Canvas Pointer + Muiswiel-Zoom */
       const c = document.getElementById("draw-canvas");
-      function getPos(ev) {
-        const rect = c.getBoundingClientRect();
-        return { x: ev.clientX - rect.left, y: ev.clientY - rect.top };
-      }
+      function getScreenPos(ev) { const rect = c.getBoundingClientRect(); return { x: ev.clientX - rect.left, y: ev.clientY - rect.top }; }
+
+      c.addEventListener("wheel", function (ev) {
+        ev.preventDefault();
+        const sp = getScreenPos(ev);
+        zoomAt(ev.deltaY < 0 ? 1.15 : 0.87, sp.x, sp.y);
+      }, { passive: false });
 
       c.addEventListener("pointerdown", function (ev) {
-        const p = getPos(ev);
+        const sp = getScreenPos(ev);
+        const wp = snapPoint(screenToWorld(sp.x, sp.y));
+
+        if (drawState.tool === "pan" || ev.button === 1) {
+          drawState.panStart = { sx: sp.x, sy: sp.y, ox: cam.ox, oy: cam.oy };
+          c.setPointerCapture(ev.pointerId); return;
+        }
         if (drawState.tool === "eyedrop") {
           const dpr = window.devicePixelRatio || 1;
-          const px = c.getContext("2d").getImageData(Math.round(p.x * dpr), Math.round(p.y * dpr), 1, 1).data;
-          const hex = rgbToHex(px[0], px[1], px[2]);
-          const ok = rgbToOklch(px[0], px[1], px[2]);
-          const pm = nearestPolychromos(px[0], px[1], px[2]);
-          drawState.color = hex;
-          document.getElementById("inp-custom-color").value = hex;
-          document.getElementById("inp-color-parse").value = hex;
+          const px = c.getContext("2d").getImageData(Math.round(sp.x * dpr), Math.round(sp.y * dpr), 1, 1).data;
+          const hex = rgbToHex(px[0], px[1], px[2]), mP = nearestInMaterial(drawState.material, px[0], px[1], px[2]);
+          drawState.color = hex; document.getElementById("inp-custom-color").value = hex; document.getElementById("inp-color-parse").value = hex;
           updateColorTable({ r: px[0], g: px[1], b: px[2] });
-          document.getElementById("pipet-out").textContent =
-            "Pipet: " + hex + " · rgb(" + px[0] + "," + px[1] + "," + px[2] + ") · OKLCH(" + fmtNL(ok.L * 100, 1) + "% " + fmtNL(ok.C, 3) + " " + Math.round(ok.H) + "°) · " + pm.id;
+          document.getElementById("pipet-out").textContent = "Pipet: " + hex + " → " + mP.code + " " + mP.name + " (" + mP.pigment + ")";
           return;
         }
-        if (drawState.tool === "angle") {
-          drawState.anglePts.push(p);
-          if (drawState.anglePts.length === 3) {
-            drawState.shapes.push({ type: "angle", pts: drawState.anglePts.slice(), color: drawState.color, lw: drawState.lw });
-            drawState.anglePts = [];
-          }
-          renderCanvas();
+        if (drawState.tool === "text") {
+          const txt = window.prompt("Voer labeltekst in:", "A");
+          if (txt) { drawState.shapes.push({ type: "text", x: wp.x, y: wp.y, text: txt, color: drawState.color, lw: drawState.lw, alpha: drawState.alpha, mat: drawState.material }); renderCanvas(); }
           return;
+        }
+        if (drawState.tool === "bezier2" || drawState.tool === "bezier3" || drawState.tool === "angle") {
+          drawState.clickPts.push(wp);
+          const needed = drawState.tool === "bezier3" ? 4 : 3;
+          if (drawState.clickPts.length === needed) {
+            drawState.shapes.push({ type: drawState.tool, pts: drawState.clickPts.slice(), color: drawState.color, lw: drawState.lw, alpha: drawState.alpha, mat: drawState.material });
+            drawState.clickPts = [];
+          }
+          renderCanvas(); return;
         }
         if (drawState.tool === "poly") {
-          drawState.polyPts.push(p);
-          renderCanvas();
-          return;
+          drawState.clickPts.push(wp); renderCanvas(); return;
         }
+
         drawState.isDown = true;
         c.setPointerCapture(ev.pointerId);
-        if (drawState.tool === "pen") drawState.tempShape = { type: "pen", pts: [p], color: drawState.color, lw: drawState.lw };
-        else if (drawState.tool === "line") drawState.tempShape = { type: "line", x1: p.x, y1: p.y, x2: p.x, y2: p.y, color: drawState.color, lw: drawState.lw };
-        else if (drawState.tool === "circle") drawState.tempShape = { type: "circle", x1: p.x, y1: p.y, x2: p.x, y2: p.y, color: drawState.color, lw: drawState.lw };
+        if (drawState.tool === "pen" || drawState.tool === "eraser") {
+          drawState.tempShape = { type: drawState.tool, pts: [wp], color: drawState.color, lw: drawState.tool === "eraser" ? drawState.lw * 3 : drawState.lw, alpha: drawState.alpha, mat: drawState.material };
+        } else {
+          drawState.tempShape = { type: drawState.tool, x1: wp.x, y1: wp.y, x2: wp.x, y2: wp.y, color: drawState.color, lw: drawState.lw, alpha: drawState.alpha, mat: drawState.material };
+        }
         renderCanvas();
       });
 
       c.addEventListener("pointermove", function (ev) {
-        const p = getPos(ev);
+        const sp = getScreenPos(ev);
+        const wp = screenToWorld(sp.x, sp.y);
         document.getElementById("draw-telemetry").textContent =
-          "Coördinaten: (" + Math.round(p.x) + ", " + Math.round(p.y) + ") px · (" + fmtNL(p.x / 10, 1) + ", " + fmtNL(p.y / 10, 1) + ") mm · Gereedschap: " + drawState.tool;
+          "Zoom: " + Math.round(cam.zoom * 100) + "% · Gridstap: " + (adaptiveGridStepPx() / 10) + " mm · (" + fmtNL(wp.x / 10, 1) + "; " + fmtNL(wp.y / 10, 1) + ") mm · " + MATERIALS[drawState.material].label;
+
+        if (drawState.panStart) {
+          cam.ox = drawState.panStart.ox + (sp.x - drawState.panStart.sx);
+          cam.oy = drawState.panStart.oy + (sp.y - drawState.panStart.sy);
+          renderCanvas(); return;
+        }
         if (!drawState.isDown || !drawState.tempShape) return;
-        if (drawState.tempShape.type === "pen") drawState.tempShape.pts.push(p);
-        else { drawState.tempShape.x2 = p.x; drawState.tempShape.y2 = p.y; }
+        const wSnap = snapPoint(wp);
+        if (drawState.tempShape.type === "pen" || drawState.tempShape.type === "eraser") drawState.tempShape.pts.push(wSnap);
+        else { drawState.tempShape.x2 = wSnap.x; drawState.tempShape.y2 = wSnap.y; }
         renderCanvas();
       });
 
       c.addEventListener("pointerup", function () {
-        if (drawState.isDown && drawState.tempShape) {
-          drawState.shapes.push(drawState.tempShape);
-          drawState.tempShape = null;
-        }
+        drawState.panStart = null;
+        if (drawState.isDown && drawState.tempShape) { drawState.shapes.push(drawState.tempShape); drawState.tempShape = null; }
         drawState.isDown = false;
         renderCanvas();
       });
 
-      /* Mappen- & Beeldscanner */
-      document.getElementById("btn-scan-gh").addEventListener("click", scanGitHubAll);
-      document.querySelectorAll("[data-fmode]").forEach(function (b) {
-        b.addEventListener("click", function () {
-          activeFilterMode = b.getAttribute("data-fmode");
-          document.querySelectorAll("[data-fmode]").forEach(function (x) { x.classList.toggle("is-active", x === b); });
-          renderFolders();
-        });
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") setFullscreen(false);
+        if ((e.key === "f" || e.key === "F") && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) {
+          setFullscreen(!document.getElementById("canvas-stage").classList.contains("is-fullscreen"));
+        }
+      });
+      document.addEventListener("fullscreenchange", function () {
+        if (!document.fullscreenElement) { document.getElementById("canvas-stage").classList.remove("is-fullscreen"); setTimeout(renderCanvas, 40); }
       });
 
-      function handleLocalFiles(fileList) {
-        const arr = Array.from(fileList || []);
-        if (!arr.length) return;
-        scannedItems = arr.map(function (f) {
-          const rel = f.webkitRelativePath || f.name;
-          const parts = rel.split("/");
-          const folder = parts.length > 1 ? parts.slice(0, -1).join("/") : "/ (lokale selectie)";
-          const cl = classifyFile(f.name);
-          return { folder: folder, name: f.name, path: rel, kind: cl.kind, format: cl.format, url: URL.createObjectURL(f) };
-        });
-        renderFolders();
-        setStatus("Lokale map gescand: " + scannedItems.length + " bestanden herkend.");
-      }
-      document.getElementById("inp-local-dir").addEventListener("change", function (e) { handleLocalFiles(e.target.files); });
-      document.getElementById("inp-local-imgs").addEventListener("change", function (e) { handleLocalFiles(e.target.files); });
-
-      /* Kleurcoderingen & Extractor */
+      /* Beeldscanner, Kleuren & Wiskunde */
+      document.getElementById("btn-scan-gh").addEventListener("click", scanGitHubImagesOnly);
+      document.getElementById("sel-img-ext").addEventListener("change", renderImageFolders);
+      document.getElementById("inp-local-dir").addEventListener("change", function (e) { handleLocalImageFiles(e.target.files); });
+      document.getElementById("inp-local-imgs").addEventListener("change", function (e) { handleLocalImageFiles(e.target.files); });
       document.getElementById("btn-parse-color").addEventListener("click", function () {
         const rgb = parseAnyColor(document.getElementById("inp-color-parse").value);
-        if (!rgb) { setStatus("Kleurcode niet herkend. Gebruik HEX, rgb(), hsl() of cmyk()."); return; }
+        if (!rgb) { setStatus("Kleurcode niet herkend."); return; }
         updateColorTable(rgb);
       });
       document.getElementById("btn-use-parsed-draw").addEventListener("click", function () {
-        const rgb = parseAnyColor(document.getElementById("inp-color-parse").value);
-        if (!rgb) return;
-        const hex = rgbToHex(rgb.r, rgb.g, rgb.b);
-        drawState.color = hex;
-        document.getElementById("inp-custom-color").value = hex;
-        switchVp("vp-draw");
+        const rgb = parseAnyColor(document.getElementById("inp-color-parse").value); if (!rgb) return;
+        const hex = rgbToHex(rgb.r, rgb.g, rgb.b); drawState.color = hex; document.getElementById("inp-custom-color").value = hex; switchVp("vp-draw");
       });
       document.getElementById("inp-extract-img").addEventListener("change", function (e) {
-        const f = e.target.files && e.target.files[0];
-        if (f) extractColorsFromUrl(URL.createObjectURL(f), f.name);
+        const f = e.target.files && e.target.files[0]; if (f && isImageFile(f.name)) extractColorsFromUrl(URL.createObjectURL(f), f.name);
       });
-
-      /* Wiskundige tools & TTL-export */
-      ["m-e", "m-d", "m-s", "m-dx", "m-dy"].forEach(function (id) {
-        document.getElementById(id).addEventListener("input", updateMathTools);
-      });
-      document.getElementById("btn-dl-ttl").addEventListener("click", function () {
-        const blob = new Blob([document.getElementById("ttl-export-out").value], { type: "text/turtle;charset=utf-8" });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a"); a.href = url; a.download = "solid-binding.ttl";
-        document.body.appendChild(a); a.click(); a.remove();
-        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
-      });
+      ["m-e","m-d","m-s","m-dx","m-dy"].forEach(function (id) { document.getElementById(id).addEventListener("input", updateMathTools); });
 
       window.addEventListener("resize", renderCanvas);
-
-      /* Startwaarden */
+      renderMaterialPalette();
       renderCanvas();
       updateColorTable(parseAnyColor("#A31C1C"));
       updateMathTools();
-      scanGitHubAll();
+      updateSolidManifestViews();
+      refreshPodList();
+      scanGitHubImagesOnly();
     }
 
     init();
