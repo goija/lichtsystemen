@@ -1,6 +1,6 @@
 {
   "base": "https://lichtsystemen.vercel.app/",
-  "updated": "2026-12-26T15:04:56.070Z",
+  "updated": "2026-12-26T15:13:44.117Z",
   "external": [
     {
       "title": "Uitgebreid Leerblad: C2PA Content Credentials",
@@ -87,6 +87,11 @@
     {
       "name": "index.html",
       "href": "./index.html",
+      "format": "text/html"
+    },
+    {
+      "name": "kadinsky.html",
+      "href": "./kadinsky.html",
       "format": "text/html"
     },
     {
