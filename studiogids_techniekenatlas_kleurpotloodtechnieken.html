@@ -1,0 +1,1146 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <title>Studiogids &amp; Techniekenatlas — Kleurpotloodtechnieken (444-Model &amp; 6-Fasen Plan)</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #fff4d8;       /* FC 103 Ivoor */
+      --surface-alt: #f8f6f1;
+      --ink: #1c1d1f;           /* FC 199 Zwart */
+      --muted: #3d4147;
+      --accent: #a31c1c;        /* Zeeuws Meekrap-rood */
+      --accent-ink: #ffffff;
+      --info: #1d5fa8;          /* FC 143 Cobalt Blue */
+      --ok: #135c36;            /* OK-groen */
+      --border: #1c1d1f;
+      --border-soft: #8d939b;
+      --focus: #0044cc;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, Cantarell, sans-serif;
+      --font-mono: ui-monospace, "Cascadia Mono", "DejaVu Sans Mono", Menlo, Consolas, monospace;
+      --radius: 8px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; background: var(--bg); color: var(--ink);
+      font-family: var(--font-sans); font-size: 16px; line-height: 1.5;
+      overflow-x: clip; scroll-behavior: smooth;
+    }
+    :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+    .skip-link {
+      position: absolute; top: -120px; left: 1rem; z-index: 1000;
+      background: var(--accent); color: var(--accent-ink);
+      padding: 0.65rem 1rem; border-radius: var(--radius);
+      font-weight: 700; text-decoration: none; border: 2px solid var(--border);
+    }
+    .skip-link:focus { top: 0.75rem; }
+
+    header { border-bottom: 4px solid var(--accent); background: var(--surface); padding: 0.75rem 1rem; }
+    .wrap, main { max-width: 1460px; margin: 0 auto; display: grid; gap: 0.85rem; }
+    main { padding: 0.9rem 1rem 2rem; }
+
+    .topbar, .btn-row { display: flex; flex-wrap: wrap; gap: 0.45rem; align-items: center; }
+    .topbar { justify-content: space-between; }
+
+    h1 { margin: 0; font-size: clamp(1.18rem, 0.95rem + 0.9vw, 1.62rem); line-height: 1.2; }
+    h2 { margin: 0 0 0.45rem; font-size: 1.06rem; border-bottom: 2px solid var(--accent); padding-bottom: 0.22rem; }
+    h3 { margin: 0 0 0.25rem; font-size: 0.96rem; color: var(--ink); }
+    p { margin: 0; }
+    ul, ol { margin: 0; padding-left: 1.25rem; }
+    li { margin-bottom: 0.26rem; }
+    .subtitle { margin: 0.15rem 0 0; color: var(--muted); font-size: 0.86rem; }
+    .chapter-tag {
+      display: inline-block; font-family: var(--font-mono); font-size: 0.75rem;
+      font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 0.04em;
+    }
+
+    .layout { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(330px, 1fr); gap: 0.9rem; align-items: start; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 0.8rem; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr)); gap: 0.8rem; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr)); gap: 0.7rem; }
+
+    .card {
+      border: 2px solid var(--border); border-radius: var(--radius);
+      background: var(--surface-alt); padding: 0.85rem; display: grid; gap: 0.6rem;
+      align-content: start;
+    }
+    .card-ivory { background: var(--surface); }
+    .card-white { background: var(--bg); }
+
+    .btn {
+      min-height: 44px; min-width: 44px; padding: 0.35rem 0.75rem;
+      border: 2px solid var(--border); border-radius: var(--radius);
+      background: var(--bg); color: var(--ink); font-family: inherit;
+      font-size: 0.85rem; font-weight: 700; cursor: pointer; text-decoration: none;
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem;
+      touch-action: manipulation;
+    }
+    .btn:hover { background: var(--surface-alt); }
+    .btn.is-active, .btn-primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+    .btn-ok { background: var(--ok); color: #ffffff; border-color: var(--border); }
+    .btn-info { background: var(--info); color: #ffffff; border-color: var(--border); }
+    .btn-sm { min-height: 44px; padding: 0.28rem 0.58rem; font-size: 0.8rem; }
+
+    label.field { display: grid; gap: 0.2rem; font-weight: 700; font-size: 0.84rem; }
+    input[type="range"], input[type="number"] {
+      width: 100%; min-height: 44px; accent-color: var(--accent); cursor: pointer;
+    }
+    input[type="number"] {
+      padding: 0.35rem 0.55rem; border: 2px solid var(--border);
+      border-radius: var(--radius); background: var(--bg); color: var(--ink);
+      font-family: var(--font-mono); font-size: 0.88rem; cursor: text;
+    }
+    select, textarea {
+      width: 100%; min-height: 44px; padding: 0.4rem 0.6rem;
+      border: 2px solid var(--border); border-radius: var(--radius);
+      background: var(--bg); color: var(--ink); font-family: inherit; font-size: 0.88rem;
+    }
+    textarea { min-height: 82px; resize: vertical; }
+
+    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+    .status-line {
+      padding: 0.52rem 0.72rem; border-left: 5px solid var(--accent);
+      background: var(--bg); font-family: var(--font-mono); font-size: 0.82rem; word-break: break-word;
+    }
+    .status-info { border-left-color: var(--info); }
+    .status-ok { border-left-color: var(--ok); }
+
+    .canvas-wrap {
+      border: 3px solid var(--border); border-radius: var(--radius);
+      background: var(--surface); overflow: hidden;
+    }
+    canvas { display: block; width: 100%; height: auto; touch-action: none; }
+
+    .table-wrap { overflow-x: auto; border: 2px solid var(--border); border-radius: var(--radius); background: var(--bg); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th, td { padding: 0.45rem 0.58rem; border-bottom: 1px solid var(--border-soft); text-align: left; vertical-align: top; }
+    thead th { background: var(--surface); border-bottom: 2px solid var(--border); font-weight: 700; }
+
+    .swatch {
+      display: inline-block; width: 18px; height: 18px; border-radius: 4px;
+      border: 2px solid var(--border); vertical-align: middle; margin-right: 0.35rem;
+    }
+    .swatch-btn {
+      width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--border);
+      cursor: pointer; padding: 0;
+    }
+    .swatch-btn.is-active { box-shadow: 0 0 0 3px var(--bg), 0 0 0 6px var(--accent); }
+
+    .phase-list { display: grid; gap: 0.45rem; }
+    .phase-item {
+      border: 2px solid var(--border); border-radius: 6px; padding: 0.55rem 0.65rem;
+      background: var(--bg); display: grid; gap: 0.25rem;
+    }
+    .phase-item.is-done { background: #edf7f1; border-color: var(--ok); }
+    .phase-item.is-active { border-color: var(--info); box-shadow: 0 0 0 2px var(--info); }
+    .phase-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.35rem; }
+
+    .chapter-section { display: grid; gap: 0.85rem; scroll-margin-top: 1rem; }
+    .hidden { display: none !important; }
+
+    /* =====================================================================
+       A4 OEFENBLADEN (SCHERMWEERGAVE + A4-PRINTVOORBEELD + EXACT 40x40 MM)
+       ===================================================================== */
+    .a4-sheets-container { display: grid; gap: 1.2rem; }
+    .a4-sheet {
+      border: 3px solid var(--border); border-radius: var(--radius);
+      background: var(--bg); padding: 1.1rem; display: grid; gap: 0.75rem;
+    }
+    .a4-sheets-container.is-a4-preview {
+      justify-items: center; background: #e8e3d5; padding: 1.25rem;
+      border: 2px solid var(--border); border-radius: var(--radius);
+    }
+    .a4-sheets-container.is-a4-preview .a4-sheet {
+      width: 210mm; max-width: 100%; min-height: 297mm;
+      padding: 12mm; border-radius: 0; box-shadow: 0 6px 20px rgba(28, 29, 31, 0.22);
+      align-content: start;
+    }
+
+    .sheet-head {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline;
+      border-bottom: 3px solid var(--accent); padding-bottom: 0.35rem; gap: 0.4rem;
+    }
+    .sheet-head h3 { margin: 0; font-size: 1.05rem; }
+    .sheet-foot {
+      display: flex; justify-content: space-between; font-family: var(--font-mono);
+      font-size: 0.72rem; color: var(--muted); border-top: 1.5px solid var(--border);
+      padding-top: 0.3rem; margin-top: 0.2rem;
+    }
+
+    .anchor-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0.45rem; }
+    .anchor-box {
+      border: 2px solid var(--border); border-radius: 6px; padding: 0.4rem;
+      background: var(--bg); display: grid; gap: 0.25rem; font-size: 0.78rem;
+    }
+    .anchor-box.is-done { background: #edf7f1; border-color: var(--ok); }
+    .anchor-fill { height: 30px; border: 1.5px solid var(--border); border-radius: 4px; background: var(--bg); position: relative; }
+    .anchor-dot { position: absolute; top: 3px; right: 3px; width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid var(--border); }
+
+    .strip-list { display: grid; gap: 0.4rem; }
+    .strip-item { border: 1.5px solid var(--border); border-radius: 6px; padding: 0.35rem 0.5rem; background: var(--bg); display: grid; gap: 0.22rem; }
+    .strip-item.is-done { background: #edf7f1; border-color: var(--ok); }
+    .strip-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.3rem; font-size: 0.8rem; }
+    .strip-box {
+      height: 28px; border: 1.5px solid var(--border); background: #ffffff;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 0.45rem; font-family: var(--font-mono); font-size: 0.7rem; color: var(--muted);
+    }
+    .step-bar { display: grid; grid-template-columns: repeat(10, 1fr); border: 1.5px solid var(--border); height: 26px; }
+    .step-cell { border-right: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-family: var(--font-mono); font-size: 0.68rem; color: var(--muted); }
+    .step-cell:last-child { border-right: none; }
+
+    .deep-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0.5rem; }
+    .deep-card { border: 2px solid var(--border); border-radius: 6px; padding: 0.45rem; background: var(--bg); display: grid; gap: 0.3rem; font-size: 0.78rem; }
+    .deep-draw { min-height: 62px; border: 1.5px dashed var(--border-soft); background: #ffffff; padding: 0.25rem; }
+    .mini-6 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; }
+    .mini-6 div { height: 28px; border: 1px solid var(--border); font-family: var(--font-mono); font-size: 0.66rem; padding: 2px; }
+    .mem-7 { display: grid; grid-template-columns: repeat(5, 1fr) 8px repeat(2, 1fr); gap: 3px; align-items: center; }
+    .mem-7 .mcell { height: 30px; border: 1px solid var(--border); font-family: var(--font-mono); font-size: 0.66rem; text-align: center; line-height: 28px; }
+
+    .grid-4x4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.65rem; }
+    .box-4x4-wrap { display: grid; gap: 0.28rem; align-content: start; border: 1.5px solid var(--border-soft); border-radius: 6px; padding: 0.4rem; background: var(--bg); }
+    .box-4x4-wrap.is-done { background: #edf7f1; border-color: var(--ok); }
+    .box-4x4-square { width: 100%; aspect-ratio: 1 / 1; max-width: 40mm; margin: 0 auto; border: 2px solid var(--border); background: #ffffff; position: relative; }
+    .box-4x4-num { position: absolute; top: 0; left: 0; background: var(--surface); border-right: 1.5px solid var(--border); border-bottom: 1.5px solid var(--border); padding: 1px 6px; font-family: var(--font-mono); font-size: 0.75rem; font-weight: 700; }
+    .box-4x4-title { font-weight: 700; font-size: 0.8rem; line-height: 1.2; }
+    .box-4x4-desc { font-size: 0.74rem; color: var(--muted); line-height: 1.25; }
+    .check-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0.45rem; }
+
+    footer {
+      max-width: 1460px; margin: 1rem auto 2rem; padding: 0.85rem 1rem;
+      border-top: 3px solid var(--border); font-size: 0.88rem; font-weight: 700;
+    }
+
+    @media (max-width: 980px) {
+      .layout { grid-template-columns: 1fr; }
+      .grid-4x4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    /* =====================================================================
+       EXACTE A4 PRINT-OPMAAK (100% SCHAAL, 40mm x 40mm VAKJES, 2 PAGINA'S)
+       ===================================================================== */
+    @page { size: A4 portrait; margin: 12mm; }
+    @media print {
+      body { background: #ffffff !important; color: #000000 !important; font-size: 9pt; line-height: 1.3; }
+      header, footer, .no-print, .btn-check-inline { display: none !important; }
+      main { max-width: 100%; padding: 0; gap: 0; }
+      body.print-sheets-only .chapter-section:not(#sec-05),
+      body.print-sheets-only #sec-05 .no-print { display: none !important; }
+      #sec-05 { display: block !important; }
+      .a4-sheets-container, .a4-sheets-container.is-a4-preview { display: block; padding: 0; background: #ffffff !important; border: none; }
+      .a4-sheet {
+        width: 186mm !important; min-height: auto !important; padding: 0 !important;
+        border: none !important; box-shadow: none !important; background: #ffffff !important;
+        break-after: page; page-break-after: always;
+      }
+      .a4-sheet:last-child { break-after: auto; page-break-after: auto; }
+      .anchor-grid { grid-template-columns: repeat(4, 1fr); gap: 3mm; }
+      .anchor-box { padding: 2mm; font-size: 7.5pt; border: 1pt solid #000000; }
+      .anchor-fill { height: 8mm; border: 1pt solid #000000; }
+      .strip-box { height: 7.5mm; border: 1pt solid #000000; }
+      .deep-grid { grid-template-columns: repeat(2, 1fr); gap: 3mm; }
+      .deep-draw { min-height: 16mm; border: 1pt solid #000000; }
+      .grid-4x4 {
+        display: grid !important; grid-template-columns: repeat(4, 40mm) !important;
+        justify-content: space-between; row-gap: 5mm; column-gap: 6mm;
+      }
+      .box-4x4-wrap { border: none !important; padding: 0 !important; background: #ffffff !important; }
+      .box-4x4-square { width: 40mm !important; height: 40mm !important; max-width: 40mm !important; border: 1.2pt solid #000000 !important; margin: 0 !important; }
+      .box-4x4-title { font-size: 8pt; margin-top: 1.5mm; }
+      .box-4x4-desc { font-size: 7pt; color: #222222; }
+    }
+  </style>
+</head>
+<body>
+  <a href="#hoofdinhoud" class="skip-link">Direct naar de inhoud</a>
+
+  <header>
+    <div class="wrap">
+      <div class="topbar">
+        <div>
+          <h1>Studiogids &amp; Techniekenatlas — Kleurpotloodtechnieken</h1>
+          <p class="subtitle">01 · 444-Model &amp; Ankers · 02 · Interactief 6-Fasen Tekenplan · 03 · Basis &amp; Labs · 04 · Workflow &amp; Diagnose · 05 · A4 Oefenblad · 06 · Bronnen</p>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary" id="btn-print-header">🖨 Print A4 Oefenblad (4 × 4 cm)</button>
+          <button type="button" class="btn btn-ok" id="btn-export-header">Exporteer Sessieverslag (.txt)</button>
+        </div>
+      </div>
+
+      <nav class="btn-row" aria-label="Hoofdnavigatie" id="chapter-nav">
+        <button type="button" class="btn btn-sm is-active" data-nav="all">Alles tonen</button>
+        <button type="button" class="btn btn-sm" data-nav="sec-01">01 · 444-Model &amp; Ankers</button>
+        <button type="button" class="btn btn-sm btn-info" data-nav="sec-02">02 · 6-Fasen Tekenplan</button>
+        <button type="button" class="btn btn-sm" data-nav="sec-03">03 · Basis &amp; Labs</button>
+        <button type="button" class="btn btn-sm" data-nav="sec-04">04 · Workflow &amp; Diagnose</button>
+        <button type="button" class="btn btn-sm" data-nav="sec-05">05 · A4 Oefenblad</button>
+        <button type="button" class="btn btn-sm" data-nav="sec-06">06 · Bronnenindex</button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="hoofdinhoud" tabindex="-1">
+    <!-- ====================================================================
+         SECTIE 01: 444-MODEL, 8 POLYCHROMOS-ANKERS, OKLCH & VARIABELE-MATRIX
+         ==================================================================== -->
+    <section class="chapter-section" id="sec-01" aria-labelledby="h-01">
+      <article class="card card-ivory">
+        <span class="chapter-tag">Sectie 01 · Kleurprofielen &amp; Onderscheidbaarheid</span>
+        <h2 id="h-01">444-Model &amp; 8 Polychromos-ankers (3 Legendablokken)</h2>
+        <p>
+          Alle technieken en het gecombineerde tekenplan steunen op acht Polychromos-ankers op een lichte ivoren ondergrond (<strong>FC 103 Ivory, #FFF4D8, L = 96,85%</strong>). Volgens de OKLCH-richtlijnen geldt een minimaal lichtheidscontrast (<strong>ΔL</strong>) van <strong>35–40%</strong> voor lijnen/iconen, <strong>45–50%</strong> voor broodtekst en <strong>60%</strong> voor kleine labels.
+        </p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Legendablok</th><th>Polychromos-anker</th><th>Hex / OKLCH</th><th>Kandinsky-koppeling &amp; functie</th><th>Uitvoering &amp; contrast</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td rowspan="3"><strong>Basis &amp; neutralen (3)</strong></td>
+                <td><span class="swatch" style="background:#FFF4D8;"></span>FC 103 Ivory</td>
+                <td class="mono">#FFF4D8 / oklch(96.85% 0.0384 89)</td>
+                <td>Stilte met mogelijkheden; lichtanker</td>
+                <td>Houd papierwit/-ivoor open voor hooglichten en irisatie.</td>
+              </tr>
+              <tr>
+                <td><span class="swatch" style="background:#9EA3A8;"></span>FC 232 Cold Grey III</td>
+                <td class="mono">—</td>
+                <td>Neutraal raster &amp; tussentoon</td>
+                <td>Licht aanbrengen met kleine cirkeltjes of arcering.</td>
+              </tr>
+              <tr>
+                <td><span class="swatch" style="background:#1C1D1F;"></span>FC 199 Black</td>
+                <td class="mono">#1C1D1F / oklch(23.05% 0.0041 264)</td>
+                <td>Stilte zonder mogelijkheden; contouren</td>
+                <td>Meng in schaduwen over kleuronderlagen; niet alleen vlak zwart.</td>
+              </tr>
+              <tr>
+                <td><strong>Diepte / atmosfeer (1)</strong></td>
+                <td><span class="swatch" style="background:#414B59;"></span>FC 181 Payne's Grey</td>
+                <td class="mono">—</td>
+                <td>Atmosfeer &amp; koele schaduwdiepte</td>
+                <td>Onderlaag voor diepte in veren, water en kaartrasters.</td>
+              </tr>
+              <tr>
+                <td rowspan="4"><strong>Signaal &amp; geometrie (4)</strong></td>
+                <td><span class="swatch" style="background:#DF2B34;"></span>FC 219 Deep Scarlet Red</td>
+                <td class="mono">Ref. FC 211: #DF2B34</td>
+                <td>Kracht / impuls</td>
+                <td>Signaalkleur voor bogen, accenten en warme onderlagen.</td>
+              </tr>
+              <tr>
+                <td><span class="swatch" style="background:#3A7D56;"></span>FC 161 Phthalo Green</td>
+                <td class="mono">Ref. FC 261: #3A7D56</td>
+                <td>Rust / veld</td>
+                <td>Land- en kaartzones; groene onderlagen voor iriserend zwart.</td>
+              </tr>
+              <tr>
+                <td><span class="swatch" style="background:#158CA8;"></span>FC 155 Helio Turquoise</td>
+                <td class="mono">—</td>
+                <td>Diepte / koelte / water</td>
+                <td>Koele schaduwen, visvinnen, cirkels en kustgloed.</td>
+              </tr>
+              <tr>
+                <td><span class="swatch" style="background:#F2D22E;"></span>FC 107 Cadmium Yellow</td>
+                <td class="mono">—</td>
+                <td>Dynamiek / spanning</td>
+                <td>Hoge L: op #FFF4D8 altijd met FC 199-contour of donker vlak.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="grid-2">
+          <div class="card card-white">
+            <h3>Visuele Variabele-matrix (Onderscheidbaarheid, p. 89)</h3>
+            <ul>
+              <li><strong>Richting (12–24 stappen):</strong> Sterkste codeervariabele voor arceerhoeken, stromingen en kustlijnen.</li>
+              <li><strong>Kleur (6–11 stappen):</strong> Sterk voor categorieën; koppel altijd aan vorm of richting.</li>
+              <li><strong>Grootte zonder referentie (~3 stappen):</strong> Verwart snel; niet als enige drager gebruiken.</li>
+              <li><strong>Flikkering (2–4 stappen):</strong> Alleen voor uitzonderlijke alarmering.</li>
+            </ul>
+          </div>
+          <div class="card card-white">
+            <h3>Laagvolgorde-matrix per Ankerkleur (Vluchtig Plan)</h3>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Anker</th><th>Eerst (laag 1–2)</th><th>Midden (laag 3–4)</th><th>Laatst (slot)</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>FC 103</strong></td><td>Uitsparen / embossen</td><td>—</td><td>Burnish / highlights</td></tr>
+                  <tr><td><strong>FC 232</strong></td><td>Raster / tussentoon</td><td>Kruisarcering</td><td>Zachte correctie</td></tr>
+                  <tr><td><strong>FC 181</strong></td><td>Diepte-onderlaag</td><td>Schaduwverdieping</td><td>—</td></tr>
+                  <tr><td><strong>FC 161 / 155</strong></td><td>Kust / iris-basis</td><td>Vinnen &amp; zones</td><td>—</td></tr>
+                  <tr><td><strong>FC 219 / 107</strong></td><td>Warme basis / stralen</td><td>Rhumblijnen / bogen</td><td>FC 199-contour (107)</td></tr>
+                  <tr><td><strong>FC 199</strong></td><td>Metriek ds_A</td><td>Over kleur heen</td><td>Contour &amp; accent</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- ====================================================================
+         SECTIE 02: INTERACTIEF 6-FASEN TEKENPLAN + LAYER- & SCHAAL-CANVAS
+         ==================================================================== -->
+    <section class="chapter-section" id="sec-02" aria-labelledby="h-02">
+      <article class="card card-ivory">
+        <span class="chapter-tag">Sectie 02 · Gecombineerd Tekenplan (Vogels, Vissen, Vuurtoren &amp; Kaart)</span>
+        <h2 id="h-02">Interactief 6-Fasen Tekenplan &amp; Layer-/Schaal-Canvas</h2>
+
+        <div class="layout">
+          <div style="display:grid; gap:0.55rem;">
+            <div class="canvas-wrap">
+              <canvas id="canvas-plan" width="760" height="460" aria-label="Interactief 6-fasen tekenplan met vuurtoren, kustarcering, vogels en vissen"></canvas>
+            </div>
+            <div class="status-line" id="plan-metrics" aria-live="polite"></div>
+            <div class="btn-row">
+              <button type="button" class="btn btn-sm is-active" id="lyr-grid" aria-pressed="true">Compositie &amp; Gulden Snede</button>
+              <button type="button" class="btn btn-sm is-active" id="lyr-tower" aria-pressed="true">Vuurtoren &amp; Metriek</button>
+              <button type="button" class="btn btn-sm is-active" id="lyr-coast" aria-pressed="true">Kust &amp; Rhumblijnen</button>
+              <button type="button" class="btn btn-sm is-active" id="lyr-birds" aria-pressed="true">Vogels (Irisatie)</button>
+              <button type="button" class="btn btn-sm is-active" id="lyr-fish" aria-pressed="true">Vissen (X-hatch)</button>
+              <button type="button" class="btn btn-sm is-active" id="lyr-polish" aria-pressed="true">Burnish &amp; Highlights</button>
+            </div>
+          </div>
+
+          <div style="display:grid; gap:0.65rem;">
+            <div class="card card-white">
+              <h3>Schaalcalculator (1 : 166,6667) &amp; Lichthoek</h3>
+              <p style="font-size:0.82rem;">1 m werkelijkheid = 6 mm op papier (1 mm ≈ 0,167 m). Dieptesprongen via autostereogram-separatie.</p>
+              <div class="grid-2">
+                <label class="field">Werkelijkheid (m)
+                  <input type="number" id="calc-m" min="0.5" max="120" step="0.5" value="24">
+                </label>
+                <label class="field">Tekening (mm)
+                  <input type="number" id="calc-mm" min="1" max="720" step="1" value="144">
+                </label>
+              </div>
+              <label class="field">Lichthoek φ: <span class="mono" id="lbl-plan-light">135°</span>
+                <input type="range" id="sl-plan-light" min="0" max="360" step="5" value="135">
+              </label>
+              <div class="btn-row">
+                <button type="button" class="btn btn-ok btn-sm" id="btn-plan-svg">Download plan (.svg)</button>
+                <button type="button" class="btn btn-sm" id="btn-plan-reset">Reset checklist (sessie)</button>
+              </div>
+            </div>
+
+            <div class="card card-white">
+              <h3>Compositie-indeling (Gulden Snede &amp; Horizon)</h3>
+              <ul style="font-size:0.83rem;">
+                <li><strong>Horizonlijn:</strong> op ca. 0,618 van onder (gulden snede) scheidt lucht/vuurtoren van zee/kaarten.</li>
+                <li><strong>Vuurtoren-as:</strong> op het linker φ-snijpunt; waaierende lichtstralen (Weyl) snijden het rechter veld.</li>
+                <li><strong>Vogels:</strong> diagonaal langs de lichtstraal; <strong>Vissen:</strong> S-bochtstroming onder de horizon.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="status-line status-ok" id="plan-progress" aria-live="polite"></div>
+        <div class="phase-list" id="phase-checklist"></div>
+      </article>
+    </section>
+
+    <!-- ====================================================================
+         SECTIE 03: BASIS & LABS (30x PAPIERKORREL, 8 STREKEN, MIXER, SGRAFFITO)
+         ==================================================================== -->
+    <section class="chapter-section" id="sec-03" aria-labelledby="h-03">
+      <div class="layout">
+        <article class="card card-ivory">
+          <span class="chapter-tag">Sectie 03 · Papierkorrel</span>
+          <h2 id="h-03">30× Papierkorrel-simulator</h2>
+          <div class="grid-2">
+            <label class="field">Papiersoort
+              <select id="sim-paper">
+                <option value="glad">Glad Bristol</option>
+                <option value="medium" selected>Medium-tooth (180–260 g/m²)</option>
+                <option value="ruw">Ruw aquarelpapier</option>
+              </select>
+            </label>
+            <label class="field">Potloodtype
+              <select id="sim-pencil">
+                <option value="olie" selected>Oliebasis (Polychromos)</option>
+                <option value="was">Wasbasis (Prismacolor)</option>
+              </select>
+            </label>
+          </div>
+          <label class="field">Drukniveau: <span class="mono" id="sim-press-lbl">2</span>
+            <input type="range" id="sim-press" min="1" max="5" step="1" value="2">
+          </label>
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary" id="btn-sim-add">+ Laag toevoegen</button>
+            <button type="button" class="btn" id="btn-sim-reset">Schoon vel</button>
+          </div>
+          <div class="canvas-wrap"><canvas id="canvas-tooth" width="600" height="175" aria-label="30x papierkorrel"></canvas></div>
+          <div class="status-line" id="sim-status" aria-live="polite"></div>
+        </article>
+
+        <article class="card card-ivory">
+          <span class="chapter-tag">Sectie 03 · Optisch Mengen</span>
+          <h2>Laagjes-mixer (Glazing)</h2>
+          <div class="grid-2">
+            <label class="field">Onderlaag
+              <select id="mix-c1">
+                <option value="#F2D22E" selected>FC 107 Cadmium Yellow</option>
+                <option value="#158CA8">FC 155 Helio Turquoise</option>
+                <option value="#DF2B34">FC 219 Deep Scarlet Red</option>
+                <option value="#3A7D56">FC 161 Phthalo Green</option>
+                <option value="#414B59">FC 181 Payne's Grey</option>
+              </select>
+            </label>
+            <label class="field">Glazing-laag
+              <select id="mix-c2">
+                <option value="#158CA8" selected>FC 155 Helio Turquoise</option>
+                <option value="#F2D22E">FC 107 Cadmium Yellow</option>
+                <option value="#3A7D56">FC 161 Phthalo Green</option>
+                <option value="#DF2B34">FC 219 Deep Scarlet Red</option>
+                <option value="#1C1D1F">FC 199 Black</option>
+              </select>
+            </label>
+          </div>
+          <label class="field">Lagen: <span class="mono" id="mix-layers-lbl">4</span>
+            <input type="range" id="mix-layers" min="1" max="8" step="1" value="4">
+          </label>
+          <div class="btn-row"><button type="button" class="btn btn-sm" id="btn-mix-swap">Wissel volgorde</button></div>
+          <div class="canvas-wrap"><canvas id="canvas-mix" width="600" height="140" aria-label="Laagjes-mixer"></canvas></div>
+          <div class="status-line" id="mix-status" aria-live="polite"></div>
+        </article>
+      </div>
+
+      <div class="layout">
+        <article class="card">
+          <span class="chapter-tag">Sectie 03 · 8 Basisstreken</span>
+          <h2>Streekstudio (Links demo · Rechts tekenen)</h2>
+          <div class="btn-row" id="stroke-tabs"></div>
+          <div class="btn-row" id="stroke-swatches"></div>
+          <div class="canvas-wrap"><canvas id="canvas-strokes" width="660" height="210" aria-label="Streekstudio"></canvas></div>
+          <div class="btn-row"><button type="button" class="btn btn-sm" id="btn-stroke-clear">Rechts wissen</button></div>
+        </article>
+
+        <article class="card">
+          <span class="chapter-tag">Sectie 03 · Speciale Effecten</span>
+          <h2>Sgraffito &amp; Impressing-lab</h2>
+          <div class="btn-row">
+            <button type="button" class="btn btn-sm is-active" id="btn-fx-sgraffito">Sgraffito</button>
+            <button type="button" class="btn btn-sm" id="btn-fx-impress">Impressing (1)</button>
+            <button type="button" class="btn btn-sm btn-info hidden" id="btn-fx-shade">Overkleuren (2)</button>
+            <button type="button" class="btn btn-sm" id="btn-fx-reset">Reset</button>
+          </div>
+          <div class="canvas-wrap"><canvas id="canvas-fx" width="600" height="175" aria-label="Sgraffito en Impressing"></canvas></div>
+          <div class="status-line" id="fx-status" aria-live="polite"></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SECTIE 04: 8-STAPPEN WORKFLOW & PROBLEEMDIAGNOSE
+         ==================================================================== -->
+    <section class="chapter-section" id="sec-04" aria-labelledby="h-04">
+      <div class="layout">
+        <article class="card">
+          <span class="chapter-tag">Sectie 04 · Werkvolgorde</span>
+          <h2 id="h-04">8-Stappen Workflow</h2>
+          <ol>
+            <li>Toonwaarden plannen (lichtste lichten &amp; diepste donkers).</li>
+            <li>Lichte opzet zonder zwaar grafiet.</li>
+            <li>Onderschildering (druk 1–2) over het hele vel.</li>
+            <li>Geleidelijk verdiepen met wisselende streekrichtingen.</li>
+            <li>Verfijnen &amp; randen aanscherpen (scherpe vs. stompe punt).</li>
+            <li>Blenden (doezelaar, blender of spaarzame OMS).</li>
+            <li>Burnishen (alleen op geselecteerde glansvlakken).</li>
+            <li>Highlights &amp; sgraffito als laatste accent.</li>
+          </ol>
+        </article>
+
+        <article class="card card-ivory">
+          <span class="chapter-tag">Sectie 04 · Diagnose</span>
+          <h2>Probleemdiagnose</h2>
+          <div class="btn-row" id="diag-tabs"></div>
+          <div class="card card-white">
+            <h3 id="diag-sym"></h3>
+            <p><strong>Oorzaak:</strong> <span id="diag-cause"></span></p>
+            <div class="status-line status-ok"><strong>Herstel:</strong> <span id="diag-fix"></span></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SECTIE 05: PRINTBAAR A4-OEFENBLAD (2 PAGINA'S, 40x40 MM RASTER)
+         ==================================================================== -->
+    <section class="chapter-section" id="sec-05" aria-labelledby="h-05">
+      <article class="card card-ivory no-print">
+        <span class="chapter-tag">Sectie 05 · Printbaar A4-Oefenblad (100% schaal)</span>
+        <h2 id="h-05">2-Pagina A4-Oefenblad (10 Basisvakjes + 2 Toepassingen)</h2>
+        <div class="topbar">
+          <div class="status-line" id="ws-progress" aria-live="polite"></div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary" id="btn-print-sheets">🖨 Print alleen A4-oefenblad</button>
+            <button type="button" class="btn btn-info" id="btn-toggle-a4" aria-pressed="false">Scherm / A4-voorbeeld</button>
+            <button type="button" class="btn" id="btn-reset-ws">Reset sessievinkjes</button>
+          </div>
+        </div>
+        <label class="field">Vluchtige sessienotitie (geen externe opslag)
+          <textarea id="ws-notes" placeholder="Noteer papiermerk, gewicht of bevindingen voor je .txt-export..."></textarea>
+        </label>
+      </article>
+
+      <div class="a4-sheets-container" id="a4-sheets">
+        <article class="a4-sheet" id="a4-page-1">
+          <div class="sheet-head">
+            <h3>Oefenblad Kleurpotloodtechnieken — Pagina 1</h3>
+            <span class="mono" style="font-size:0.76rem;">444-Stalen · Opwarmstrookjes · Oefeningen A–D</span>
+          </div>
+          <div style="display:grid; gap:0.35rem;">
+            <strong>444-Model Kleurstalen (8 Polychromos-ankers)</strong>
+            <div class="anchor-grid" id="sheet-anchors"></div>
+            <div class="status-line" style="font-size:0.74rem; padding:0.3rem 0.5rem;">
+              * FC 107 Cadmium Yellow op #FFF4D8 altijd voorzien van een donkere contour in FC 199 Black.
+            </div>
+          </div>
+          <div style="display:grid; gap:0.35rem;">
+            <strong>Deel 1: Warming-up Strookjes (ca. 10 min)</strong>
+            <div class="strip-list" id="sheet-warmups"></div>
+            <div class="step-bar">
+              <div class="step-cell">1</div><div class="step-cell">2</div><div class="step-cell">3</div><div class="step-cell">4</div><div class="step-cell">5</div>
+              <div class="step-cell">6</div><div class="step-cell">7</div><div class="step-cell">8</div><div class="step-cell">9</div><div class="step-cell">10</div>
+            </div>
+          </div>
+          <div class="deep-grid">
+            <div class="deep-card"><strong>A. 'Punten worden lijnen'</strong><span>Stip een vorm en verbind met korte streepjes.</span><div class="deep-draw"></div></div>
+            <div class="deep-card"><strong>B. Zes variaties</strong><span>1–3 streken/kruis, 4–6 stippen.</span><div class="mini-6"><div>1</div><div>2</div><div>3</div><div>4</div><div>5</div><div>6</div></div></div>
+            <div class="deep-card"><strong>C. Snelheid &amp; 3D-bol</strong><span>Kruisende korte streepjes; licht = meer wit.</span><div class="deep-draw"></div></div>
+            <div class="deep-card"><strong>D. Druktest (1–5)</strong><span>Dek 1–5 af; teken uit het geheugen 2 en 4.</span><div class="mem-7"><div class="mcell">1</div><div class="mcell">2</div><div class="mcell">3</div><div class="mcell">4</div><div class="mcell">5</div><div></div><div class="mcell">?2</div><div class="mcell">?4</div></div></div>
+          </div>
+          <div class="sheet-foot"><span>Print op 100% schaal (A4)</span><span>Pagina 1 van 2</span></div>
+        </article>
+
+        <article class="a4-sheet" id="a4-page-2">
+          <div class="sheet-head">
+            <h3>Deel 3: 4 × 4 cm Techniekenraster (10 Basis + 2 Toepassingen)</h3>
+            <span class="mono" style="font-size:0.76rem;">Exact 40 × 40 mm bij 100% print</span>
+          </div>
+          <div class="grid-4x4" id="sheet-grid-4x4"></div>
+          <div class="check-grid" id="sheet-checks"></div>
+          <div class="sheet-foot"><span>Print op 100% schaal (A4)</span><span>Pagina 2 van 2</span></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SECTIE 06: UITGEBREIDE BRONNENINDEX (21 + 2 + 3)
+         ==================================================================== -->
+    <section class="chapter-section" id="sec-06" aria-labelledby="h-06">
+      <article class="card">
+        <span class="chapter-tag">Sectie 06 · Overzicht</span>
+        <h2 id="h-06">Bronnenindex (21 Bronnen · 2 Tekenboeknotities · 3 Nieuwe Groepen)</h2>
+        <div class="grid-2">
+          <div class="card card-white">
+            <h3>1. 444-Model, Kleurprofielen &amp; Metriek (3)</h3>
+            <ol>
+              <li>01 - Kleurprofielen, Polychromos-ankers en OKLCH-contrast.</li>
+              <li>02 - Onderscheidbaarheid (p. 89) en Kandinsky-koppeling.</li>
+              <li>03 - Autostereogram, Schaal 1:166,6667 en Metriek (p. 110).</li>
+            </ol>
+            <h3>2. Algemene Kleurpotlood- &amp; Streektechnieken (8)</h3>
+            <ol>
+              <li>Colored Pencil Techniques: Complete Guide</li>
+              <li>It's Easy To Draw · Artools · STAEDTLER · Matouš Němec</li>
+              <li>Blending Smoothly · Carrie L. Lewis (OMS) · Sgraffito-Technik</li>
+            </ol>
+          </div>
+          <div class="card card-white">
+            <h3>3. Vogels &amp; Irisatie (5) · 4. Vissen (3) · 5. Rapporten (2)</h3>
+            <ol>
+              <li>Carrie L. Lewis (veren &amp; irisatie) · Bird Step by Step · 2× YouTube</li>
+              <li>John Muir Laws (X-hatch schubben) · 2× vis-tutorials</li>
+              <li>2× onderzoeksrapporten + 2 tekenboeknotities (p. 40–61)</li>
+            </ol>
+            <h3>Nieuwe Groepen: Vuurtorens, Kaarten &amp; Oefenbladen</h3>
+            <ul>
+              <li><strong>Vuurtorens:</strong> Artistic Haven, Circle Line Art School, ElDibujante.</li>
+              <li><strong>Kaarten:</strong> Andy Woodruff, Map Effects, Fantasy Map Creator.</li>
+              <li><strong>Oefenbladen:</strong> DrawDojo, Mayo International School.</li>
+            </ul>
+          </div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer>
+    Alleen voor particulier en persoonlijk gebruik. Bedrijven en overheid hebben geen toestemming tot gebruik van deze code of lay-out.
+  </footer>
+
+  <script>
+    "use strict";
+
+    /* 1. NAVIGATIE & PRINT */
+    const navBtns = document.querySelectorAll("#chapter-nav button");
+    const sections = document.querySelectorAll(".chapter-section");
+    function showSection(target) {
+      navBtns.forEach(function (b) { b.classList.toggle("is-active", b.getAttribute("data-nav") === target); });
+      sections.forEach(function (sec) { sec.classList.toggle("hidden", target !== "all" && sec.id !== target); });
+      if (target !== "all") { const el = document.getElementById(target); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); }
+    }
+    navBtns.forEach(function (btn) { btn.addEventListener("click", function () { showSection(btn.getAttribute("data-nav")); }); });
+
+    function printA4SheetsOnly() { document.body.classList.add("print-sheets-only"); window.print(); }
+    window.addEventListener("afterprint", function () { document.body.classList.remove("print-sheets-only"); });
+    document.getElementById("btn-print-header").addEventListener("click", printA4SheetsOnly);
+    document.getElementById("btn-print-sheets").addEventListener("click", printA4SheetsOnly);
+    const a4SheetsEl = document.getElementById("a4-sheets");
+    document.getElementById("btn-toggle-a4").addEventListener("click", function (ev) {
+      const on = a4SheetsEl.classList.toggle("is-a4-preview");
+      ev.currentTarget.setAttribute("aria-pressed", on ? "true" : "false");
+      ev.currentTarget.classList.toggle("is-active", on);
+    });
+
+    /* 2. SECTIE 02: 6-FASEN TEKENPLAN + LAYER- & SCHAAL-CANVAS + SVG-EXPORT */
+    const PHASES = [
+      { id: 1, title: "Fase 1 · Palet, Contrast & Basisopzet (444-Model)", detail: "8 Polychromos-ankers op #FFF4D8; lichte druk 1–2 met bovenhandse greep; FC 107 krijgt FC 199-contour." },
+      { id: 2, title: "Fase 2 · Vuurtoren (Schaal 1 : 166,6667 & Metriek)", detail: "Cilinder, hulp-ellipsen en kegeldak; ds_A (zwart/ivoor), ds_E (blauw) en Weyl-bogen/stralen (geel/rood)." },
+      { id: 3, title: "Fase 3 · Kustlijn, Kliffen & Kaartarceringen", detail: "Kliffen + sedimentlijnen, coastal hatching, rhumblijnen (FC 219/107), FC 161 veld en stippen naar zee." },
+      { id: 4, title: "Fase 4 · Vogels & Veren (Iriserend Zwart)", detail: "Eivorm/cirkel/wig; gladde basis; flicking motions; FC 155 + FC 161 + FC 181 onder FC 199." },
+      { id: 5, title: "Fase 5 · Vissen, Schubben & Vinnen", detail: "Gladde 3D-basis; S-bocht X-hatch voor schubben; doorschijnende vinnen in FC 155 & FC 232." },
+      { id: 6, title: "Fase 6 · Afwerking, Burnishen & Highlights", detail: "Optioneel impressing/sgraffito; burnishen op oog, natte schubben en glas; FC 103-hooglichten." }
+    ];
+    const donePhases = new Set();
+    const planState = {
+      lightDeg: 135, activePhase: 1,
+      layers: { grid: true, tower: true, coast: true, birds: true, fish: true, polish: true }
+    };
+    const planCanvas = document.getElementById("canvas-plan"), planCtx = planCanvas.getContext("2d");
+
+    function buildPlanSvg() {
+      const w = 760, h = 460, horizonY = h * 0.618, towerX = w * 0.382;
+      const rad = (planState.lightDeg * Math.PI) / 180;
+      const out = [
+        '<?xml version="1.0" encoding="UTF-8"?>',
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + w + ' ' + h + '" width="' + w + '" height="' + h + '">',
+        '  <rect width="' + w + '" height="' + h + '" fill="#FFF4D8"/>'
+      ];
+      if (planState.layers.coast) {
+        out.push('  <rect x="0" y="' + horizonY.toFixed(1) + '" width="' + w + '" height="' + (h - horizonY).toFixed(1) + '" fill="#E6F2F5"/>');
+        out.push('  <line x1="0" y1="' + horizonY.toFixed(1) + '" x2="' + w + '" y2="' + horizonY.toFixed(1) + '" stroke="#1C1D1F" stroke-width="2"/>');
+      }
+      if (planState.layers.tower) {
+        out.push('  <polygon points="' + (towerX - 24) + ',' + horizonY + ' ' + (towerX - 13) + ',105 ' + (towerX + 13) + ',105 ' + (towerX + 24) + ',' + horizonY + '" fill="#FFF4D8" stroke="#1C1D1F" stroke-width="2.2"/>');
+        out.push('  <polygon points="' + (towerX - 18) + ',105 ' + towerX + ',72 ' + (towerX + 18) + ',105" fill="#A31C1C" stroke="#1C1D1F" stroke-width="2"/>');
+        out.push('  <polygon points="' + towerX + ',90 ' + (w - 30) + ',' + (90 + Math.sin(rad - 0.25) * 260).toFixed(1) + ' ' + (w - 30) + ',' + (90 + Math.sin(rad + 0.25) * 260).toFixed(1) + '" fill="#F2D22E" fill-opacity="0.35" stroke="#1C1D1F" stroke-width="1"/>');
+      }
+      if (planState.layers.birds) {
+        [[-1, 130], [0, 152], [1, 122]].forEach(function (b) {
+          const bx = w * 0.68 + b[0] * 48, by = b[1];
+          out.push('  <ellipse cx="' + bx + '" cy="' + by + '" rx="22" ry="11" fill="#232B38" stroke="#158CA8" stroke-width="1.5"/>');
+        });
+      }
+      if (planState.layers.fish) {
+        [0, 1].forEach(function (f) {
+          const fx = w * 0.56 + f * 120, fy = horizonY + 86 + f * 26;
+          out.push('  <ellipse cx="' + fx + '" cy="' + fy + '" rx="38" ry="15" fill="#158CA8" fill-opacity="0.38" stroke="#1C1D1F" stroke-width="1.6"/>');
+        });
+      }
+      out.push('</svg>');
+      return out.join("\n");
+    }
+
+    function renderPlanCanvas() {
+      const w = planCanvas.width, h = planCanvas.height;
+      const horizonY = h * 0.618, towerX = w * 0.382;
+      const rad = (planState.lightDeg * Math.PI) / 180;
+
+      planCtx.fillStyle = "#FFF4D8"; planCtx.fillRect(0, 0, w, h);
+
+      /* Kust & zee */
+      if (planState.layers.coast) {
+        planCtx.fillStyle = "#E4F1F4"; planCtx.fillRect(0, horizonY, w, h - horizonY);
+        planCtx.strokeStyle = "#158CA8"; planCtx.lineWidth = 1;
+        for (let y = horizonY + 12; y < h; y += 16) {
+          planCtx.beginPath(); planCtx.moveTo(0, y); planCtx.lineTo(w, y); planCtx.stroke();
+        }
+        /* Rhumblijnen (FC 219 + FC 199-rand) */
+        planCtx.strokeStyle = "#DF2B34"; planCtx.lineWidth = 1.4;
+        [0.2, 0.55, 0.9].forEach(function (t) {
+          planCtx.beginPath(); planCtx.moveTo(towerX, horizonY); planCtx.lineTo(w * t, h); planCtx.stroke();
+        });
+        /* Kliffen & coastal hatching */
+        planCtx.fillStyle = "#3A7D56";
+        planCtx.beginPath(); planCtx.moveTo(0, horizonY); planCtx.lineTo(towerX + 68, horizonY); planCtx.lineTo(towerX + 36, horizonY + 34); planCtx.lineTo(0, horizonY + 46); planCtx.closePath();
+        planCtx.fill(); planCtx.strokeStyle = "#1C1D1F"; planCtx.lineWidth = 1.8; planCtx.stroke();
+        for (let x = 10; x < towerX + 56; x += 9) {
+          planCtx.beginPath(); planCtx.moveTo(x, horizonY + 46); planCtx.lineTo(x + 5, horizonY + 62); planCtx.stroke();
+        }
+        planCtx.strokeStyle = "#1C1D1F"; planCtx.lineWidth = 2.2;
+        planCtx.beginPath(); planCtx.moveTo(0, horizonY); planCtx.lineTo(w, horizonY); planCtx.stroke();
+      }
+
+      /* Compositie-hulplijnen (gulden snede) */
+      if (planState.layers.grid) {
+        planCtx.save(); planCtx.strokeStyle = "rgba(29,95,168,0.45)"; planCtx.setLineDash([6, 5]); planCtx.lineWidth = 1.3;
+        planCtx.beginPath(); planCtx.moveTo(towerX, 0); planCtx.lineTo(towerX, h); planCtx.stroke();
+        planCtx.beginPath(); planCtx.moveTo(0, horizonY); planCtx.lineTo(w, horizonY); planCtx.stroke();
+        planCtx.restore();
+      }
+
+      /* Vuurtoren + ds_E cirkels + Weyl-stralen */
+      if (planState.layers.tower) {
+        planCtx.save();
+        /* Weyl-lichtbundel (FC 107 + FC 199 contour) */
+        const lx = towerX + Math.cos(rad) * 340, ly = 90 + Math.sin(rad) * 200;
+        planCtx.fillStyle = "rgba(242, 210, 46, 0.34)";
+        planCtx.beginPath(); planCtx.moveTo(towerX, 90); planCtx.lineTo(lx, ly - 32); planCtx.lineTo(lx, ly + 32); planCtx.closePath();
+        planCtx.fill(); planCtx.strokeStyle = "#1C1D1F"; planCtx.lineWidth = 1; planCtx.stroke();
+
+        /* ds_E gravitationele cirkel */
+        planCtx.strokeStyle = "#158CA8"; planCtx.setLineDash([4, 4]);
+        planCtx.beginPath(); planCtx.arc(towerX, horizonY - 82, 92, 0, Math.PI * 2); planCtx.stroke();
+        planCtx.setLineDash([]);
+
+        /* Schacht met hulp-ellipsen */
+        planCtx.fillStyle = "#FFF4D8";
+        planCtx.beginPath(); planCtx.moveTo(towerX - 24, horizonY); planCtx.lineTo(towerX - 13, 105); planCtx.lineTo(towerX + 13, 105); planCtx.lineTo(towerX + 24, horizonY); planCtx.closePath();
+        planCtx.fill(); planCtx.strokeStyle = "#1C1D1F"; planCtx.lineWidth = 2.2; planCtx.stroke();
+        for (let r = 1; r <= 4; r++) {
+          const ey = 105 + r * 32;
+          planCtx.beginPath(); planCtx.ellipse(towerX, ey, 13 + r * 2.5, 4, 0, 0, Math.PI * 2); planCtx.stroke();
+        }
+        /* Dak */
+        planCtx.fillStyle = "#A31C1C";
+        planCtx.beginPath(); planCtx.moveTo(towerX - 18, 105); planCtx.lineTo(towerX, 72); planCtx.lineTo(towerX + 18, 105); planCtx.closePath();
+        planCtx.fill(); planCtx.stroke();
+        planCtx.restore();
+      }
+
+      /* Vogels met iriserend zwart */
+      if (planState.layers.birds) {
+        [[-1, 128], [0, 152], [1, 118]].forEach(function (b) {
+          const bx = w * 0.68 + b[0] * 54, by = b[1];
+          planCtx.save();
+          planCtx.fillStyle = "#222A36";
+          planCtx.beginPath(); planCtx.ellipse(bx, by, 24, 11, -0.25, 0, Math.PI * 2); planCtx.fill();
+          planCtx.strokeStyle = "#158CA8"; planCtx.lineWidth = 1.6; planCtx.stroke();
+          /* Flicking feather lines */
+          planCtx.strokeStyle = "#3A7D56"; planCtx.lineWidth = 1.1;
+          for (let k = -2; k <= 2; k++) {
+            planCtx.beginPath(); planCtx.moveTo(bx + k * 6, by - 4); planCtx.lineTo(bx + k * 6 + 10, by + 6); planCtx.stroke();
+          }
+          planCtx.restore();
+        });
+      }
+
+      /* Vissen met X-hatch */
+      if (planState.layers.fish) {
+        [0, 1].forEach(function (f) {
+          const fx = w * 0.56 + f * 124, fy = horizonY + 86 + f * 24;
+          planCtx.save();
+          planCtx.fillStyle = "rgba(21, 140, 168, 0.35)";
+          planCtx.beginPath(); planCtx.ellipse(fx, fy, 40, 15, 0.08, 0, Math.PI * 2); planCtx.fill();
+          planCtx.strokeStyle = "#1C1D1F"; planCtx.lineWidth = 1.6; planCtx.stroke();
+          planCtx.strokeStyle = "#414B59"; planCtx.lineWidth = 0.9;
+          for (let x = -24; x <= 24; x += 8) {
+            planCtx.beginPath(); planCtx.moveTo(fx + x, fy - 10); planCtx.lineTo(fx + x + 8, fy + 10); planCtx.stroke();
+            planCtx.beginPath(); planCtx.moveTo(fx + x + 8, fy - 10); planCtx.lineTo(fx + x, fy + 10); planCtx.stroke();
+          }
+          planCtx.restore();
+        });
+      }
+
+      /* Burnish & highlights */
+      if (planState.layers.polish) {
+        planCtx.fillStyle = "#FFFFFF"; planCtx.strokeStyle = "#1C1D1F"; planCtx.lineWidth = 1.2;
+        [[towerX, 88, 5], [w * 0.68 - 68, 124, 3.2], [w * 0.56 + 20, horizonY + 82, 3.5]].forEach(function (pt) {
+          planCtx.beginPath(); planCtx.arc(pt[0], pt[1], pt[2], 0, Math.PI * 2); planCtx.fill(); planCtx.stroke();
+        });
+      }
+
+      document.getElementById("plan-metrics").textContent =
+        "Schaal 1 : 166,6667 (1 m = 6 mm) · Lichthoek φ = " + planState.lightDeg + "° · Afgevinkte fasen: " + donePhases.size + "/6";
+    }
+
+    function renderPhaseChecklist() {
+      const box = document.getElementById("phase-checklist"); box.replaceChildren();
+      PHASES.forEach(function (p) {
+        const ok = donePhases.has(p.id);
+        const div = document.createElement("div");
+        div.className = "phase-item" + (ok ? " is-done" : "") + (planState.activePhase === p.id ? " is-active" : "");
+        const top = document.createElement("div"); top.className = "phase-top";
+        const strong = document.createElement("strong"); strong.textContent = p.title;
+        const btn = document.createElement("button"); btn.type = "button";
+        btn.className = "btn btn-sm" + (ok ? " btn-ok" : "");
+        btn.textContent = ok ? "✓ Afgerond (sessie)" : "Markeer gereed";
+        btn.addEventListener("click", function () {
+          planState.activePhase = p.id;
+          if (ok) donePhases.delete(p.id); else donePhases.add(p.id);
+          renderPhaseChecklist(); renderPlanCanvas();
+        });
+        top.append(strong, btn);
+        const desc = document.createElement("span"); desc.style.fontSize = "0.84rem"; desc.textContent = p.detail;
+        div.append(top, desc); box.appendChild(div);
+      });
+      document.getElementById("plan-progress").textContent =
+        "Vluchtige sessievoortgang 6-fasen tekenplan: " + donePhases.size + " van 6 fasen afgerond (wordt niet extern bewaard).";
+    }
+
+    /* Schaalcalculator 1 : 166,6667 */
+    const calcM = document.getElementById("calc-m"), calcMm = document.getElementById("calc-mm");
+    calcM.addEventListener("input", function () { calcMm.value = String(Math.round(Number(calcM.value) * 6)); });
+    calcMm.addEventListener("input", function () { calcM.value = (Number(calcMm.value) / 6).toFixed(2); });
+
+    [["lyr-grid", "grid"], ["lyr-tower", "tower"], ["lyr-coast", "coast"], ["lyr-birds", "birds"], ["lyr-fish", "fish"], ["lyr-polish", "polish"]].forEach(function (pair) {
+      document.getElementById(pair[0]).addEventListener("click", function (ev) {
+        planState.layers[pair[1]] = !planState.layers[pair[1]];
+        ev.currentTarget.classList.toggle("is-active", planState.layers[pair[1]]);
+        ev.currentTarget.setAttribute("aria-pressed", planState.layers[pair[1]] ? "true" : "false");
+        renderPlanCanvas();
+      });
+    });
+
+    document.getElementById("sl-plan-light").addEventListener("input", function (ev) {
+      planState.lightDeg = Number(ev.target.value);
+      document.getElementById("lbl-plan-light").textContent = planState.lightDeg + "°";
+      renderPlanCanvas();
+    });
+
+    document.getElementById("btn-plan-svg").addEventListener("click", function () {
+      const blob = new Blob([buildPlanSvg()], { type: "image/svg+xml;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a"); a.href = url; a.download = "tekenplan_6fasen_444.svg";
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    });
+
+    document.getElementById("btn-plan-reset").addEventListener("click", function () {
+      donePhases.clear(); renderPhaseChecklist(); renderPlanCanvas();
+    });
+
+    renderPhaseChecklist(); renderPlanCanvas();
+
+    /* 3. SECTIE 03: PAPIERKORREL, MIXER, STREKEN & SGRAFFITO */
+    const toothCanvas = document.getElementById("canvas-tooth"), toothCtx = toothCanvas.getContext("2d");
+    const simPaper = document.getElementById("sim-paper"), simPencil = document.getElementById("sim-pencil"), simPress = document.getElementById("sim-press");
+    const simState = { layers: [{ press: 2, pencil: "olie" }] };
+    function renderToothSim() {
+      const w = toothCanvas.width, h = toothCanvas.height, paper = simPaper.value, press = Number(simPress.value);
+      document.getElementById("sim-press-lbl").textContent = press + " / 5";
+      const amp = paper === "glad" ? 8 : (paper === "medium" ? 20 : 34);
+      let fill = 0;
+      simState.layers.forEach(function (l) { fill += [0.06, 0.12, 0.22, 0.42, 0.85][l.press - 1] * (l.pencil === "was" ? 1.3 : 0.9); });
+      fill = Math.min(1, fill);
+      const baseY = h - 38;
+      toothCtx.fillStyle = "#FFF4D8"; toothCtx.fillRect(0, 0, w, h);
+      toothCtx.fillStyle = "rgba(163,28,28," + (0.2 + fill * 0.7) + ")";
+      toothCtx.fillRect(0, baseY - amp * fill, w, amp * fill + 12);
+      toothCtx.strokeStyle = "#1C1D1F"; toothCtx.lineWidth = 2; toothCtx.beginPath();
+      for (let x = 0; x <= w; x += 4) { const y = baseY - Math.abs(Math.sin(x * 0.05)) * amp; if (x === 0) toothCtx.moveTo(x, y); else toothCtx.lineTo(x, y); }
+      toothCtx.stroke();
+      document.getElementById("sim-status").textContent = "Lagen: " + simState.layers.length + " · Open tand: " + Math.round((1 - fill) * 100) + "%";
+    }
+    document.getElementById("btn-sim-add").addEventListener("click", function () { simState.layers.push({ press: Number(simPress.value), pencil: simPencil.value }); renderToothSim(); });
+    document.getElementById("btn-sim-reset").addEventListener("click", function () { simState.layers = []; renderToothSim(); });
+    [simPaper, simPencil, simPress].forEach(function (el) { el.addEventListener("input", renderToothSim); });
+    renderToothSim();
+
+    const mixCanvas = document.getElementById("canvas-mix"), mixCtx = mixCanvas.getContext("2d");
+    const mixC1 = document.getElementById("mix-c1"), mixC2 = document.getElementById("mix-c2"), mixLayers = document.getElementById("mix-layers");
+    function renderMixLab() {
+      const n = Number(mixLayers.value); document.getElementById("mix-layers-lbl").textContent = String(n);
+      mixCtx.fillStyle = "#FFF4D8"; mixCtx.fillRect(0, 0, mixCanvas.width, mixCanvas.height);
+      const a = Math.min(0.85, 0.14 * n);
+      mixCtx.fillStyle = mixC1.value; mixCtx.globalAlpha = a; mixCtx.fillRect(20, 18, 160, 96);
+      mixCtx.fillStyle = mixC2.value; mixCtx.globalAlpha = a; mixCtx.fillRect(420, 18, 160, 96);
+      mixCtx.fillStyle = mixC1.value; mixCtx.globalAlpha = a; mixCtx.fillRect(205, 18, 190, 96);
+      mixCtx.fillStyle = mixC2.value; mixCtx.globalAlpha = a * 0.72; mixCtx.fillRect(205, 18, 190, 96);
+      mixCtx.globalAlpha = 1; mixCtx.strokeStyle = "#1C1D1F"; mixCtx.lineWidth = 2;
+      [20, 205, 420].forEach(function (x, i) { mixCtx.strokeRect(x, 18, i === 1 ? 190 : 160, 96); });
+      document.getElementById("mix-status").textContent = mixC1.options[mixC1.selectedIndex].text + " + " + mixC2.options[mixC2.selectedIndex].text;
+    }
+    [mixC1, mixC2, mixLayers].forEach(function (el) { el.addEventListener("input", renderMixLab); });
+    document.getElementById("btn-mix-swap").addEventListener("click", function () { const t = mixC1.value; mixC1.value = mixC2.value; mixC2.value = t; renderMixLab(); });
+    renderMixLab();
+
+    const STROKES = ["Directioneel", "Arceren", "Kruisarceren", "Cirkeltjes", "Scumbling", "Stippen", "Schaduw", "Krabbel"];
+    const COLORS = ["#1C1D1F", "#DF2B34", "#3A7D56", "#158CA8", "#414B59", "#A31C1C"];
+    let activeStroke = STROKES[0], activeColor = "#A31C1C";
+    const stCanvas = document.getElementById("canvas-strokes"), stCtx = stCanvas.getContext("2d");
+    function getPt(canvas, ev) { const r = canvas.getBoundingClientRect(); return { x: (ev.clientX - r.left) * (canvas.width / r.width), y: (ev.clientY - r.top) * (canvas.height / r.height) }; }
+    function drawStrokeDemo() {
+      const w = stCanvas.width, h = stCanvas.height, half = w / 2;
+      stCtx.fillStyle = "#FFF4D8"; stCtx.fillRect(0, 0, half, h);
+      stCtx.strokeStyle = "#1C1D1F"; stCtx.lineWidth = 2; stCtx.beginPath(); stCtx.moveTo(half, 0); stCtx.lineTo(half, h); stCtx.stroke();
+      stCtx.strokeStyle = activeColor; stCtx.fillStyle = activeColor; stCtx.lineWidth = 2;
+      for (let i = 20; i < half - 20; i += 14) {
+        if (activeStroke === "Stippen") { stCtx.beginPath(); stCtx.arc(i, h / 2, 2.5, 0, Math.PI * 2); stCtx.fill(); }
+        else if (activeStroke === "Cirkeltjes") { stCtx.beginPath(); stCtx.arc(i, h / 2, 12, 0, Math.PI * 2); stCtx.stroke(); }
+        else { stCtx.beginPath(); stCtx.moveTo(i, 24); stCtx.lineTo(i + 30, h - 24); stCtx.stroke(); }
+      }
+    }
+    function clearStrokeRight() { stCtx.fillStyle = "#FFFFFF"; stCtx.fillRect(stCanvas.width / 2 + 1, 0, stCanvas.width / 2 - 1, stCanvas.height); }
+    const stTabs = document.getElementById("stroke-tabs");
+    STROKES.forEach(function (s, i) {
+      const b = document.createElement("button"); b.type = "button"; b.className = "btn btn-sm" + (i === 0 ? " is-active" : ""); b.textContent = s;
+      b.addEventListener("click", function () { activeStroke = s; stTabs.querySelectorAll("button").forEach(function (x) { x.classList.toggle("is-active", x === b); }); drawStrokeDemo(); });
+      stTabs.appendChild(b);
+    });
+    const swEl = document.getElementById("stroke-swatches");
+    COLORS.forEach(function (hex, i) {
+      const b = document.createElement("button"); b.type = "button"; b.className = "swatch-btn" + (i === 5 ? " is-active" : ""); b.style.backgroundColor = hex;
+      b.addEventListener("click", function () { activeColor = hex; swEl.querySelectorAll("button").forEach(function (x) { x.classList.toggle("is-active", x === b); }); drawStrokeDemo(); });
+      swEl.appendChild(b);
+    });
+    let stDraw = false, stLast = null;
+    stCanvas.addEventListener("pointerdown", function (ev) { const p = getPt(stCanvas, ev); if (p.x <= stCanvas.width / 2 + 2) return; stDraw = true; stLast = p; stCanvas.setPointerCapture(ev.pointerId); });
+    stCanvas.addEventListener("pointermove", function (ev) { if (!stDraw) return; const p = getPt(stCanvas, ev); stCtx.strokeStyle = activeColor; stCtx.lineWidth = 2; stCtx.beginPath(); stCtx.moveTo(stLast.x, stLast.y); stCtx.lineTo(p.x, p.y); stCtx.stroke(); stLast = p; });
+    stCanvas.addEventListener("pointerup", function () { stDraw = false; });
+    document.getElementById("btn-stroke-clear").addEventListener("click", clearStrokeRight);
+    clearStrokeRight(); drawStrokeDemo();
+
+    const fxCanvas = document.getElementById("canvas-fx"), fxCtx = fxCanvas.getContext("2d"), fxStatus = document.getElementById("fx-status"), btnFxShade = document.getElementById("btn-fx-shade");
+    let fxMode = "sgraffito", fxDraw = false, fxLast = null, impressPaths = [];
+    function initFx() {
+      impressPaths = [];
+      if (fxMode === "sgraffito") { fxCtx.fillStyle = "#1F2633"; fxCtx.fillRect(0, 0, fxCanvas.width, fxCanvas.height); fxStatus.textContent = "Sgraffito: kras door de donkere laag."; }
+      else { fxCtx.fillStyle = "#FFF4D8"; fxCtx.fillRect(0, 0, fxCanvas.width, fxCanvas.height); fxStatus.textContent = "Impressing (1): druk groeven in, klik daarna op (2)."; }
+    }
+    document.getElementById("btn-fx-sgraffito").addEventListener("click", function () { fxMode = "sgraffito"; btnFxShade.classList.add("hidden"); initFx(); });
+    document.getElementById("btn-fx-impress").addEventListener("click", function () { fxMode = "impress"; btnFxShade.classList.remove("hidden"); initFx(); });
+    btnFxShade.addEventListener("click", function () { fxMode = "shade"; fxStatus.textContent = "Impressing (2): kleur over het vlak."; });
+    document.getElementById("btn-fx-reset").addEventListener("click", initFx);
+    fxCanvas.addEventListener("pointerdown", function (ev) { fxDraw = true; fxCanvas.setPointerCapture(ev.pointerId); fxLast = getPt(fxCanvas, ev); if (fxMode === "impress") impressPaths.push([fxLast]); });
+    fxCanvas.addEventListener("pointermove", function (ev) {
+      if (!fxDraw) return; const p = getPt(fxCanvas, ev);
+      if (fxMode === "sgraffito") { fxCtx.strokeStyle = "#F2D22E"; fxCtx.lineWidth = 3; fxCtx.beginPath(); fxCtx.moveTo(fxLast.x, fxLast.y); fxCtx.lineTo(p.x, p.y); fxCtx.stroke(); }
+      else if (fxMode === "impress") { impressPaths[impressPaths.length - 1].push(p); fxCtx.strokeStyle = "rgba(141,147,155,0.4)"; fxCtx.lineWidth = 2.5; fxCtx.beginPath(); fxCtx.moveTo(fxLast.x, fxLast.y); fxCtx.lineTo(p.x, p.y); fxCtx.stroke(); }
+      else { fxCtx.strokeStyle = "rgba(29,95,168,0.3)"; fxCtx.lineWidth = 22; fxCtx.beginPath(); fxCtx.moveTo(fxLast.x, fxLast.y); fxCtx.lineTo(p.x, p.y); fxCtx.stroke(); fxCtx.strokeStyle = "#FFF4D8"; fxCtx.lineWidth = 3; impressPaths.forEach(function (path) { fxCtx.beginPath(); path.forEach(function (pt, i) { if (i === 0) fxCtx.moveTo(pt.x, pt.y); else fxCtx.lineTo(pt.x, pt.y); }); fxCtx.stroke(); }); }
+      fxLast = p;
+    });
+    fxCanvas.addEventListener("pointerup", function () { fxDraw = false; });
+    initFx();
+
+    /* 4. SECTIE 04: PROBLEEMDIAGNOSE */
+    const DIAG = [
+      { btn: "Korrelig", sym: "Spikkelige kleur", cause: "Te weinig dunne lagen.", fix: "Voeg lichte lagen met cirkeltjes toe." },
+      { btn: "Wax bloom", sym: "Witte waas", cause: "Wasbindmiddel op zware lagen.", fix: "Wrijf zacht weg met tissue." },
+      { btn: "Modder", sym: "Doffe menging", cause: "Te veel complementair gemengd.", fix: "Blijf binnen één kleurfamilie." },
+      { btn: "Verzadigd", sym: "Geen hechting", cause: "Te vroeg hard gedrukt.", fix: "Gebruik spaarzame OMS of kneedgum." }
+    ];
+    const diagTabs = document.getElementById("diag-tabs");
+    function setDiag(d) { document.getElementById("diag-sym").textContent = d.sym; document.getElementById("diag-cause").textContent = d.cause; document.getElementById("diag-fix").textContent = d.fix; }
+    DIAG.forEach(function (d, i) {
+      const b = document.createElement("button"); b.type = "button"; b.className = "btn btn-sm" + (i === 0 ? " is-active" : ""); b.textContent = d.btn;
+      b.addEventListener("click", function () { diagTabs.querySelectorAll("button").forEach(function (x) { x.classList.toggle("is-active", x === b); }); setDiag(d); });
+      diagTabs.appendChild(b);
+    });
+    setDiag(DIAG[0]);
+
+    /* 5. SECTIE 05: A4-OEFENBLAD (VLUCHTIGE SESSIE) */
+    const ANCHORS = [
+      { id: "FC 103", name: "Ivory", role: "Lichtanker", hex: "#FFF4D8" },
+      { id: "FC 232", name: "Cold Grey III", role: "Raster", hex: "#9EA3A8" },
+      { id: "FC 199", name: "Black", role: "Contour", hex: "#1C1D1F" },
+      { id: "FC 181", name: "Payne's Grey", role: "Diepte", hex: "#414B59" },
+      { id: "FC 219", name: "Deep Scarlet", role: "Kracht", hex: "#DF2B34" },
+      { id: "FC 161", name: "Phthalo Green", role: "Rust/veld", hex: "#3A7D56" },
+      { id: "FC 155", name: "Helio Turq.", role: "Koelte", hex: "#158CA8" },
+      { id: "FC 107", name: "Cadmium Yel.*", role: "Spanning", hex: "#F2D22E" }
+    ];
+    const WARMUPS = [
+      "Strook 1 — Drukverloop (kleur 1)", "Strook 2 — Drukverloop (kleur 2)",
+      "Strook 3 — Cirkeltjes (kleur 1)", "Strook 4 — Cirkeltjes (kleur 2)", "Strook 5 — Richtingsstreepjes"
+    ];
+    const BOXES_12 = [
+      [1, "Egale kleur (licht)", "Druk 1–2, stompe punt."], [2, "Egale kleur (burnish)", "Druk 4–5 of blender."],
+      [3, "Kleurverloop", "Licht → donker."], [4, "Arcering", "Parallelle lijnen."],
+      [5, "Kruisarcering", "2e/3e laag onder hoek."], [6, "Stippen (3 dichtheden)", "Dicht, middel, luchtig."],
+      [7, "Laagjes (glazing)", "Transparante lagen."], [8, "Sgraffito", "Donker wegkrassen."],
+      [9, "Frottage", "Reliëf overnemen."], [10, "Complementair", "Naast & over elkaar."],
+      [11, "Veren & Schubben", "Flicking / X-hatch."], [12, "Vuurtoren & Kaart", "Metriek & kustarcering."]
+    ];
+    const CHECKS = [
+      "1. Papierkorrel open bij lichte lagen?", "2. Pas op het eind geburnisht?",
+      "3. FC 107 met FC 199-contour?", "4. Beste puntvorm & greep genoteerd?"
+    ];
+    const doneA = new Set(), doneW = new Set(), doneB = new Set(), doneC = new Set();
+
+    function renderSheets() {
+      const ag = document.getElementById("sheet-anchors"); ag.replaceChildren();
+      ANCHORS.forEach(function (a) {
+        const ok = doneA.has(a.id);
+        const div = document.createElement("div"); div.className = "anchor-box" + (ok ? " is-done" : "");
+        const fill = document.createElement("div"); fill.className = "anchor-fill";
+        const dot = document.createElement("span"); dot.className = "anchor-dot"; dot.style.backgroundColor = a.hex; fill.appendChild(dot);
+        const t = document.createElement("strong"); t.textContent = a.id + " " + a.name;
+        const btn = document.createElement("button"); btn.type = "button"; btn.className = "btn btn-sm btn-check-inline" + (ok ? " btn-ok" : "");
+        btn.textContent = ok ? "✓" : "Vink";
+        btn.addEventListener("click", function () { if (ok) doneA.delete(a.id); else doneA.add(a.id); renderSheets(); });
+        div.append(fill, t, btn); ag.appendChild(div);
+      });
+
+      const wg = document.getElementById("sheet-warmups"); wg.replaceChildren();
+      WARMUPS.forEach(function (title, i) {
+        const ok = doneW.has(i);
+        const item = document.createElement("div"); item.className = "strip-item" + (ok ? " is-done" : "");
+        const top = document.createElement("div"); top.className = "strip-top";
+        const s = document.createElement("strong"); s.textContent = title;
+        const btn = document.createElement("button"); btn.type = "button"; btn.className = "btn btn-sm btn-check-inline" + (ok ? " btn-ok" : "");
+        btn.textContent = ok ? "✓" : "Vink";
+        btn.addEventListener("click", function () { if (ok) doneW.delete(i); else doneW.add(i); renderSheets(); });
+        top.append(s, btn);
+        const box = document.createElement("div"); box.className = "strip-box"; box.textContent = "Niveau 1 → Niveau 5";
+        item.append(top, box); wg.appendChild(item);
+      });
+
+      const g4 = document.getElementById("sheet-grid-4x4"); g4.replaceChildren();
+      BOXES_12.forEach(function (row) {
+        const n = row[0], ok = doneB.has(n);
+        const wrap = document.createElement("div"); wrap.className = "box-4x4-wrap" + (ok ? " is-done" : "");
+        const sq = document.createElement("div"); sq.className = "box-4x4-square";
+        const num = document.createElement("span"); num.className = "box-4x4-num"; num.textContent = String(n); sq.appendChild(num);
+        const ti = document.createElement("div"); ti.className = "box-4x4-title"; ti.textContent = row[1];
+        const de = document.createElement("div"); de.className = "box-4x4-desc"; de.textContent = row[2];
+        const btn = document.createElement("button"); btn.type = "button"; btn.className = "btn btn-sm btn-check-inline" + (ok ? " btn-ok" : "");
+        btn.textContent = ok ? "✓" : "Vink";
+        btn.addEventListener("click", function () { if (ok) doneB.delete(n); else doneB.add(n); renderSheets(); });
+        wrap.append(sq, ti, de, btn); g4.appendChild(wrap);
+      });
+
+      const cg = document.getElementById("sheet-checks"); cg.replaceChildren();
+      CHECKS.forEach(function (txt, i) {
+        const ok = doneC.has(i);
+        const btn = document.createElement("button"); btn.type = "button"; btn.className = "btn btn-sm" + (ok ? " btn-ok" : "");
+        btn.style.justifyContent = "flex-start"; btn.textContent = (ok ? "☑ " : "☐ ") + txt;
+        btn.addEventListener("click", function () { if (ok) doneC.delete(i); else doneC.add(i); renderSheets(); });
+        cg.appendChild(btn);
+      });
+
+      document.getElementById("ws-progress").textContent =
+        "Vluchtige sessie: " + doneA.size + "/8 stalen · " + doneW.size + "/5 strookjes · " + doneB.size + "/12 vakjes · " + doneC.size + "/4 vragen";
+    }
+
+    function exportReport() {
+      const notes = document.getElementById("ws-notes").value.trim();
+      const lines = [
+        "STUDIOGIDS KLEURPOTLODEN — VLUCHTIG SESSIEVERSLAG",
+        "6-fasen tekenplan: " + donePhases.size + "/6",
+        "444-stalen: " + doneA.size + "/8 | Strookjes: " + doneW.size + "/5 | 4x4 vakjes: " + doneB.size + "/12",
+        "Notities: " + (notes || "-")
+      ];
+      const blob = new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a"); a.href = url; a.download = "sessieverslag_kleurpotlood.txt";
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    }
+    document.getElementById("btn-export-header").addEventListener("click", exportReport);
+    document.getElementById("btn-reset-ws").addEventListener("click", function () { doneA.clear(); doneW.clear(); doneB.clear(); doneC.clear(); renderSheets(); });
+    renderSheets();
+  </script>
+</body>
+</html>
