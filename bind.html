@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="light">
-  <title>Lichtsystemen — Solid Bind met PIN-Slot (bind.html)</title>
+  <title>Lichtsystemen — Solid Bind met PIN-Slot &amp; Volgorde (bind.html)</title>
   <link rel="canonical" href="https://lichtsystemen.vercel.app/bind.html">
   <link rel="describedby" type="text/turtle" href="./solid-binding.ttl">
   <style>
@@ -64,7 +64,8 @@
       background: var(--bg); color: var(--ink); font-family: inherit;
       font-size: 0.94rem; font-weight: 700; text-decoration: none; cursor: pointer;
     }
-    .btn:hover, a.btn:hover { background: var(--surface-alt); }
+    .btn:hover:not(:disabled), a.btn:hover { background: var(--surface-alt); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
     .btn.is-active, .btn-primary, a.btn-primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
     .btn-ok { background: var(--ok); color: #ffffff; border-color: var(--border); }
 
@@ -144,7 +145,7 @@
             <button type="button" class="btn" id="btn-reset-defaults">Reset standaard</button>
           </div>
         </div>
-        <div class="status-line" id="global-status" aria-live="polite">Leesmodus actief. Ontgrendel met PIN om bestandsnamen en uitleg per leerblok te wijzigen.</div>
+        <div class="status-line" id="global-status" aria-live="polite">Leesmodus actief. Ontgrendel met PIN (standaard: 2026) om volgorde, bestandsnamen en uitleg per leerblok te wijzigen.</div>
       </div>
     </div>
   </header>
@@ -196,7 +197,6 @@
     const KEY_PIN    = "lichtsystemen_pin_hash_v1";
     const KEY_BLOCKS = "lichtsystemen_blocks_v1";
 
-    /* Standaard leerblokken met uitleg per blok */
     const DEFAULT_BLOCKS = [
       {
         id: "cockpit",
@@ -266,14 +266,12 @@
     let isUnlocked = false;
     let blocks = [];
 
-    /* Veilige SHA-256 hash voor lokale PIN-verificatie */
     async function hashPin(pinText) {
       const data = new TextEncoder().encode("lichtsystemen-salt::" + String(pinText));
       if (window.crypto && window.crypto.subtle) {
         const buf = await window.crypto.subtle.digest("SHA-256", data);
         return Array.from(new Uint8Array(buf)).map(function (b) { return b.toString(16).padStart(2, "0"); }).join("");
       }
-      /* Eenvoudige fallback indien crypto.subtle ontbreekt (bijv. file:// in oudere browsers) */
       let h = 2166136261;
       for (let i = 0; i < data.length; i++) { h ^= data[i]; h = Math.imul(h, 16777619); }
       return "fb_" + (h >>> 0).toString(16);
@@ -421,10 +419,53 @@
         row.appendChild(link);
         card.append(top, pathP, expP, row);
 
-        /* Bewerkingspaneel — alleen zichtbaar wanneer PIN-slot ontgrendeld is */
+        /* Bewerkingspaneel + Volgorde — alleen zichtbaar wanneer PIN-slot ontgrendeld is */
         if (isUnlocked) {
           const panel = document.createElement("div");
           panel.className = "edit-panel";
+
+          const orderRow = document.createElement("div");
+          orderRow.className = "btn-row";
+
+          const bUp = document.createElement("button");
+          bUp.type = "button";
+          bUp.className = "btn";
+          bUp.textContent = "← Eerder";
+          bUp.disabled = (idx === 0);
+          bUp.setAttribute("aria-label", "Verplaats " + b.title + " naar voren");
+          bUp.addEventListener("click", function () {
+            if (idx > 0) {
+              const tmp = blocks[idx - 1];
+              blocks[idx - 1] = blocks[idx];
+              blocks[idx] = tmp;
+              saveBlocks();
+              renderBlocks();
+              setStatus("Volgorde gewijzigd: '" + b.title + "' staat nu op positie " + idx + ".");
+            }
+          });
+
+          const bDown = document.createElement("button");
+          bDown.type = "button";
+          bDown.className = "btn";
+          bDown.textContent = "Later →";
+          bDown.disabled = (idx === blocks.length - 1);
+          bDown.setAttribute("aria-label", "Verplaats " + b.title + " naar achteren");
+          bDown.addEventListener("click", function () {
+            if (idx < blocks.length - 1) {
+              const tmp = blocks[idx + 1];
+              blocks[idx + 1] = blocks[idx];
+              blocks[idx] = tmp;
+              saveBlocks();
+              renderBlocks();
+              setStatus("Volgorde gewijzigd: '" + b.title + "' staat nu op positie " + (idx + 2) + ".");
+            }
+          });
+
+          const posTag = document.createElement("span");
+          posTag.className = "badge";
+          posTag.textContent = "Positie " + (idx + 1) + " / " + blocks.length;
+
+          orderRow.append(bUp, bDown, posTag);
 
           const lTitle = document.createElement("label");
           lTitle.className = "field";
@@ -470,7 +511,7 @@
             setStatus("Opgeslagen: " + b.title + " (" + b.name + "). Solid-binding bijgewerkt.");
           });
 
-          panel.append(lTitle, lName, lExp, bSave);
+          panel.append(orderRow, lTitle, lName, lExp, bSave);
           card.appendChild(panel);
         }
 
@@ -524,7 +565,7 @@
             name: fn,
             format: guessFormat(fn),
             external: false,
-            explain: "Nieuw geüpload bestand uit " + sourceLabel + ". Ontgrendel het PIN-slot om de naam en uitleg aan te passen."
+            explain: "Nieuw geüpload bestand uit " + sourceLabel + ". Ontgrendel het PIN-slot om de naam, volgorde en uitleg aan te passen."
           });
           added++;
         }
@@ -535,13 +576,11 @@
     }
 
     async function init() {
-      /* Zorg dat standaard PIN-hash (2026) aanwezig is */
       if (!localStorage.getItem(KEY_PIN)) {
         localStorage.setItem(KEY_PIN, await hashPin("2026"));
       }
       blocks = loadSavedBlocks();
 
-      /* Toegankelijkheid */
       const fontMap = { "btn-font-md": "", "btn-font-lg": "lg", "btn-font-xl": "xl" };
       Object.keys(fontMap).forEach(function (id) {
         document.getElementById(id).addEventListener("click", function () {
@@ -562,7 +601,6 @@
         ev.currentTarget.setAttribute("aria-pressed", on ? "true" : "false");
       });
 
-      /* PIN-slot knoppen */
       async function tryUnlock() {
         const inp = document.getElementById("pin-input");
         const entered = inp.value.trim();
@@ -572,7 +610,7 @@
           isUnlocked = true;
           inp.value = "";
           updateLockUI();
-          setStatus("PIN-slot ontgrendeld. Je kunt nu bestandsnamen en uitleg per leerblok wijzigen.");
+          setStatus("PIN-slot ontgrendeld. Je kunt nu volgorde, bestandsnamen en uitleg per leerblok wijzigen.");
         } else {
           setStatus("Onjuiste PIN. Probeer opnieuw.");
         }
@@ -616,10 +654,9 @@
         blocks = DEFAULT_BLOCKS.map(function (b) { return Object.assign({}, b); });
         saveBlocks();
         renderBlocks();
-        setStatus("Alle leerblokken hersteld naar standaardnamen en uitleg.");
+        setStatus("Alle leerblokken hersteld naar standaardvolgorde, namen en uitleg.");
       });
 
-      /* Manifest & GitHub-scan */
       document.getElementById("btn-reload-manifest").addEventListener("click", async function () {
         try {
           const res = await fetch("./manifest.json", { cache: "no-store" });
