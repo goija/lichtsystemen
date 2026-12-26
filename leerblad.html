@@ -1,0 +1,2015 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <title>Totaalcockpit v17 — Lichtsystemen, VORTEX, Xerte Pro &amp; Solid/LWS Suite</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #fff4d8;       /* FC 103 Ivoor */
+      --surface-alt: #f8f6f1;
+      --ink: #1c1d1f;           /* FC 199 Zwart */
+      --muted: #3d4147;
+      --accent: #a31c1c;        /* Zeeuws Meekrap-rood (AAA op wit) */
+      --accent-ink: #ffffff;
+      --border: #1c1d1f;
+      --border-soft: #757980;
+      --focus: #0044cc;
+      --ok: #135c36;
+      --warn: #8a4b00;
+      --blue: #1d5fa8;
+      --gold: #ffd100;
+      --emerald: #0b6e4f;
+      --cyan: #007d94;
+
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, Cantarell, sans-serif;
+      --font-mono: ui-monospace, "Cascadia Mono", "DejaVu Sans Mono", Menlo, Consolas, monospace;
+      --base-size: 16px;
+      --radius: 6px;
+    }
+
+    html[data-font="lg"] { --base-size: 18px; }
+    html[data-font="xl"] { --base-size: 20px; }
+    html[data-contrast="max"] {
+      --bg: #ffffff;
+      --surface: #ffffff;
+      --surface-alt: #ffffff;
+      --ink: #000000;
+      --muted: #000000;
+      --accent: #7a0000;
+      --border: #000000;
+      --border-soft: #000000;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--bg); color: var(--ink);
+      font-family: var(--font-sans); font-size: var(--base-size); line-height: 1.55;
+      overflow-x: clip;
+    }
+    :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+    .skip-link {
+      position: absolute; left: -9999px; top: 0;
+      background: var(--accent); color: var(--accent-ink);
+      padding: 0.75rem 1rem; font-weight: 700; text-decoration: none;
+      z-index: 500; border-radius: var(--radius);
+    }
+    .skip-link:focus { left: 0.5rem; top: 0.5rem; }
+
+    header { border-bottom: 4px solid var(--accent); background: var(--surface); padding: 0.85rem 1rem; }
+    .wrap { max-width: 1420px; margin: 0 auto; display: grid; gap: 0.65rem; }
+    .topbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.6rem; }
+
+    h1 { margin: 0; font-size: clamp(1.12rem, 0.95rem + 1vw, 1.6rem); line-height: 1.2; }
+    h2 { margin: 0 0 0.45rem; font-size: clamp(1.05rem, 0.92rem + 0.6vw, 1.35rem); border-bottom: 3px solid var(--accent); padding-bottom: 0.25rem; }
+    h3 { margin: 0 0 0.35rem; font-size: 1rem; }
+    .subtitle { margin: 0.15rem 0 0; color: var(--muted); font-size: 0.88rem; }
+
+    .toolbar, .vp-nav, .btn-row { display: flex; flex-wrap: wrap; gap: 0.45rem; align-items: center; }
+    button, select, input, textarea { font-family: inherit; font-size: 0.94rem; color: var(--ink); }
+
+    .btn {
+      min-height: 44px; min-width: 44px; padding: 0.45rem 0.8rem;
+      border: 2px solid var(--border); border-radius: var(--radius);
+      background: var(--bg); color: var(--ink); font-weight: 700; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem;
+    }
+    .btn:hover:not(:disabled) { background: var(--surface-alt); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn.is-active, .btn-primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+    .btn-primary:hover:not(:disabled) { filter: brightness(0.92); }
+    .btn-start { background: var(--ok); color: #ffffff; border-color: #1c1d1f; }
+    .btn-stop { background: #8b0000; color: #ffffff; border-color: #1c1d1f; }
+    .btn-sm { min-height: 44px; padding: 0.35rem 0.65rem; font-size: 0.86rem; }
+
+    .formula-pill {
+      display: inline-block; padding: 0.08rem 0.38rem;
+      border-radius: 4px; background: #ffffff; color: #1c1d1f; border: 1px solid #1c1d1f;
+      font-family: var(--font-mono); font-size: 0.78rem; font-weight: 700;
+    }
+
+    main { max-width: 1420px; margin: 0 auto; padding: 1rem; display: grid; gap: 1.25rem; }
+    .vp-panel { display: none; border: 2px solid var(--border); border-radius: var(--radius); background: var(--bg); padding: 1rem; gap: 1rem; }
+    .vp-panel.is-visible { display: grid; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: 1rem; align-items: start; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 0.85rem; align-items: start; }
+    .grid-asym { display: grid; grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr); gap: 1rem; align-items: start; }
+
+    .card { border: 2px solid var(--border); border-radius: var(--radius); background: var(--surface-alt); padding: 0.9rem; display: grid; gap: 0.65rem; }
+    .card-ivory { background: var(--surface); }
+    .card-white { background: #ffffff; }
+
+    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+    label.field { display: grid; gap: 0.2rem; font-weight: 700; font-size: 0.88rem; }
+    input[type="text"], input[type="number"], select, textarea {
+      width: 100%; min-height: 44px; padding: 0.45rem 0.6rem;
+      border: 2px solid var(--border); border-radius: var(--radius); background: var(--bg);
+    }
+    textarea { min-height: 110px; font-family: var(--font-mono); font-size: 0.84rem; resize: vertical; }
+    input[type="range"] { width: 100%; min-height: 40px; accent-color: var(--accent); cursor: pointer; }
+
+    .status-line {
+      padding: 0.55rem 0.75rem; border-left: 5px solid var(--accent);
+      background: var(--surface-alt); font-family: var(--font-mono); font-size: 0.85rem; word-break: break-word;
+    }
+
+    .badge {
+      display: inline-block; padding: 0.14rem 0.5rem; border-radius: var(--radius);
+      font-family: var(--font-mono); font-size: 0.78rem; font-weight: 700;
+      border: 1.5px solid var(--border); background: var(--surface); color: var(--ink);
+    }
+    .b-ok { background: var(--ok); color: #ffffff; border-color: var(--ok); }
+    .b-warn { background: var(--warn); color: #ffffff; border-color: var(--warn); }
+    .b-err { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+    .b-blue { background: var(--blue); color: #ffffff; border-color: var(--blue); }
+
+    .table-wrap { overflow-x: auto; border: 2px solid var(--border); border-radius: var(--radius); background: var(--bg); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { padding: 0.48rem 0.55rem; border-bottom: 1px solid var(--border-soft); text-align: left; vertical-align: top; }
+    thead th { background: var(--surface); border-bottom: 2px solid var(--border); font-weight: 700; }
+    tr.is-highlight td { background: var(--surface); font-weight: 700; }
+
+    .svg-box { border: 2px solid var(--border); border-radius: var(--radius); background: #ffffff; padding: 0.45rem; width: 100%; }
+    .svg-box-ivory { background: var(--surface); }
+    .svg-box svg { display: block; width: 100%; height: auto; }
+
+    .canvas-wrap { border: 2px solid var(--border); border-radius: var(--radius); background: var(--surface); overflow: hidden; }
+    .canvas-wrap canvas { display: block; width: 100%; height: auto; }
+
+    .telemetry-bar { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: 0.5rem; }
+    .kpi-mini { border: 2px solid var(--border); border-radius: var(--radius); background: #ffffff; padding: 0.5rem 0.65rem; display: grid; gap: 0.15rem; }
+    .kpi-mini-label { font-size: 0.74rem; font-weight: 700; text-transform: uppercase; color: var(--muted); }
+    .kpi-mini-val { font-family: var(--font-mono); font-size: 0.96rem; font-weight: 700; color: var(--ink); }
+
+    .math-stage {
+      border: 2px solid var(--border); border-radius: var(--radius);
+      background: #ffffff; padding: 0.8rem 1rem;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+      font-size: 1.2rem; min-height: 64px; overflow-x: auto;
+    }
+
+    .format-card { border: 2px solid var(--border); border-radius: var(--radius); background: #ffffff; padding: 0.6rem; display: grid; gap: 0.35rem; }
+    .format-code { background: var(--surface-alt); border: 1px solid var(--border-soft); border-radius: 4px; padding: 0.4rem 0.5rem; font-family: var(--font-mono); font-size: 0.78rem; white-space: pre-wrap; word-break: break-all; margin: 0; }
+
+    .bit-btn {
+      min-width: 58px; min-height: 52px; padding: 0.25rem 0.5rem;
+      border: 2px solid var(--border); border-radius: var(--radius);
+      background: #ffffff; color: var(--ink); font-family: var(--font-mono);
+      font-weight: 700; cursor: pointer; display: inline-flex; flex-direction: column;
+      align-items: center; justify-content: center; line-height: 1.15;
+    }
+    .bit-btn.is-one { background: var(--blue); color: #ffffff; }
+    .bit-sub { font-size: 0.68rem; font-weight: 600; opacity: 0.92; }
+
+    .buoy-stage { border: 2px solid var(--border); border-radius: var(--radius); padding: 0.75rem; background: #dce7eb; display: grid; gap: 0.5rem; }
+    .buoy-stage.cond-dusk { background: #b8c2c7; filter: saturate(0.3) brightness(0.8); }
+    .buoy-stage.cond-night { background: #10202b; color: #ffffff; }
+    .buoy-stage.cond-deuter { filter: sepia(0.35) hue-rotate(-14deg) saturate(0.85); }
+
+    .palette-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(145px, 100%), 1fr)); gap: 0.4rem; }
+    .anchor-btn { text-align: left; border: 2px solid var(--border); border-radius: var(--radius); background: #ffffff; padding: 0.4rem; cursor: pointer; display: grid; gap: 0.2rem; min-height: 44px; }
+    .anchor-btn.is-active { background: var(--surface); box-shadow: inset 0 0 0 2px var(--accent); }
+    .anchor-swatch { height: 26px; border-radius: 4px; border: 2px solid var(--border); }
+
+    .ipv6-hextets { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(92px, 100%), 1fr)); gap: 0.3rem; }
+    .hextet-box { border: 2px solid var(--border); border-radius: 4px; padding: 0.35rem; text-align: center; background: #ffffff; font-family: var(--font-mono); font-size: 0.84rem; }
+    .hextet-box.is-prefix { border-top: 5px solid var(--blue); }
+    .hextet-box.is-iid { border-top: 5px solid var(--gold); }
+
+    .p9-grid { display: grid; grid-template-columns: 60px repeat(4, minmax(0, 1fr)); gap: 0.3rem; }
+    .p9-head { font-family: var(--font-mono); font-size: 0.8rem; font-weight: 700; display: flex; align-items: center; justify-content: center; background: var(--surface); border: 1px solid var(--border); border-radius: 4px; min-height: 44px; }
+    .p9-cell { min-height: 46px; border: 2px solid var(--border); border-radius: var(--radius); background: #ffffff; font-family: var(--font-mono); font-weight: 700; cursor: pointer; }
+    .p9-cell.is-selected { background: var(--gold); color: #1c1d1f; }
+
+    .comic-speech { background: #ffffff; border: 2px solid var(--border); border-radius: var(--radius); padding: 0.55rem 0.75rem; font-size: 0.9rem; }
+    .comic-narrator { background: var(--gold); border: 2px solid var(--border); border-radius: var(--radius); padding: 0.5rem 0.75rem; font-weight: 700; font-size: 0.88rem; }
+
+    .quiz-feedback { padding: 0.55rem 0.75rem; border-radius: var(--radius); border: 2px solid var(--ok); background: #eaf7ef; font-size: 0.88rem; }
+
+    footer { max-width: 1420px; margin: 1rem auto 2rem; padding: 0.85rem 1rem; border-top: 3px solid var(--border); font-size: 0.9rem; font-weight: 700; color: var(--ink); }
+
+    @media (max-width: 900px) { .grid-asym { grid-template-columns: 1fr; } }
+    @media (max-width: 640px) { header, main { padding: 0.7rem; } .vp-panel { padding: 0.75rem; } }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Direct naar hoofdinhoud</a>
+
+  <header>
+    <div class="wrap">
+      <div class="topbar">
+        <div>
+          <h1>Totaalcockpit v17 — Lichtsystemen, VORTEX, Xerte Pro &amp; Solid/LWS Suite</h1>
+          <p class="subtitle">100% Offline-First · Zero-Cloud · Geen externe CDN’s · Geen innerHTML · WCAG 2.2 AAA · Native W3C MathML · IndexedDB Solid/LWS</p>
+        </div>
+        <div class="toolbar" role="group" aria-label="Toegankelijkheid en Globale Stop">
+          <button type="button" class="btn btn-stop" id="btn-stop-all">STOP ALLES <span class="formula-pill">ω = 0</span></button>
+          <button type="button" class="btn is-active" id="btn-font-md" aria-pressed="true">16px</button>
+          <button type="button" class="btn" id="btn-font-lg" aria-pressed="false">18px</button>
+          <button type="button" class="btn" id="btn-font-xl" aria-pressed="false">20px</button>
+          <button type="button" class="btn" id="btn-contrast" aria-pressed="false">Max Contrast</button>
+        </div>
+      </div>
+
+      <div class="status-line" id="global-status" aria-live="polite">Totaalcockpit v17 gereed · Alle 8 Viewports (Xerte Pro, EMH/DNA, VORTEX 52-bit, Akoestiek/Polyritmiek, IALA/OKLCH/SIRDS, IPv6/C2PA, OxCal/DMS/Observatorium &amp; Solid/LWS) geladen.</div>
+
+      <nav class="vp-nav" aria-label="Hoofdnavigatie (VP1 tot en met VP8)">
+        <button type="button" class="btn is-active" data-vp="vp1" aria-pressed="true">VP1 · Xerte Pro &amp; Noord-Spiraal</button>
+        <button type="button" class="btn" data-vp="vp2" aria-pressed="false">VP2 · EMH-Kubus, DNA &amp; Raven</button>
+        <button type="button" class="btn" data-vp="vp3" aria-pressed="false">VP3 · Licht &amp; VORTEX 52-Bit</button>
+        <button type="button" class="btn" data-vp="vp4" aria-pressed="false">VP4 · Akoestiek &amp; Polyritmiek</button>
+        <button type="button" class="btn" data-vp="vp5" aria-pressed="false">VP5 · IALA, OKLCH &amp; SIRDS</button>
+        <button type="button" class="btn" data-vp="vp6" aria-pressed="false">VP6 · IPv6, C2PA &amp; Pixels</button>
+        <button type="button" class="btn" data-vp="vp7" aria-pressed="false">VP7 · OxCal, DMS &amp; Observatorium</button>
+        <button type="button" class="btn" data-vp="vp8" aria-pressed="false">VP8 · Solid/LWS Kluis</button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" tabindex="-1">
+
+    <!-- ===================================================================
+         VP1 · XERTE PRO STUDIO & NOORD-SPIRAAL LAB
+         =================================================================== -->
+    <section id="vp1" class="vp-panel is-visible" aria-labelledby="h-vp1">
+      <div class="topbar">
+        <div>
+          <h2 id="h-vp1">VP1 · Xerte Pro Studio &amp; Noord-Spiraal Lab</h2>
+          <p class="subtitle" id="vp1-lo-meta">XOT · Synthese van de Noord-spiraal (r_c = 8,485 · LaTeX Pro)</p>
+        </div>
+        <div class="btn-row" role="group" aria-label="Exporteer leerobject">
+          <button type="button" class="btn btn-sm" id="vp1-exp-xml">Export XML</button>
+          <button type="button" class="btn btn-sm" id="vp1-exp-html">Export HTML5</button>
+          <button type="button" class="btn btn-sm" id="vp1-exp-tex">Export LaTeX (.tex)</button>
+          <button type="button" class="btn btn-sm" id="vp1-exp-typ">Export Typst (.typ)</button>
+          <button type="button" class="btn btn-primary btn-sm" id="vp1-exp-json">Export JSON</button>
+        </div>
+      </div>
+
+      <!-- XERTE SPELER -->
+      <article class="card card-ivory">
+        <div class="topbar">
+          <label class="field" style="min-width:260px;">Leerobject
+            <select id="vp1-lo-sel"></select>
+          </label>
+          <div class="btn-row">
+            <button type="button" class="btn btn-sm" id="vp1-prev">← Vorige</button>
+            <span class="badge b-err" id="vp1-pg-cnt">Pagina 1/3</span>
+            <button type="button" class="btn btn-primary btn-sm" id="vp1-next">Volgende →</button>
+          </div>
+        </div>
+        <div class="card card-white">
+          <div class="topbar">
+            <h3 id="vp1-pg-title" style="margin:0;">1. Abstract</h3>
+            <span class="badge b-blue" id="vp1-pg-type">TEXT</span>
+          </div>
+          <div id="vp1-pg-body" style="white-space:pre-line; font-size:0.94rem;"></div>
+          <div class="math-stage" id="vp1-math-stage" aria-label="Native W3C MathML kernformule"></div>
+          <div class="status-line" id="vp1-latex-out"></div>
+        </div>
+      </article>
+
+      <!-- NOORD-SPIRAAL LAB (CANVAS + SVG DOWNLOAD) -->
+      <article class="card card-ivory">
+        <div class="topbar">
+          <div>
+            <h3>Interactief Noord-Spiraal Lab (HTML5 Canvas: Complex Vlak z(t) &amp; Amplitudeverval |z(t)|)</h3>
+            <p class="subtitle">z(0) = −0,0318 · t ∈ [0 ; 0,5] · v/c = 0, 0,866 (γ = 2,00) en 0,95 (γ = 3,20).</p>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-sm" data-spvc="0">Rust (0)</button>
+            <button type="button" class="btn btn-sm is-active" data-spvc="0.866">v/c = 0,866 (γ=2,00)</button>
+            <button type="button" class="btn btn-sm" data-spvc="0.95">v/c = 0,95 (γ=3,20)</button>
+            <button type="button" class="btn btn-primary btn-sm" id="vp1-dl-spiral-svg">Download SVG</button>
+          </div>
+        </div>
+        <div class="grid-3">
+          <label class="field">Herstelkracht r_c: <span class="mono" id="sp-rc-lbl">8,485</span>
+            <input type="range" id="sp-rc" min="1" max="15" step="0.005" value="8.485">
+          </label>
+          <label class="field">Snelheid v/c: <span class="mono" id="sp-vc-lbl">0,866</span>
+            <input type="range" id="sp-vc" min="0" max="0.98" step="0.001" value="0.866">
+          </label>
+          <label class="field">Hoekfrequentie ω: <span class="mono" id="sp-om-lbl">25,0</span>
+            <input type="range" id="sp-om" min="5" max="50" step="0.5" value="25.0">
+          </label>
+        </div>
+        <div class="telemetry-bar">
+          <div class="kpi-mini"><span class="kpi-mini-label">Lorentzfactor γ</span><span class="kpi-mini-val" id="sp-k-g">2,00</span></div>
+          <div class="kpi-mini"><span class="kpi-mini-label">Effectief r_eff</span><span class="kpi-mini-val" id="sp-k-r">4,24</span></div>
+          <div class="kpi-mini"><span class="kpi-mini-label">Halveringstijd t_1/2</span><span class="kpi-mini-val" id="sp-k-t">0,1634</span></div>
+          <div class="kpi-mini"><span class="kpi-mini-label">Rest op t = 0,5</span><span class="kpi-mini-val" id="sp-k-rest">12,0%</span></div>
+        </div>
+        <div class="canvas-wrap">
+          <canvas id="vp1-spiral-canvas" width="900" height="320" aria-label="Noord-spiraal complex vlak en amplitudeverval"></canvas>
+        </div>
+      </article>
+
+      <!-- FORMULE-STUDIO (9 FORMATEN) -->
+      <article class="card">
+        <div class="topbar">
+          <h3>Universele Formule-Studio — 9 Live Formaten</h3>
+          <button type="button" class="btn btn-primary btn-sm" id="vp1-fs-apply">Zet als hoofdformule</button>
+        </div>
+        <div class="btn-row" id="vp1-fs-presets" role="group" aria-label="Formule presets"></div>
+        <div class="grid-3" id="vp1-fs-grid"></div>
+      </article>
+
+      <!-- PAGINA-EDITOR & xAPI ANALYTICS -->
+      <div class="grid-2">
+        <article class="card card-ivory">
+          <div class="topbar">
+            <h3>Live Pagina-Editor (gesynchroniseerd met Speler)</h3>
+            <button type="button" class="btn btn-start btn-sm" id="vp1-ed-add">+ Nieuwe pagina</button>
+          </div>
+          <label class="field">Paginatitel<input type="text" id="vp1-ed-title"></label>
+          <label class="field">Inhoud<textarea id="vp1-ed-body"></textarea></label>
+          <label class="field">Hoofdformule (LaTeX)<input type="text" id="vp1-ed-form"></label>
+        </article>
+
+        <article class="card">
+          <div class="topbar">
+            <h3>Learning Analytics (xAPI · RAM-only)</h3>
+            <button type="button" class="btn btn-sm" id="vp1-xapi-clr">Wis log</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Tijd</th><th>Verb</th><th>Object / Detail</th></tr></thead>
+              <tbody id="vp1-xapi-tb"></tbody>
+            </table>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         VP2 · EARTH–MAN–HEAVEN KUBUS, DNA-CODONS (64→20→12) & THE RAVEN
+         =================================================================== -->
+    <section id="vp2" class="vp-panel" aria-labelledby="h-vp2">
+      <div class="topbar">
+        <div>
+          <h2 id="h-vp2">VP2 · Earth–Man–Heaven Kubus, DNA-Codons (64→20→12) &amp; Corvus / The Raven</h2>
+          <p class="subtitle">3D-kubusprojectie (Corvus + Alchiba), 64-codon Hexagram ↔ DNA/Aminozuur Decoder, Shao Yong &amp; 10 oefenvragen.</p>
+        </div>
+        <button type="button" class="btn btn-primary btn-sm" id="vp2-save-vp8">Sla Codon/Kubus op in VP8</button>
+      </div>
+
+      <!-- KUBUS & VERTEX CLASSES -->
+      <article class="card card-ivory">
+        <div class="grid-asym">
+          <div style="display:grid; gap:0.5rem;">
+            <div class="svg-box">
+              <svg id="vp2-cube-svg" viewBox="0 0 540 360" role="img" aria-label="Earth-Man-Heaven Change Cube met Corvus Heaven-vlak"></svg>
+            </div>
+            <div class="status-line" id="vp2-cube-status"></div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Vertex</th><th>Klasse</th><th>/Start</th><th>Totaal</th><th>Spectrum</th><th>Flower</th></tr></thead>
+              <tbody id="vp2-cube-tb"></tbody>
+            </table>
+          </div>
+        </div>
+      </article>
+
+      <!-- 6-LIJNS HEXAGRAM <-> DNA-CODON & AMINOZUUR DECODER -->
+      <article class="card">
+        <div class="topbar">
+          <div>
+            <h3>Interactieve 6-Lijns Hexagram ↔ DNA-Codon &amp; Aminozuur Decoder</h3>
+            <p class="subtitle">Bigrammen: 00 = Oud Yin = C (3H) · 01 = Jong Yin = T/U (2H) · 10 = Jong Yang = G (3H) · 11 = Oud Yang = A (2H).</p>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-sm" data-hexpre="111111">KW 01 Qian (AAA · Lys)</button>
+            <button type="button" class="btn btn-sm" data-hexpre="000000">Kun (CCC · Pro)</button>
+            <button type="button" class="btn btn-sm" data-hexpre="010101">KW 64 Wei Ji (TTT · Phe)</button>
+            <button type="button" class="btn btn-sm" data-hexpre="101110">N=46 Kùn (GAG · Glu)</button>
+          </div>
+        </div>
+        <div class="btn-row" id="vp2-hex-bits" role="group" aria-label="6 hexagramlijnen"></div>
+        <div class="telemetry-bar" aria-live="polite">
+          <div class="kpi-mini"><span class="kpi-mini-label">6-Bits &amp; Decimaal N</span><span class="kpi-mini-val" id="vp2-h-bin">101110 · N = 46</span></div>
+          <div class="kpi-mini"><span class="kpi-mini-label">Gray-Code &amp; Hamming H</span><span class="kpi-mini-val" id="vp2-h-gray">111001 · H = 4</span></div>
+          <div class="kpi-mini"><span class="kpi-mini-label">DNA / RNA Codon</span><span class="kpi-mini-val" id="vp2-h-dna">GAG / GAG</span></div>
+          <div class="kpi-mini"><span class="kpi-mini-label">Aminozuur (64-tabel)</span><span class="kpi-mini-val" id="vp2-h-aa">Glutaminezuur (Glu · E)</span></div>
+        </div>
+        <div class="status-line" id="vp2-h-chem"></div>
+      </article>
+
+      <!-- 3 COMPACTE KAARTEN: 64->20->12, SHAO YONG, THE RAVEN -->
+      <div class="grid-3">
+        <article class="card card-white">
+          <span class="badge b-blue">64 → 20 → 12 COMPACTIFICATIE</span>
+          <h3>Cognitieve Compactificatie</h3>
+          <p style="margin:0; font-size:0.88rem;">De 64 toestanden van de 6D-hyperkubus Q₆ (4.096 transities) projecteren via degeneratie naar 20 hoekpunten van een dodecaëder (20 aminozuren) en 12 vijfhoekige vlakken (12 paleizen / aardse takken).</p>
+        </article>
+        <article class="card card-white">
+          <span class="badge b-ok">SHAO YONG TIJDSARCHITECTUUR</span>
+          <h3>Kosmisch tot Moment</h3>
+          <p style="margin:0; font-size:0.88rem;">1 Yuan (129.600 j) → 12 Hui → 30 Yun → 12 Shi (30 j) → Jaar → Maand → Dag → 12 Dubbeluren → 30 Fen (~4 min). Wuxing-energie treedt op elk niveau via Hemelse Stammen &amp; Aardse Takken binnen.</p>
+        </article>
+        <article class="card card-white">
+          <span class="badge b-err">CORVUS &amp; THE RAVEN (108)</span>
+          <h3>4×27 = 108 · 16×108 = 1.728</h3>
+          <p style="margin:0; font-size:0.88rem;">Poe’s <em>The Raven</em> (18 strofen × 6 regels = 108 regels) spiegelt hoekpunt 111 (27/start, 1.728 totaal). Corvus’ trapezium (Gienah–Algorab–Kraz–Minkar) vormt het Heaven-vlak; Alchiba is rustpunt 000.</p>
+        </article>
+      </div>
+
+      <!-- 10 OEFENVRAGEN -->
+      <article class="card card-ivory">
+        <div class="topbar">
+          <h3>Kennischeck: 10 Oefenvragen (EMH, Q₆, t{4,3,3}, Corvus &amp; The Raven)</h3>
+          <button type="button" class="btn btn-primary btn-sm" id="vp2-qa-all">Toon alle antwoorden</button>
+        </div>
+        <div class="grid-2" id="vp2-qa-list"></div>
+      </article>
+    </section>
+
+    <!-- ===================================================================
+         VP3 · LICHTFREQUENTIES (HEXAGRAMREGISTER) & VORTEX 52-BIT ENGINE
+         =================================================================== -->
+    <section id="vp3" class="vp-panel" aria-labelledby="h-vp3">
+      <div class="topbar">
+        <div>
+          <h2 id="h-vp3">VP3 · Lichtfrequenties (HexagramRegister) &amp; VORTEX 52-Bit Engine</h2>
+          <p class="subtitle">Fotonenergie E = h·ν (eV) vs. bandgap E_g, VORTEX geheugenadres, 52 Mersenne-spiraal (Gray-code 39) &amp; Pututu 110 Hz audio.</p>
+        </div>
+        <button type="button" class="btn btn-primary btn-sm" id="vp3-save-vp8">Sla Register/VORTEX op in VP8</button>
+      </div>
+
+      <!-- LICHTFREQUENTIE -> HEXAGRAMREGISTER -->
+      <article class="card card-ivory">
+        <div class="topbar">
+          <h3>1. Lichtfrequentie → HexagramRegister Simulator (C++ / Node-RED)</h3>
+          <label class="field" style="min-width:210px;">Bandgap E_g (eV, Silicium = 1,10): <span class="mono" id="vp3-eg-lbl">1,10 eV</span>
+            <input type="range" id="vp3-eg" min="0.5" max="3.5" step="0.05" value="1.10">
+          </label>
+        </div>
+        <div class="grid-3" id="vp3-freq-inputs"></div>
+        <div class="telemetry-bar" aria-live="polite">
+          <div class="kpi-mini"><span class="kpi-mini-label">6-Bit Register (L6..L1)</span><span class="kpi-mini-val" id="vp3-reg-bin">110010 (50)</span></div>
+          <div class="kpi-mini"><span class="kpi-mini-label">Gray-Code (val ^ val>>1)</span><span class="kpi-mini-val" id="vp3-reg-gray">101011 (43)</span></div>
+          <div class="kpi-mini"><span class="kpi-mini-label">C++ VORTEX Adres</span><span class="kpi-mini-val" id="vp3-reg-cpp">0x20320000</span></div>
+          <div class="kpi-mini"><span class="kpi-mini-label">Node-RED Adres</span><span class="kpi-mini-val" id="vp3-reg-nr">0x520000</span></div>
+        </div>
+      </article>
+
+      <!-- VORTEX v72.28 52-BIT MERSENNE SPIRAAL & PUTUTU AUDIO -->
+      <article class="card">
+        <div class="topbar">
+          <div>
+            <h3>2. VORTEX v72.28 — 52-Bit Mersenne Spiraal &amp; Pututu 110 Hz Resonator</h3>
+            <p class="subtitle">r = 40·exp(i·0,04) · Goud (1–20), Drempel-node 39 (Gray-code 39), Emerald (40–52) · Gewicht W_i = log₁₀(p_i).</p>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-start btn-sm" id="vp3-vtx-start">START Sequencer</button>
+            <button type="button" class="btn btn-stop btn-sm" id="vp3-vtx-stop">STOP Sequencer</button>
+            <button type="button" class="btn btn-primary btn-sm" id="vp3-pututu-play">Speel Pututu 110 Hz</button>
+          </div>
+        </div>
+        <div class="grid-asym">
+          <div class="canvas-wrap">
+            <canvas id="vp3-vortex-canvas" width="660" height="360" aria-label="VORTEX 52-Bit Mersenne logaritmische spiraal"></canvas>
+          </div>
+          <div class="card card-ivory">
+            <div class="telemetry-bar">
+              <div class="kpi-mini"><span class="kpi-mini-label">Actieve Node &amp; p_i</span><span class="kpi-mini-val" id="vp3-vtx-node">Node #39 · p = 13.466.917</span></div>
+              <div class="kpi-mini"><span class="kpi-mini-label">BigInt Gray-Code</span><span class="kpi-mini-val" id="vp3-vtx-gray">0n</span></div>
+              <div class="kpi-mini"><span class="kpi-mini-label">Gewicht W_i = log₁₀(p_i)</span><span class="kpi-mini-val" id="vp3-vtx-w">7,129</span></div>
+              <div class="kpi-mini"><span class="kpi-mini-label">Pututu Frequentie</span><span class="kpi-mini-val" id="vp3-vtx-freq">130,8 Hz</span></div>
+            </div>
+            <label class="field">Selecteer Mersenne-node (1–52): <span class="mono" id="vp3-vtx-sl-lbl">#39</span>
+              <input type="range" id="vp3-vtx-sl" min="1" max="52" step="1" value="39">
+            </label>
+            <div class="status-line" id="vp3-vtx-info">Physical Modeling: 50 ms ruisburst door 2 parallelle bandpass BiquadFilters (Q=50 &amp; Q=30 op 2,02×f).</div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- ===================================================================
+         VP4 · AKOESTIEK, STROBOSCOOP & POLYRITMIEK-WEEFGETOUW
+         =================================================================== -->
+    <section id="vp4" class="vp-panel" aria-labelledby="h-vp4">
+      <div class="topbar">
+        <div>
+          <h2 id="h-vp4">VP4 · Akoestiek, Stroboscoop &amp; Polyritmiek-Weefgetouw</h2>
+          <p class="subtitle">Superpositie-observatorium, Mersenne-snaar, Stroboscoop-wijnglas (25.000 RPM) en Polyritmiek-weefgetouw met Web Audio.</p>
+        </div>
+      </div>
+
+      <!-- 1. SUPERPOSITIE & MERSENNE -->
+      <div class="grid-2">
+        <article class="card card-ivory">
+          <div class="topbar">
+            <h3>1. Superpositie-Observatorium (Staande Golf)</h3>
+            <div class="btn-row">
+              <button type="button" class="btn btn-start btn-sm" id="vp4-sup-start">START</button>
+              <button type="button" class="btn btn-stop btn-sm" id="vp4-sup-stop">STOP</button>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-sm is-active" data-bc="clamped">Geklemd (sin)</button>
+            <button type="button" class="btn btn-sm" data-bc="free">Los einde (cos)</button>
+            <label class="mono">n:<input type="number" id="vp4-sup-n" min="1" max="5" value="2" style="width:70px; display:inline-block;"></label>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="vp4-sup-canvas" width="560" height="200" aria-label="Staande golf animatie"></canvas>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="topbar">
+            <h3>2. Mersenne-Snaarsimulator: f₀ = (1/2L)·√(F_T/μ)</h3>
+            <button type="button" class="btn btn-primary btn-sm" id="vp4-mer-pluck">Tokkel snaar</button>
+          </div>
+          <label class="field">Lengte L (m): <span class="mono" id="vp4-ml-lbl">0,65 m</span><input type="range" id="vp4-ml" min="0.2" max="1.2" step="0.01" value="0.65"></label>
+          <label class="field">Spanning F_T (N): <span class="mono" id="vp4-mf-lbl">70 N</span><input type="range" id="vp4-mf" min="15" max="300" step="1" value="70"></label>
+          <label class="field">Massa μ (g/m): <span class="mono" id="vp4-mm-lbl">3,43 g/m</span><input type="range" id="vp4-mm" min="0.5" max="10" step="0.01" value="3.43"></label>
+          <div class="status-line" id="vp4-mer-out">v = 142,9 m/s · f₀ = 109,9 Hz</div>
+        </article>
+      </div>
+
+      <!-- 3. STROBOSCOOP WIJNGLAS & 4. POLYRITMIEK-WEEFGETOUW -->
+      <div class="grid-2">
+        <article class="card">
+          <div class="topbar">
+            <h3>3. Stroboscoop-Wijnglas Simulator (Max 25.000 RPM)</h3>
+            <div class="btn-row">
+              <button type="button" class="btn btn-start btn-sm" id="vp4-str-start">START</button>
+              <button type="button" class="btn btn-stop btn-sm" id="vp4-str-stop">STOP</button>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-sm is-active" data-smode="2">Grondmode m=2</button>
+            <button type="button" class="btn btn-sm" data-smode="3">Hogere mode m=3</button>
+          </div>
+          <div class="grid-2">
+            <label class="field">f_glas (Hz): <span class="mono" id="vp4-sf-lbl">580 Hz</span><input type="range" id="vp4-sf" min="400" max="1500" step="5" value="580"></label>
+            <label class="field">Deler k (1–4): <span class="mono" id="vp4-sk-lbl">k = 2</span><input type="range" id="vp4-sk" min="1" max="4" step="1" value="2"></label>
+            <label class="field">Δf (Hz): <span class="mono" id="vp4-sd-lbl">-0,8 Hz</span><input type="range" id="vp4-sd" min="-2" max="2" step="0.1" value="-0.8"></label>
+            <label class="field">Uitwijking (%): <span class="mono" id="vp4-sa-lbl">6,0%</span><input type="range" id="vp4-sa" min="0" max="12" step="0.5" value="6"></label>
+          </div>
+          <div class="canvas-wrap"><canvas id="vp4-str-canvas" width="520" height="210" aria-label="Stroboscoop wijnglasrand"></canvas></div>
+          <div class="status-line" id="vp4-str-out"></div>
+        </article>
+
+        <article class="card card-ivory">
+          <div class="topbar">
+            <h3>4. Polyritmiek-Weefgetouw (Web Audio Percussie)</h3>
+            <div class="btn-row">
+              <button type="button" class="btn btn-start btn-sm" id="vp4-poly-start">START Weefgetouw</button>
+              <button type="button" class="btn btn-stop btn-sm" id="vp4-poly-stop">STOP</button>
+            </div>
+          </div>
+          <div class="btn-row" id="vp4-poly-ratios" role="group" aria-label="Polyritme verhouding"></div>
+          <div class="grid-2">
+            <label class="field">Tempo (BPM): <span class="mono" id="vp4-bpm-lbl">96 BPM</span>
+              <input type="range" id="vp4-bpm" min="48" max="180" step="2" value="96">
+            </label>
+            <label class="field">Groepering
+              <select id="vp4-poly-grp">
+                <option value="single">Single Strokes (R L R L)</option>
+                <option value="paradiddle">Paradiddle (R L R R L R L L)</option>
+              </select>
+            </label>
+          </div>
+          <div class="canvas-wrap"><canvas id="vp4-poly-canvas" width="520" height="210" aria-label="Polyritmiek pulscirkel en tijdslijn"></canvas></div>
+          <div class="status-line" id="vp4-poly-out">Verhouding 3:4 · KGV = 12 stappen · Klik START om de percussie te horen.</div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         VP5 · LICHTSYSTEMEN, OKLCH (8-ANKERS), IALA & AUTOSTEREOGRAM
+         =================================================================== -->
+    <section id="vp5" class="vp-panel" aria-labelledby="h-vp5">
+      <div class="topbar">
+        <div>
+          <h2 id="h-vp5">VP5 · Lichtsystemen, OKLCH (8-Ankers), IALA &amp; Autostereogram (1:166,6667)</h2>
+          <p class="subtitle">IALA &amp; Bertin-redundantie, 8-ankerkleurenpalet met Oklab gamut-slice, en Harris 2065 / SIRDS + Weyl-metriek.</p>
+        </div>
+      </div>
+
+      <!-- IALA -->
+      <article class="card card-ivory">
+        <div class="topbar">
+          <h3>1. IALA Betonning &amp; Bertin-Redundantie Simulator</h3>
+          <div class="btn-row" id="vp5-cond-row"></div>
+        </div>
+        <div class="btn-row" id="vp5-buoy-row"></div>
+        <div class="grid-asym">
+          <div id="vp5-buoy-stage" class="buoy-stage">
+            <div class="topbar"><strong id="vp5-b-title">Lateraal Bakboord</strong><span class="badge" id="vp5-b-lt">Fl.R</span></div>
+            <div class="svg-box" style="background:transparent; border:none;"><svg id="vp5-b-svg" viewBox="0 0 220 190" style="max-height:190px; margin:0 auto;" role="img" aria-label="IALA boei"></svg></div>
+            <div class="topbar mono" style="font-size:0.82rem;"><span id="vp5-b-sh">Cilinder</span><span id="vp5-b-lamp">Lamp: UIT</span></div>
+          </div>
+          <div class="table-wrap">
+            <table><thead><tr><th>Bertin-kanaal</th><th>Codering</th><th>Status</th></tr></thead><tbody id="vp5-bertin-tb"></tbody></table>
+          </div>
+        </div>
+      </article>
+
+      <!-- OKLCH 8-ANKERS -->
+      <article class="card">
+        <h3>2. 8-Ankerkleurenpalet (+ FC 103 Ivoor &amp; FC 199 Zwart) &amp; Oklab Gamut-Slice</h3>
+        <div class="palette-grid" id="vp5-anc-grid"></div>
+        <div class="grid-2">
+          <div class="card card-ivory">
+            <label class="field">Lichtheid L: <span class="mono" id="vp5-l-lbl">0,67</span><input type="range" id="vp5-l" min="0.15" max="0.98" step="0.005" value="0.67"></label>
+            <label class="field">Chroma C: <span class="mono" id="vp5-c-lbl">0,135</span><input type="range" id="vp5-c" min="0" max="0.34" step="0.002" value="0.135"></label>
+            <label class="field">Kleurtoon H: <span class="mono" id="vp5-h-lbl">205°</span><input type="range" id="vp5-h" min="0" max="360" step="1" value="205"></label>
+            <div class="status-line" id="vp5-ok-out"></div>
+          </div>
+          <div class="canvas-wrap"><canvas id="vp5-gamut-canvas" width="440" height="290" aria-label="Oklab (a,b) gamut slice"></canvas></div>
+        </div>
+      </article>
+
+      <!-- HARRIS 2065 & SIRDS -->
+      <article class="card card-ivory">
+        <div class="topbar">
+          <h3>3. Harris 2065 &amp; Autostereogram (1:166,6667: 6 mm = 1 m) + Weyl ds_A / ds_E</h3>
+          <div class="btn-row">
+            <button type="button" class="btn btn-sm" id="vp5-xray-btn" aria-pressed="false">X-Ray Dieptekaart</button>
+            <button type="button" class="btn btn-sm" id="vp5-weyl-btn" aria-pressed="false">Weyl ds_A/ds_E laag</button>
+          </div>
+        </div>
+        <div class="grid-3">
+          <label class="field">Oogafstand E (mm): <span class="mono" id="vp5-he-lbl">63,0 mm</span><input type="range" id="vp5-he" min="54" max="74" step="0.5" value="63"></label>
+          <label class="field">Kijkafstand D (mm): <span class="mono" id="vp5-hd-lbl">400 mm</span><input type="range" id="vp5-hd" min="250" max="700" step="10" value="400"></label>
+          <label class="field">3D-Vorm
+            <select id="vp5-sirds-sh">
+              <option value="pentagon">Pentagon 108°</option>
+              <option value="cube">Modulus-Kubus</option>
+              <option value="steps">Dieptetrap</option>
+            </select>
+          </label>
+        </div>
+        <div class="status-line" id="vp5-harris-out"></div>
+        <div class="canvas-wrap"><canvas id="vp5-sirds-canvas" width="680" height="230" aria-label="Live SIRDS autostereogram"></canvas></div>
+      </article>
+    </section>
+
+    <!-- ===================================================================
+         VP6 · IPv6 (ZONDER NAT), C2PA (HARD + SOFT) & ZEGEL OP DE PIXELS
+         =================================================================== -->
+    <section id="vp6" class="vp-panel" aria-labelledby="h-vp6">
+      <div class="topbar">
+        <div>
+          <h2 id="h-vp6">VP6 · IPv6 (Zonder NAT), C2PA (Hard + Soft Binding) &amp; Zegel op de Pixels</h2>
+          <p class="subtitle">RFC 4291/4864/5533/2473/8754, echte SHA-256 C2PA-simulator en het 5-pagina stripverhaal "Zegel op de Pixels".</p>
+        </div>
+      </div>
+
+      <!-- IPv6 -->
+      <article class="card card-ivory">
+        <h3>1. IPv6 128-Bit Decoder (RFC 4291) &amp; Failover zonder NAT</h3>
+        <div class="btn-row">
+          <input type="text" id="vp6-v6-inp" value="2001:0db8:0000:0042:0000:0000:8a2e:0370" style="flex:1; min-width:250px;" aria-label="IPv6 adres">
+          <button type="button" class="btn btn-sm" data-v6p="2001:0db8:0000:0042:0000:0000:8a2e:0370">Global</button>
+          <button type="button" class="btn btn-sm" data-v6p="fd12:3456:789a:0001::00ff">ULA</button>
+          <button type="button" class="btn btn-sm" data-v6p="fe80::1ff:fe23:4567:890a">Link-Local</button>
+          <button type="button" class="btn btn-sm" data-v6p="ff02::1">Multicast</button>
+        </div>
+        <div class="ipv6-hextets" id="vp6-v6-grid"></div>
+        <div class="status-line" id="vp6-v6-out"></div>
+
+        <div class="topbar">
+          <div class="btn-row" id="vp6-proto-row">
+            <button type="button" class="btn btn-sm is-active" data-pr="native">Native LNP (4864)</button>
+            <button type="button" class="btn btn-sm" data-pr="shim6">Shim6 (5533)</button>
+            <button type="button" class="btn btn-sm" data-pr="tunnel">IPv6-in-IPv6 (2473)</button>
+            <button type="button" class="btn btn-sm" data-pr="srv6">SRv6 (8754)</button>
+          </div>
+          <button type="button" class="btn btn-stop btn-sm" id="vp6-fail-btn">Simuleer uitval ISP-A</button>
+        </div>
+        <div class="status-line" id="vp6-proto-out"></div>
+        <div class="table-wrap"><table><thead><tr><th>Laag</th><th>Next Header / Detail</th><th>Bytes</th></tr></thead><tbody id="vp6-stack-tb"></tbody></table></div>
+      </article>
+
+      <!-- LIVE C2PA v2 SHA-256 -->
+      <article class="card">
+        <div class="topbar">
+          <h3>2. Live C2PA v2 SHA-256 Hard &amp; Soft Binding Simulator</h3>
+          <div class="btn-row">
+            <span class="badge b-ok" id="vp6-c2pa-badge">VALID</span>
+            <button type="button" class="btn btn-sm is-active" id="vp6-trust-btn">Trust List: Online</button>
+            <button type="button" class="btn btn-sm" id="vp6-c2pa-dl">Download .json</button>
+            <button type="button" class="btn btn-primary btn-sm" id="vp6-c2pa-save-vp8">Sla op in VP8</button>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-start btn-sm is-active" data-cm="intact">1. Origineel</button>
+          <button type="button" class="btn btn-stop btn-sm" data-cm="tamper">2. 1-byte manipulatie</button>
+          <button type="button" class="btn btn-sm" data-cm="strip">3. Social Media strippen</button>
+          <button type="button" class="btn btn-stop btn-sm" data-cm="spoof">4. Spoofing-aanval</button>
+        </div>
+        <div class="grid-asym">
+          <div style="display:grid; gap:0.5rem;">
+            <div class="canvas-wrap"><canvas id="vp6-c2pa-canvas" width="440" height="190" aria-label="C2PA testbeeld"></canvas></div>
+            <div class="status-line" id="vp6-c2pa-verdict"></div>
+          </div>
+          <textarea id="vp6-c2pa-json" readonly style="min-height:220px;" aria-label="Live C2PA manifest JSON"></textarea>
+        </div>
+      </article>
+
+      <!-- STRIPLEZER ZEGEL OP DE PIXELS -->
+      <article class="card card-ivory">
+        <div class="topbar">
+          <h3 id="vp6-com-title">3. Stripverhaal "Zegel op de Pixels" — Pagina 1 / 5</h3>
+          <div class="btn-row">
+            <button type="button" class="btn btn-sm" id="vp6-com-prev">← Vorige</button>
+            <button type="button" class="btn btn-primary btn-sm" id="vp6-com-next">Volgende →</button>
+          </div>
+        </div>
+        <div class="grid-asym">
+          <div class="svg-box"><svg id="vp6-com-svg" viewBox="0 0 540 240" role="img" aria-label="Zegel op de Pixels strip"></svg></div>
+          <div id="vp6-com-txt" style="display:grid; gap:0.45rem;"></div>
+        </div>
+      </article>
+    </section>
+
+    <!-- ===================================================================
+         VP7 · OXCAL 14C CQL2-BUILDER, COÖRDINATEN (DMS↔DD) & OBSERVATORIUM
+         =================================================================== -->
+    <section id="vp7" class="vp-panel" aria-labelledby="h-vp7">
+      <div class="topbar">
+        <div>
+          <h2 id="h-vp7">VP7 · OxCal 14C CQL2-Builder, Coördinaten (DMS↔DD) &amp; Observatorium</h2>
+          <p class="subtitle">Bayesiaanse ¹⁴C CQL2-generator, Geodesische DMS↔DD converter en compact H-R / Planeet Negen Observatorium.</p>
+        </div>
+      </div>
+
+      <!-- OXCAL 14C CQL2-BUILDER -->
+      <article class="card card-ivory">
+        <div class="topbar">
+          <h3>1. Interactieve OxCal ¹⁴C CQL2-Generator</h3>
+          <div class="btn-row">
+            <button type="button" class="btn btn-sm" id="vp7-ox-preset">Laad KIA/AMS dataset</button>
+            <button type="button" class="btn btn-sm" id="vp7-ox-copy">Kopieer CQL2</button>
+            <button type="button" class="btn btn-sm" id="vp7-ox-dl">Download .oxcal</button>
+            <button type="button" class="btn btn-primary btn-sm" id="vp7-ox-save-vp8">Sla op in VP8</button>
+          </div>
+        </div>
+        <div class="grid-3">
+          <label class="field">Kalibratiecurve
+            <select id="vp7-ox-curve">
+              <option value="IntCal20">IntCal20 (Noordelijk halfrond)</option>
+              <option value="Marine20">Marine20 (Marien)</option>
+              <option value="SHCal20">SHCal20 (Zuidelijk halfrond)</option>
+            </select>
+          </label>
+          <label class="field">Modelstructuur
+            <select id="vp7-ox-struct">
+              <option value="seq">Sequence + Phase + Boundary</option>
+              <option value="comb">R_Combine (zelfde gebeurtenis)</option>
+              <option value="sum">Sum (densiteitsplot)</option>
+            </select>
+          </label>
+          <div class="btn-row" style="align-self:end;">
+            <button type="button" class="btn btn-sm is-active" id="vp7-ox-out" aria-pressed="true">Outlier_Model("General", T(5), 0.05): Aan</button>
+          </div>
+        </div>
+        <div class="btn-row">
+          <input type="text" id="vp7-ox-lab" placeholder="Labcode (bijv. KIA-38930)" style="max-width:190px;" aria-label="Labcode">
+          <input type="number" id="vp7-ox-bp" placeholder="BP (bijv. 2475)" style="max-width:130px;" aria-label="BP ouderdom">
+          <input type="number" id="vp7-ox-sig" placeholder="σ (bijv. 30)" style="max-width:110px;" aria-label="Standaardafwijking">
+          <button type="button" class="btn btn-start btn-sm" id="vp7-ox-add">+ Voeg R_Date toe</button>
+        </div>
+        <div class="grid-2">
+          <div class="table-wrap"><table><thead><tr><th>Labcode</th><th>BP</th><th>±σ</th><th>Actie</th></tr></thead><tbody id="vp7-ox-tb"></tbody></table></div>
+          <textarea id="vp7-ox-code" readonly style="min-height:220px;" aria-label="Gegenereerde OxCal CQL2 code"></textarea>
+        </div>
+      </article>
+
+      <!-- COÖRDINATENCONVERTER (DMS <-> DD) -->
+      <article class="card">
+        <div class="topbar">
+          <h3>2. Geodesische Coördinatenconverter (DMS ↔ Decimale Graden DD)</h3>
+          <div class="btn-row">
+            <button type="button" class="btn btn-sm" data-geo="52.2550,5.2256">Laren (NH)</button>
+            <button type="button" class="btn btn-sm" data-geo="51.5472,4.1097">Scherpenisse (Tholen)</button>
+            <button type="button" class="btn btn-sm" data-geo="-33.9628,18.4098">Tafelberg (ZA)</button>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="card card-ivory">
+            <label class="field">Breedtegraad DD (Lat):<input type="number" id="vp7-dd-lat" step="0.0001" value="52.2550"></label>
+            <label class="field">Lengtegraad DD (Lon):<input type="number" id="vp7-dd-lon" step="0.0001" value="5.2256"></label>
+          </div>
+          <div class="card card-white">
+            <div class="status-line" id="vp7-dms-out"></div>
+            <div class="btn-row">
+              <input type="number" id="vp7-dms-d" placeholder="Gr" value="52" style="width:74px;" aria-label="Graden">
+              <input type="number" id="vp7-dms-m" placeholder="Min" value="15" style="width:74px;" aria-label="Minuten">
+              <input type="number" id="vp7-dms-s" placeholder="Sec" step="0.1" value="18.0" style="width:84px;" aria-label="Seconden">
+              <button type="button" class="btn btn-primary btn-sm" id="vp7-dms-to-dd">DMS → DD (Lat)</button>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- COMPACT OBSERVATORIUM -->
+      <div class="grid-2">
+        <article class="card card-ivory">
+          <h3>3. Compact H-R Diagram (6 Evolutiefasen)</h3>
+          <div class="btn-row" id="vp7-hr-btns"></div>
+          <div class="svg-box"><svg id="vp7-hr-svg" viewBox="0 0 540 260" role="img" aria-label="H-R diagram"></svg></div>
+          <div class="status-line" id="vp7-hr-out"></div>
+        </article>
+
+        <article class="card">
+          <h3>4. Planeet Negen &amp; Uranus 4×4 Matrix (Doel 98°)</h3>
+          <div class="p9-grid" id="vp7-p9-grid"></div>
+          <div class="svg-box"><svg id="vp7-ur-svg" viewBox="0 0 260 160" role="img" aria-label="Gekantelde Uranus"></svg></div>
+          <div class="status-line" id="vp7-p9-out"></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         VP8 · SOLID / LWS 1.0 KLUIS & ARCHIEFNOTITIES
+         =================================================================== -->
+    <section id="vp8" class="vp-panel" aria-labelledby="h-vp8">
+      <div class="topbar">
+        <div>
+          <h2 id="h-vp8">VP8 · Solid / LWS 1.0 Kluis &amp; Archiefnotities</h2>
+          <p class="subtitle">Lokale IndexedDB-opslag met automatische RAM-fallback, live RDF/Turtle (.ttl) &amp; .acl inspectie, en Markdown-export.</p>
+        </div>
+        <button type="button" class="btn btn-primary btn-sm" id="vp8-exp-all">Exporteer alle notities (.md)</button>
+      </div>
+
+      <div class="grid-2">
+        <article class="card card-ivory">
+          <h3>Nieuwe Archiefnotitie</h3>
+          <label class="field">Titel<input type="text" id="vp8-title" placeholder="bijv. C2PA manifest of OxCal model"></label>
+          <label class="field">Categorie
+            <select id="vp8-cat">
+              <option value="Xerte & Noord-Spiraal">Xerte &amp; Noord-Spiraal</option>
+              <option value="EMH-Kubus & DNA-Codons">EMH-Kubus &amp; DNA-Codons</option>
+              <option value="VORTEX & Lichtfrequenties">VORTEX &amp; Lichtfrequenties</option>
+              <option value="IPv6 & C2PA">IPv6 &amp; C2PA</option>
+              <option value="OxCal & Observatorium">OxCal &amp; Observatorium</option>
+            </select>
+          </label>
+          <label class="field">Inhoud<textarea id="vp8-body" placeholder="Typ hier je aantekening..."></textarea></label>
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary btn-sm" id="vp8-save">Opslaan in Kluis</button>
+            <button type="button" class="btn btn-sm" id="vp8-clear">Wis veld</button>
+          </div>
+          <div class="status-line" id="vp8-status">Kluis gereed.</div>
+        </article>
+
+        <article class="card">
+          <h3>Opgeslagen Notities (<span id="vp8-cnt">0</span>)</h3>
+          <div id="vp8-list" style="display:grid; gap:0.55rem;"></div>
+          <div class="grid-2">
+            <label class="field">RDF/Turtle (.ttl)<textarea id="vp8-ttl" readonly></textarea></label>
+            <label class="field">Web Access Control (.acl)<textarea id="vp8-acl" readonly></textarea></label>
+          </div>
+        </article>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    Alleen voor particulier en persoonlijk gebruik. Bedrijven en overheid hebben geen toestemming tot gebruik van deze code of lay-out.
+  </footer>
+
+  <script>
+    "use strict";
+
+    /* =====================================================================
+       BASIS-HULPFUNCTIES (ZERO-TRUST DOM, GEEN innerHTML, GEEN alert)
+       ===================================================================== */
+    const SVG_NS = "http://www.w3.org/2000/svg";
+    const MATH_NS = "http://www.w3.org/1998/Math/MathML";
+
+    function svgEl(tag, attrs, text) {
+      const el = document.createElementNS(SVG_NS, tag);
+      if (attrs) Object.keys(attrs).forEach(function (k) { el.setAttribute(k, String(attrs[k])); });
+      if (text !== undefined) el.textContent = String(text);
+      return el;
+    }
+    function mEl(tag, text, attrs) {
+      const el = document.createElementNS(MATH_NS, tag);
+      if (attrs) Object.keys(attrs).forEach(function (k) { el.setAttribute(k, String(attrs[k])); });
+      if (text !== undefined && text !== null) el.textContent = String(text);
+      return el;
+    }
+    function fmtNL(n, d) { return Number(n).toFixed(d).replace(".", ","); }
+    function setStatus(m) { const e = document.getElementById("global-status"); if (e) e.textContent = m; }
+    function downloadBlob(name, content, mime) {
+      const b = new Blob([content], { type: mime || "text/plain;charset=utf-8" });
+      const u = URL.createObjectURL(b), a = document.createElement("a");
+      a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(u); }, 1000);
+    }
+    function copySafe(txt, lbl) {
+      const ta = document.createElement("textarea"); ta.value = txt; ta.setAttribute("readonly", "");
+      ta.style.position = "fixed"; ta.style.left = "-9999px"; document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); setStatus("Gekopieerd: " + lbl); } catch (_e) { setStatus("Kopiëren mislukt."); }
+      ta.remove();
+    }
+
+    /* =====================================================================
+       WEB AUDIO & GLOBALE ANIMATIE-STATE (STOP ALLES)
+       ===================================================================== */
+    let aCtx = null, activeAudioNodes = [];
+    function getAudio() {
+      const C = window.AudioContext || window.webkitAudioContext;
+      if (!C) return null;
+      if (!aCtx) aCtx = new C();
+      if (aCtx.state === "suspended") aCtx.resume().catch(function () {});
+      return aCtx;
+    }
+    function stopAllAudio() {
+      activeAudioNodes.forEach(function (n) { try { n.stop(); } catch (_e) {} });
+      activeAudioNodes = [];
+    }
+
+    const anim = {
+      activeVp: "vp1",
+      vtxOn: false, vtxTimer: null,
+      supOn: true, supId: null, supT: 0,
+      strOn: true, strId: null, strPh: 0, strFl: 0,
+      polyOn: false, polyId: null, polyLast: 0, polyPhase: 0, polyLastA: -1, polyLastB: -1,
+      ialaOn: true, ialaTimer: null, ialaStep: 0
+    };
+
+    function stopAllGlobal() {
+      anim.vtxOn = false; if (anim.vtxTimer) { clearInterval(anim.vtxTimer); anim.vtxTimer = null; }
+      anim.supOn = false; if (anim.supId) { cancelAnimationFrame(anim.supId); anim.supId = null; }
+      anim.strOn = false; if (anim.strId) { cancelAnimationFrame(anim.strId); anim.strId = null; }
+      anim.polyOn = false; if (anim.polyId) { cancelAnimationFrame(anim.polyId); anim.polyId = null; }
+      anim.ialaOn = false; if (anim.ialaTimer) { clearTimeout(anim.ialaTimer); anim.ialaTimer = null; }
+      stopAllAudio();
+      setStatus("STOP ALLES · ω = 0 (alle animaties, sequencers, flitsers en Web Audio direct gestopt).");
+    }
+
+    /* =====================================================================
+       VP8 · SOLID / LWS 1.0 OPSLAG (INDEXEDDB + RAM-FALLBACK)
+       ===================================================================== */
+    let idb = null, useRam = false, ramNotes = [];
+    function openDb() {
+      return new Promise(function (res) {
+        if (useRam) { res(null); return; }
+        if (idb) { res(idb); return; }
+        if (!window.indexedDB) { useRam = true; res(null); return; }
+        try {
+          const req = indexedDB.open("TotaalcockpitV17DB", 1);
+          req.onupgradeneeded = function (e) { if (!e.target.result.objectStoreNames.contains("notes")) e.target.result.createObjectStore("notes", { keyPath: "id" }); };
+          req.onsuccess = function (e) { idb = e.target.result; res(idb); };
+          req.onerror = function () { useRam = true; res(null); };
+        } catch (_e) { useRam = true; res(null); }
+      });
+    }
+    async function dbGetAll() {
+      const d = await openDb(); if (!d) return ramNotes.slice();
+      return new Promise(function (res) {
+        const r = d.transaction("notes", "readonly").objectStore("notes").getAll();
+        r.onsuccess = function () { res(r.result || []); };
+        r.onerror = function () { res(ramNotes.slice()); };
+      });
+    }
+    async function dbPut(item) {
+      const d = await openDb();
+      if (!d) { ramNotes.push(item); return; }
+      return new Promise(function (res) { const tx = d.transaction("notes", "readwrite"); tx.objectStore("notes").put(item); tx.oncomplete = res; tx.onerror = res; });
+    }
+    async function dbDel(id) {
+      const d = await openDb();
+      if (!d) { ramNotes = ramNotes.filter(function (x) { return x.id !== id; }); return; }
+      return new Promise(function (res) { const tx = d.transaction("notes", "readwrite"); tx.objectStore("notes").delete(id); tx.oncomplete = res; tx.onerror = res; });
+    }
+    async function saveToVp8(title, cat, body) {
+      const it = { id: "n-" + Date.now() + "-" + Math.floor(Math.random() * 999), title: title, cat: cat, body: body, created: new Date().toISOString() };
+      await dbPut(it);
+      await renderVp8Notes();
+      setStatus("Opgeslagen in VP8 (Solid/LWS): " + title);
+    }
+    async function renderVp8Notes() {
+      const notes = (await dbGetAll()).sort(function (a, b) { return b.created.localeCompare(a.created); });
+      document.getElementById("vp8-cnt").textContent = String(notes.length);
+      const box = document.getElementById("vp8-list"); box.replaceChildren();
+      if (!notes.length) { const d = document.createElement("div"); d.className = "status-line"; d.textContent = "Nog geen notities in de kluis."; box.appendChild(d); return; }
+      notes.forEach(function (n) {
+        const c = document.createElement("div"); c.className = "card card-white"; c.style.padding = "0.6rem";
+        const st = document.createElement("strong"); st.textContent = n.title + " [" + n.cat + "]";
+        const pre = document.createElement("pre"); pre.className = "format-code"; pre.textContent = n.body;
+        const row = document.createElement("div"); row.className = "btn-row";
+        const bTtl = document.createElement("button"); bTtl.type = "button"; bTtl.className = "btn btn-sm"; bTtl.textContent = "Toon .ttl / .acl";
+        bTtl.addEventListener("click", function () {
+          document.getElementById("vp8-ttl").value = "@prefix dct: <http://purl.org/dc/terms/> .\n@prefix lws: <https://www.w3.org/ns/lws#> .\n</kluis/" + encodeURIComponent(n.id) + "> a lws:Resource ;\n  dct:title \"" + n.title.replace(/"/g, "'") + "\" ;\n  dct:subject \"" + n.cat + "\" ;\n  dct:created \"" + n.created + "\" .";
+          document.getElementById("vp8-acl").value = "@prefix acl: <http://www.w3.org/ns/auth/acl#> .\n<#owner> a acl:Authorization ;\n  acl:accessTo </kluis/" + encodeURIComponent(n.id) + "> ;\n  acl:mode acl:Read, acl:Write, acl:Control .";
+        });
+        const bMd = document.createElement("button"); bMd.type = "button"; bMd.className = "btn btn-sm"; bMd.textContent = ".md";
+        bMd.addEventListener("click", function () { downloadBlob(n.id + ".md", "# " + n.title + "\nCategorie: " + n.cat + "\n\n" + n.body, "text/markdown"); });
+        const bDel = document.createElement("button"); bDel.type = "button"; bDel.className = "btn btn-stop btn-sm"; bDel.textContent = "Wis";
+        bDel.addEventListener("click", async function () { await dbDel(n.id); await renderVp8Notes(); });
+        row.append(bTtl, bMd, bDel); c.append(st, pre, row); box.appendChild(c);
+      });
+    }
+
+    /* =====================================================================
+       VP1 · XERTE PRO STUDIO, FORMULE-STUDIO (9 FORMATEN) & NOORD-SPIRAAL
+       ===================================================================== */
+    const FORMULAS = [
+      {
+        id: "noord", n: "Noord-spiraal z(t)",
+        ld: "$$z(t) = z(0)\\,e^{(-\\frac{r_c}{\\gamma} + i\\omega)t}$$", li: "\\(z(t)=z(0)e^{(-r_c/\\gamma+i\\omega)t}\\)",
+        ml: "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><mrow><mi>z</mi><mo>(</mo><mi>t</mi><mo>)</mo><mo>=</mo><mi>z</mi><mo>(</mo><mn>0</mn><mo>)</mo><msup><mi>e</mi><mrow><mo>(</mo><mo>−</mo><mfrac><msub><mi>r</mi><mi>c</mi></msub><mi>γ</mi></mfrac><mo>+</mo><mi>i</mi><mi>ω</mi><mo>)</mo><mi>t</mi></mrow></msup></mrow></math>",
+        am: "z(t) = z(0) e^((-r_c/gamma + i*omega)t)", typ: "$ z(t) = z(0) e^((-r_c/gamma + i omega)t) $",
+        py: "z = z0 * sp.exp((-r_c/gamma + sp.I*omega)*t)", wl: "z[t_] := z0*Exp[(-rc/gamma + I*omega)*t]",
+        ex: "=Z0*EXP((-RC/GAMMA)*T)", uni: "z(t) = z(0)·e^(−(r_c/γ)+iω)t\n<m:oMath xmlns:m=\"http://schemas.openxmlformats.org/officeDocument/2006/math\"><m:r><m:t>z(t)=z(0)e^(-(r_c/γ)+iω)t</m:t></m:r></m:oMath>",
+        build: function () {
+          const m = mEl("math", null, { display: "block" }), r = mEl("mrow"), sup = mEl("msup"), er = mEl("mrow"), fr = mEl("mfrac"), sb = mEl("msub");
+          sb.append(mEl("mi", "r"), mEl("mi", "c")); fr.append(sb, mEl("mi", "γ"));
+          er.append(mEl("mo", "("), mEl("mo", "−"), fr, mEl("mo", "+"), mEl("mi", "i"), mEl("mi", "ω"), mEl("mo", ")"), mEl("mi", "t"));
+          sup.append(mEl("mi", "e"), er);
+          r.append(mEl("mi", "z"), mEl("mo", "("), mEl("mi", "t"), mEl("mo", ")"), mEl("mo", "="), mEl("mi", "z"), mEl("mo", "("), mEl("mn", "0"), mEl("mo", ")"), sup);
+          m.appendChild(r); return m;
+        }
+      },
+      {
+        id: "lorentz", n: "Lorentzfactor γ",
+        ld: "$$\\gamma = \\frac{1}{\\sqrt{1-(v/c)^2}}$$", li: "\\(\\gamma = 1/\\sqrt{1-(v/c)^2}\\)",
+        ml: "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><mrow><mi>γ</mi><mo>=</mo><mfrac><mn>1</mn><msqrt><mrow><mn>1</mn><mo>−</mo><msup><mrow><mo>(</mo><mi>v</mi><mo>/</mo><mi>c</mi><mo>)</mo></mrow><mn>2</mn></msup></mrow></msqrt></mfrac></mrow></math>",
+        am: "gamma = 1 / sqrt(1 - (v/c)^2)", typ: "$ gamma = 1 / sqrt(1 - (v/c)^2) $",
+        py: "gamma = 1 / sp.sqrt(1 - (v/c)**2)", wl: "gamma = 1 / Sqrt[1 - (v/c)^2]",
+        ex: "=1/SQRT(1-(V/C)^2)", uni: "γ = 1 / √(1 − (v/c)²)",
+        build: function () {
+          const m = mEl("math", null, { display: "block" }), r = mEl("mrow"), fr = mEl("mfrac"), sq = mEl("msqrt"), inner = mEl("mrow"), sup = mEl("msup"), p = mEl("mrow");
+          p.append(mEl("mo", "("), mEl("mi", "v"), mEl("mo", "/"), mEl("mi", "c"), mEl("mo", ")")); sup.append(p, mEl("mn", "2"));
+          inner.append(mEl("mn", "1"), mEl("mo", "−"), sup); sq.appendChild(inner); fr.append(mEl("mn", "1"), sq);
+          r.append(mEl("mi", "γ"), mEl("mo", "="), fr); m.appendChild(r); return m;
+        }
+      },
+      {
+        id: "emh", n: "EMH (1+3)³ = 64",
+        ld: "$$(1+3)^3 = 64, \\quad 64 \\times 64 = 4.096$$", li: "\\((1+3)^3 = 64\\)",
+        ml: "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><mrow><msup><mrow><mo>(</mo><mn>1</mn><mo>+</mo><mn>3</mn><mo>)</mo></mrow><mn>3</mn></msup><mo>=</mo><mn>64</mn></mrow></math>",
+        am: "(1+3)^3 = 64", typ: "$ (1+3)^3 = 64 $", py: "(1+3)**3 == 64", wl: "(1+3)^3 == 64", ex: "=POWER(1+3,3)", uni: "(1+3)³ = 64",
+        build: function () {
+          const m = mEl("math", null, { display: "block" }), r = mEl("mrow"), sup = mEl("msup"), p = mEl("mrow");
+          p.append(mEl("mo", "("), mEl("mn", "1"), mEl("mo", "+"), mEl("mn", "3"), mEl("mo", ")")); sup.append(p, mEl("mn", "3"));
+          r.append(sup, mEl("mo", "="), mEl("mn", "64")); m.appendChild(r); return m;
+        }
+      },
+      {
+        id: "pututu", n: "Pututu 110 Hz",
+        ld: "$$f_i = 110{,}0 \\times 2^{(i \\bmod 12)/12}$$", li: "\\(f_i = 110 \\cdot 2^{(i\\bmod 12)/12}\\)",
+        ml: "<math xmlns=\"http://www.w3.org/1998/Math/MathML\" display=\"block\"><mrow><msub><mi>f</mi><mi>i</mi></msub><mo>=</mo><mn>110</mn><mo>×</mo><msup><mn>2</mn><mrow><mo>(</mo><mi>i</mi><mo>mod</mo><mn>12</mn><mo>)</mo><mo>/</mo><mn>12</mn></mrow></msup></mrow></math>",
+        am: "f_i = 110 * 2^((i mod 12)/12)", typ: "$ f_i = 110 times 2^((i mod 12)/12) $",
+        py: "f_i = 110.0 * 2**((i % 12) / 12.0)", wl: "f[i_] := 110 * 2^(Mod[i, 12]/12)",
+        ex: "=110*POWER(2,MOD(I,12)/12)", uni: "f_i = 110 × 2^((i mod 12)/12)",
+        build: function () {
+          const m = mEl("math", null, { display: "block" }), r = mEl("mrow"), sb = mEl("msub"), sup = mEl("msup");
+          sb.append(mEl("mi", "f"), mEl("mi", "i")); sup.append(mEl("mn", "2"), mEl("mrow", "(i mod 12)/12"));
+          r.append(sb, mEl("mo", "="), mEl("mn", "110"), mEl("mo", "×"), sup); m.appendChild(r); return m;
+        }
+      }
+    ];
+    const LOS = [
+      { id: "lo-noord", title: "1. Synthese van de Noord-spiraal (r_c = 8,485)", type: "XOT", pages: [
+        { title: "1. Abstract — Noord-spiraal", type: "TEXT", fId: "noord", body: "Onderzoek naar z(t) = z(0)·exp((−r_c/γ + iω)t) vanaf z(0) = −0,0318 met relativistische tijddilatatie γ." },
+        { title: "2. Interactief Lab — Complex Vlak & Verval", type: "SIMULATION", fId: "lorentz", body: "Vergelijk v/c = 0 (Rest 1,4%), v/c = 0,866 (γ=2,00 · Rest 12,0%) en v/c = 0,95 (γ=3,20 · Rest 26,6%) op het canvas hieronder." },
+        { title: "3. Verificatie-overzicht", type: "TEXT", fId: "noord", body: "Halveringstijd t_1/2 = ln(2)/r_eff. Bij v/c=0: t_1/2 = 0,0817; bij v/c=0,866: t_1/2 = 0,1634." }
+      ]},
+      { id: "lo-emh", title: "2. Earth–Man–Heaven & Corvus", type: "XOT", pages: [
+        { title: "1. 6D-Hypercubus Q₆ & (1+3)³ = 64", type: "TEXT", fId: "emh", body: "64 hexagrammen, 192 ongerichte ribben (384 gerichte bloemranden in 100, 010, 001), 4.096 transities." },
+        { title: "2. Corvus & The Raven (108 regels)", type: "TEXT", fId: "emh", body: "Heaven-vlak (001,011,111,101) = Corvus trapezium; Alchiba = 000; 4×27 = 108 regels in Poe's The Raven." }
+      ]},
+      { id: "lo-guide", title: "3. Xerte Gebruikersgids", type: "Bootstrap", pages: [
+        { title: "1. Kop — Offline Xerte Pro", type: "TEXT", fId: "pututu", body: "Volledig offline-first met Native W3C MathML, live Pagina-editor, xAPI Analytics en lokale exports (XML, HTML5, LaTeX, Typst, JSON)." }
+      ]}
+    ];
+    let loIdx = 0, pgIdx = 0, fsIdx = 0;
+    const xapi = [];
+    function logXapi(v, d) {
+      xapi.unshift({ t: new Date().toLocaleTimeString("nl-NL"), v: v, d: d });
+      if (xapi.length > 40) xapi.pop();
+      const tb = document.getElementById("vp1-xapi-tb"); if (!tb) return;
+      tb.replaceChildren();
+      xapi.forEach(function (e) {
+        const tr = document.createElement("tr");
+        [e.t, e.v, e.d].forEach(function (x, i) { const td = document.createElement("td"); if (i < 2) td.className = "mono"; td.textContent = x; tr.appendChild(td); });
+        tb.appendChild(tr);
+      });
+    }
+
+    function renderXerte() {
+      const lo = LOS[loIdx]; if (pgIdx >= lo.pages.length) pgIdx = lo.pages.length - 1;
+      const pg = lo.pages[pgIdx];
+      document.getElementById("vp1-lo-meta").textContent = lo.type + " · " + lo.title;
+      document.getElementById("vp1-pg-cnt").textContent = "Pagina " + (pgIdx + 1) + "/" + lo.pages.length;
+      document.getElementById("vp1-prev").disabled = pgIdx === 0;
+      document.getElementById("vp1-next").disabled = pgIdx === lo.pages.length - 1;
+      document.getElementById("vp1-pg-title").textContent = pg.title;
+      document.getElementById("vp1-pg-type").textContent = pg.type;
+      document.getElementById("vp1-pg-body").textContent = pg.body;
+      const f = FORMULAS.find(function (x) { return x.id === pg.fId; }) || FORMULAS[0];
+      document.getElementById("vp1-math-stage").replaceChildren(f.build());
+      document.getElementById("vp1-latex-out").textContent = "LATEX: " + (pg.customLatex || f.ld);
+      document.getElementById("vp1-ed-title").value = pg.title;
+      document.getElementById("vp1-ed-body").value = pg.body;
+      document.getElementById("vp1-ed-form").value = pg.customLatex || f.ld;
+    }
+
+    function renderFormulaStudio() {
+      const f = FORMULAS[fsIdx];
+      document.querySelectorAll("#vp1-fs-presets .btn").forEach(function (b, i) { b.classList.toggle("is-active", i === fsIdx); });
+      const grid = document.getElementById("vp1-fs-grid"); grid.replaceChildren();
+      [
+        ["1. LaTeX Display", f.ld], ["2. LaTeX Inline", f.li], ["3. W3C MathML", f.ml],
+        ["4. AsciiMath", f.am], ["5. Typst Math", f.typ], ["6. Python / SymPy", f.py],
+        ["7. Wolfram", f.wl], ["8. Excel / Calc", f.ex], ["9. Unicode & OMML", f.uni]
+      ].forEach(function (it) {
+        const c = document.createElement("div"); c.className = "format-card";
+        const top = document.createElement("div"); top.className = "topbar";
+        const st = document.createElement("strong"); st.style.fontSize = "0.82rem"; st.textContent = it[0];
+        const bt = document.createElement("button"); bt.type = "button"; bt.className = "btn btn-sm"; bt.textContent = "Kopieer";
+        bt.addEventListener("click", function () { copySafe(it[1], it[0]); logXapi("copied", it[0]); });
+        top.append(st, bt);
+        const pre = document.createElement("pre"); pre.className = "format-code"; pre.textContent = it[1];
+        c.append(top, pre); grid.appendChild(c);
+      });
+    }
+
+    const sp = { rc: 8.485, vc: 0.866, om: 25.0 };
+    function drawSpiralCanvas() {
+      const g = 1 / Math.sqrt(Math.max(1e-6, 1 - sp.vc * sp.vc)), re = sp.rc / g, th = Math.LN2 / re, rest = Math.exp(-re * 0.5) * 100;
+      document.getElementById("sp-rc-lbl").textContent = fmtNL(sp.rc, 3);
+      document.getElementById("sp-vc-lbl").textContent = fmtNL(sp.vc, 3);
+      document.getElementById("sp-om-lbl").textContent = fmtNL(sp.om, 1);
+      document.getElementById("sp-k-g").textContent = fmtNL(g, 2);
+      document.getElementById("sp-k-r").textContent = fmtNL(re, 2);
+      document.getElementById("sp-k-t").textContent = fmtNL(th, 4);
+      document.getElementById("sp-k-rest").textContent = fmtNL(rest, 1) + "%";
+      document.querySelectorAll("[data-spvc]").forEach(function (b) { b.classList.toggle("is-active", Math.abs(parseFloat(b.getAttribute("data-spvc")) - sp.vc) < 0.002); });
+
+      const c = document.getElementById("vp1-spiral-canvas"); if (!c) return;
+      const ctx = c.getContext("2d"), w = c.width, h = c.height;
+      ctx.fillStyle = "#fff4d8"; ctx.fillRect(0, 0, w, h);
+      /* Links: complex vlak */
+      const lx = 20, ly = 24, lw = 410, lh = 276, cx = lx + lw / 2, cy = ly + lh / 2, sc = 4600;
+      ctx.fillStyle = "#ffffff"; ctx.fillRect(lx, ly, lw, lh);
+      ctx.strokeStyle = "#1c1d1f"; ctx.lineWidth = 2; ctx.strokeRect(lx, ly, lw, lh);
+      ctx.strokeStyle = "#d0cbc3"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(lx, cy); ctx.lineTo(lx + lw, cy); ctx.moveTo(cx, ly); ctx.lineTo(cx, ly + lh); ctx.stroke();
+      /* Rechts: amplitudeverval */
+      const rx = 456, ry = 24, rw = 424, rh = 276, px0 = rx + 44, py0 = ry + rh - 30, pw = rw - 64, ph = rh - 56;
+      ctx.fillStyle = "#ffffff"; ctx.fillRect(rx, ry, rw, rh);
+      ctx.strokeStyle = "#1c1d1f"; ctx.lineWidth = 2; ctx.strokeRect(rx, ry, rw, rh);
+      ctx.beginPath(); ctx.moveTo(px0, ry + 26); ctx.lineTo(px0, py0); ctx.lineTo(px0 + pw, py0); ctx.stroke();
+
+      [{ v: 0, col: "#727982", w: 1.5 }, { v: 0.866, col: "#1d5fa8", w: 1.7 }, { v: 0.95, col: "#0b6e4f", w: 1.7 }, { v: sp.vc, col: "#a31c1c", w: 3 }].forEach(function (cv) {
+        const gg = 1 / Math.sqrt(Math.max(1e-6, 1 - cv.v * cv.v)), rr = sp.rc / gg;
+        ctx.strokeStyle = cv.col; ctx.lineWidth = cv.w;
+        ctx.beginPath();
+        for (let i = 0; i <= 160; i++) {
+          const t = (i / 160) * 0.5, amp = 0.0318 * Math.exp(-rr * t);
+          const x = cx - amp * Math.cos(sp.om * t) * sc, y = cy + amp * Math.sin(sp.om * t) * sc;
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        ctx.beginPath();
+        for (let i = 0; i <= 100; i++) {
+          const t = (i / 100) * 0.5, x = px0 + (t / 0.5) * pw, y = py0 - Math.exp(-rr * t) * ph;
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      });
+      ctx.fillStyle = "#1c1d1f"; ctx.font = "bold 11px ui-monospace, monospace";
+      ctx.fillText("Complex vlak z(t) · z(0)=−0,0318", lx + 8, ly + 16);
+      ctx.fillText("Amplitudeverval |z(t)| · t ∈ [0 ; 0,5]", rx + 10, ry + 16);
+    }
+
+    /* =====================================================================
+       VP2 · EMH-KUBUS, 64-CODON DNA/AMINOZUUR DECODER & 10 OEFENVRAGEN
+       ===================================================================== */
+    const EMH_V = [
+      { id: "000", cls: "unchanged", ps: 1, tot: 64, spec: "k0:1", flw: "0", x: 120, y: 300, star: "Alchiba (000)" },
+      { id: "100", cls: "earth", ps: 3, tot: 192, spec: "k1:2 k2:1", flw: "2/128", x: 330, y: 300, star: "Earth (1–2)" },
+      { id: "010", cls: "man", ps: 3, tot: 192, spec: "k1:2 k2:1", flw: "2/128", x: 215, y: 230, star: "Man (3–4)" },
+      { id: "001", cls: "heaven", ps: 3, tot: 192, spec: "k1:2 k2:1", flw: "2/128", x: 120, y: 135, star: "Gienah (Corvus)" },
+      { id: "110", cls: "earth_man", ps: 9, tot: 576, spec: "k2:4 k3:4 k4:1", flw: "0", x: 425, y: 230, star: "Earth+Man" },
+      { id: "101", cls: "earth_heaven", ps: 9, tot: 576, spec: "k2:4 k3:4 k4:1", flw: "0", x: 330, y: 135, star: "Minkar (Corvus)" },
+      { id: "011", cls: "man_heaven", ps: 9, tot: 576, spec: "k2:4 k3:4 k4:1", flw: "0", x: 215, y: 65, star: "Algorab (Corvus)" },
+      { id: "111", cls: "earth_man_heaven", ps: 27, tot: 1728, spec: "k3:8 k4:12 k5:6 k6:1", flw: "0", x: 425, y: 65, star: "Kraz (4×27=108)" }
+    ];
+    const EMH_E = [["000","100"],["000","010"],["000","001"],["100","110"],["100","101"],["010","110"],["010","011"],["001","101"],["001","011"],["110","111"],["101","111"],["011","111"]];
+    let emhSel = "111";
+
+    function renderEmhCube() {
+      const svg = document.getElementById("vp2-cube-svg"), map = {}; svg.replaceChildren();
+      EMH_V.forEach(function (v) { map[v.id] = v; });
+      svg.appendChild(svgEl("rect", { x: 0, y: 0, width: 540, height: 360, fill: "#fff4d8" }));
+      svg.appendChild(svgEl("polygon", { points: map["001"].x+","+map["001"].y+" "+map["011"].x+","+map["011"].y+" "+map["111"].x+","+map["111"].y+" "+map["101"].x+","+map["101"].y, fill: "rgba(29,95,168,0.16)", stroke: "#1d5fa8", "stroke-width": 2.2 }));
+      EMH_E.forEach(function (e) { const a = map[e[0]], b = map[e[1]]; svg.appendChild(svgEl("line", { x1: a.x, y1: a.y, x2: b.x, y2: b.y, stroke: e[0] === "000" ? "#a31c1c" : "#555a60", "stroke-width": e[0] === "000" ? 3 : 1.6 })); });
+      EMH_V.forEach(function (v) {
+        const isS = v.id === emhSel, g = svgEl("g", { style: "cursor:pointer;" });
+        g.appendChild(svgEl("circle", { cx: v.x, cy: v.y, r: isS ? 21 : 17, fill: isS ? "#ffd100" : (v.flw !== "0" ? "#a31c1c" : "#1c1d1f"), stroke: "#1c1d1f", "stroke-width": 2 }));
+        g.appendChild(svgEl("text", { x: v.x, y: v.y + 4, "text-anchor": "middle", "font-size": 10.5, "font-weight": "700", "font-family": "ui-monospace, monospace", fill: isS ? "#1c1d1f" : "#ffffff" }, v.id));
+        g.addEventListener("click", function () { emhSel = v.id; renderEmhCube(); });
+        svg.appendChild(g);
+      });
+      const tb = document.getElementById("vp2-cube-tb"); tb.replaceChildren();
+      EMH_V.forEach(function (v) {
+        const tr = document.createElement("tr"); if (v.id === emhSel) tr.className = "is-highlight";
+        tr.style.cursor = "pointer"; tr.addEventListener("click", function () { emhSel = v.id; renderEmhCube(); });
+        [v.id, v.cls, v.ps, v.tot, v.spec, v.flw].forEach(function (x) { const td = document.createElement("td"); td.className = "mono"; td.textContent = String(x); tr.appendChild(td); });
+        tb.appendChild(tr);
+      });
+      const cur = map[emhSel];
+      document.getElementById("vp2-cube-status").textContent = "Vertex " + cur.id + " (" + cur.cls + ") · " + cur.star + " · " + cur.ps + "/start (" + cur.tot + " totaal) · " + cur.spec;
+    }
+
+    const CODON_TABLE = {
+      TTT:"Fenylalanine (Phe · F)",TTC:"Fenylalanine (Phe · F)",TTA:"Leucine (Leu · L)",TTG:"Leucine (Leu · L)",
+      CTT:"Leucine (Leu · L)",CTC:"Leucine (Leu · L)",CTA:"Leucine (Leu · L)",CTG:"Leucine (Leu · L)",
+      ATT:"Isoleucine (Ile · I)",ATC:"Isoleucine (Ile · I)",ATA:"Isoleucine (Ile · I)",ATG:"Methionine (Met · M · START)",
+      GTT:"Valine (Val · V)",GTC:"Valine (Val · V)",GTA:"Valine (Val · V)",GTG:"Valine (Val · V)",
+      TCT:"Serine (Ser · S)",TCC:"Serine (Ser · S)",TCA:"Serine (Ser · S)",TCG:"Serine (Ser · S)",
+      CCT:"Proline (Pro · P)",CCC:"Proline (Pro · P)",CCA:"Proline (Pro · P)",CCG:"Proline (Pro · P)",
+      ACT:"Threonine (Thr · T)",ACC:"Threonine (Thr · T)",ACA:"Threonine (Thr · T)",ACG:"Threonine (Thr · T)",
+      GCT:"Alanine (Ala · A)",GCC:"Alanine (Ala · A)",GCA:"Alanine (Ala · A)",GCG:"Alanine (Ala · A)",
+      TAT:"Tyrosine (Tyr · Y)",TAC:"Tyrosine (Tyr · Y)",TAA:"STOP (Ochre)",TAG:"STOP (Amber)",
+      CAT:"Histidine (His · H)",CAC:"Histidine (His · H)",CAA:"Glutamine (Gln · Q)",CAG:"Glutamine (Gln · Q)",
+      AAT:"Asparagine (Asn · N)",AAC:"Asparagine (Asn · N)",AAA:"Lysine (Lys · K)",AAG:"Lysine (Lys · K)",
+      GAT:"Asparaginezuur (Asp · D)",GAC:"Asparaginezuur (Asp · D)",GAA:"Glutaminezuur (Glu · E)",GAG:"Glutaminezuur (Glu · E)",
+      TGT:"Cysteïne (Cys · C)",TGC:"Cysteïne (Cys · C)",TGA:"STOP (Opal)",TGG:"Tryptofaan (Trp · W)",
+      CGT:"Arginine (Arg · R)",CGC:"Arginine (Arg · R)",CGA:"Arginine (Arg · R)",CGG:"Arginine (Arg · R)",
+      AGT:"Serine (Ser · S)",AGC:"Serine (Ser · S)",AGA:"Arginine (Arg · R)",AGG:"Arginine (Arg · R)",
+      GGT:"Glycine (Gly · G)",GGC:"Glycine (Gly · G)",GGA:"Glycine (Gly · G)",GGG:"Glycine (Gly · G)"
+    };
+    const BIGRAM_MAP = { "00": { b: "C", r: "C", n: "Oud Yin · Pyrimidine (3H)" }, "01": { b: "T", r: "U", n: "Jong Yin · Pyrimidine (2H)" }, "10": { b: "G", r: "G", n: "Jong Yang · Purine (3H)" }, "11": { b: "A", r: "A", n: "Oud Yang · Purine (2H)" } };
+    let hexBits = [1, 0, 1, 1, 1, 0]; /* N=46, GAG */
+
+    function renderHexCodon() {
+      const box = document.getElementById("vp2-hex-bits"); box.replaceChildren();
+      const lbls = ["L1 (E)", "L2 (E)", "L3 (M)", "L4 (M)", "L5 (H)", "L6 (H)"];
+      hexBits.forEach(function (bit, i) {
+        const b = document.createElement("button"); b.type = "button"; b.className = "bit-btn" + (bit ? " is-one" : "");
+        const s1 = document.createElement("span"); s1.textContent = bit ? "━━━ (1)" : "━ ━ (0)";
+        const s2 = document.createElement("span"); s2.className = "bit-sub"; s2.textContent = lbls[i];
+        b.append(s1, s2);
+        b.addEventListener("click", function () { hexBits[i] ^= 1; renderHexCodon(); });
+        box.appendChild(b);
+      });
+      const bin = hexBits.join(""), dec = parseInt(bin, 2), gray = (dec ^ (dec >> 1)).toString(2).padStart(6, "0");
+      const ham = hexBits.reduce(function (a, b) { return a + b; }, 0);
+      const b1 = BIGRAM_MAP[bin.slice(0, 2)], b2 = BIGRAM_MAP[bin.slice(2, 4)], b3 = BIGRAM_MAP[bin.slice(4, 6)];
+      const dna = b1.b + b2.b + b3.b, rna = b1.r + b2.r + b3.r;
+      document.getElementById("vp2-h-bin").textContent = bin + " · N = " + dec;
+      document.getElementById("vp2-h-gray").textContent = gray + " · H = " + ham;
+      document.getElementById("vp2-h-dna").textContent = dna + " / " + rna;
+      document.getElementById("vp2-h-aa").textContent = CODON_TABLE[dna] || "—";
+      document.getElementById("vp2-h-chem").textContent = "Earth(" + bin.slice(0, 2) + ")=" + b1.n + " | Man(" + bin.slice(2, 4) + ")=" + b2.n + " | Heaven(" + bin.slice(4, 6) + ")=" + b3.n;
+    }
+
+    const VP2_QA = [
+      ["1. Waarom geeft (1+3)³ = 64 de overgangen per starthexagram?", "Elk van de 3 domeinen is inactief (1 toestand) of actief (3 veranderingen). 64 starts × 64 = 4.096 transities."],
+      ["2. Waarom hebben 110, 101, 011 en 111 precies 0 bloemranden?", "Bij w ≥ 2 actieve domeinen veranderen altijd minstens 2 lijnen (k ≥ 2), dus k1 (Hamming 1) is 0."],
+      ["3. Hoe komen 384 gerichte bloemranden overeen met Q₆?", "3 klassen × 128 = 384 gericht → 384 / 2 = 192 ongerichte ribben van Q₆."],
+      ["4. Hoe is het spectrum k3:8, k4:12, k5:6, k6:1 in 111 opgebouwd?", "Binomiaalontwikkeling van (2 + 1)³ = 27: 2³=8, 3·2²·1=12, 3·2·1²=6, 1³=1."],
+      ["5. Hoe verdeelt t{4,3,3} zijn 128 randen?", "96 Type 1-randen (bovenlijnen 5–6, Hemel) + 32 Type 2-randen (onderlijnen 1–4, Aarde/Mens)."],
+      ["6. Wat betekent comprehensible incompleteness?", "De 128 hiërarchische randen van t{4,3,3} zijn overzichtelijker dan alle 192 symmetrische Q₆-ribben."],
+      ["7. Welke 4 sterren van Corvus vormen het Heaven-vlak?", "Gienah, Algorab, Kraz en Minkar op de hoekpunten 001, 011, 111 en 101."],
+      ["8. Welke ster hoort bij ankerpunt 000?", "Alchiba, de vijfde ster net buiten het trapezium (snavel), analoog aan rustpunt 000."],
+      ["9. Hoe hangt 108 in The Raven samen met hoekpunt 111?", "4 × 27 = 108 regels (18 strofen × 6 regels) en 16 × 108 = 1.728 transities."],
+      ["10. Welke rol spiegelt Poe's binnenrijm ('tapping, gently rapping')?", "Enkelvoudige lijnovergangen (bloemranden, d_H = 1, k1:2) waarbij één kleine verschuiving de betekenis kantelt."]
+    ];
+    const vp2QaOpen = new Array(10).fill(false);
+    function renderVp2Qa() {
+      const box = document.getElementById("vp2-qa-list"); box.replaceChildren();
+      VP2_QA.forEach(function (q, i) {
+        const c = document.createElement("div"); c.className = "card card-white";
+        const st = document.createElement("strong"); st.style.fontSize = "0.88rem"; st.textContent = q[0];
+        const b = document.createElement("button"); b.type = "button"; b.className = "btn btn-sm" + (vp2QaOpen[i] ? " is-active" : "");
+        b.textContent = vp2QaOpen[i] ? "Verberg antwoord" : "Toon antwoord";
+        b.addEventListener("click", function () { vp2QaOpen[i] = !vp2QaOpen[i]; renderVp2Qa(); });
+        c.append(st, b);
+        if (vp2QaOpen[i]) { const a = document.createElement("div"); a.className = "quiz-feedback"; a.textContent = q[1]; c.appendChild(a); }
+        box.appendChild(c);
+      });
+    }
+
+    /* =====================================================================
+       VP3 · LICHTFREQUENTIES (HEXAGRAMREGISTER) & VORTEX 52-BIT ENGINE
+       ===================================================================== */
+    const PLANCK_H = 6.62607015e-34, JOULE_TO_EV = 6.242e18;
+    const freqs = [3.0, 5.0, 2.5, 2.8, 6.0, 6.5];
+    function renderLightReg() {
+      const eg = parseFloat(document.getElementById("vp3-eg").value);
+      document.getElementById("vp3-eg-lbl").textContent = fmtNL(eg, 2) + " eV";
+      let hexVal = 0;
+      freqs.forEach(function (f14, i) {
+        const eEv = PLANCK_H * (f14 * 1e14) * JOULE_TO_EV;
+        const bit = eEv >= eg ? 1 : 0;
+        if (bit) hexVal |= (1 << i);
+        const lbl = document.getElementById("vp3-fl-" + i);
+        if (lbl) lbl.textContent = "L" + (i + 1) + ": " + fmtNL(f14, 1) + "×10¹⁴ Hz → " + fmtNL(eEv, 2) + " eV (" + (bit ? "Yang 1" : "Yin 0") + ")";
+      });
+      const gray = hexVal ^ (hexVal >> 1);
+      const cppAddr = ((0x20000000 | (hexVal << 16)) >>> 0).toString(16).toUpperCase();
+      const nrAddr = (0x200000 + hexVal * 0x10000).toString(16).toUpperCase();
+      document.getElementById("vp3-reg-bin").textContent = hexVal.toString(2).padStart(6, "0") + " (" + hexVal + ")";
+      document.getElementById("vp3-reg-gray").textContent = gray.toString(2).padStart(6, "0") + " (" + gray + ")";
+      document.getElementById("vp3-reg-cpp").textContent = "0x" + cppAddr;
+      document.getElementById("vp3-reg-nr").textContent = "0x" + nrAddr;
+    }
+
+    const MERSENNE_P = [2,3,5,7,13,17,19,31,61,89,107,127,521,607,1279,2203,2281,3217,4253,4423,9689,9941,11213,19937,21701,23209,44497,86243,110503,132049,216091,756839,859433,1257787,1398269,2976221,3021377,6972593,13466917,20996011,24036583,25964951,30402457,32582657,37156667,42643801,43112609,57885161,74207281,77232917,82589933,136279841];
+    let vtxNode = 39, vtxStep = 0n;
+
+    function playPututu(nodeIdx) {
+      const ctx = getAudio(); if (!ctx) return;
+      const baseFreq = 110.0 * Math.pow(2, ((nodeIdx - 1) % 12) / 12);
+      const bufSize = Math.floor(ctx.sampleRate * 0.05);
+      const buf = ctx.createBuffer(1, bufSize, ctx.sampleRate), out = buf.getChannelData(0);
+      for (let i = 0; i < bufSize; i++) out[i] = Math.random() * 2 - 1;
+      const src = ctx.createBufferSource(); src.buffer = buf;
+      const f1 = ctx.createBiquadFilter(); f1.type = "bandpass"; f1.frequency.value = baseFreq; f1.Q.value = 50;
+      const f2 = ctx.createBiquadFilter(); f2.type = "bandpass"; f2.frequency.value = baseFreq * 2.02; f2.Q.value = 30;
+      const env = ctx.createGain(); const now = ctx.currentTime;
+      env.gain.setValueAtTime(0.001, now); env.gain.linearRampToValueAtTime(0.65, now + 0.02); env.gain.exponentialRampToValueAtTime(0.001, now + 1.4);
+      src.connect(f1); src.connect(f2); f1.connect(env); f2.connect(env); env.connect(ctx.destination);
+      src.start(now); src.stop(now + 1.5); activeAudioNodes.push(src);
+    }
+
+    function drawVortex() {
+      const p = MERSENNE_P[vtxNode - 1], wVal = Math.log10(p), freq = 110.0 * Math.pow(2, ((vtxNode - 1) % 12) / 12);
+      const grayBig = vtxStep ^ (vtxStep >> 1n);
+      document.getElementById("vp3-vtx-sl-lbl").textContent = "#" + vtxNode;
+      document.getElementById("vp3-vtx-node").textContent = "Node #" + vtxNode + " · p = " + p.toLocaleString("nl-NL");
+      document.getElementById("vp3-vtx-gray").textContent = grayBig.toString() + "n";
+      document.getElementById("vp3-vtx-w").textContent = fmtNL(wVal, 3);
+      document.getElementById("vp3-vtx-freq").textContent = fmtNL(freq, 1) + " Hz";
+
+      const c = document.getElementById("vp3-vortex-canvas"); if (!c) return;
+      const ctx = c.getContext("2d"), w = c.width, h = c.height, cx = w / 2, cy = h / 2;
+      ctx.fillStyle = "#11161d"; ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = "rgba(255,215,0,0.22)"; ctx.lineWidth = 1.2; ctx.beginPath();
+      for (let i = 0; i < 52; i++) {
+        const r = 40 * Math.exp(i * 0.04) * 0.52, ang = i * 0.52;
+        const x = cx + Math.cos(ang) * r, y = cy + Math.sin(ang) * r;
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      for (let i = 0; i < 52; i++) {
+        const n = i + 1, r = 40 * Math.exp(i * 0.04) * 0.52, ang = i * 0.52;
+        const x = cx + Math.cos(ang) * r, y = cy + Math.sin(ang) * r;
+        const col = n <= 20 ? "#ffd100" : (n === 39 ? "#c9222b" : (n >= 40 ? "#00e676" : "#7cc4e8"));
+        ctx.fillStyle = col;
+        ctx.beginPath(); ctx.arc(x, y, n === vtxNode ? 8.5 : 4.5, 0, Math.PI * 2); ctx.fill();
+        if (n === vtxNode) { ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2.2; ctx.stroke(); }
+      }
+      ctx.fillStyle = "#fff4d8"; ctx.font = "bold 11px ui-monospace, monospace";
+      ctx.fillText("Goud: 1–20 | Drempel: #39 (Rood) | Emerald: 40–52", 12, 20);
+    }
+
+    /* =====================================================================
+       VP4 · AKOESTIEK, STROBOSCOOP & POLYRITMIEK-WEEFGETOUW
+       ===================================================================== */
+    let supBc = "clamped";
+    function drawSup4() {
+      const c = document.getElementById("vp4-sup-canvas"); if (!c) return;
+      const ctx = c.getContext("2d"), w = c.width, h = c.height, mid = h / 2, pad = 24, len = w - pad * 2;
+      const n = Math.max(1, Math.min(5, parseInt(document.getElementById("vp4-sup-n").value, 10) || 2));
+      const k = supBc === "clamped" ? n * Math.PI : (2 * n - 1) * Math.PI / 2;
+      ctx.fillStyle = "#fff4d8"; ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = "#8d939b"; ctx.beginPath(); ctx.moveTo(pad, mid); ctx.lineTo(w - pad, mid); ctx.stroke();
+      ctx.strokeStyle = "#a31c1c"; ctx.lineWidth = 3; ctx.beginPath();
+      for (let i = 0; i <= 140; i++) {
+        const u = i / 140, y = (supBc === "clamped" ? Math.sin(k * u) : Math.cos(k * u)) * Math.cos(anim.supT) * 72;
+        if (i === 0) ctx.moveTo(pad + u * len, mid - y); else ctx.lineTo(pad + u * len, mid - y);
+      }
+      ctx.stroke();
+    }
+    function loopSup4() {
+      if (!anim.supOn) { anim.supId = null; return; }
+      if (anim.activeVp === "vp4") { anim.supT += 0.05; drawSup4(); }
+      anim.supId = requestAnimationFrame(loopSup4);
+    }
+
+    function updateMer4() {
+      const L = parseFloat(document.getElementById("vp4-ml").value), F = parseFloat(document.getElementById("vp4-mf").value), m = parseFloat(document.getElementById("vp4-mm").value);
+      const v = Math.sqrt(F / (m / 1000)), f0 = v / (2 * L);
+      document.getElementById("vp4-ml-lbl").textContent = fmtNL(L, 2) + " m";
+      document.getElementById("vp4-mf-lbl").textContent = Math.round(F) + " N";
+      document.getElementById("vp4-mm-lbl").textContent = fmtNL(m, 2) + " g/m";
+      document.getElementById("vp4-mer-out").textContent = "v = " + fmtNL(v, 1) + " m/s · f₀ = " + fmtNL(f0, 1) + " Hz";
+      return f0;
+    }
+
+    let strMode = 2;
+    function drawStrobo4() {
+      const fg = parseFloat(document.getElementById("vp4-sf").value), k = parseInt(document.getElementById("vp4-sk").value, 10);
+      const df = parseFloat(document.getElementById("vp4-sd").value), amp = parseFloat(document.getElementById("vp4-sa").value);
+      const fs = Math.max(1, (fg + df) / k), rpm = 60 * fs, brk = strMode === 2 ? 9.5 : 3.5;
+      document.getElementById("vp4-sf-lbl").textContent = fg + " Hz";
+      document.getElementById("vp4-sk-lbl").textContent = "k = " + k;
+      document.getElementById("vp4-sd-lbl").textContent = fmtNL(df, 1) + " Hz";
+      document.getElementById("vp4-sa-lbl").textContent = fmtNL(amp, 1) + "%";
+      document.getElementById("vp4-str-out").textContent = "f_strobo=" + fmtNL(fs, 1) + " Hz · " + Math.round(rpm).toLocaleString("nl-NL") + " RPM" + (rpm > 25000 ? " (BOVEN 25.000 RPM!)" : " (OK)") + (amp >= brk ? " · GLASBREUK!" : " · Elastisch");
+
+      const c = document.getElementById("vp4-str-canvas"); if (!c) return;
+      const ctx = c.getContext("2d"), w = c.width, h = c.height, cx = w / 2, cy = h / 2, R = 74;
+      ctx.fillStyle = anim.strFl > 0.7 ? "#fff9e6" : "#fff4d8"; ctx.fillRect(0, 0, w, h);
+      if (amp >= brk) {
+        ctx.fillStyle = "#a31c1c"; ctx.font = "bold 15px ui-monospace, monospace"; ctx.textAlign = "center";
+        ctx.fillText("ELASTISCHE GRENS OVERSCHREDEN — GLASBREUK!", cx, cy + 5); ctx.textAlign = "left";
+      } else {
+        ctx.strokeStyle = "#1d5fa8"; ctx.lineWidth = 3.5; ctx.beginPath();
+        for (let i = 0; i <= 120; i++) {
+          const a = (i / 120) * Math.PI * 2, r = R * (1 + (amp / 100) * 2.2 * Math.cos(strMode * a) * Math.cos(anim.strPh));
+          if (i === 0) ctx.moveTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r); else ctx.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
+        }
+        ctx.closePath(); ctx.stroke();
+      }
+    }
+    function loopStrobo4() {
+      if (!anim.strOn) { anim.strId = null; return; }
+      if (anim.activeVp === "vp4") {
+        const df = parseFloat(document.getElementById("vp4-sd").value);
+        anim.strPh = (anim.strPh + (df <= 0 ? 1 : -1) * Math.abs(df) * 0.02 * Math.PI * 2) % (Math.PI * 2);
+        anim.strFl = (anim.strFl + 0.08) % 1;
+        drawStrobo4();
+      }
+      anim.strId = requestAnimationFrame(loopStrobo4);
+    }
+
+    /* Polyritmiek-Weefgetouw */
+    const POLY_RATIOS = [[2,3],[3,4],[4,3],[5,4],[5,3],[7,4]];
+    let polyA = 3, polyB = 4;
+    function playPerc(freq, dur) {
+      const ctx = getAudio(); if (!ctx) return;
+      const now = ctx.currentTime, osc = ctx.createOscillator(), g = ctx.createGain();
+      osc.type = "triangle"; osc.frequency.setValueAtTime(freq, now); osc.frequency.exponentialRampToValueAtTime(freq * 0.55, now + dur);
+      g.gain.setValueAtTime(0.22, now); g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      osc.connect(g); g.connect(ctx.destination); osc.start(now); osc.stop(now + dur + 0.02); activeAudioNodes.push(osc);
+    }
+    function drawPoly() {
+      const c = document.getElementById("vp4-poly-canvas"); if (!c) return;
+      const ctx = c.getContext("2d"), w = c.width, h = c.height;
+      ctx.fillStyle = "#fff4d8"; ctx.fillRect(0, 0, w, h);
+      /* Links: pulscirkel */
+      const cx = 115, cy = h / 2, R = 74;
+      ctx.strokeStyle = "#1c1d1f"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
+      const ang = anim.polyPhase * Math.PI * 2 - Math.PI / 2;
+      ctx.strokeStyle = "#a31c1c"; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(ang) * R, cy + Math.sin(ang) * R); ctx.stroke();
+      for (let i = 0; i < polyA; i++) { const a = (i / polyA) * Math.PI * 2 - Math.PI / 2; ctx.fillStyle = "#1d5fa8"; ctx.beginPath(); ctx.arc(cx + Math.cos(a) * R, cy + Math.sin(a) * R, 6, 0, Math.PI * 2); ctx.fill(); }
+      for (let i = 0; i < polyB; i++) { const a = (i / polyB) * Math.PI * 2 - Math.PI / 2; ctx.fillStyle = "#0b6e4f"; ctx.beginPath(); ctx.arc(cx + Math.cos(a) * (R - 20), cy + Math.sin(a) * (R - 20), 5, 0, Math.PI * 2); ctx.fill(); }
+      /* Rechts: tijdslijn */
+      const tx = 225, tw = 275;
+      ctx.strokeStyle = "#1c1d1f"; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(tx, 70); ctx.lineTo(tx + tw, 70); ctx.moveTo(tx, 140); ctx.lineTo(tx + tw, 140); ctx.stroke();
+      const px = tx + anim.polyPhase * tw;
+      ctx.strokeStyle = "#a31c1c"; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(px, 42); ctx.lineTo(px, 168); ctx.stroke();
+      for (let i = 0; i < polyA; i++) { ctx.fillStyle = "#1d5fa8"; ctx.fillRect(tx + (i / polyA) * tw - 4, 58, 8, 24); }
+      for (let i = 0; i < polyB; i++) { ctx.fillStyle = "#0b6e4f"; ctx.fillRect(tx + (i / polyB) * tw - 4, 128, 8, 24); }
+      ctx.fillStyle = "#1c1d1f"; ctx.font = "bold 11px ui-monospace, monospace";
+      ctx.fillText("Stem A (" + polyA + ")", tx, 48); ctx.fillText("Stem B (" + polyB + ")", tx, 120);
+    }
+    function loopPoly(ts) {
+      if (!anim.polyOn) { anim.polyId = null; return; }
+      const dt = anim.polyLast ? (ts - anim.polyLast) / 1000 : 0.016;
+      anim.polyLast = ts;
+      const bpm = parseFloat(document.getElementById("vp4-bpm").value) || 96;
+      const barSec = (60 / bpm) * 4;
+      anim.polyPhase = (anim.polyPhase + dt / barSec) % 1;
+      const sA = Math.floor(anim.polyPhase * polyA), sB = Math.floor(anim.polyPhase * polyB);
+      if (sA !== anim.polyLastA) { anim.polyLastA = sA; playPerc(sA === 0 ? 520 : 390, 0.08); }
+      if (sB !== anim.polyLastB) { anim.polyLastB = sB; playPerc(sB === 0 ? 280 : 210, 0.09); }
+      if (anim.activeVp === "vp4") drawPoly();
+      anim.polyId = requestAnimationFrame(loopPoly);
+    }
+
+    /* =====================================================================
+       VP5 · IALA, OKLCH (8-ANKERS) & HARRIS / SIRDS
+       ===================================================================== */
+    const BUOYS = [
+      { id: "port", n: "Lateraal Bakboord", col: "#c9222b", sh: "Cilinder", top: "Rode cilinder", lt: "Fl.R", lc: "#c9222b", pat: [350, 850] },
+      { id: "stbd", n: "Lateraal Stuurboord", col: "#0b6e4f", sh: "Kegel", top: "Groene kegel ▲", lt: "Fl.G", lc: "#0b6e4f", pat: [350, 850] },
+      { id: "cn", n: "Kardinaal Noord", col: "#1c1d1f", sh: "Pilaar Z/G", top: "2 kegels ▲▲", lt: "VQ W", lc: "#ffffff", pat: [180, 180] },
+      { id: "ce", n: "Kardinaal Oost", col: "#1c1d1f", sh: "Pilaar Z/G/Z", top: "2 kegels ▲▼", lt: "VQ(3) W", lc: "#ffffff", pat: [160, 160, 160, 700] },
+      { id: "cs", n: "Kardinaal Zuid", col: "#ffd100", sh: "Pilaar G/Z", top: "2 kegels ▼▼", lt: "VQ(6)+LFl", lc: "#ffffff", pat: [150, 150, 450, 650] },
+      { id: "cw", n: "Kardinaal West", col: "#ffd100", sh: "Pilaar G/Z/G", top: "2 kegels ▼▲", lt: "VQ(9) W", lc: "#ffffff", pat: [140, 140, 140, 750] },
+      { id: "dng", n: "Geïsoleerd Gevaar", col: "#1c1d1f", sh: "Pilaar Z/R/Z", top: "2 zwarte bollen", lt: "Fl(2) W", lc: "#ffffff", pat: [250, 200, 250, 850] },
+      { id: "safe", n: "Veilig Vaarwater", col: "#c9222b", sh: "Bol R/W", top: "1 rode bol", lt: "Iso W", lc: "#ffffff", pat: [600, 600] },
+      { id: "spec", n: "Bijzonder", col: "#ffd100", sh: "Geel", top: "Kruis ×", lt: "Fl.Y", lc: "#ffd100", pat: [350, 850] },
+      { id: "wreck", n: "Noodwrakboei", col: "#1d5fa8", sh: "Pilaar B/G", top: "Kruis +", lt: "Oc(Bu+Y)", lc: "#1d5fa8", pat: [650, 350] }
+    ];
+    let bIdx = 0, bCond = "day";
+    function renderBuoy5() {
+      const b = BUOYS[bIdx];
+      document.getElementById("vp5-buoy-stage").className = "buoy-stage" + (bCond !== "day" ? " cond-" + bCond : "");
+      document.getElementById("vp5-b-title").textContent = b.n;
+      document.getElementById("vp5-b-lt").textContent = b.lt;
+      document.getElementById("vp5-b-sh").textContent = b.sh;
+      const svg = document.getElementById("vp5-b-svg"); svg.replaceChildren();
+      const op = bCond === "night" ? 0.25 : 1;
+      svg.appendChild(svgEl("line", { x1: 110, y1: 100, x2: 110, y2: 36, stroke: "#1c1d1f", "stroke-width": 3, opacity: op }));
+      svg.appendChild(svgEl("rect", { x: 82, y: 106, width: 56, height: 56, rx: 4, fill: b.col, stroke: "#1c1d1f", "stroke-width": 2, opacity: op }));
+      svg.appendChild(svgEl("circle", { id: "vp5-l-halo", cx: 110, cy: 56, r: 22, fill: b.lc, opacity: 0 }));
+      svg.appendChild(svgEl("circle", { id: "vp5-l-core", cx: 110, cy: 56, r: 7, fill: "#d0cbc3", stroke: "#1c1d1f", "stroke-width": 1.6 }));
+      svg.appendChild(svgEl("line", { x1: 20, y1: 166, x2: 200, y2: 166, stroke: "#1d5fa8", "stroke-width": 3 }));
+      const tb = document.getElementById("vp5-bertin-tb"); tb.replaceChildren();
+      [["Kleurtoon", b.sh, bCond === "day" ? "Actief" : (bCond === "night" ? "Uitgevallen" : "Verzwakt")], ["Rompvorm", b.sh, bCond === "night" ? "Zwak" : "Actief"], ["Topteken", b.top, bCond === "night" ? "Onzichtbaar" : "Actief"], ["Lichtritme", b.lt, bCond === "day" ? "Stand-by" : "Primair"]].forEach(function (r) {
+        const tr = document.createElement("tr"); r.forEach(function (v) { const td = document.createElement("td"); td.textContent = v; tr.appendChild(td); }); tb.appendChild(tr);
+      });
+      document.querySelectorAll("#vp5-buoy-row .btn").forEach(function (x, i) { x.classList.toggle("is-active", i === bIdx); });
+      document.querySelectorAll("#vp5-cond-row .btn").forEach(function (x) { x.classList.toggle("is-active", x.getAttribute("data-c") === bCond); });
+      if (anim.ialaOn) startIala5();
+    }
+    function startIala5() {
+      if (anim.ialaTimer) { clearTimeout(anim.ialaTimer); anim.ialaTimer = null; }
+      anim.ialaStep = 0;
+      function step() {
+        if (!anim.ialaOn) return;
+        const b = BUOYS[bIdx], on = anim.ialaStep % 2 === 0;
+        const c = document.getElementById("vp5-l-core"), h = document.getElementById("vp5-l-halo"), l = document.getElementById("vp5-b-lamp");
+        if (c && h) { c.setAttribute("fill", on ? b.lc : "#d0cbc3"); h.setAttribute("opacity", on ? "0.65" : "0"); }
+        if (l) l.textContent = on ? "Lamp: AAN (" + b.lt + ")" : "Lamp: UIT";
+        const dur = b.pat[anim.ialaStep] || 500;
+        anim.ialaStep = (anim.ialaStep + 1) % b.pat.length;
+        anim.ialaTimer = setTimeout(step, dur);
+      }
+      step();
+    }
+
+    const ANCHORS = [
+      { n: "FC 103 Ivoor", L: 0.9685, C: 0.0384, H: 89 }, { n: "FC 199 Zwart", L: 0.2305, C: 0.0041, H: 264 },
+      { n: "Koud Grijs III", L: 0.56, C: 0.015, H: 245 }, { n: "Helioturkoois", L: 0.67, C: 0.135, H: 205 },
+      { n: "Diep Cyaan", L: 0.45, C: 0.095, H: 215 }, { n: "Verbrande Oranje", L: 0.61, C: 0.175, H: 42 },
+      { n: "IALA Geel", L: 0.91, C: 0.195, H: 98 }, { n: "IALA Rood", L: 0.55, C: 0.220, H: 27 },
+      { n: "IALA Groen", L: 0.60, C: 0.175, H: 152 }, { n: "IALA Blauw", L: 0.48, C: 0.185, H: 258 }
+    ];
+    function okToLin(L, a, b) {
+      const l_ = L + 0.3963377774 * a + 0.2158037573 * b, m_ = L - 0.1055613458 * a - 0.0638541728 * b, s_ = L - 0.0894841775 * a - 1.2914855480 * b;
+      const l = l_ * l_ * l_, m = m_ * m_ * m_, s = s_ * s_ * s_;
+      return [4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s, -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s, -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s];
+    }
+    function linP3(r) { return [0.8224621 * r[0] + 0.177538 * r[1], 0.0331942 * r[0] + 0.9668058 * r[1], 0.0170826 * r[0] + 0.0723974 * r[1] + 0.91052 * r[2]]; }
+    function inG(c) { return c[0] >= -0.0005 && c[0] <= 1.0005 && c[1] >= -0.0005 && c[1] <= 1.0005 && c[2] >= -0.0005 && c[2] <= 1.0005; }
+    function maxC(L, H, fn) { const rad = H * Math.PI / 180; let lo = 0, hi = 0.42; for (let i = 0; i < 14; i++) { const m = (lo + hi) / 2; if (inG(fn(okToLin(L, m * Math.cos(rad), m * Math.sin(rad))))) lo = m; else hi = m; } return lo; }
+    function srgbT(v) { const c = Math.max(0, Math.min(1, v)); return c <= 0.0031308 ? 12.92 * c : 1.055 * Math.pow(c, 1 / 2.4) - 0.055; }
+    function toHex(lin) { return "#" + lin.map(function (v) { return Math.round(srgbT(v) * 255).toString(16).padStart(2, "0"); }).join("").toUpperCase(); }
+    function updateOklch5() {
+      const L = parseFloat(document.getElementById("vp5-l").value), C = parseFloat(document.getElementById("vp5-c").value), H = parseFloat(document.getElementById("vp5-h").value);
+      document.getElementById("vp5-l-lbl").textContent = fmtNL(L, 3); document.getElementById("vp5-c-lbl").textContent = fmtNL(C, 3); document.getElementById("vp5-h-lbl").textContent = Math.round(H) + "°";
+      const rad = H * Math.PI / 180, lin = okToLin(L, C * Math.cos(rad), C * Math.sin(rad)), mc = maxC(L, H, function (x) { return x; }), mC = Math.min(C, mc);
+      const mLin = okToLin(L, mC * Math.cos(rad), mC * Math.sin(rad)), hex = toHex(mLin);
+      const lum = 0.2126 * Math.max(0, mLin[0]) + 0.7152 * Math.max(0, mLin[1]) + 0.0722 * Math.max(0, mLin[2]);
+      const crIvory = (Math.max(0.916, lum) + 0.05) / (Math.min(0.916, lum) + 0.05);
+      document.getElementById("vp5-ok-out").textContent = hex + " · " + (inG(lin) ? "sRGB + P3" : (inG(linP3(lin)) ? "Alleen P3" : "Buiten P3")) + " · Contrast op #FFF4D8: " + fmtNL(crIvory, 2) + ":1 (" + (crIvory >= 7 ? "AAA" : crIvory >= 4.5 ? "AA" : "Contour!") + ")";
+
+      const c = document.getElementById("vp5-gamut-canvas"); if (!c) return;
+      const ctx = c.getContext("2d"), w = c.width, h = c.height, cx = w / 2, cy = h / 2, sc = 340;
+      ctx.fillStyle = "#fff4d8"; ctx.fillRect(0, 0, w, h);
+      [[linP3, "#1d5fa8", [5, 4]], [function (x) { return x; }, "#1c1d1f", []]].forEach(function (g) {
+        ctx.strokeStyle = g[1]; ctx.lineWidth = 2; ctx.setLineDash(g[2]); ctx.beginPath();
+        for (let d = 0; d <= 360; d += 6) { const r = maxC(L, d, g[0]), px = cx + r * Math.cos(d * Math.PI / 180) * sc, py = cy - r * Math.sin(d * Math.PI / 180) * sc; if (d === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py); }
+        ctx.closePath(); ctx.stroke();
+      });
+      ctx.setLineDash([]);
+      ctx.fillStyle = hex; ctx.strokeStyle = "#1c1d1f"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(cx + C * Math.cos(rad) * sc, cy - C * Math.sin(rad) * sc, 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
+
+    let xray5 = false, weyl5 = false;
+    function renderSirds5() {
+      const E = parseFloat(document.getElementById("vp5-he").value), D = parseFloat(document.getElementById("vp5-hd").value), sh = document.getElementById("vp5-sirds-sh").value;
+      const z6 = (6 * D) / Math.max(0.1, E - 6);
+      document.getElementById("vp5-he-lbl").textContent = fmtNL(E, 1) + " mm"; document.getElementById("vp5-hd-lbl").textContent = Math.round(D) + " mm";
+      document.getElementById("vp5-harris-out").textContent = "Schaal 1:166,6667 (6 mm = 1 m) → z(6 mm) = " + fmtNL(z6, 2) + " mm" + (weyl5 ? " | Weyl-brug actief: ds_A (papier mm) ↔ ds_E (×166,6667 diepte)" : "");
+      const c = document.getElementById("vp5-sirds-canvas"); if (!c) return;
+      const ctx = c.getContext("2d"), W = c.width, H = c.height, img = ctx.createImageData(W, H), d = img.data, period = 82, maxSh = 16;
+      const pal = [[117, 121, 124], [32, 149, 166], [255, 244, 216], [28, 29, 31]];
+      let seed = 404108; function rnd() { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }
+      const row = new Array(W);
+      for (let y = 0; y < H; y++) {
+        const ny = (y - H * 0.55) / (H * 0.4);
+        for (let x = 0; x < W; x++) {
+          const nx = (x - W * 0.5) / (W * 0.36); let dep = 0;
+          if (y > 24) {
+            if (sh === "cube") { if (Math.abs(nx) < 0.45 && Math.abs(ny) < 0.55) dep = 0.8; }
+            else if (sh === "steps") { const a = Math.max(Math.abs(nx), Math.abs(ny)); dep = a < 0.25 ? 1 : (a < 0.5 ? 0.6 : (a < 0.75 ? 0.3 : 0)); }
+            else { const r = Math.hypot(nx * 1.3, ny), ang = Math.atan2(ny, nx * 1.3), sec = 2 * Math.PI / 5, am = ((ang % sec) + sec) % sec - sec / 2; if (r < 0.55 / Math.cos(am)) dep = 0.85; }
+          }
+          const idx = (y * W + x) * 4;
+          if (xray5) { d[idx] = dep > 0 ? 29 : 255; d[idx + 1] = dep > 0 ? 95 : 244; d[idx + 2] = dep > 0 ? 168 : 216; d[idx + 3] = 255; continue; }
+          const sep = period - Math.round(dep * maxSh), col = x < sep ? pal[Math.floor(rnd() * 4)] : row[x - sep];
+          row[x] = col; d[idx] = col[0]; d[idx + 1] = col[1]; d[idx + 2] = col[2]; d[idx + 3] = 255;
+        }
+      }
+      ctx.putImageData(img, 0, 0);
+      ctx.fillStyle = "#1c1d1f"; ctx.fillRect(0, 0, W, 22);
+      ctx.fillStyle = "#ffd100"; ctx.beginPath(); ctx.arc(W / 2 - period / 2, 11, 4.5, 0, Math.PI * 2); ctx.arc(W / 2 + period / 2, 11, 4.5, 0, Math.PI * 2); ctx.fill();
+    }
+
+    /* =====================================================================
+       VP6 · IPv6, C2PA SHA-256 & ZEGEL OP DE PIXELS
+       ===================================================================== */
+    function expandV6(raw) {
+      const s = raw.trim().toLowerCase(), p = s.split("::"); if (!s || p.length > 2) return null;
+      const l = p[0] ? p[0].split(":") : [], r = p.length === 2 && p[1] ? p[1].split(":") : [];
+      if (p.length === 1 && l.length !== 8) return null;
+      const m = 8 - l.length - r.length; if (m < 0) return null;
+      const f = l.concat(p.length === 2 ? Array(m).fill("0") : [], r);
+      if (f.length !== 8 || !f.every(function (x) { return /^[0-9a-f]{1,4}$/.test(x); })) return null;
+      return f.map(function (x) { return x.padStart(4, "0"); });
+    }
+    function renderV6(raw) {
+      const g = document.getElementById("vp6-v6-grid"), o = document.getElementById("vp6-v6-out"), ex = expandV6(raw);
+      if (!ex) { o.textContent = "Ongeldige IPv6-syntaxis."; return; }
+      g.replaceChildren();
+      ex.forEach(function (hx, i) { const d = document.createElement("div"); d.className = "hextet-box " + (i < 4 ? "is-prefix" : "is-iid"); d.textContent = hx; g.appendChild(d); });
+      const b0 = parseInt(ex[0].slice(0, 2), 16), w0 = parseInt(ex[0], 16);
+      const sc = b0 === 0xff ? "Multicast (FF00::/8)" : ((w0 & 0xffc0) === 0xfe80 ? "Link-Local (FE80::/10)" : ((b0 & 0xfe) === 0xfc ? "ULA (FC00::/7)" : "Global Unicast (2000::/3)"));
+      o.textContent = sc + " · /64 Prefix: " + ex.slice(0, 4).join(":") + " | IID: " + ex.slice(4).join(":");
+    }
+    let prMode = "native", ispF = false;
+    const PR_DATA = {
+      native: { dn: "Native IPv6 (40B) + stateful firewall (RFC 4864), nul NAT.", df: "ISP-A uitgevallen: nieuwe verbinding via ISP-B vereist.", l: [["IPv6 Basis", "Next Header = 6 (TCP)", "40 B"], ["TCP", "End-to-end", "20 B"]] },
+      shim6: { dn: "Shim6 (RFC 5533): stabiele ULID + 8B Payload Ext Header.", df: "ISP-A uitgevallen: Locator schakelt transparant naar ISP-B; TCP blijft leven!", l: [["IPv6 Basis", "Locator → ISP-B · NH = 61", "40 B"], ["Shim6 Ext", "Context Tag (MTU −8B)", "8 B"], ["TCP", "ULID intact", "20 B"]] },
+      tunnel: { dn: "IPv6-in-IPv6 tunnel (RFC 2473, Next Header = 41).", df: "Buitenste tunnelheader omgeleid over ISP-B.", l: [["Tunnel IPv6", "Next Header = 41", "40 B"], ["Binnenste IPv6", "Origineel", "40 B"], ["TCP", "Intact", "20 B"]] },
+      srv6: { dn: "SRv6 (RFC 8754): Segment Routing Header Type 4 + 128-bit SIDs.", df: "Directe dataplane-omleiding via Backup SID.", l: [["IPv6 Basis", "Dst = SID · NH = 43", "40 B"], ["SRH Type 4", "2× SIDs + PAD TLV", "48 B"], ["TCP", "Behouden", "20 B"]] }
+    };
+    function renderProto6() {
+      const m = PR_DATA[prMode];
+      document.getElementById("vp6-proto-out").textContent = ispF ? m.df : m.dn;
+      const tb = document.getElementById("vp6-stack-tb"); tb.replaceChildren();
+      m.l.forEach(function (r) { const tr = document.createElement("tr"); r.forEach(function (v) { const td = document.createElement("td"); td.textContent = v; tr.appendChild(td); }); tb.appendChild(tr); });
+      document.querySelectorAll("#vp6-proto-row .btn").forEach(function (b) { b.classList.toggle("is-active", b.getAttribute("data-pr") === prMode); });
+    }
+
+    function sha256Pure(bytes) {
+      const K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+      let H=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+      const l=bytes.length,bl=l*8,pl=((l+9+63)>>6)<<6,buf=new Uint8Array(pl); buf.set(bytes); buf[l]=0x80;
+      const hi=Math.floor(bl/4294967296),lo=bl>>>0;
+      buf[pl-8]=(hi>>>24)&255;buf[pl-7]=(hi>>>16)&255;buf[pl-6]=(hi>>>8)&255;buf[pl-5]=hi&255;
+      buf[pl-4]=(lo>>>24)&255;buf[pl-3]=(lo>>>16)&255;buf[pl-2]=(lo>>>8)&255;buf[pl-1]=lo&255;
+      const W=new Uint32Array(64);
+      for(let o=0;o<pl;o+=64){
+        for(let i=0;i<16;i++) W[i]=((buf[o+i*4]<<24)|(buf[o+i*4+1]<<16)|(buf[o+i*4+2]<<8)|buf[o+i*4+3])>>>0;
+        for(let i=16;i<64;i++){const s0=((W[i-15]>>>7)|(W[i-15]<<25))^((W[i-15]>>>18)|(W[i-15]<<14))^(W[i-15]>>>3),s1=((W[i-2]>>>17)|(W[i-2]<<15))^((W[i-2]>>>19)|(W[i-2]<<13))^(W[i-2]>>>10);W[i]=(W[i-16]+s0+W[i-7]+s1)>>>0;}
+        let a=H[0],b=H[1],c=H[2],d=H[3],e=H[4],f=H[5],g=H[6],h=H[7];
+        for(let i=0;i<64;i++){const S1=((e>>>6)|(e<<26))^((e>>>11)|(e<<21))^((e>>>25)|(e<<7)),ch=(e&f)^(~e&g),t1=(h+S1+ch+K[i]+W[i])>>>0,S0=((a>>>2)|(a<<30))^((a>>>13)|(a<<19))^((a>>>22)|(a<<10)),maj=(a&b)^(a&c)^(b&c),t2=(S0+maj)>>>0;h=g;g=f;f=e;e=(d+t1)>>>0;d=c;c=b;b=a;a=(t1+t2)>>>0;}
+        H[0]=(H[0]+a)>>>0;H[1]=(H[1]+b)>>>0;H[2]=(H[2]+c)>>>0;H[3]=(H[3]+d)>>>0;H[4]=(H[4]+e)>>>0;H[5]=(H[5]+f)>>>0;H[6]=(H[6]+g)>>>0;H[7]=(H[7]+h)>>>0;
+      }
+      const out=new Uint8Array(32); for(let i=0;i<8;i++){out[i*4]=(H[i]>>>24)&255;out[i*4+1]=(H[i]>>>16)&255;out[i*4+2]=(H[i]>>>8)&255;out[i*4+3]=H[i]&255;} return out;
+    }
+    let c2paM = "intact", c2paTrust = true;
+    function runC2pa6() {
+      const c = document.getElementById("vp6-c2pa-canvas"); if (!c) return;
+      const ctx = c.getContext("2d"), w = c.width, h = c.height;
+      function draw(m) {
+        ctx.fillStyle = m === "spoof" ? "#1d5fa8" : "#fff4d8"; ctx.fillRect(0, 0, w, h);
+        if (m === "spoof") { ctx.fillStyle = "#c9222b"; ctx.beginPath(); ctx.moveTo(40, 160); ctx.lineTo(220, 25); ctx.lineTo(400, 160); ctx.closePath(); ctx.fill(); }
+        else { ctx.fillStyle = "#ffd100"; ctx.strokeStyle = "#1c1d1f"; ctx.lineWidth = 2; ctx.fillRect(175, 50, 90, 110); ctx.strokeRect(175, 50, 90, 110); if (m === "tamper") { ctx.fillStyle = "#c9222b"; ctx.fillRect(220, 100, 3, 3); } }
+        return new Uint8Array(ctx.getImageData(0, 0, w, h).data.buffer);
+      }
+      const origH = btoa(String.fromCharCode.apply(null, sha256Pure(draw("intact"))));
+      const curH = btoa(String.fromCharCode.apply(null, sha256Pure(draw(c2paM))));
+      const bd = document.getElementById("vp6-c2pa-badge"), vd = document.getElementById("vp6-c2pa-verdict");
+      if (c2paM === "intact") { bd.className = c2paTrust ? "badge b-ok" : "badge b-warn"; bd.textContent = c2paTrust ? "VALID (Trusted)" : "Signed (Not Verified)"; vd.textContent = c2paTrust ? "VALID: Hard binding SHA-256 klopt 100% en Trust List is online." : "Offline: SHA-256 klopt, maar certificaatketen niet online geverifieerd."; }
+      else if (c2paM === "tamper") { bd.className = "badge b-err"; bd.textContent = "HASH BROKEN"; vd.textContent = "MANIPULATIE: 1 pixel gewijzigd → SHA-256 wijkt direct af van c2pa.hash.data."; }
+      else if (c2paM === "strip") { bd.className = "badge b-warn"; bd.textContent = "RECOVERED"; vd.textContent = "RECOVERED: JUMBF gestript, maar TrustMark + ISCC herstelden het manifest uit de repository."; }
+      else { bd.className = "badge b-err"; bd.textContent = "SPOOFING"; vd.textContent = "SPOOFING: Watermerk gekopieerd naar ander beeld, maar ISCC content fingerprint wijkt af!"; }
+      document.getElementById("vp6-c2pa-json").value = JSON.stringify({ claim: { alg: "sha256", "dc:format": "image/png" }, assertions: { "c2pa.hash.data": { hash: origH, current: curH }, "c2pa.soft-binding": { alg: "com.adobe.trustmark.Q + org.iscc.v0", status: c2paM === "spoof" ? "mismatch" : "ok" } } }, null, 2);
+      document.querySelectorAll("[data-cm]").forEach(function (b) { b.classList.toggle("is-active", b.getAttribute("data-cm") === c2paM); });
+    }
+
+    const COMIC6 = [
+      { t: "Pagina 1 / 5 — Geen label ≠ AI", l: ["Daan: \"Rechts mist het keurmerk, die zal wel AI zijn.\"", "Sanne: \"Mooi niet, ik schoot ze allebei zelf in Utrecht.\"", "Kader: Een label toont het dossier; geen label betekent niet dat hij nep is."] },
+      { t: "Pagina 2 / 5 — SHA-256 & Uitsluitingszone", l: ["Sanne: \"Camera rekent SHA-256 uit (9f84c2...). Eén pixel anders gooit de code omver.\"", "Kader: Het C2PA-manifest staat in een uitsluitingszone zodat het zijn eigen hash niet breekt."] },
+      { t: "Pagina 3 / 5 — X.509 & Ingrediënten", l: ["Sanne: \"Het toestel tekent met een privésleutel en X.509-certificaat.\"", "Kader: Bij nette bewerking blijft het origineel als ondertekend ingrediënt vastzitten."] },
+      { t: "Pagina 4 / 5 — Herkomst ≠ waarheidsgarantie", l: ["Sanne: \"Een AI-dienst ondertekent netjes dat het beeld synthetisch is.\"", "Kader: Wordt software vóór het tekenen gehackt, dan krijgt zelfs een leugen een geldig zegel."] },
+      { t: "Pagina 5 / 5 — Social media & Bronvertrouwen", l: ["Sanne: \"Sociale media strippen vaak metadata.\"", "Kader: Herkomst verzegeld, niet de waarheid zelf. Bronvertrouwen blijft van jou."] }
+    ];
+    let comIdx = 0;
+    function renderComic6() {
+      const p = COMIC6[comIdx];
+      document.getElementById("vp6-com-title").textContent = "3. Stripverhaal \"Zegel op de Pixels\" — " + p.t;
+      document.getElementById("vp6-com-prev").disabled = comIdx === 0;
+      document.getElementById("vp6-com-next").disabled = comIdx === 4;
+      const svg = document.getElementById("vp6-com-svg"); svg.replaceChildren();
+      svg.appendChild(svgEl("rect", { x: 0, y: 0, width: 540, height: 240, fill: "#fff4d8" }));
+      svg.appendChild(svgEl("rect", { x: 40, y: 40, width: 460, height: 160, rx: 8, fill: "#ffffff", stroke: "#1c1d1f", "stroke-width": 2.4 }));
+      svg.appendChild(svgEl("text", { x: 270, y: 126, "text-anchor": "middle", "font-size": 14, "font-weight": "700", "font-family": "ui-monospace, monospace", fill: "#1d5fa8" }, p.t));
+      const box = document.getElementById("vp6-com-txt"); box.replaceChildren();
+      p.l.forEach(function (ln) { const d = document.createElement("div"); d.className = ln.startsWith("Kader:") ? "comic-narrator" : "comic-speech"; d.textContent = ln; box.appendChild(d); });
+    }
+
+    /* =====================================================================
+       VP7 · OXCAL 14C CQL2-BUILDER, COÖRDINATEN (DMS↔DD) & OBSERVATORIUM
+       ===================================================================== */
+    let oxDates = [{ lab: "KIA-38930", bp: 2475, sig: 30 }, { lab: "KIA-36468", bp: 2415, sig: 25 }, { lab: "AMS-12345", bp: 2325, sig: 30 }];
+    let oxOutlier = true;
+    function renderOxCal() {
+      const tb = document.getElementById("vp7-ox-tb"); tb.replaceChildren();
+      oxDates.forEach(function (r, i) {
+        const tr = document.createElement("tr");
+        [r.lab, r.bp, r.sig].forEach(function (v) { const td = document.createElement("td"); td.className = "mono"; td.textContent = String(v); tr.appendChild(td); });
+        const tdA = document.createElement("td"), b = document.createElement("button"); b.type = "button"; b.className = "btn btn-stop btn-sm"; b.textContent = "Wis";
+        b.addEventListener("click", function () { oxDates.splice(i, 1); renderOxCal(); }); tdA.appendChild(b); tr.appendChild(tdA); tb.appendChild(tr);
+      });
+      const curve = document.getElementById("vp7-ox-curve").value, st = document.getElementById("vp7-ox-struct").value;
+      const lines = ["Plot()", "{", "  Curve(\"" + curve + "\");"];
+      if (oxOutlier) lines.push("  Outlier_Model(\"General\", T(5), U(0, 0.05), \"t\");");
+      const rLines = oxDates.map(function (d) { return "      R_Date(\"" + d.lab + "\", " + d.bp + ", " + d.sig + ")" + (oxOutlier ? " { Outlier(\"General\", 0.05); };" : ";"); });
+      if (st === "seq") { lines.push("  Sequence(\"Site_Model\")", "  {", "    Boundary(\"Start\");", "    Phase(\"Main_Phase\")", "    {"); lines.push.apply(lines, rLines); lines.push("    };", "    Boundary(\"End\");", "  };"); }
+      else if (st === "comb") { lines.push("  R_Combine(\"Combined_Event\")", "  {"); lines.push.apply(lines, rLines); lines.push("  };"); }
+      else { lines.push("  Sum(\"Density_Plot\")", "  {"); lines.push.apply(lines, rLines); lines.push("  };"); }
+      lines.push("};");
+      document.getElementById("vp7-ox-code").value = lines.join("\n");
+    }
+
+    function ddToDms(dd, pos, neg) {
+      const hemi = dd >= 0 ? pos : neg, abs = Math.abs(dd), d = Math.floor(abs), mF = (abs - d) * 60, m = Math.floor(mF), s = (mF - m) * 60;
+      return d + "° " + m + "' " + fmtNL(s, 2) + "\" " + hemi;
+    }
+    function updateGeo7() {
+      const lat = parseFloat(document.getElementById("vp7-dd-lat").value) || 0, lon = parseFloat(document.getElementById("vp7-dd-lon").value) || 0;
+      document.getElementById("vp7-dms-out").textContent = "DMS: " + ddToDms(lat, "N", "S") + "  |  " + ddToDms(lon, "E", "W");
+    }
+
+    const HR7 = [
+      ["Hoofdreeks", 320, 150, "5.800 K · 1 L☉"], ["Rode reus", 445, 78, "3.400 K · 10³ L☉"], ["Heliumflits", 465, 48, "10⁸ K kern"],
+      ["Blauwe lus", 270, 82, "Kernhelium"], ["AGB/Mira", 475, 36, "PL(K) δ=−7,11"], ["DA Witte Dwerg", 160, 195, "0,56 M☉"]
+    ];
+    let hr7Idx = 0;
+    function renderHr7() {
+      const svg = document.getElementById("vp7-hr-svg"); svg.replaceChildren();
+      svg.appendChild(svgEl("rect", { x: 35, y: 14, width: 485, height: 220, fill: "#fff4d8", stroke: "#1c1d1f", "stroke-width": 2 }));
+      svg.appendChild(svgEl("path", { d: "M 70,35 Q 210,120 480,215", fill: "none", stroke: "#8d939b", "stroke-width": 12, "stroke-opacity": 0.35 }));
+      HR7.forEach(function (s, i) {
+        const c = svgEl("circle", { cx: s[1], cy: s[2], r: i === hr7Idx ? 8 : 5.5, fill: i === hr7Idx ? "#ffd100" : "#1d5fa8", stroke: "#1c1d1f", "stroke-width": 2, style: "cursor:pointer;" });
+        c.addEventListener("click", function () { hr7Idx = i; renderHr7(); }); svg.appendChild(c);
+      });
+      document.getElementById("vp7-hr-out").textContent = HR7[hr7Idx][0] + " — " + HR7[hr7Idx][3];
+      document.querySelectorAll("#vp7-hr-btns .btn").forEach(function (b, i) { b.classList.toggle("is-active", i === hr7Idx); });
+    }
+
+    const P9_7 = [[15,"0,3",84],[15,"0,4",90],[15,"0,5",101],[15,"0,6",102],[20,"0,3",92],[20,"0,4",98],[20,"0,5",97],[20,"0,6",89],[25,"0,3",82],[25,"0,4",103],[25,"0,5",76],[25,"0,6",90],[30,"0,3",97],[30,"0,4",103],[30,"0,5",105],[30,"0,6",95]];
+    let p9Idx = 5;
+    function renderP97() {
+      const cur = P9_7[p9Idx], svg = document.getElementById("vp7-ur-svg"); svg.replaceChildren();
+      svg.appendChild(svgEl("rect", { x: 0, y: 0, width: 260, height: 160, fill: "#fff4d8" }));
+      svg.appendChild(svgEl("line", { x1: 20, y1: 80, x2: 240, y2: 80, stroke: "#8d939b", "stroke-dasharray": "4 3" }));
+      const g = svgEl("g", { transform: "translate(130,80) rotate(" + cur[2] + ")" });
+      g.appendChild(svgEl("ellipse", { cx: 0, cy: 0, rx: 52, ry: 11, fill: "none", stroke: "#c9222b", "stroke-width": 2.2 }));
+      g.appendChild(svgEl("circle", { cx: 0, cy: 0, r: 22, fill: "#007d94", "fill-opacity": 0.35, stroke: "#1c1d1f", "stroke-width": 2 }));
+      svg.appendChild(g);
+      document.getElementById("vp7-p9-out").textContent = "Inclinatie " + cur[0] + "° · Ecc " + cur[1] + " → Obliquiteit " + cur[2] + "°.";
+      document.querySelectorAll("#vp7-p9-grid .p9-cell").forEach(function (c, i) { c.classList.toggle("is-selected", i === p9Idx); });
+    }
+
+    /* =====================================================================
+       INITIALISATIE & EVENT LISTENERS
+       ===================================================================== */
+    function initAll() {
+      /* Topbar */
+      document.getElementById("btn-stop-all").addEventListener("click", stopAllGlobal);
+      [["btn-font-md", ""], ["btn-font-lg", "lg"], ["btn-font-xl", "xl"]].forEach(function (p) {
+        document.getElementById(p[0]).addEventListener("click", function () {
+          if (p[1]) document.documentElement.setAttribute("data-font", p[1]); else document.documentElement.removeAttribute("data-font");
+          ["btn-font-md", "btn-font-lg", "btn-font-xl"].forEach(function (id) { const b = document.getElementById(id); b.classList.toggle("is-active", id === p[0]); b.setAttribute("aria-pressed", id === p[0] ? "true" : "false"); });
+        });
+      });
+      document.getElementById("btn-contrast").addEventListener("click", function (e) {
+        const on = document.documentElement.getAttribute("data-contrast") !== "max";
+        if (on) document.documentElement.setAttribute("data-contrast", "max"); else document.documentElement.removeAttribute("data-contrast");
+        e.currentTarget.classList.toggle("is-active", on); e.currentTarget.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+      document.querySelectorAll(".vp-nav .btn").forEach(function (b) {
+        b.addEventListener("click", function () {
+          const vp = b.getAttribute("data-vp"); anim.activeVp = vp;
+          document.querySelectorAll(".vp-panel").forEach(function (p) { p.classList.toggle("is-visible", p.id === vp); });
+          document.querySelectorAll(".vp-nav .btn").forEach(function (x) { const a = x === b; x.classList.toggle("is-active", a); x.setAttribute("aria-pressed", a ? "true" : "false"); });
+          if (vp === "vp1") drawSpiralCanvas();
+          if (vp === "vp3") drawVortex();
+          if (vp === "vp4") { drawSup4(); drawStrobo4(); drawPoly(); }
+          if (vp === "vp5") { updateOklch5(); renderSirds5(); }
+          if (vp === "vp6") runC2pa6();
+        });
+      });
+
+      /* VP1 */
+      const loSel = document.getElementById("vp1-lo-sel");
+      LOS.forEach(function (l, i) { const o = document.createElement("option"); o.value = String(i); o.textContent = l.title; loSel.appendChild(o); });
+      loSel.addEventListener("change", function (e) { loIdx = parseInt(e.target.value, 10) || 0; pgIdx = 0; renderXerte(); logXapi("opened", LOS[loIdx].title); });
+      document.getElementById("vp1-prev").addEventListener("click", function () { if (pgIdx > 0) { pgIdx--; renderXerte(); logXapi("navigated", "Pagina " + (pgIdx + 1)); } });
+      document.getElementById("vp1-next").addEventListener("click", function () { if (pgIdx < LOS[loIdx].pages.length - 1) { pgIdx++; renderXerte(); logXapi("navigated", "Pagina " + (pgIdx + 1)); } });
+      [["vp1-exp-xml","xml"],["vp1-exp-html","html"],["vp1-exp-tex","tex"],["vp1-exp-typ","typ"],["vp1-exp-json","json"]].forEach(function (p) {
+        document.getElementById(p[0]).addEventListener("click", function () {
+          const lo = LOS[loIdx];
+          const out = p[1] === "json" ? JSON.stringify(lo, null, 2) : lo.pages.map(function (pg) { return pg.title + "\n" + pg.body; }).join("\n\n");
+          downloadBlob(lo.id + "." + p[1], out); logXapi("exported", lo.id + "." + p[1]);
+        });
+      });
+      ["sp-rc","sp-vc","sp-om"].forEach(function (id) {
+        document.getElementById(id).addEventListener("input", function () {
+          sp.rc = parseFloat(document.getElementById("sp-rc").value); sp.vc = parseFloat(document.getElementById("sp-vc").value); sp.om = parseFloat(document.getElementById("sp-om").value);
+          drawSpiralCanvas();
+        });
+      });
+      document.querySelectorAll("[data-spvc]").forEach(function (b) {
+        b.addEventListener("click", function () { sp.vc = parseFloat(b.getAttribute("data-spvc")); document.getElementById("sp-vc").value = String(sp.vc); drawSpiralCanvas(); });
+      });
+      document.getElementById("vp1-dl-spiral-svg").addEventListener("click", function () {
+        const s = svgEl("svg", { xmlns: SVG_NS, viewBox: "0 0 400 200", width: 400, height: 200 });
+        s.appendChild(svgEl("rect", { x: 0, y: 0, width: 400, height: 200, fill: "#fff4d8" }));
+        s.appendChild(svgEl("text", { x: 20, y: 100, "font-family": "monospace", "font-size": 14 }, "Noord-spiraal r_c=" + sp.rc + " v/c=" + sp.vc));
+        downloadBlob("noord_spiraal.svg", new XMLSerializer().serializeToString(s), "image/svg+xml");
+      });
+      const fsP = document.getElementById("vp1-fs-presets");
+      FORMULAS.forEach(function (f, i) { const b = document.createElement("button"); b.type = "button"; b.className = "btn btn-sm"; b.textContent = f.n; b.addEventListener("click", function () { fsIdx = i; renderFormulaStudio(); }); fsP.appendChild(b); });
+      document.getElementById("vp1-fs-apply").addEventListener("click", function () { const pg = LOS[loIdx].pages[pgIdx]; pg.fId = FORMULAS[fsIdx].id; pg.customLatex = FORMULAS[fsIdx].ld; renderXerte(); logXapi("updated", "Hoofdformule " + FORMULAS[fsIdx].n); });
+      document.getElementById("vp1-ed-title").addEventListener("input", function (e) { LOS[loIdx].pages[pgIdx].title = e.target.value; renderXerte(); });
+      document.getElementById("vp1-ed-body").addEventListener("input", function (e) { LOS[loIdx].pages[pgIdx].body = e.target.value; renderXerte(); });
+      document.getElementById("vp1-ed-form").addEventListener("input", function (e) { LOS[loIdx].pages[pgIdx].customLatex = e.target.value; renderXerte(); });
+      document.getElementById("vp1-ed-add").addEventListener("click", function () { LOS[loIdx].pages.push({ title: (LOS[loIdx].pages.length + 1) + ". Nieuwe pagina", type: "TEXT", fId: "noord", body: "Nieuwe inhoud." }); pgIdx = LOS[loIdx].pages.length - 1; renderXerte(); logXapi("created", "Nieuwe pagina"); });
+      document.getElementById("vp1-xapi-clr").addEventListener("click", function () { xapi.length = 0; document.getElementById("vp1-xapi-tb").replaceChildren(); });
+
+      /* VP2 */
+      document.querySelectorAll("[data-hexpre]").forEach(function (b) {
+        b.addEventListener("click", function () { hexBits = b.getAttribute("data-hexpre").split("").map(Number); renderHexCodon(); });
+      });
+      document.getElementById("vp2-qa-all").addEventListener("click", function (e) {
+        const show = !vp2QaOpen.every(Boolean); vp2QaOpen.fill(show);
+        e.currentTarget.textContent = show ? "Verberg alle antwoorden" : "Toon alle antwoorden"; renderVp2Qa();
+      });
+      document.getElementById("vp2-save-vp8").addEventListener("click", function () {
+        saveToVp8("EMH & DNA Codon (" + document.getElementById("vp2-h-dna").textContent + ")", "EMH-Kubus & DNA-Codons", document.getElementById("vp2-h-bin").textContent + " | " + document.getElementById("vp2-h-aa").textContent + "\n" + document.getElementById("vp2-cube-status").textContent);
+      });
+
+      /* VP3 */
+      const fBox = document.getElementById("vp3-freq-inputs");
+      freqs.forEach(function (val, i) {
+        const lbl = document.createElement("label"); lbl.className = "field";
+        const spn = document.createElement("span"); spn.className = "mono"; spn.id = "vp3-fl-" + i;
+        const inp = document.createElement("input"); inp.type = "range"; inp.min = "1.0"; inp.max = "9.0"; inp.step = "0.1"; inp.value = String(val);
+        inp.addEventListener("input", function (e) { freqs[i] = parseFloat(e.target.value); renderLightReg(); });
+        lbl.append(spn, inp); fBox.appendChild(lbl);
+      });
+      document.getElementById("vp3-eg").addEventListener("input", renderLightReg);
+      document.getElementById("vp3-vtx-sl").addEventListener("input", function (e) { vtxNode = parseInt(e.target.value, 10); drawVortex(); });
+      document.getElementById("vp3-pututu-play").addEventListener("click", function () { playPututu(vtxNode); });
+      document.getElementById("vp3-vtx-start").addEventListener("click", function () {
+        if (anim.vtxTimer) clearInterval(anim.vtxTimer);
+        anim.vtxOn = true;
+        anim.vtxTimer = setInterval(function () { if (!anim.vtxOn) return; vtxStep++; vtxNode = (vtxNode % 52) + 1; document.getElementById("vp3-vtx-sl").value = String(vtxNode); drawVortex(); }, 450);
+      });
+      document.getElementById("vp3-vtx-stop").addEventListener("click", function () { anim.vtxOn = false; if (anim.vtxTimer) { clearInterval(anim.vtxTimer); anim.vtxTimer = null; } });
+      document.getElementById("vp3-save-vp8").addEventListener("click", function () {
+        saveToVp8("VORTEX Node #" + vtxNode + " & HexagramRegister", "VORTEX & Lichtfrequenties", "Register: " + document.getElementById("vp3-reg-bin").textContent + " | C++: " + document.getElementById("vp3-reg-cpp").textContent + "\n" + document.getElementById("vp3-vtx-node").textContent);
+      });
+
+      /* VP4 */
+      document.getElementById("vp4-sup-start").addEventListener("click", function () { anim.supOn = true; if (!anim.supId) anim.supId = requestAnimationFrame(loopSup4); });
+      document.getElementById("vp4-sup-stop").addEventListener("click", function () { anim.supOn = false; });
+      document.querySelectorAll("[data-bc]").forEach(function (b) { b.addEventListener("click", function () { supBc = b.getAttribute("data-bc"); document.querySelectorAll("[data-bc]").forEach(function (x) { x.classList.toggle("is-active", x === b); }); drawSup4(); }); });
+      ["vp4-ml","vp4-mf","vp4-mm"].forEach(function (id) { document.getElementById(id).addEventListener("input", updateMer4); });
+      document.getElementById("vp4-mer-pluck").addEventListener("click", function () {
+        const f0 = updateMer4(), ctx = getAudio(); if (!ctx) return;
+        const now = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = "triangle"; o.frequency.setValueAtTime(f0, now); g.gain.setValueAtTime(0.25, now); g.gain.exponentialRampToValueAtTime(0.001, now + 1.2);
+        o.connect(g); g.connect(ctx.destination); o.start(now); o.stop(now + 1.25); activeAudioNodes.push(o);
+      });
+      document.getElementById("vp4-str-start").addEventListener("click", function () { anim.strOn = true; if (!anim.strId) anim.strId = requestAnimationFrame(loopStrobo4); });
+      document.getElementById("vp4-str-stop").addEventListener("click", function () { anim.strOn = false; });
+      document.querySelectorAll("[data-smode]").forEach(function (b) { b.addEventListener("click", function () { strMode = parseInt(b.getAttribute("data-smode"), 10); document.querySelectorAll("[data-smode]").forEach(function (x) { x.classList.toggle("is-active", x === b); }); drawStrobo4(); }); });
+      ["vp4-sf","vp4-sk","vp4-sd","vp4-sa"].forEach(function (id) { document.getElementById(id).addEventListener("input", drawStrobo4); });
+
+      const prRow = document.getElementById("vp4-poly-ratios");
+      POLY_RATIOS.forEach(function (r) {
+        const b = document.createElement("button"); b.type = "button"; b.className = "btn btn-sm" + (r[0] === polyA && r[1] === polyB ? " is-active" : "");
+        b.textContent = r[0] + ":" + r[1];
+        b.addEventListener("click", function () {
+          polyA = r[0]; polyB = r[1];
+          document.querySelectorAll("#vp4-poly-ratios .btn").forEach(function (x) { x.classList.toggle("is-active", x === b); });
+          document.getElementById("vp4-poly-out").textContent = "Verhouding " + polyA + ":" + polyB + " · " + document.getElementById("vp4-poly-grp").value;
+          drawPoly();
+        });
+        prRow.appendChild(b);
+      });
+      document.getElementById("vp4-bpm").addEventListener("input", function (e) { document.getElementById("vp4-bpm-lbl").textContent = e.target.value + " BPM"; });
+      document.getElementById("vp4-poly-start").addEventListener("click", function () { anim.polyOn = true; anim.polyLast = 0; if (!anim.polyId) anim.polyId = requestAnimationFrame(loopPoly); });
+      document.getElementById("vp4-poly-stop").addEventListener("click", function () { anim.polyOn = false; });
+
+      /* VP5 */
+      const br5 = document.getElementById("vp5-buoy-row");
+      BUOYS.forEach(function (b, i) { const bt = document.createElement("button"); bt.type = "button"; bt.className = "btn btn-sm"; bt.textContent = b.n; bt.addEventListener("click", function () { bIdx = i; renderBuoy5(); }); br5.appendChild(bt); });
+      const cr5 = document.getElementById("vp5-cond-row");
+      [["day","Dag"],["dusk","Schemering"],["night","Nacht"],["deuter","Deuteranopie"]].forEach(function (p) { const bt = document.createElement("button"); bt.type = "button"; bt.className = "btn btn-sm"; bt.setAttribute("data-c", p[0]); bt.textContent = p[1]; bt.addEventListener("click", function () { bCond = p[0]; renderBuoy5(); }); cr5.appendChild(bt); });
+      const ag5 = document.getElementById("vp5-anc-grid");
+      ANCHORS.forEach(function (a, i) {
+        const bt = document.createElement("button"); bt.type = "button"; bt.className = "anchor-btn" + (i === 3 ? " is-active" : "");
+        const sw = document.createElement("div"); sw.className = "anchor-swatch";
+        const rad = a.H * Math.PI / 180, mc = maxC(a.L, a.H, function (x) { return x; });
+        sw.style.backgroundColor = toHex(okToLin(a.L, Math.min(a.C, mc) * Math.cos(rad), Math.min(a.C, mc) * Math.sin(rad)));
+        const nm = document.createElement("strong"); nm.style.fontSize = "0.8rem"; nm.textContent = a.n;
+        bt.append(sw, nm);
+        bt.addEventListener("click", function () {
+          document.getElementById("vp5-l").value = a.L; document.getElementById("vp5-c").value = a.C; document.getElementById("vp5-h").value = a.H;
+          document.querySelectorAll("#vp5-anc-grid .anchor-btn").forEach(function (x, j) { x.classList.toggle("is-active", j === i); });
+          updateOklch5();
+        });
+        ag5.appendChild(bt);
+      });
+      ["vp5-l","vp5-c","vp5-h"].forEach(function (id) { document.getElementById(id).addEventListener("input", updateOklch5); });
+      ["vp5-he","vp5-hd","vp5-sirds-sh"].forEach(function (id) { document.getElementById(id).addEventListener("input", renderSirds5); });
+      document.getElementById("vp5-xray-btn").addEventListener("click", function (e) { xray5 = !xray5; e.currentTarget.classList.toggle("is-active", xray5); renderSirds5(); });
+      document.getElementById("vp5-weyl-btn").addEventListener("click", function (e) { weyl5 = !weyl5; e.currentTarget.classList.toggle("is-active", weyl5); renderSirds5(); });
+
+      /* VP6 */
+      document.getElementById("vp6-v6-inp").addEventListener("input", function (e) { renderV6(e.target.value); });
+      document.querySelectorAll("[data-v6p]").forEach(function (b) { b.addEventListener("click", function () { const v = b.getAttribute("data-v6p"); document.getElementById("vp6-v6-inp").value = v; renderV6(v); }); });
+      document.querySelectorAll("[data-pr]").forEach(function (b) { b.addEventListener("click", function () { prMode = b.getAttribute("data-pr"); renderProto6(); }); });
+      document.getElementById("vp6-fail-btn").addEventListener("click", function (e) { ispF = !ispF; e.currentTarget.textContent = ispF ? "Herstel ISP-A" : "Simuleer uitval ISP-A"; renderProto6(); });
+      document.querySelectorAll("[data-cm]").forEach(function (b) { b.addEventListener("click", function () { c2paM = b.getAttribute("data-cm"); runC2pa6(); }); });
+      document.getElementById("vp6-trust-btn").addEventListener("click", function (e) { c2paTrust = !c2paTrust; e.currentTarget.classList.toggle("is-active", c2paTrust); e.currentTarget.textContent = c2paTrust ? "Trust List: Online" : "Trust List: Offline"; runC2pa6(); });
+      document.getElementById("vp6-c2pa-dl").addEventListener("click", function () { downloadBlob("c2pa_manifest_v2.json", document.getElementById("vp6-c2pa-json").value, "application/json"); });
+      document.getElementById("vp6-c2pa-save-vp8").addEventListener("click", function () { saveToVp8("C2PA Manifest (" + c2paM + ")", "IPv6 & C2PA", document.getElementById("vp6-c2pa-json").value); });
+      document.getElementById("vp6-com-prev").addEventListener("click", function () { if (comIdx > 0) { comIdx--; renderComic6(); } });
+      document.getElementById("vp6-com-next").addEventListener("click", function () { if (comIdx < 4) { comIdx++; renderComic6(); } });
+
+      /* VP7 */
+      ["vp7-ox-curve","vp7-ox-struct"].forEach(function (id) { document.getElementById(id).addEventListener("change", renderOxCal); });
+      document.getElementById("vp7-ox-out").addEventListener("click", function (e) { oxOutlier = !oxOutlier; e.currentTarget.classList.toggle("is-active", oxOutlier); e.currentTarget.textContent = oxOutlier ? "Outlier_Model(\"General\", T(5), 0.05): Aan" : "Outlier_Model: Uit"; renderOxCal(); });
+      document.getElementById("vp7-ox-add").addEventListener("click", function () {
+        const lab = document.getElementById("vp7-ox-lab").value.trim() || "AMS-" + Math.floor(Math.random() * 9000 + 1000);
+        const bp = parseInt(document.getElementById("vp7-ox-bp").value, 10) || 2450;
+        const sig = parseInt(document.getElementById("vp7-ox-sig").value, 10) || 25;
+        oxDates.push({ lab: lab, bp: bp, sig: sig }); renderOxCal();
+      });
+      document.getElementById("vp7-ox-preset").addEventListener("click", function () {
+        oxDates = [{ lab: "KIA-38944", bp: 4785, sig: 40 }, { lab: "KIA-38930", bp: 2475, sig: 30 }, { lab: "KIA-36468", bp: 2415, sig: 25 }, { lab: "AMS-12345", bp: 2450, sig: 25 }]; renderOxCal();
+      });
+      document.getElementById("vp7-ox-copy").addEventListener("click", function () { copySafe(document.getElementById("vp7-ox-code").value, "OxCal CQL2"); });
+      document.getElementById("vp7-ox-dl").addEventListener("click", function () { downloadBlob("model.oxcal", document.getElementById("vp7-ox-code").value); });
+      document.getElementById("vp7-ox-save-vp8").addEventListener("click", function () { saveToVp8("OxCal 14C Model", "OxCal & Observatorium", document.getElementById("vp7-ox-code").value); });
+
+      ["vp7-dd-lat","vp7-dd-lon"].forEach(function (id) { document.getElementById(id).addEventListener("input", updateGeo7); });
+      document.querySelectorAll("[data-geo]").forEach(function (b) {
+        b.addEventListener("click", function () { const p = b.getAttribute("data-geo").split(","); document.getElementById("vp7-dd-lat").value = p[0]; document.getElementById("vp7-dd-lon").value = p[1]; updateGeo7(); });
+      });
+      document.getElementById("vp7-dms-to-dd").addEventListener("click", function () {
+        const d = parseFloat(document.getElementById("vp7-dms-d").value) || 0, m = parseFloat(document.getElementById("vp7-dms-m").value) || 0, s = parseFloat(document.getElementById("vp7-dms-s").value) || 0;
+        const dd = (d >= 0 ? 1 : -1) * (Math.abs(d) + m / 60 + s / 3600);
+        document.getElementById("vp7-dd-lat").value = dd.toFixed(4); updateGeo7();
+      });
+
+      const h7b = document.getElementById("vp7-hr-btns");
+      HR7.forEach(function (s, i) { const b = document.createElement("button"); b.type = "button"; b.className = "btn btn-sm"; b.textContent = s[0]; b.addEventListener("click", function () { hr7Idx = i; renderHr7(); }); h7b.appendChild(b); });
+      const p9g = document.getElementById("vp7-p9-grid");
+      ["i\\e","0,3","0,4","0,5","0,6"].forEach(function (t) { const d = document.createElement("div"); d.className = "p9-head"; d.textContent = t; p9g.appendChild(d); });
+      for (let r = 0; r < 4; r++) {
+        const hd = document.createElement("div"); hd.className = "p9-head"; hd.textContent = (15 + r * 5) + "°"; p9g.appendChild(hd);
+        for (let c = 0; c < 4; c++) {
+          const idx = r * 4 + c, bt = document.createElement("button"); bt.type = "button"; bt.className = "p9-cell"; bt.textContent = P9_7[idx][2] + "°";
+          bt.addEventListener("click", function () { p9Idx = idx; renderP97(); }); p9g.appendChild(bt);
+        }
+      }
+
+      /* VP8 */
+      document.getElementById("vp8-save").addEventListener("click", async function () {
+        const t = document.getElementById("vp8-title").value.trim(), c = document.getElementById("vp8-cat").value, b = document.getElementById("vp8-body").value.trim();
+        if (!t && !b) { document.getElementById("vp8-status").textContent = "Vul een titel of inhoud in."; return; }
+        await saveToVp8(t || "Notitie", c, b);
+        document.getElementById("vp8-title").value = ""; document.getElementById("vp8-body").value = "";
+        document.getElementById("vp8-status").textContent = "Notitie opgeslagen in Solid/LWS kluis.";
+      });
+      document.getElementById("vp8-clear").addEventListener("click", function () { document.getElementById("vp8-title").value = ""; document.getElementById("vp8-body").value = ""; });
+      document.getElementById("vp8-exp-all").addEventListener("click", async function () {
+        const n = await dbGetAll(); if (!n.length) return;
+        downloadBlob("totaalcockpit_v17_kluis.md", n.map(function (x) { return "# " + x.title + " (" + x.cat + ")\n\n" + x.body; }).join("\n\n---\n\n"), "text/markdown");
+      });
+
+      /* Initiële renders */
+      renderXerte(); renderFormulaStudio(); drawSpiralCanvas();
+      renderEmhCube(); renderHexCodon(); renderVp2Qa();
+      renderLightReg(); drawVortex();
+      drawSup4(); updateMer4(); drawStrobo4(); drawPoly();
+      renderBuoy5(); updateOklch5(); renderSirds5();
+      renderV6("2001:0db8:0000:0042:0000:0000:8a2e:0370"); renderProto6(); runC2pa6(); renderComic6();
+      renderOxCal(); updateGeo7(); renderHr7(); renderP97();
+      renderVp8Notes();
+
+      anim.supId = requestAnimationFrame(loopSup4);
+      anim.strId = requestAnimationFrame(loopStrobo4);
+    }
+
+    window.onload = initAll;
+  </script>
+</body>
+</html>
