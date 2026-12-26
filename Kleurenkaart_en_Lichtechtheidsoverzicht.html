@@ -1,0 +1,2735 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="briefing">
+  <title>Redundantie en codeersystemen — Van betonning tot IPv6</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/contrib/auto-render.min.js"></script>
+
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces: warm stone-white paper (Briefing) */
+      --background: #faf9f5;
+      --surface-container-low: #ffffff;
+      --surface-container: #f1efe8;
+      --surface-container-high: #e6e2d6;
+
+      /* Ink */
+      --on-surface: #17181a;
+      --on-surface-variant: #56585c;
+
+      /* Rules */
+      --outline: #17181a;
+      --outline-variant: #dedad0;
+
+      /* Accents */
+      --primary: #17181a;
+      --on-primary: #faf9f5;
+      --primary-container: #f2b705;
+      --on-primary-container: #17181a;
+      --secondary: #1f4e5f;
+      --tertiary: #785008;
+      --error: #b42318;
+      --on-error: #ffffff;
+
+      /* Data series */
+      --data-1: #1f4e5f;
+      --data-2: #d99000;
+      --data-3: #2b6e52;
+      --data-4: #b84a39;
+      --data-context: #c4bfb2;
+
+      /* Domain signal & pigment tokens (IALA, Bauhaus, Polychromos, Protocol) */
+      --iala-red: #c92a2a;
+      --iala-green: #1e7e4f;
+      --iala-yellow: #f2b705;
+      --iala-blue: #1864ab;
+      --iala-black: #1c1e21;
+      --iala-white: #fcfcfa;
+      --sea-deep: #153542;
+      --sea-surface: #dce7eb;
+      --poly-grey-3: #75797c;
+      --poly-helioturquoise: #2095a6;
+      --deep-cyan: #185c6b;
+      --burnt-orange: #c24b1c;
+      --tag-amber-bg: #f5e6c4;
+      --tag-green-bg: #e1efe7;
+      --tag-red-bg: #f9e3e1;
+      --tag-blue-bg: #e2ecf3;
+
+      /* Fonts */
+      --font-headline: 'Source Serif 4', Georgia, serif;
+      --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      --font-label: 'Geist Mono', ui-monospace, monospace;
+
+      /* Shape */
+      --rounded: 0.25rem;
+      --rounded-lg: 0.375rem;
+      --rounded-full: 0.25rem;
+
+      /* Style effects */
+      --section-rule: 1.5px solid var(--outline);
+      --card-border: 1px solid var(--outline-variant);
+      --badge-radius: 2px;
+      --heading-tracking: -0.02em;
+      --label-tracking: 0.08em;
+
+      /* Shared semantic & focus tokens */
+      --positive: #2b6e52;
+      --warning: #9a6000;
+      --focus: var(--secondary);
+
+      /* Type scale (Narrative) */
+      --display-size: clamp(2.35rem, 1.4rem + 3.4vw, 3.85rem);
+      --headline-size: clamp(1.65rem, 1.2rem + 1.8vw, 2.35rem);
+      --subhead-size: clamp(1.15rem, 1.05rem + 0.45vw, 1.375rem);
+      --body-size: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
+      --label-size: clamp(0.75rem, 0.72rem + 0.12vw, 0.8125rem);
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 5.5rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.62;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-xl);
+      padding: var(--space-xl) var(--space-lg) var(--space-3xl);
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Briefing Dossier Treatments */
+    .dossier-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm) var(--space-md);
+      border-bottom: var(--section-rule);
+      padding-bottom: var(--space-sm);
+      margin-bottom: var(--space-lg);
+    }
+    .dossier-pill {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: 0.72rem;
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--badge-radius);
+      display: inline-block;
+    }
+    .dossier-meta {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    h1.title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--display-size);
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.07;
+      color: var(--on-surface);
+      margin: 0 0 var(--space-md) 0;
+      max-width: 24ch;
+    }
+    h2.section-title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--headline-size);
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.12;
+      color: var(--on-surface);
+      margin: 0 0 var(--space-sm) 0;
+      max-width: 34ch;
+    }
+    h3.card-title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--subhead-size);
+      letter-spacing: -0.015em;
+      line-height: 1.25;
+      color: var(--on-surface);
+      margin: 0 0 var(--space-xs) 0;
+    }
+    .standfirst {
+      font-family: var(--font-body);
+      font-weight: 600;
+      font-size: var(--subhead-size);
+      line-height: 1.42;
+      color: var(--secondary);
+      margin: 0 0 var(--space-lg) 0;
+      max-width: 65ch;
+    }
+
+    .prose-col {
+      max-width: 65ch;
+    }
+    .prose-col p {
+      margin: 0 0 var(--space-md) 0;
+    }
+
+    /* Layout helpers */
+    .split-narrative {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+      gap: var(--space-xl);
+      align-items: start;
+    }
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .two-col-lab {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .asymmetric-lab {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    /* Cards & Asides */
+    .figure-card {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+    .figure-card-compact {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+    }
+    .aside-box {
+      background: var(--surface-container);
+      border-top: var(--section-rule);
+      padding: var(--space-md) var(--space-lg);
+      border-radius: 0 0 var(--rounded-lg) var(--rounded-lg);
+    }
+    .aside-box h4 {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--secondary);
+      margin: 0 0 var(--space-sm) 0;
+    }
+    .aside-box p {
+      font-size: 0.94rem;
+      line-height: 1.55;
+      margin: 0 0 var(--space-sm) 0;
+    }
+    .aside-box p:last-child { margin-bottom: 0; }
+
+    .index-num {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--label-size);
+      color: var(--secondary);
+      display: inline-block;
+      margin-bottom: var(--space-xs);
+    }
+    .figure-value {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: clamp(1.45rem, 1.2rem + 0.8vw, 1.95rem);
+      line-height: 1.1;
+      font-variant-numeric: lining-nums tabular-nums;
+      color: var(--on-surface);
+      margin: var(--space-xs) 0;
+    }
+    .mono-value {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+    .label-caption {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    /* Navigation / Jump strip */
+    .pillar-nav-card {
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+      min-height: 44px;
+    }
+    .pillar-nav-card:hover {
+      background: var(--surface-container);
+      transform: translateY(-2px);
+    }
+    .pillar-nav-card:active {
+      transform: translateY(0);
+    }
+    .pillar-nav-title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: 1.08rem;
+      color: var(--on-surface);
+      line-height: 1.25;
+    }
+    .pillar-nav-desc {
+      font-size: 0.88rem;
+      color: var(--on-surface-variant);
+      line-height: 1.45;
+    }
+
+    /* Interactive Controls */
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: end;
+      margin-bottom: var(--space-md);
+    }
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .control-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--on-surface-variant);
+    }
+
+    .btn-choice {
+      font-family: var(--font-body);
+      font-weight: 600;
+      font-size: 0.85rem;
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      border-radius: var(--rounded);
+      border: 1px solid var(--outline-variant);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .btn-choice:hover {
+      background: var(--surface-container);
+    }
+    .btn-choice.active {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .btn-action {
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      border-radius: var(--rounded);
+      border: 1px solid var(--primary);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }
+    .btn-action:hover {
+      background: var(--surface-container-high);
+    }
+    .btn-action.alert-active {
+      background: var(--error);
+      color: var(--on-error);
+      border-color: var(--error);
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select {
+      font-family: var(--font-label);
+      font-size: 0.9rem;
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      border-radius: var(--rounded);
+      border: 1px solid var(--outline-variant);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--secondary);
+      min-height: 36px;
+      cursor: pointer;
+    }
+
+    .slider-pair {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 92px;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    /* Tags / Status pills */
+    .tag {
+      display: inline-block;
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+    }
+    .tag-amber { background: var(--tag-amber-bg); color: var(--tertiary); }
+    .tag-green { background: var(--tag-green-bg); color: var(--positive); }
+    .tag-red { background: var(--tag-red-bg); color: var(--error); }
+    .tag-blue { background: var(--tag-blue-bg); color: var(--secondary); }
+
+    /* Section 1: IALA Buoy Stage & Channel Matrix */
+    .buoy-stage {
+      border-radius: var(--rounded-lg);
+      border: var(--card-border);
+      padding: var(--space-md);
+      min-height: 330px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+      background: var(--sea-surface);
+      transition: background-color var(--dur-short) var(--ease-in-out);
+    }
+    .buoy-stage.cond-dusk {
+      background: var(--surface-container-high);
+      filter: saturate(0.28) brightness(0.76);
+    }
+    .buoy-stage.cond-night {
+      background: var(--sea-deep);
+    }
+    .buoy-stage.cond-deuter {
+      filter: sepia(0.35) hue-rotate(-14deg) saturate(0.85);
+    }
+    .buoy-svg-wrap {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 230px;
+    }
+    .channel-row {
+      display: grid;
+      grid-template-columns: 120px minmax(0, 1fr) auto;
+      gap: var(--space-sm);
+      align-items: center;
+      padding: var(--space-sm) 0;
+      border-bottom: 1px solid var(--outline-variant);
+      font-size: 0.88rem;
+    }
+    .channel-row:last-child { border-bottom: none; }
+
+    /* Kandinsky vs IAT grid */
+    .kandinsky-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+    .kandinsky-tile {
+      background: var(--surface-container);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: var(--space-xs);
+    }
+
+    /* Section 2: 8-Anchor Palette & Gamut Plot */
+    .palette-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-sm);
+      margin-bottom: var(--space-lg);
+    }
+    .anchor-btn {
+      text-align: left;
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-sm);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      min-height: 44px;
+      transition: box-shadow var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }
+    .anchor-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 3px 8px rgba(23, 24, 26, 0.08);
+    }
+    .anchor-btn.active {
+      outline: 2px solid var(--primary);
+      outline-offset: 1px;
+      background: var(--surface-container);
+    }
+    .anchor-swatch {
+      width: 100%;
+      height: 36px;
+      border-radius: var(--rounded);
+      border: 1px solid var(--outline-variant);
+    }
+    .anchor-name {
+      font-weight: 700;
+      font-size: 0.84rem;
+      color: var(--on-surface);
+      line-height: 1.25;
+    }
+    .anchor-code {
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      color: var(--on-surface-variant);
+    }
+
+    .live-swatch-preview {
+      border-radius: var(--rounded-lg);
+      border: var(--card-border);
+      padding: var(--space-md);
+      min-height: 120px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .canvas-box {
+      width: 100%;
+      min-height: 320px;
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      background: var(--surface-container-low);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-sm);
+    }
+    canvas.responsive-canvas {
+      max-width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* Section 3: Stereogram & Tables */
+    .stereo-canvas-frame {
+      width: 100%;
+      min-height: 290px;
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      background: var(--surface-container-low);
+      padding: var(--space-sm);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .formula-block {
+      background: var(--surface-container);
+      border-left: 3px solid var(--secondary);
+      padding: var(--space-md) var(--space-lg);
+      margin: var(--space-md) 0;
+      border-radius: 0 var(--rounded) var(--rounded) 0;
+      overflow-x: auto;
+    }
+
+    /* Tables */
+    .data-table-wrap {
+      overflow-x: auto;
+      margin-top: var(--space-md);
+    }
+    table.dossier-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      background: var(--surface-container-low);
+    }
+    table.dossier-table th {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      text-align: left;
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--section-rule);
+      background: var(--surface-container);
+      color: var(--on-surface);
+    }
+    table.dossier-table td {
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: 1px solid var(--outline-variant);
+      vertical-align: top;
+    }
+    table.dossier-table th.num,
+    table.dossier-table td.num {
+      text-align: right;
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Section 4: IPv6 Hex Blocks & Packet Stack */
+    .ipv6-hextets {
+      display: grid;
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      gap: var(--space-xs);
+      margin: var(--space-md) 0;
+    }
+    .hextet-box {
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-xs);
+      text-align: center;
+      background: var(--surface-container-low);
+    }
+    .hextet-box.is-prefix {
+      border-top: 3px solid var(--secondary);
+    }
+    .hextet-box.is-iid {
+      border-top: 3px solid var(--primary-container);
+    }
+    .hextet-hex {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: 1rem;
+      color: var(--on-surface);
+    }
+    .hextet-idx {
+      font-family: var(--font-label);
+      font-size: 0.68rem;
+      color: var(--on-surface-variant);
+    }
+
+    .packet-stack {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      min-height: 220px;
+    }
+    .packet-layer {
+      display: grid;
+      grid-template-columns: 155px minmax(0, 1fr) 82px;
+      gap: var(--space-sm);
+      align-items: center;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      border: 1px solid var(--outline-variant);
+      background: var(--surface-container-low);
+      font-size: 0.86rem;
+    }
+    .packet-layer.layer-tunnel {
+      background: var(--tag-amber-bg);
+      border-color: var(--tertiary);
+    }
+    .packet-layer.layer-ext {
+      background: var(--tag-blue-bg);
+      border-color: var(--secondary);
+    }
+    .packet-layer.layer-payload {
+      background: var(--surface-container);
+    }
+
+    /* Footer */
+    .sources-footer {
+      border-top: var(--section-rule);
+      padding-top: var(--space-xl);
+      margin-top: var(--space-xl);
+    }
+    .sources-list {
+      columns: 2;
+      column-gap: var(--space-xl);
+      font-size: 0.86rem;
+      color: var(--on-surface-variant);
+      padding-left: var(--space-lg);
+      margin: var(--space-sm) 0 0 0;
+    }
+    .sources-list li {
+      margin-bottom: var(--space-xs);
+      break-inside: avoid;
+    }
+
+    /* Responsive rules */
+    @media (max-width: 900px) {
+      .split-narrative,
+      .two-col-lab,
+      .asymmetric-lab {
+        grid-template-columns: 1fr;
+      }
+      .palette-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .ipv6-hextets {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+      .sources-list { columns: 1; }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        grid-template-columns: 1fr;
+        padding: var(--space-md);
+        gap: var(--space-lg);
+      }
+      .kandinsky-grid {
+        grid-template-columns: 1fr;
+      }
+      .packet-layer {
+        grid-template-columns: 1fr;
+      }
+      .channel-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-grid">
+
+    <!-- OPENING DOSSIER HEADER -->
+    <header>
+      <div class="dossier-bar">
+        <span class="dossier-pill">Dossier</span>
+        <span class="dossier-meta">Redundantie · Codeersystemen · Visuele Perceptie · Metriek · IETF IPv6</span>
+      </div>
+      <h1 class="title">Redundantie als ontwerpprincipe: waarom betrouwbare codeersystemen nooit op één grootheid leunen</h1>
+      <p class="standfirst">Van IALA-betonning en het 8-ankerkleurenpalet tot autostereogrammen op schaal 1:166,6667, Weyl-metriek en IPv6 zonder NAT — vier domeinen, één architectonische wet.</p>
+
+      <div class="prose-col">
+        <p>Een codeersysteem faalt zodra de enige drager van informatie wordt verstoord. Kleurtoon verdwijnt in de schemering; een enkel netwerkadres breekt wanneer een kabel wordt doorgesneden; een plat raster verliest diepte zonder parallax. De oplossing in zowel visueel ontwerp, stereoscopische geometrie als netwerkarchitectuur is <strong>orthogonale redundantie</strong>: meerdere onafhankelijke codeergrootheden zo combineren dat het systeem leesbaar, meetbaar en veerkrachtig blijft wanneer één laag uitvalt of vervormt.</p>
+      </div>
+
+      <!-- 4 PILLARS INDEX -->
+      <nav aria-label="Sectie-overzicht" class="card-grid" style="margin-top: var(--space-lg);">
+        <button type="button" class="figure-card-compact pillar-nav-card" onclick="jumpToSection('sec-1')">
+          <span class="index-num">01 / VORM &amp; SIGNAAL</span>
+          <span class="pillar-nav-title">Visuele onderscheidbaarheid</span>
+          <span class="pillar-nav-desc">Bertins variabelen, IALA-betonning en de empirische toets van Kandinsky’s kleur-vormcodering.</span>
+        </button>
+        <button type="button" class="figure-card-compact pillar-nav-card" onclick="jumpToSection('sec-2')">
+          <span class="index-num">02 / KLEURRUIMTE</span>
+          <span class="pillar-nav-title">Het 8-ankerkleurenpalet</span>
+          <span class="pillar-nav-desc">Polychromos, D65-witpunt, OKLCH-lichtheid, Display-P3 gamuts en WCAG-contrast.</span>
+        </button>
+        <button type="button" class="figure-card-compact pillar-nav-card" onclick="jumpToSection('sec-3')">
+          <span class="index-num">03 / PARALLAX &amp; SCHAAL</span>
+          <span class="pillar-nav-title">Autostereogram &amp; Weyl-metriek</span>
+          <span class="pillar-nav-desc">Diepteseparatie op schaal 1:166,6667, 108°-kromming en Diracs dubbele metriek (ds_A vs. ds_E).</span>
+        </button>
+        <button type="button" class="figure-card-compact pillar-nav-card" onclick="jumpToSection('sec-4')">
+          <span class="index-num">04 / NETWERKLAAG</span>
+          <span class="pillar-nav-title">IPv6 zonder NAT</span>
+          <span class="pillar-nav-desc">128-bit adressering, RFC 4864 LNP, Shim6-multihoming en SRv6-encapsulatie.</span>
+        </button>
+      </nav>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 01: VISUELE ONDERSCHEIDBAARHEID                                -->
+    <!-- ===================================================================== -->
+    <section id="sec-1">
+      <div class="dossier-bar">
+        <span class="dossier-pill">01</span>
+        <span class="dossier-meta">Bertin · IALA R1001 Ed. 2.0 · Kandinsky IAT · Ostwald &amp; Wittgenstein</span>
+      </div>
+      <h2 class="section-title">Visuele onderscheidbaarheid ontstaat door kleur te koppelen aan vorm, oriëntatie en ritme</h2>
+
+      <div class="split-narrative">
+        <div class="prose-col">
+          <p>In de cartografie onderscheidt Jacques Bertin zeven visuele variabelen: <em>positie, grootte, vorm, helderheid, kleurtoon, oriëntatie</em> en <em>textuur</em>. Elk heeft een eigen perceptieniveau. Kleurtoon werkt uitstekend <strong>selectief</strong> en <strong>associatief</strong>, maar bezit geen natuurlijke rangorde en stort in bij duisternis, mist of kleurendeficiëntie. Alleen door variabelen redundant te stapelen ontstaat een signaal dat ruis overleeft.</p>
+          <p>Het <strong>IALA Maritime Buoyage System (R1001 Ed. 2.0)</strong> past die redundante codering tot op de millimeter toe. Elke boei spreekt gelijktijdig via vier kanalen: rompkleur, geometrische rompvorm, topteken (enkel of dubbel, in specifieke oriëntatie) en een geprogrammeerd lichtritme in wit, rood, groen, geel of blauw. Zelfs wanneer in de nacht de kleur van de romp verdwijnt, blijft het unieke lichtritme — zoals drie snelle flitsen voor Oost of negen voor West — onmiddellijk identificeerbaar.</p>
+          <p>Waar IALA vertrouwt op afgedwongen standaardisatie, zocht Wassily Kandinsky aan het Bauhaus naar een vermeende <em>universele</em> koppeling tussen primaire kleur en vorm: de <strong>gele driehoek</strong>, het <strong>rode vierkant</strong> en de <strong>blauwe cirkel</strong>. Een empirische studie met de <em>Implicit Association Test (IAT)</em> uit 2013 weerlegde echter dat dit een ingebakken eigenschap van ons visueel systeem is: proefpersonen reageerden niet systematisch sneller bij Kandinsky’s combinaties. Net als bij Wilhelm Ostwalds kleurenster (die tint, helderheid en verzadiging scheidt) en Ludwig Wittgensteins <em>kleurenoctaëder</em> als grammaticale kaart, zijn kleur-vormcodes krachtige culturele conventies — geen natuurwetten.</p>
+        </div>
+
+        <aside class="aside-box">
+          <h4>Bertin &amp; IALA-kernregels</h4>
+          <p><strong>Selectief vs. geordend:</strong> Kleurtoon en vorm scheiden categorieën; helderheid en grootte drukken orde of kwantiteit uit.</p>
+          <p><strong>5 + 2 IALA-markeringstypen:</strong> Lateraal (A/B), Kardinaal (N/O/Z/W), Geïsoleerd gevaar, Veilig vaarwater, Bijzonder en de Noodwrakboei (blauw-geel verticaal gestreept met alternerend licht).</p>
+          <p><strong>Wittgensteins grammatica:</strong> Een kleurenoctaëder toont waarom „blauwachtig rood” wel denkbaar is, maar „roodachtig groen” of „doorzichtig wit water” niet.</p>
+        </aside>
+      </div>
+
+      <!-- INTERACTIVE MODULE 01: IALA & BERTIN SIMULATOR -->
+      <div class="figure-card" style="margin-top: var(--space-lg);">
+        <div class="dossier-bar" style="margin-bottom: var(--space-md);">
+          <span class="index-num" style="margin-bottom:0;">LAB 01</span>
+          <span class="dossier-meta">Interactieve IALA- &amp; Bertin-redundantie-simulator</span>
+        </div>
+
+        <div class="controls-bar">
+          <div class="control-group" style="flex: 1 1 100%;">
+            <span class="control-label">1. Kies IALA-markeringstype (Regio A tenzij vermeld)</span>
+            <div style="display: flex; flex-wrap: wrap; gap: var(--space-xs);" id="iala-type-buttons">
+              <button type="button" class="btn-choice active" data-buoy="lat-port" onclick="selectBuoy('lat-port')">Lateraal Bakboord</button>
+              <button type="button" class="btn-choice" data-buoy="lat-stbd" onclick="selectBuoy('lat-stbd')">Lateraal Stuurboord</button>
+              <button type="button" class="btn-choice" data-buoy="card-n" onclick="selectBuoy('card-n')">Kardinaal Noord</button>
+              <button type="button" class="btn-choice" data-buoy="card-e" onclick="selectBuoy('card-e')">Kardinaal Oost</button>
+              <button type="button" class="btn-choice" data-buoy="card-s" onclick="selectBuoy('card-s')">Kardinaal Zuid</button>
+              <button type="button" class="btn-choice" data-buoy="card-w" onclick="selectBuoy('card-w')">Kardinaal West</button>
+              <button type="button" class="btn-choice" data-buoy="danger" onclick="selectBuoy('danger')">Geïsoleerd Gevaar</button>
+              <button type="button" class="btn-choice" data-buoy="safe" onclick="selectBuoy('safe')">Veilig Vaarwater</button>
+              <button type="button" class="btn-choice" data-buoy="special" onclick="selectBuoy('special')">Bijzonder</button>
+              <button type="button" class="btn-choice" data-buoy="wreck" onclick="selectBuoy('wreck')">Noodwrakboei</button>
+            </div>
+          </div>
+
+          <div class="control-group" style="flex: 1 1 100%;">
+            <span class="control-label">2. Simuleer zichtconditie (test kanaaluitval)</span>
+            <div style="display: flex; flex-wrap: wrap; gap: var(--space-xs);" id="iala-cond-buttons">
+              <button type="button" class="btn-choice active" data-cond="day" onclick="selectBuoyCond('day')">Helder daglicht</button>
+              <button type="button" class="btn-choice" data-cond="dusk" onclick="selectBuoyCond('dusk')">Schemering &amp; mist</button>
+              <button type="button" class="btn-choice" data-cond="night" onclick="selectBuoyCond('night')">Nacht (lichtkarakteristiek)</button>
+              <button type="button" class="btn-choice" data-cond="deuter" onclick="selectBuoyCond('deuter')">Deuteranopie (rood-groen)</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="asymmetric-lab">
+          <!-- Buoy SVG Stage -->
+          <div id="buoy-stage" class="buoy-stage">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm);">
+              <span id="buoy-stage-title" class="label-caption" style="color: var(--on-surface);">Lateraal Bakboord (IALA-A)</span>
+              <span id="buoy-light-badge" class="tag tag-amber">Licht: Fl.R</span>
+            </div>
+            <div class="buoy-svg-wrap" id="buoy-svg-container"></div>
+            <div style="display: flex; justify-content: space-between; align-items: center; font-family: var(--font-label); font-size: 0.78rem;">
+              <span id="buoy-shape-note">Vorm: Cilinder / stompe boei</span>
+              <span id="buoy-flash-state">Lamp: UIT</span>
+            </div>
+          </div>
+
+          <!-- Bertin Channel Breakdown -->
+          <div>
+            <h3 class="card-title">Actieve codeerkanalen (Bertin-matrix)</h3>
+            <p id="buoy-summary-text" style="font-size: 0.92rem; color: var(--on-surface-variant); margin: 0 0 var(--space-md) 0;"></p>
+            <div id="bertin-channels"></div>
+          </div>
+        </div>
+
+        <!-- Kandinsky vs IAT Compact Block -->
+        <div style="margin-top: var(--space-lg); padding-top: var(--space-md); border-top: 1px solid var(--outline-variant);">
+          <div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: var(--space-sm); align-items: center; margin-bottom: var(--space-sm);">
+            <span class="control-label">Kandinsky’s Bauhaus-postulaat vs. empirische IAT-toets (2013)</span>
+            <span class="tag tag-blue">Conventie ≠ Universeel instinct</span>
+          </div>
+          <div class="kandinsky-grid">
+            <div class="kandinsky-tile">
+              <svg width="56" height="56" viewBox="0 0 60 60" aria-hidden="true">
+                <polygon points="30,6 54,50 6,50" fill="var(--iala-yellow)" stroke="var(--outline)" stroke-width="2" />
+              </svg>
+              <strong>Gele driehoek</strong>
+              <span style="font-size: 0.82rem; color: var(--on-surface-variant);">Scherpe hoeken ($60^\circ$); door Kandinsky als actief en stralend geduid.</span>
+            </div>
+            <div class="kandinsky-tile">
+              <svg width="56" height="56" viewBox="0 0 60 60" aria-hidden="true">
+                <rect x="9" y="9" width="42" height="42" fill="var(--iala-red)" stroke="var(--outline)" stroke-width="2" />
+              </svg>
+              <strong>Rood vierkant</strong>
+              <span style="font-size: 0.82rem; color: var(--on-surface-variant);">Rechte hoeken ($90^\circ$); aards en stabiel in het Bauhaus-model.</span>
+            </div>
+            <div class="kandinsky-tile">
+              <svg width="56" height="56" viewBox="0 0 60 60" aria-hidden="true">
+                <circle cx="30" cy="30" r="22" fill="var(--iala-blue)" stroke="var(--outline)" stroke-width="2" />
+              </svg>
+              <strong>Blauwe cirkel</strong>
+              <span style="font-size: 0.82rem; color: var(--on-surface-variant);">Zonder hoeken; in de IAT-test slechts een marginaal effect bij één paar.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 02: KLEURSYSTEMEN EN HET 8-ANKERKLEURENPALET                   -->
+    <!-- ===================================================================== -->
+    <section id="sec-2">
+      <div class="dossier-bar">
+        <span class="dossier-pill">02</span>
+        <span class="dossier-meta">Polychromos · sRGB · Display-P3 · OKLab / OKLCH · D65 · WCAG</span>
+      </div>
+      <h2 class="section-title">Kleursystemen en het 8-ankerkleurenpalet: perceptuele gelijkheid tussen pigment en wide-gamut scherm</h2>
+
+      <div class="split-narrative">
+        <div class="prose-col">
+          <p>Waarom oogt een puur geel in HSL even licht als een diep blauw met dezelfde $L=50\%$-waarde, terwijl geel in werkelijkheid veel helderder straalt? Omdat sRGB en HSL rekenen in apparaatkanalen, niet in menselijke perceptie. In december 2020 introduceerde Björn Ottosson <strong>Oklab</strong> en de cilindrische variant <strong>OKLCH</strong> (opgenomen in CSS Color Module Level 4), geijkt op het standaard <strong>D65-witpunt</strong>. Drie orthogonale assen sturen de waarneming: lichtheid $L$, chroma $C$ (kleurintensiteit vanaf neutraal grijs) en kleurtoonhoek $H$ ($0^\circ\text{–}360^\circ$), waarbij $a = C\cos H$ en $b = C\sin H$.</p>
+          <p>Niet elk beeldscherm kan dezelfde verzadiging tonen. Het bereik van een kleurruimte heet het <strong>gamut</strong>. <strong>Display-P3</strong> deelt hetzelfde D65-witpunt en dezelfde sRGB-transfercurve (met een witluminantie van $80{,}0\text{ cd/m}^2$ tegenover $0{,}80\text{ cd/m}^2$ zwart), maar biedt merkbaar hogere chroma dan sRGB. <strong>ITU Rec. BT.2020</strong> gaat nog verder, terwijl de theoretische primairen van ProPhoto RGB deels buiten het menselijk zicht vallen. Om een wide-gamut kleur (zoals het geel <code>oklch(0.96476 0.21094 110.23)</code>) zonder tintverschuiving terug te brengen naar sRGB, verlaagt <strong>gamut mapping</strong> in OKLCH stapsgewijs de chroma $C$ bij constante $L$ en $H$ richting de neutrale as.</p>
+          <p>In onze fysieke en digitale ontwerppraktijk komen die kleursystemen samen in een <strong>8-ankerkleurenpalet</strong>: beginnend bij de twee Faber-Castell Polychromos-potloden uit de Windenburg-cartografie — <strong>Koud Grijs III</strong> voor de onwrikbare wetten van de modulus en <strong>Helioturkoois</strong> voor de schittering van de ster Vega — aangevuld met <strong>Diep Cyaan</strong> en <strong>Verbrande Oranje</strong> als complementair kunstenaarsmotief, en de vier signaalankers (<strong>Geel, Rood, Groen, Blauw</strong>) uit IALA en Kandinsky. In combinatie met WCAG-contrast op basis van relatieve luminantie borgt het palet zowel esthetische harmonie als directe leesbaarheid.</p>
+        </div>
+
+        <aside class="aside-box">
+          <h4>D65, Pigment &amp; Contrast</h4>
+          <p><strong>Print vs. scherm:</strong> Waar sRGB/P3 additief licht mengen onder D65, zetten printers via kleurconversietabellen om naar subtractief CMYK (US SWOP, EuroScale of Vivid CMYK) afhankelijk van inkt en papier.</p>
+          <p><strong>WCAG Relatieve Luminantie:</strong> Contrast $\ge 4{,}5:1$ (AA) voorkomt visuele vermoeidheid en verbetert informatiebehoud in leeromgevingen.</p>
+          <p><strong>Gamut-vuistregel:</strong> P3-limoen <code>color(display-p3 0 1 0)</code> ligt buiten sRGB; chroma-reductie in OKLCH bewaart de waargenomen kleurtoon beter dan hard afkappen in RGB.</p>
+        </aside>
+      </div>
+
+      <!-- INTERACTIVE MODULE 02: 8-ANKERKLEURENPALET & OKLCH GAMUT LAB -->
+      <div class="figure-card" style="margin-top: var(--space-lg);">
+        <div class="dossier-bar" style="margin-bottom: var(--space-md);">
+          <span class="index-num" style="margin-bottom:0;">LAB 02</span>
+          <span class="dossier-meta">8-Ankerkleurenpalet &amp; Real-time OKLCH / Display-P3 Gamut-Mapper</span>
+        </div>
+
+        <span class="control-label" style="display:block; margin-bottom: var(--space-xs);">Selecteer één van de 8 ankers om de coördinaten en gamutgrens te inspecteren</span>
+        <div class="palette-grid" id="anchor-palette-grid"></div>
+
+        <div class="two-col-lab">
+          <!-- Left: Sliders, Swatch & Readout -->
+          <div>
+            <div class="control-group" style="margin-bottom: var(--space-md);">
+              <label class="control-label" for="oklch-l-num">Lichtheid $L$ (0 = zwart, 1 = D65-wit)</label>
+              <div class="slider-pair">
+                <input type="range" id="oklch-l-range" min="0.15" max="0.98" step="0.005" value="0.67" oninput="onLSlider(this.value)">
+                <input type="number" id="oklch-l-num" min="0.15" max="0.98" step="0.01" value="0.67" oninput="onLNumber(this.value)">
+              </div>
+            </div>
+
+            <div class="control-group" style="margin-bottom: var(--space-md);">
+              <label class="control-label" for="oklch-c-num">Chroma $C$ (0 = neutraal grijs, &gt;0.15 = high-chroma P3)</label>
+              <div class="slider-pair">
+                <input type="range" id="oklch-c-range" min="0" max="0.34" step="0.002" value="0.135" oninput="onCSlider(this.value)">
+                <input type="number" id="oklch-c-num" min="0" max="0.34" step="0.005" value="0.135" oninput="onCNumber(this.value)">
+              </div>
+            </div>
+
+            <div class="control-group" style="margin-bottom: var(--space-md);">
+              <label class="control-label" for="oklch-h-num">Kleurtoonhoek $H$ ($0^\circ\text{–}360^\circ$)</label>
+              <div class="slider-pair">
+                <input type="range" id="oklch-h-range" min="0" max="360" step="1" value="205" oninput="onHSlider(this.value)">
+                <input type="number" id="oklch-h-num" min="0" max="360" step="1" value="205" oninput="onHNumber(this.value)">
+              </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-sm); margin-bottom: var(--space-md);">
+              <div id="swatch-target" class="live-swatch-preview">
+                <span class="label-caption" id="swatch-target-label" style="color: inherit;">Doelkleur (OKLCH)</span>
+                <strong id="swatch-target-name" style="font-size: 0.95rem;">Helioturkoois</strong>
+              </div>
+              <div id="swatch-mapped" class="live-swatch-preview">
+                <span class="label-caption" id="swatch-mapped-label" style="color: inherit;">sRGB Gamut-mapped</span>
+                <strong id="swatch-mapped-hex" class="mono-value" style="font-size: 0.95rem;">#...</strong>
+              </div>
+            </div>
+
+            <div class="data-table-wrap" style="margin-top: 0;">
+              <table class="dossier-table">
+                <thead>
+                  <tr>
+                    <th>Systeem</th>
+                    <th>Waarde (D65)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>OKLCH</td>
+                    <td id="readout-oklch" class="mono-value">—</td>
+                  </tr>
+                  <tr>
+                    <td>OKLab $(L, a, b)$</td>
+                    <td id="readout-oklab" class="mono-value">—</td>
+                  </tr>
+                  <tr>
+                    <td>Display-P3</td>
+                    <td id="readout-p3" class="mono-value">—</td>
+                  </tr>
+                  <tr>
+                    <td>sRGB (geclipt via $C$)</td>
+                    <td id="readout-srgb" class="mono-value">—</td>
+                  </tr>
+                  <tr>
+                    <td>Gamut-status</td>
+                    <td id="readout-gamut">—</td>
+                  </tr>
+                  <tr>
+                    <td>WCAG Contrast</td>
+                    <td id="readout-wcag" class="mono-value">—</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Right: Live Oklab (a,b) Constant-L Gamut Slice -->
+          <div>
+            <div class="canvas-box">
+              <div style="width: 100%; display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-xs); padding: 0 var(--space-xs);">
+                <span class="control-label">Oklab $(a,b)$-vlak bij vaste lichtheid $L$</span>
+                <span id="gamut-slice-l-badge" class="tag tag-blue">L = 0.67</span>
+              </div>
+              <canvas id="gamut-canvas" width="460" height="400" class="responsive-canvas"></canvas>
+              <div style="width: 100%; display: flex; flex-wrap: wrap; gap: var(--space-sm); margin-top: var(--space-sm); padding: 0 var(--space-xs); font-family: var(--font-label); font-size: 0.75rem; color: var(--on-surface-variant);">
+                <span>— Binnenste grens: sRGB</span>
+                <span>-- Middelste: Display-P3</span>
+                <span>··· Buitenste: Rec.2020</span>
+              </div>
+            </div>
+            <p style="font-size: 0.86rem; color: var(--on-surface-variant); margin: var(--space-sm) 0 0 0;">De doorsnede herberekent bij elke $L$-waarde de exacte RGB-kubusgrenzen in Oklab. Ligt uw doelkleur buiten sRGB, dan tekent de rode lijn het gamut-mapping-pad langs constante lichtheid en kleurtoon naar de dichtstbijzijnde sRGB-rand.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 03: AUTOSTEREOGRAMMEN (1:166,6667) EN WEYL-METRIEK            -->
+    <!-- ===================================================================== -->
+    <section id="sec-3">
+      <div class="dossier-bar">
+        <span class="dossier-pill">03</span>
+        <span class="dossier-meta">Autostereogram · Schaal 1:166,6667 · 108°-Paradox · Weyl ds_A &amp; ds_E</span>
+      </div>
+      <h2 class="section-title">Dieptecodering op schaal 1:166,6667: parallax als spiegel van Diracs dubbele metriek</h2>
+
+      <div class="split-narrative">
+        <div class="prose-col">
+          <p>Een autostereogram codeert driedimensionale diepte in een tweedimensionaal herhalend patroon door de horizontale afstand — de <strong>separatie $s$</strong> — tussen identieke elementen subtiel te verschuiven. Bij parallel kijken (<em>wall-eyed</em>) kruisen de zichtlijnen achter het vlak op virtuele diepte $z$. Uit gelijkvormige driehoeken tussen uw oogafstand $E$, de kijkafstand $D$ en diepte $z$ volgt direct de exacte relatie:</p>
+          <div class="formula-block">
+            $$s(z) = E \cdot \frac{z}{D + z} \qquad \text{en bij schaal } 1:166{,}6667: \quad z = \frac{Z}{166{,}6667}$$
+          </div>
+          <p>Die projectiefactor $166{,}6667$ ($1000 / 6$) maakt de fysieke en virtuele wereld direct in elkaar vertaalbaar: <strong>1 meter werkelijk hoogteverschil</strong> ($Z = 1000\text{ mm}$) komt op het stereogram overeen met een dieptesprong van exact <strong>$6\text{ mm}$</strong>. Bij een oogafstand van $E = 63\text{ mm}$ en $D = z_{\max} = 400\text{ mm}$ ligt de achtergrondseparatie op $s_{\max} = 31{,}50\text{ mm}$. Eén meter reliëf naar voren ($z = 394\text{ mm}$) verkleint $s$ naar $31{,}262\text{ mm}$ — een horizontale verschuiving van $\Delta s \approx 0{,}238\text{ mm}$ ($\approx 2{,}8\text{ px}$ op 300 DPI).</p>
+          <p>In het Windenburg-raamwerk werkt diezelfde schaal samen met de <strong>modulus $40{,}4$</strong> ($40;24$ sexagesimaal, dicht bij Vega’s declinatie $+38{,}78^\circ$ met $\approx 1{,}62^\circ$ afwijking) en met een <strong>pentagonale binnenhoek van $108^\circ$</strong> binnen een hexagonaal $120^\circ$-raster — een invoeging die het platte raster doet krommen. En precies daar raakt de stereometrie aan de fundamentele fysica van Hermann Weyl en Paul Dirac. In <strong>Weyl-meetkunde</strong> verandert de lengte van een vector onder paralleltransport door het ijkveld $\kappa_\mu$. Om te verklaren waarom atomaire klokken en laboratoriumlinialen toch constante waarden houden, splitste Dirac de ruimtetijd in twee metrieken: de vaste <strong>atomaire metriek $ds_A$</strong> (het lokale meetraster) en de schalende <strong>gravitationele Einstein-metriek $ds_E$</strong>. Net zoals een stereogram twee schalen — het platte papier in millimeters ($ds_A$) en de opgeschaalde diepteruimte ($ds_E$ via factor $166{,}6667$) — in één beeld verenigt zonder tegenspraak, lost Diracs scheiding de spanning tussen ijkgeometrie en vaste meetstandaarden op.</p>
+        </div>
+
+        <aside class="aside-box">
+          <h4>Egocentrische stereopsis &amp; modulus</h4>
+          <p><strong>Kader als anker:</strong> In klinische stereopsis-therapie (<em>The Shape of the Sky</em>) helpt het rechthoekige schermkader in het perifeer zicht om niet alleen relatieve diepte, maar egocentrische afstand te verankeren.</p>
+          <p><strong>Maximale dieptesprong:</strong> Algoritmen van Thimbleby et al. hanteren vaak relatieve factor $\mu \approx 1/3$ tussen voor- en achtergrond om oogspanning te voorkomen.</p>
+          <p><strong>Modulus-verhouding:</strong> $166{,}6667 / 40{,}4 \approx 4{,}125$, de verhouding tussen projectieschaal en het isometrische raster.</p>
+        </aside>
+      </div>
+
+      <!-- INTERACTIVE MODULE 03: STEREOGRAM & SCALE CALCULATOR + SIRDS -->
+      <div class="figure-card" style="margin-top: var(--space-lg);">
+        <div class="dossier-bar" style="margin-bottom: var(--space-md);">
+          <span class="index-num" style="margin-bottom:0;">LAB 03</span>
+          <span class="dossier-meta">Autostereogram Parallax-Calculator &amp; SIRDS-Generator (Polychromos-palet)</span>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr)); gap: var(--space-md); margin-bottom: var(--space-lg);">
+          <div class="control-group">
+            <label class="control-label" for="stereo-e-num">Oogafstand $E$ (mm)</label>
+            <div class="slider-pair">
+              <input type="range" id="stereo-e-range" min="54" max="72" step="0.5" value="63" oninput="onStereoESlider(this.value)">
+              <input type="number" id="stereo-e-num" min="54" max="72" step="0.5" value="63" oninput="onStereoENumber(this.value)">
+            </div>
+          </div>
+          <div class="control-group">
+            <label class="control-label" for="stereo-d-num">Kijkafstand $D$ (mm)</label>
+            <div class="slider-pair">
+              <input type="range" id="stereo-d-range" min="250" max="650" step="10" value="400" oninput="onStereoDSlider(this.value)">
+              <input type="number" id="stereo-d-num" min="250" max="650" step="10" value="400" oninput="onStereoDNumber(this.value)">
+            </div>
+          </div>
+          <div class="control-group">
+            <label class="control-label" for="stereo-zreal-num">Werkelijke hoogte $Z$ (meter)</label>
+            <div class="slider-pair">
+              <input type="range" id="stereo-zreal-range" min="0" max="50" step="0.5" value="16.7" oninput="onStereoZSlider(this.value)">
+              <input type="number" id="stereo-zreal-num" min="0" max="50" step="0.5" value="16.7" oninput="onStereoZNumber(this.value)">
+            </div>
+          </div>
+          <div class="control-group">
+            <label class="control-label" for="stereo-shape-select">3D-Vorm in stereogram</label>
+            <select id="stereo-shape-select" onchange="onStereoShapeChange(this.value)">
+              <option value="pentagon">Vega-Pentagon (108°-hoek)</option>
+              <option value="cube">Isometrische Modulus-Kubus</option>
+              <option value="steps">Dieptetrap (1:166,6667)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- KPI Readout Row -->
+        <div class="card-grid" style="margin-bottom: var(--space-lg);">
+          <div class="figure-card-compact">
+            <span class="label-caption">Virtuele sprong $\Delta z = Z / 166{,}6667$</span>
+            <div id="kpi-dz" class="figure-value">100.2 mm</div>
+            <span id="kpi-z-pos" class="mono-value" style="font-size: 0.82rem; color: var(--on-surface-variant);">Voorgrond op z = 299.8 mm</span>
+          </div>
+          <div class="figure-card-compact">
+            <span class="label-caption">Separatie $s(z)$ &amp; verschuiving $\Delta s$</span>
+            <div id="kpi-sep" class="figure-value">27.00 mm</div>
+            <span id="kpi-ds" class="mono-value" style="font-size: 0.82rem; color: var(--secondary);">Δs = 4.50 mm t.o.v. achtergrond</span>
+          </div>
+          <div class="figure-card-compact">
+            <span class="label-caption">Pixelverschuiving $\Delta s$ (96 / 300 DPI)</span>
+            <div id="kpi-px" class="figure-value">17 px / 53 px</div>
+            <span id="kpi-mu" class="mono-value" style="font-size: 0.82rem; color: var(--on-surface-variant);">Achtergrond s_max = 31.50 mm</span>
+          </div>
+        </div>
+
+        <div class="two-col-lab">
+          <!-- Left: Geometry & Weyl Metric Diagram -->
+          <div class="stereo-canvas-frame">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm); flex-wrap: wrap;">
+              <span class="control-label">Straalgeometrie &amp; metrische schaalbrug</span>
+              <button type="button" id="btn-weyl-toggle" class="btn-choice" style="min-height: 36px; padding: var(--space-xs) var(--space-sm); font-size: 0.78rem;" onclick="toggleWeylOverlay()">Toon Weyl ds_A / ds_E laag</button>
+            </div>
+            <div id="stereo-ray-svg" style="min-height: 240px;"></div>
+            <p id="weyl-caption" style="font-size: 0.84rem; color: var(--on-surface-variant); margin: 0;">Gelijkvormige driehoeken: verhouding $s / z = E / (D + z)$ bepaalt de exacte horizontale patroonverschuiving op het vlak.</p>
+          </div>
+
+          <!-- Right: Live Generated SIRDS Autostereogram -->
+          <div class="stereo-canvas-frame">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm); flex-wrap: wrap;">
+              <span class="control-label">Live Autostereogram (Koud Grijs III &amp; Helioturkoois)</span>
+              <button type="button" id="btn-xray-toggle" class="btn-choice" style="min-height: 36px; padding: var(--space-xs) var(--space-sm); font-size: 0.78rem;" onclick="toggleDepthMapPreview()">Toon dieptekaart (X-Ray)</button>
+            </div>
+            <canvas id="sirds-canvas" width="480" height="260" class="responsive-canvas"></canvas>
+            <p style="font-size: 0.82rem; color: var(--on-surface-variant); margin: 0;">Kijk ontspannen „door het scherm” tot de twee bovenste ankerstippen tot één derde stip samenvloeien (parallelle stereopsis), of schakel de dieptekaart in om de parallax-codering direct zichtbaar te maken.</p>
+          </div>
+        </div>
+
+        <!-- Dynamic Reference Table -->
+        <div class="data-table-wrap">
+          <table class="dossier-table">
+            <thead>
+              <tr>
+                <th>Werkelijke diepte $Z$ (m)</th>
+                <th class="num">Virtuele diepte $z$ (mm)</th>
+                <th class="num">Separatie $s(z)$ (mm)</th>
+                <th class="num">Verschuiving $\Delta s$ (mm)</th>
+                <th class="num">96 DPI (scherm)</th>
+                <th class="num">300 DPI (print)</th>
+              </tr>
+            </thead>
+            <tbody id="stereo-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 04: IPv6-CODEERSYSTEMEN, ENCAPSULATIE EN REDUNDANTIE ZONDER NAT -->
+    <!-- ===================================================================== -->
+    <section id="sec-4">
+      <div class="dossier-bar">
+        <span class="dossier-pill">04</span>
+        <span class="dossier-meta">RFC 4291 · RFC 4864 LNP · RFC 5533 Shim6 · RFC 8200 · RFC 2473 · RFC 8754 SRv6</span>
+      </div>
+      <h2 class="section-title">IPv6-codeersystemen, encapsulatie en redundantie zonder NAT</h2>
+
+      <div class="split-narrative">
+        <div class="prose-col">
+          <p>In IPv4 dwong adrestekort tot <em>Network Address Translation</em> (NAT): een tijdelijk lapmiddel om private RFC 1918-adressen achter één publiek adres te verbergen. Maar NAT breekt end-to-end-connectiviteit, verstoort protocollen die adressen in de payload meedragen (zoals IPsec, SIP en FTP) en veroorzaakt pijnlijke adresconflicten bij fuserende netwerken. <strong>RFC 4291</strong> lost het grondprobleem op met een <strong>128-bit codeersysteem</strong> ($3{,}4 \times 10^{38}$ adressen), geschreven als acht 16-bit hexadecimale groepen met eenmalige nulcompressie (<code>::</code>). Eén enkele <code>/48</code>-toewijzing geeft een organisatie al $65{.}536$ unieke <code>/64</code>-subnetten.</p>
+          <p><strong>RFC 4864 (Local Network Protection)</strong> laat zien dat geen enkele legitieme functie van NAT verloren gaat wanneer we NAT afschaffen. Adresbeheer verschuift naar <strong>DHCPv6-PD</strong> en <strong>SLAAC</strong>; beveiliging wordt geleverd door <em>stateful</em> firewalls (<em>Reflexive ACLs</em>) en end-to-end IPsec; en apparaatprofilering wordt voorkomen met tijdelijke <strong>Privacy Extensions (RFC 3041)</strong> en <strong>Unique Local Addresses (ULA)</strong>. Alleen in specifieke MKB-scenario’s met meerdere providers zonder BGP of PI-adresruimte bestaat <em>stateless</em> <strong>NPTv6 (RFC 6296)</strong> voor 1:1 prefixvertaling.</p>
+          <p>Hoe bouwt IPv6 dan redundantie zonder NAT aan de netwerkrand? Via twee lagen. Ten eerste scheidt <strong>Shim6 (RFC 5533)</strong> op laag 3 de stabiele host-identificator (<strong>ULID</strong>) van het actuele routeringspad (<strong>Locator</strong>). Valt ISP-A uit, dan schakelt Shim6 naadloos over naar het prefix van ISP-B zonder de lopende TCP-sessie te verbreken — tegen slechts 8 octetten header-overhead. Ten tweede gebruikt <strong>RFC 8200</strong> een vaste <strong>40-byte basisheader</strong> met een modulaire <code>Next Header</code>-keten voor uitbreidingsheaders. Daarmee ondersteunt IPv6 zowel klassieke tunneling (<strong>RFC 2473</strong>, met <code>Next Header = 41</code> voor IPv6-in-IPv6) als programmeerbare <strong>Segment Routing (SRv6, RFC 8754)</strong> via een lijst 128-bit <em>Segment Identifiers (SIDs)</em> en TLVs voor directe herroutering in de dataplane.</p>
+        </div>
+
+        <aside class="aside-box">
+          <h4>Feit vs. Mythe rond NAT66</h4>
+          <p><strong>Mythe:</strong> „Zonder NAT is een netwerk onveilig.”<br><strong>Realiteit (RFC 4864):</strong> Een <em>stateful</em> firewall biedt exact dezelfde pakketfiltering zonder adresvertaling.</p>
+          <p><strong>Shim6 MTU-detail:</strong> Bij een <em>Packet Too Big</em>-foutmelding (ICMPv6) moet de gerapporteerde MTU met 8 octetten worden verlaagd om ruimte te laten voor de Shim6 Payload Extension Header.</p>
+          <p><strong>SRH TLVs (RFC 8754):</strong> Elke implementatie die TLVs verwerkt moet Padding TLVs (PAD) verplicht ondersteunen; HMAC is optioneel.</p>
+        </aside>
+      </div>
+
+      <!-- INTERACTIVE MODULE 04: IPv6 ENCODING & ENCAPSULATION LAB -->
+      <div class="figure-card" style="margin-top: var(--space-lg);">
+        <div class="dossier-bar" style="margin-bottom: var(--space-md);">
+          <span class="index-num" style="margin-bottom:0;">LAB 04</span>
+          <span class="dossier-meta">128-bit Adres-Decoder &amp; Redundantie- / Encapsulatie-Simulator</span>
+        </div>
+
+        <!-- Part A: 128-bit Address Encoder/Decoder -->
+        <h3 class="card-title">Deel A — 128-bit Codeersysteem &amp; Nulcompressie (RFC 4291)</h3>
+        <div class="controls-bar" style="margin-top: var(--space-sm);">
+          <div class="control-group" style="flex: 1 1 320px;">
+            <label class="control-label" for="ipv6-input">Voer een IPv6-adres in of kies een preset</label>
+            <input type="text" id="ipv6-input" value="2001:0db8:0000:0042:0000:0000:8a2e:0370" oninput="analyzeIPv6Input(this.value)">
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: var(--space-xs);">
+            <button type="button" class="btn-choice" onclick="setIPv6Preset('2001:0db8:0000:0042:0000:0000:8a2e:0370')">Global Unicast</button>
+            <button type="button" class="btn-choice" onclick="setIPv6Preset('fd12:3456:789a:0001::00ff')">ULA (RFC 4193)</button>
+            <button type="button" class="btn-choice" onclick="setIPv6Preset('fe80::1ff:fe23:4567:890a')">Link-Local (EUI-64)</button>
+            <button type="button" class="btn-choice" onclick="setIPv6Preset('ff02::1')">Multicast (All Nodes)</button>
+          </div>
+        </div>
+        <div id="ipv6-error-msg" style="font-family: var(--font-label); font-size: 0.82rem; color: var(--error); min-height: 1.2em;"></div>
+
+        <div id="ipv6-hextet-grid" class="ipv6-hextets"></div>
+
+        <div class="card-grid" style="margin-bottom: var(--space-xl);">
+          <div class="figure-card-compact">
+            <span class="label-caption">Gecomprimeerde notatie (<code>::</code>)</span>
+            <div id="ipv6-compressed" class="mono-value" style="font-size: 1.05rem; margin-top: var(--space-xs); color: var(--secondary); word-break: break-all;">—</div>
+          </div>
+          <div class="figure-card-compact">
+            <span class="label-caption">64-bit Routeringsprefix vs. 64-bit IID</span>
+            <div id="ipv6-split" class="mono-value" style="font-size: 0.88rem; margin-top: var(--space-xs); word-break: break-all;">—</div>
+          </div>
+          <div class="figure-card-compact">
+            <span class="label-caption">RFC 4291 Adresclassificatie</span>
+            <div id="ipv6-scope" style="font-weight: 600; font-size: 0.94rem; margin-top: var(--space-xs);">—</div>
+          </div>
+        </div>
+
+        <!-- Part B: Encapsulation & Failover Simulator -->
+        <div style="padding-top: var(--space-lg); border-top: 1px solid var(--outline-variant);">
+          <h3 class="card-title">Deel B — Encapsulatie, Multihoming &amp; Failover zonder NAT</h3>
+          <div class="controls-bar" style="margin-top: var(--space-sm);">
+            <div class="control-group" style="flex: 1 1 100%;">
+              <span class="control-label">Kies redundantie- en encapsulatiemechanisme</span>
+              <div style="display: flex; flex-wrap: wrap; gap: var(--space-xs);" id="proto-mode-buttons">
+                <button type="button" class="btn-choice active" data-proto="native" onclick="selectProtoMode('native')">1. Native LNP (RFC 4864)</button>
+                <button type="button" class="btn-choice" data-proto="shim6" onclick="selectProtoMode('shim6')">2. Shim6 Multihoming (RFC 5533)</button>
+                <button type="button" class="btn-choice" data-proto="tunnel" onclick="selectProtoMode('tunnel')">3. IPv6-in-IPv6 Tunnel (RFC 2473)</button>
+                <button type="button" class="btn-choice" data-proto="srv6" onclick="selectProtoMode('srv6')">4. SRv6 Segment Routing (RFC 8754)</button>
+              </div>
+            </div>
+            <div style="display: flex; align-items: center; gap: var(--space-md); flex-wrap: wrap;">
+              <button type="button" id="btn-failover" class="btn-action" onclick="toggleISPFailover()">Simuleer uitval van ISP-A</button>
+              <span id="failover-status-pill" class="tag tag-green">Linkstatus: ISP-A &amp; ISP-B actief</span>
+            </div>
+          </div>
+
+          <div class="two-col-lab">
+            <div>
+              <span class="control-label" style="display:block; margin-bottom: var(--space-xs);">Netwerkpad &amp; Sessiecontinuïteit</span>
+              <div id="net-topology-svg" style="border: var(--card-border); border-radius: var(--rounded-lg); background: var(--surface-container-low); padding: var(--space-sm); min-height: 215px;"></div>
+              <p id="proto-explanation" style="font-size: 0.88rem; color: var(--on-surface-variant); margin: var(--space-sm) 0 0 0;"></p>
+            </div>
+
+            <div>
+              <span class="control-label" style="display:block; margin-bottom: var(--space-xs);">Pakketheader-keten (<code>Next Header</code> architectuur)</span>
+              <div id="packet-stack-view" class="packet-stack"></div>
+              <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-xs); margin-top: var(--space-sm);">
+                <div class="figure-card-compact" style="padding: var(--space-sm);">
+                  <span class="label-caption" style="font-size: 0.68rem;">Header-totaal</span>
+                  <div id="proto-bytes" class="mono-value" style="font-size: 1rem;">60 B</div>
+                </div>
+                <div class="figure-card-compact" style="padding: var(--space-sm);">
+                  <span class="label-caption" style="font-size: 0.68rem;">Max Payload (1500B)</span>
+                  <div id="proto-mtu" class="mono-value" style="font-size: 1rem;">1440 B</div>
+                </div>
+                <div class="figure-card-compact" style="padding: var(--space-sm);">
+                  <span class="label-caption" style="font-size: 0.68rem;">Sessiebehoud</span>
+                  <div id="proto-session" class="mono-value" style="font-size: 0.92rem;">—</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RFC 4864 Comparison Table -->
+        <div class="data-table-wrap">
+          <table class="dossier-table">
+            <thead>
+              <tr>
+                <th>Functie (RFC 4864)</th>
+                <th>IPv4 met NAT</th>
+                <th>IPv6 Local Network Protection (zonder NAT)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Gateway &amp; adresbeheer</td>
+                <td>DHCP (1 adres upstream) + beperkte pool</td>
+                <td>DHCPv6-PD (prefix upstream) + SLAAC via RA downstream</td>
+              </tr>
+              <tr>
+                <td>Basisbeveiliging</td>
+                <td>Bijwerking van ontbrekende NAT-state</td>
+                <td>Expliciete <em>stateful</em> firewall / Reflexive ACL + end-to-end IPsec</td>
+              </tr>
+              <tr>
+                <td>Apparaatprivacy</td>
+                <td>NAT maskeert apparaat-ID bits</td>
+                <td>Tijdelijke Privacy Extensions (RFC 3041) met wisselende IID</td>
+              </tr>
+              <tr>
+                <td>Adresruimte &amp; schaal</td>
+                <td>RFC 1918 (&lt; 2<sup>48</sup> eindpunten, overlap-risico)</td>
+                <td>3,4×10<sup>38</sup> adressen, onbeperkte end-to-end topologie</td>
+              </tr>
+              <tr>
+                <td>Multihoming &amp; renumbering</td>
+                <td>Adresvertaling op de randrouter</td>
+                <td>Meerdere PA-prefixes per interface, voorkeurslevensduur &amp; Shim6 (RFC 5533)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SYNTHESIS & SOURCES FOOTER                                            -->
+    <!-- ===================================================================== -->
+    <section class="sources-footer">
+      <div class="dossier-bar">
+        <span class="dossier-pill">Synthese</span>
+        <span class="dossier-meta">Vergelijkend overzicht over de vier codeerdomeinen</span>
+      </div>
+      <h2 class="section-title">Eén gemeenschappelijk patroon: meervoudige codering voorkomt enkelpuntsfalen</h2>
+
+      <div class="data-table-wrap">
+        <table class="dossier-table">
+          <thead>
+            <tr>
+              <th>Domein</th>
+              <th>Primaire drager</th>
+              <th>Redundante / orthogonale laag</th>
+              <th>Wat blijft behouden bij verstoring</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>IALA &amp; Visuele Codering</strong></td>
+              <td>Kleurtoon (R, G, Y, W, Bu)</td>
+              <td>Rompvorm + topteken + lichtritme (Fl, Q, VQ, Oc)</td>
+              <td>Veilige navigatie in nacht, mist of bij kleurendeficiëntie</td>
+            </tr>
+            <tr>
+              <td><strong>OKLCH &amp; 8-Ankerpalet</strong></td>
+              <td>Pigment / apparaat-RGB</td>
+              <td>Perceptuele $(L, C, H)$ onder D65 + chromareductie + WCAG</td>
+              <td>Kleurtoon en leesbaar contrast over sRGB, Display-P3 en print</td>
+            </tr>
+            <tr>
+              <td><strong>Autostereogram &amp; Weyl</strong></td>
+              <td>2D-stippenraster (mm / px)</td>
+              <td>Horizontale parallax $s(z)$ op schaal 1:166,6667 ($ds_A \leftrightarrow ds_E$)</td>
+              <td>Consistente 3D-diepte zonder schaalverlies in het vaste vlak</td>
+            </tr>
+            <tr>
+              <td><strong>IPv6-architectuur</strong></td>
+              <td>128-bit adres / basisheader</td>
+              <td>Scheiding ULID &amp; Locator (Shim6) + modulaire <code>Next Header</code> (SRv6/RFC 2473)</td>
+              <td>End-to-end sessies en dataplane-routering bij uitval zonder NAT</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div style="margin-top: var(--space-xl);">
+        <span class="control-label">Geraadpleegde bronnen</span>
+        <ol class="sources-list">
+          <li>IALA Recommendation R1001 Ed. 2.0 — <em>The IALA Maritime Buoyage System</em> (2022) &amp; NavLib Marine Buoys Guide.</li>
+          <li>Axis Maps — <em>Visual Variables</em> (naar Jacques Bertin: positie, grootte, vorm, helderheid, kleurtoon, oriëntatie, textuur).</li>
+          <li>The Getty Research Institute — <em>Color | Bauhaus: Building the New Artist</em> &amp; Frontiers in Psychology / PubMed (2013): <em>The IAT shows no evidence for Kandinsky’s color-shape associations</em>.</li>
+          <li>Kunstwerken.ART — <em>Kleurenster van Ostwald</em>; Universiteit van Amsterdam — <em>Reflectieve dynamiek in het latere werk van Wittgenstein</em> (Kleurenoctaëder).</li>
+          <li>Björn Ottosson — <em>A perceptual color space for image processing (Oklab)</em>; W3C — <em>CSS Color Module Level 4</em>; Color.js — <em>Gamut mapping</em>.</li>
+          <li>Contrast Computation for Improved Visibility and User Experience in Educational Interfaces (WCAG relatieve luminantie); Lexmark &amp; Leiden — <em>Kleurmanagement</em>; Zenmuseum — <em>De Geheime Taal van Kleur</em>.</li>
+          <li>Notitie autostereogrammen (separatieformule $s(z)=E\cdot\frac{z}{D+z}$, schaal 1:166,6667) &amp; <em>The Shape of the Sky: Egocentric Stereopsis</em>.</li>
+          <li><em>The 444-Model</em> &amp; <em>The Hexagonal Paradox</em> (Faber-Castell Polychromos Koud Grijs III &amp; Helioturkoois, modulus 40,4, $108^\circ$-hoek, Vega-projectie).</li>
+          <li>arXiv: <em>Weyl geometry</em> &amp; Journal of the IISc (1980): <em>Dirac’s Large Numbers Hypothesis</em> (scheiding $ds_A$ en $ds_E$).</li>
+          <li>IETF RFC 4291 (IPv6 Addressing), RFC 4864 (Local Network Protection), RFC 8200 (IPv6 STD 86), RFC 5533 (Shim6), RFC 2473 (Generic Packet Tunneling), RFC 8754 (SRv6 SRH), Infoblox (NAT66 &amp; NPTv6 RFC 6296) en isp6 Knowledge Base.</li>
+        </ol>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    /* ======================================================================= */
+    /* NAVIGATION HELPER                                                       */
+    /* ======================================================================= */
+    function jumpToSection(id) {
+      const target = document.getElementById(id);
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    /* ======================================================================= */
+    /* MODULE 01: IALA & BERTIN REDUNDANCY SIMULATOR                           */
+    /* ======================================================================= */
+    const IALA_BUOYS = {
+      'lat-port': {
+        title: `Lateraal Bakboord (IALA Regio A)`,
+        hull: `cilinder`,
+        colors: [`var(--iala-red)`],
+        stripeMode: `solid`,
+        topmark: `cylinder`,
+        topColor: `var(--iala-red)`,
+        lightCode: `Fl.R`,
+        lightColor: `var(--iala-red)`,
+        pattern: [350, 950],
+        shapeLabel: `Vorm: Cilinder (stompe boei)`,
+        topLabel: `Topteken: Enkele rode cilinder`,
+        colorDesc: `Rood`,
+        summary: `Bakboordzijde van de vaargeul in Regio A. Rood licht en rode cilindervorm werken samen zodat de markering zowel op vorm als op ritme herkenbaar blijft.`
+      },
+      'lat-stbd': {
+        title: `Lateraal Stuurboord (IALA Regio A)`,
+        hull: `cone`,
+        colors: [`var(--iala-green)`],
+        stripeMode: `solid`,
+        topmark: `cone-up`,
+        topColor: `var(--iala-green)`,
+        lightCode: `Fl.G`,
+        lightColor: `var(--iala-green)`,
+        pattern: [350, 950],
+        shapeLabel: `Vorm: Kegel (spitse boei)`,
+        topLabel: `Topteken: Groene kegel met punt omhoog`,
+        colorDesc: `Groen`,
+        summary: `Stuurboordzijde in Regio A. Let op bij deuteranopie: rood en groen lijken op elkaar, maar de spitse kegelvorm scheidt bakboord en stuurboord feilloos.`
+      },
+      'card-n': {
+        title: `Kardinaal Noord (veilig water ten N)`,
+        hull: `pillar`,
+        colors: [`var(--iala-black)`, `var(--iala-yellow)`],
+        stripeMode: `horiz-ny`,
+        topmark: `cones-nn`,
+        topColor: `var(--iala-black)`,
+        lightCode: `VQ / Q (Wit continu)`,
+        lightColor: `var(--iala-white)`,
+        pattern: [160, 160],
+        shapeLabel: `Vorm: Pilaar / Spar`,
+        topLabel: `Topteken: Twee zwarte kegels omhoog (▲▲)`,
+        colorDesc: `Zwart boven, Geel onder`,
+        summary: `De oriëntatie van de twee kegels (beide omhoog) en de continue snelflits geven eenduidig aan dat het veilige vaarwater ten noorden van de boei ligt.`
+      },
+      'card-e': {
+        title: `Kardinaal Oost (veilig water ten O)`,
+        hull: `pillar`,
+        colors: [`var(--iala-black)`, `var(--iala-yellow)`, `var(--iala-black)`],
+        stripeMode: `horiz-eye`,
+        topmark: `cones-ee`,
+        topColor: `var(--iala-black)`,
+        lightCode: `VQ(3) 5s (Wit)`,
+        lightColor: `var(--iala-white)`,
+        pattern: [150, 150, 150, 150, 150, 950],
+        shapeLabel: `Vorm: Pilaar / Spar`,
+        topLabel: `Topteken: Kegels van elkaar af (▲▼)`,
+        colorDesc: `Zwart met gele middenband`,
+        summary: `Drie flitsen in een groep (3 uur op de wijzerplaat) en twee van elkaar af gerichte kegels geven redundant de oostelijke richting aan.`
+      },
+      'card-s': {
+        title: `Kardinaal Zuid (veilig water ten Z)`,
+        hull: `pillar`,
+        colors: [`var(--iala-yellow)`, `var(--iala-black)`],
+        stripeMode: `horiz-sy`,
+        topmark: `cones-ss`,
+        topColor: `var(--iala-black)`,
+        lightCode: `VQ(6)+LFl 10s (Wit)`,
+        lightColor: `var(--iala-white)`,
+        pattern: [140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 140, 260, 750, 900],
+        shapeLabel: `Vorm: Pilaar / Spar`,
+        topLabel: `Topteken: Twee zwarte kegels omlaag (▼▼)`,
+        colorDesc: `Geel boven, Zwart onder`,
+        summary: `Zes snelle flitsen gevolgd door één lange flits (6 uur op de klok) en omlaag wijzende kegels sluiten elke verwarring met Noord uit.`
+      },
+      'card-w': {
+        title: `Kardinaal West (veilig water ten W)`,
+        hull: `pillar`,
+        colors: [`var(--iala-yellow)`, `var(--iala-black)`, `var(--iala-yellow)`],
+        stripeMode: `horiz-west`,
+        topmark: `cones-ww`,
+        topColor: `var(--iala-black)`,
+        lightCode: `VQ(9) 10s (Wit)`,
+        lightColor: `var(--iala-white)`,
+        pattern: [130, 130, 130, 130, 130, 130, 130, 130, 130, 130, 130, 130, 130, 130, 130, 130, 130, 950],
+        shapeLabel: `Vorm: Pilaar / Spar`,
+        topLabel: `Topteken: Kegels naar elkaar toe (▼▲)`,
+        colorDesc: `Geel met zwarte middenband`,
+        summary: `Negen flitsen (9 uur op de wijzerplaat) en naar elkaar toewijzende kegels markeren de westelijke zijde.`
+      },
+      'danger': {
+        title: `Geïsoleerd Gevaar`,
+        hull: `pillar`,
+        colors: [`var(--iala-black)`, `var(--iala-red)`],
+        stripeMode: `horiz-danger`,
+        topmark: `balls-2`,
+        topColor: `var(--iala-black)`,
+        lightCode: `Fl(2) W`,
+        lightColor: `var(--iala-white)`,
+        pattern: [260, 220, 260, 1100],
+        shapeLabel: `Vorm: Pilaar / Spar`,
+        topLabel: `Topteken: Twee zwarte bollen boven elkaar`,
+        colorDesc: `Zwart met brede rode band(en)`,
+        summary: `Markeert een klein geïsoleerd gevaar met rondom bevaarbaar water. Dubbel topteken (twee bollen) correspondeert direct met de dubbele witte lichtflits Fl(2).`
+      },
+      'safe': {
+        title: `Veilig Vaarwater (middengeul)`,
+        hull: `sphere`,
+        colors: [`var(--iala-red)`, `var(--iala-white)`],
+        stripeMode: `vert-rw`,
+        topmark: `ball-1`,
+        topColor: `var(--iala-red)`,
+        lightCode: `Iso / Mo(A) W`,
+        lightColor: `var(--iala-white)`,
+        pattern: [700, 700],
+        shapeLabel: `Vorm: Bolboei of pilaar`,
+        topLabel: `Topteken: Enkele rode bol`,
+        colorDesc: `Rood-wit verticaal gestreept`,
+        summary: `Verticale strepen en een enkele bol scheiden veilig vaarwater onmiddellijk van horizontale gevaarbanden; het gelijkfasige witte licht (Iso) bevestigt de veilige as.`
+      },
+      'special': {
+        title: `Bijzondere Markering`,
+        hull: `pillar`,
+        colors: [`var(--iala-yellow)`],
+        stripeMode: `solid`,
+        topmark: `cross-x`,
+        topColor: `var(--iala-yellow)`,
+        lightCode: `Fl.Y (geel)`,
+        lightColor: `var(--iala-yellow)`,
+        pattern: [380, 1000],
+        shapeLabel: `Vorm: Vrij (geen conflict met navigatie)`,
+        topLabel: `Topteken: Geel Andreaskruis (×)`,
+        colorDesc: `Geel`,
+        summary: `Verwijst naar pijpleidingen, kabels of speciale zones. Het schuine Andreaskruis voorkomt verwarring met alle primaire vaargeulmarkeringen.`
+      },
+      'wreck': {
+        title: `Noodwrakboei (Emergency Wreck)`,
+        hull: `pillar`,
+        colors: [`var(--iala-blue)`, `var(--iala-yellow)`],
+        stripeMode: `vert-by`,
+        topmark: `cross-plus`,
+        topColor: `var(--iala-yellow)`,
+        lightCode: `Oc(Bu+Y) 3s`,
+        lightColor: `var(--iala-blue)`,
+        altLightColor: `var(--iala-yellow)`,
+        pattern: [1000, 500, 1000, 500],
+        shapeLabel: `Vorm: Pilaar / Spar`,
+        topLabel: `Topteken: Geel staand kruis (+)`,
+        colorDesc: `Blauw-geel verticaal gestreept`,
+        summary: `Markeert een nieuw wrak. Verticaal blauw/geel plus een staand kruis en een uniek alternerend blauw-en-geel lichtritme maken directe herkenning mogelijk.`
+      }
+    };
+
+    let currentBuoyId = 'lat-port';
+    let currentBuoyCond = 'day';
+    let buoyFlashTimer = null;
+    let buoyPatternIdx = 0;
+
+    function selectBuoy(id) {
+      currentBuoyId = id;
+      const btns = document.querySelectorAll('#iala-type-buttons .btn-choice');
+      btns.forEach(b => b.classList.toggle('active', b.dataset.buoy === id));
+      renderBuoyView();
+    }
+
+    function selectBuoyCond(cond) {
+      currentBuoyCond = cond;
+      const btns = document.querySelectorAll('#iala-cond-buttons .btn-choice');
+      btns.forEach(b => b.classList.toggle('active', b.dataset.cond === cond));
+      renderBuoyView();
+    }
+
+    function buildBuoySVG(buoy, isNight) {
+      const dimStroke = isNight ? `var(--on-surface-variant)` : `var(--outline)`;
+      const hullOpacity = isNight ? `0.18` : `1`;
+
+      let defs = `<defs>
+        <pattern id="pat-vert-rw" width="16" height="10" patternUnits="userSpaceOnUse">
+          <rect width="8" height="10" fill="var(--iala-red)"/>
+          <rect x="8" width="8" height="10" fill="var(--iala-white)"/>
+        </pattern>
+        <pattern id="pat-vert-by" width="16" height="10" patternUnits="userSpaceOnUse">
+          <rect width="8" height="10" fill="var(--iala-blue)"/>
+          <rect x="8" width="8" height="10" fill="var(--iala-yellow)"/>
+        </pattern>
+        <pattern id="pat-horiz-ny" width="10" height="60" patternUnits="userSpaceOnUse">
+          <rect width="10" height="30" fill="var(--iala-black)"/>
+          <rect y="30" width="10" height="30" fill="var(--iala-yellow)"/>
+        </pattern>
+        <pattern id="pat-horiz-sy" width="10" height="60" patternUnits="userSpaceOnUse">
+          <rect width="10" height="30" fill="var(--iala-yellow)"/>
+          <rect y="30" width="10" height="30" fill="var(--iala-black)"/>
+        </pattern>
+        <pattern id="pat-horiz-eye" width="10" height="60" patternUnits="userSpaceOnUse">
+          <rect width="10" height="20" fill="var(--iala-black)"/>
+          <rect y="20" width="10" height="20" fill="var(--iala-yellow)"/>
+          <rect y="40" width="10" height="20" fill="var(--iala-black)"/>
+        </pattern>
+        <pattern id="pat-horiz-west" width="10" height="60" patternUnits="userSpaceOnUse">
+          <rect width="10" height="20" fill="var(--iala-yellow)"/>
+          <rect y="20" width="10" height="20" fill="var(--iala-black)"/>
+          <rect y="40" width="10" height="20" fill="var(--iala-yellow)"/>
+        </pattern>
+        <pattern id="pat-horiz-danger" width="10" height="60" patternUnits="userSpaceOnUse">
+          <rect width="10" height="20" fill="var(--iala-black)"/>
+          <rect y="20" width="10" height="20" fill="var(--iala-red)"/>
+          <rect y="40" width="10" height="20" fill="var(--iala-black)"/>
+        </pattern>
+      </defs>`;
+
+      let fillRef = buoy.colors[0];
+      if (buoy.stripeMode === 'vert-rw') fillRef = `url(#pat-vert-rw)`;
+      else if (buoy.stripeMode === 'vert-by') fillRef = `url(#pat-vert-by)`;
+      else if (buoy.stripeMode === 'horiz-ny') fillRef = `url(#pat-horiz-ny)`;
+      else if (buoy.stripeMode === 'horiz-sy') fillRef = `url(#pat-horiz-sy)`;
+      else if (buoy.stripeMode === 'horiz-eye') fillRef = `url(#pat-horiz-eye)`;
+      else if (buoy.stripeMode === 'horiz-west') fillRef = `url(#pat-horiz-west)`;
+      else if (buoy.stripeMode === 'horiz-danger') fillRef = `url(#pat-horiz-danger)`;
+
+      let hullGeom = ``;
+      if (buoy.hull === 'cilinder') {
+        hullGeom = `<rect x="78" y="128" width="64" height="58" rx="3" fill="${fillRef}" stroke="${dimStroke}" stroke-width="2" opacity="${hullOpacity}"/>
+                    <rect x="68" y="176" width="84" height="12" fill="${fillRef}" stroke="${dimStroke}" stroke-width="2" opacity="${hullOpacity}"/>`;
+      } else if (buoy.hull === 'cone') {
+        hullGeom = `<polygon points="110,116 146,176 74,176" fill="${fillRef}" stroke="${dimStroke}" stroke-width="2" opacity="${hullOpacity}"/>
+                    <rect x="68" y="176" width="84" height="12" fill="${fillRef}" stroke="${dimStroke}" stroke-width="2" opacity="${hullOpacity}"/>`;
+      } else if (buoy.hull === 'sphere') {
+        hullGeom = `<circle cx="110" cy="154" r="32" fill="${fillRef}" stroke="${dimStroke}" stroke-width="2" opacity="${hullOpacity}"/>
+                    <rect x="70" y="176" width="80" height="12" fill="var(--iala-red)" stroke="${dimStroke}" stroke-width="2" opacity="${hullOpacity}"/>`;
+      } else {
+        hullGeom = `<polygon points="94,112 126,112 134,176 86,176" fill="${fillRef}" stroke="${dimStroke}" stroke-width="2" opacity="${hullOpacity}"/>
+                    <rect x="72" y="176" width="76" height="12" fill="${fillRef}" stroke="${dimStroke}" stroke-width="2" opacity="${hullOpacity}"/>`;
+      }
+
+      let mastGeom = `<line x1="110" y1="116" x2="110" y2="54" stroke="${dimStroke}" stroke-width="3" opacity="${hullOpacity}"/>`;
+
+      let topGeom = ``;
+      const tc = buoy.topColor;
+      if (buoy.topmark === 'cylinder') {
+        topGeom = `<rect x="100" y="42" width="20" height="16" fill="${tc}" stroke="${dimStroke}" stroke-width="1.5" opacity="${hullOpacity}"/>`;
+      } else if (buoy.topmark === 'cone-up') {
+        topGeom = `<polygon points="110,40 122,58 98,58" fill="${tc}" stroke="${dimStroke}" stroke-width="1.5" opacity="${hullOpacity}"/>`;
+      } else if (buoy.topmark === 'cones-nn') {
+        topGeom = `<polygon points="110,24 120,40 100,40" fill="${tc}" stroke="${dimStroke}" stroke-width="1.5" opacity="${hullOpacity}"/>
+                   <polygon points="110,44 120,60 100,60" fill="${tc}" stroke="${dimStroke}" stroke-width="1.5" opacity="${hullOpacity}"/>`;
+      } else if (buoy.topmark === 'cones-ss') {
+        topGeom = `<polygon points="100,24 120,24 110,40" fill="${tc}" stroke="${dimStroke}" stroke-width="1.5" opacity="${hullOpacity}"/>
+                   <polygon points="100,44 120,44 110,60" fill="${tc}" stroke="${dimStroke}" stroke-width="1.5" opacity="${hullOpacity}"/>`;
+      } else if (buoy.topmark === 'cones-ee') {
+        topGeom = `<polygon points="110,22 120,38 100,38" fill="${tc}" stroke="${dimStroke}" stroke-width="1.5" opacity="${hullOpacity}"/>
+                   <polygon points="100,44 120,44 110,60" fill="${tc}" stroke="${dimStroke}" stroke-width="1.5" opacity="${hullOpacity}"/>`;
+      } else if (buoy.topmark === 'cones-ww') {
+        topGeom = `<polygon points="100,22 120,22 110,38" fill="${tc}" stroke="${dimStroke}" stroke-width="1.5" opacity="${hullOpacity}"/>
+                   <polygon points="110,44 120,60 100,60" fill="${tc}" stroke="${dimStroke}" stroke-width="1.5" opacity="${hullOpacity}"/>`;
+      } else if (buoy.topmark === 'balls-2') {
+        topGeom = `<circle cx="110" cy="30" r="8" fill="${tc}" stroke="${dimStroke}" stroke-width="1.5" opacity="${hullOpacity}"/>
+                   <circle cx="110" cy="50" r="8" fill="${tc}" stroke="${dimStroke}" stroke-width="1.5" opacity="${hullOpacity}"/>`;
+      } else if (buoy.topmark === 'ball-1') {
+        topGeom = `<circle cx="110" cy="46" r="10" fill="${tc}" stroke="${dimStroke}" stroke-width="1.5" opacity="${hullOpacity}"/>`;
+      } else if (buoy.topmark === 'cross-x') {
+        topGeom = `<path d="M100,38 L120,58 M120,38 L100,58" stroke="${tc}" stroke-width="5" stroke-linecap="round" opacity="${hullOpacity}"/>`;
+      } else if (buoy.topmark === 'cross-plus') {
+        topGeom = `<path d="M110,36 L110,60 M98,48 L122,48" stroke="${tc}" stroke-width="5" stroke-linecap="round" opacity="${hullOpacity}"/>`;
+      }
+
+      const waterLine = `<path d="M10,188 Q35,183 60,188 T110,188 T160,188 T210,188" fill="none" stroke="var(--secondary)" stroke-width="2.5" opacity="${isNight ? '0.45' : '0.85'}"/>`;
+      const lamp = `<g class="buoy-lamp-group">
+        <circle class="buoy-lamp-halo" cx="110" cy="72" r="24" fill="${buoy.lightColor}" opacity="0"/>
+        <circle class="buoy-lamp-core" cx="110" cy="72" r="6.5" fill="var(--surface-container-high)" stroke="var(--outline)" stroke-width="1.5"/>
+      </g>`;
+
+      return `<svg width="220" height="215" viewBox="0 0 220 215" role="img" aria-label="${buoy.title}">
+        ${defs}
+        ${mastGeom}
+        ${hullGeom}
+        ${topGeom}
+        ${lamp}
+        ${waterLine}
+      </svg>`;
+    }
+
+    function startBuoyFlash(buoy) {
+      if (buoyFlashTimer) {
+        clearTimeout(buoyFlashTimer);
+        buoyFlashTimer = null;
+      }
+      buoyPatternIdx = 0;
+
+      function step() {
+        const core = document.querySelector('.buoy-lamp-core');
+        const halo = document.querySelector('.buoy-lamp-halo');
+        const stateEl = document.getElementById('buoy-flash-state');
+        if (!core || !halo) return;
+
+        const isOn = (buoyPatternIdx % 2 === 0);
+        let activeColor = buoy.lightColor;
+        if (buoy.altLightColor && buoyPatternIdx >= 2) {
+          activeColor = buoy.altLightColor;
+        }
+
+        if (isOn) {
+          core.setAttribute('fill', activeColor);
+          halo.setAttribute('fill', activeColor);
+          halo.setAttribute('opacity', currentBuoyCond === 'night' ? '0.68' : '0.42');
+          if (stateEl) stateEl.textContent = `Lamp: AAN (${buoy.lightCode})`;
+        } else {
+          core.setAttribute('fill', 'var(--surface-container-high)');
+          halo.setAttribute('opacity', '0');
+          if (stateEl) stateEl.textContent = `Lamp: UIT`;
+        }
+
+        const dur = buoy.pattern[buoyPatternIdx] || 500;
+        buoyPatternIdx = (buoyPatternIdx + 1) % buoy.pattern.length;
+        buoyFlashTimer = setTimeout(step, dur);
+      }
+      step();
+    }
+
+    function renderBuoyView() {
+      const buoy = IALA_BUOYS[currentBuoyId];
+      if (!buoy) return;
+
+      const stage = document.getElementById('buoy-stage');
+      const svgWrap = document.getElementById('buoy-svg-container');
+      const titleEl = document.getElementById('buoy-stage-title');
+      const badgeEl = document.getElementById('buoy-light-badge');
+      const shapeEl = document.getElementById('buoy-shape-note');
+      const sumEl = document.getElementById('buoy-summary-text');
+      const chanEl = document.getElementById('bertin-channels');
+
+      if (!stage || !svgWrap || !chanEl) return;
+
+      stage.classList.remove('cond-dusk', 'cond-night', 'cond-deuter');
+      if (currentBuoyCond === 'dusk') stage.classList.add('cond-dusk');
+      if (currentBuoyCond === 'night') stage.classList.add('cond-night');
+      if (currentBuoyCond === 'deuter') stage.classList.add('cond-deuter');
+
+      if (titleEl) {
+        titleEl.textContent = buoy.title;
+        titleEl.style.color = currentBuoyCond === 'night' ? 'var(--iala-white)' : 'var(--on-surface)';
+      }
+      if (badgeEl) badgeEl.textContent = `Licht: ${buoy.lightCode}`;
+      if (shapeEl) {
+        shapeEl.textContent = buoy.shapeLabel;
+        shapeEl.style.color = currentBuoyCond === 'night' ? 'var(--iala-white)' : 'var(--on-surface)';
+      }
+      const flashEl = document.getElementById('buoy-flash-state');
+      if (flashEl) {
+        flashEl.style.color = currentBuoyCond === 'night' ? 'var(--iala-white)' : 'var(--on-surface)';
+      }
+      if (sumEl) sumEl.textContent = buoy.summary;
+
+      svgWrap.innerHTML = buildBuoySVG(buoy, currentBuoyCond === 'night');
+      startBuoyFlash(buoy);
+
+      /* Compute Bertin channel survivability */
+      const c = currentBuoyCond;
+      const isRG = (currentBuoyId === 'lat-port' || currentBuoyId === 'lat-stbd');
+      const channels = [
+        {
+          name: `Kleurtoon (Hue)`,
+          desc: buoy.colorDesc,
+          status: c === 'day' ? `Actief` : (c === 'dusk' ? `Verzwakt` : (c === 'night' ? `Uitgevallen` : (isRG ? `Verwarrend` : `Actief`))),
+          cls: c === 'day' ? `tag-green` : (c === 'dusk' ? `tag-amber` : (c === 'night' ? `tag-red` : (isRG ? `tag-red` : `tag-green`)))
+        },
+        {
+          name: `Rompvorm`,
+          desc: buoy.shapeLabel.replace('Vorm: ', ''),
+          status: c === 'night' ? `Silhouet zwak` : `Actief`,
+          cls: c === 'night' ? `tag-amber` : `tag-green`
+        },
+        {
+          name: `Topteken & Oriëntatie`,
+          desc: buoy.topLabel.replace('Topteken: ', ''),
+          status: c === 'night' ? `Niet zichtbaar` : (c === 'dusk' ? `Silhouet leesbaar` : `Actief`),
+          cls: c === 'night' ? `tag-red` : (c === 'dusk' ? `tag-amber` : `tag-green`)
+        },
+        {
+          name: `Lichtritme (Tijd)`,
+          desc: buoy.lightCode,
+          status: c === 'day' ? `Stand-by` : `Primair drager`,
+          cls: c === 'day' ? `tag-blue` : `tag-green`
+        }
+      ];
+
+      chanEl.innerHTML = channels.map(ch => `
+        <div class="channel-row">
+          <strong>${ch.name}</strong>
+          <span style="color: var(--on-surface-variant);">${ch.desc}</span>
+          <span class="tag ${ch.cls}">${ch.status}</span>
+        </div>
+      `).join('');
+    }
+
+    /* ======================================================================= */
+    /* MODULE 02: 8-ANKERKLEURENPALET & OKLCH / DISPLAY-P3 GAMUT LAB          */
+    /* ======================================================================= */
+    const EIGHT_ANCHORS = [
+      { id: 'koud-grijs', name: `Koud Grijs III`, role: `Polychromos · Modulus-structuur`, L: 0.56, C: 0.015, H: 245 },
+      { id: 'helioturkoois', name: `Helioturkoois`, role: `Polychromos · Vega-steranker`, L: 0.67, C: 0.135, H: 205 },
+      { id: 'diep-cyaan', name: `Diep Cyaan`, role: `Kunstenaarsmotief · Introspectie`, L: 0.45, C: 0.095, H: 215 },
+      { id: 'verbrande-oranje', name: `Verbrande Oranje`, role: `Complementair tegenanker`, L: 0.61, C: 0.175, H: 42 },
+      { id: 'iala-geel', name: `Kandinsky / IALA Geel`, role: `Hoog-luminantie baken (P3-test)`, L: 0.91, C: 0.195, H: 98 },
+      { id: 'iala-rood', name: `IALA Signaalrood`, role: `Lateraal bakboord / Gevaar`, L: 0.55, C: 0.220, H: 27 },
+      { id: 'iala-groen', name: `IALA Signaalgroen`, role: `Lateraal stuurboord`, L: 0.60, C: 0.175, H: 152 },
+      { id: 'iala-blauw', name: `Kandinsky / IALA Blauw`, role: `Cirkel / Noodwrakboei`, L: 0.48, C: 0.185, H: 258 }
+    ];
+
+    let activeAnchorId = 'helioturkoois';
+    let colorL = 0.67;
+    let colorC = 0.135;
+    let colorH = 205;
+
+    function oklabToLinearSRGB(L, a, b) {
+      const l_ = L + 0.3963377774 * a + 0.2158037573 * b;
+      const m_ = L - 0.1055613458 * a - 0.0638541728 * b;
+      const s_ = L - 0.0894841775 * a - 1.2914855480 * b;
+      const l = l_ * l_ * l_;
+      const m = m_ * m_ * m_;
+      const s = s_ * s_ * s_;
+      return [
+        +4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+        -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+        -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s
+      ];
+    }
+
+    function linearSRGBToP3(rgb) {
+      return [
+        0.8224621 * rgb[0] + 0.1775380 * rgb[1],
+        0.0331942 * rgb[0] + 0.9668058 * rgb[1],
+        0.0170826 * rgb[0] + 0.0723974 * rgb[1] + 0.9105200 * rgb[2]
+      ];
+    }
+
+    function linearSRGBToRec2020(rgb) {
+      return [
+        0.6274039 * rgb[0] + 0.3292830 * rgb[1] + 0.0433131 * rgb[2],
+        0.0690973 * rgb[0] + 0.9195404 * rgb[1] + 0.0113623 * rgb[2],
+        0.0163914 * rgb[0] + 0.0880133 * rgb[1] + 0.8955953 * rgb[2]
+      ];
+    }
+
+    function inUnitGamut(ch) {
+      const eps = -0.0005;
+      const top = 1.0005;
+      return ch[0] >= eps && ch[0] <= top && ch[1] >= eps && ch[1] <= top && ch[2] >= eps && ch[2] <= top;
+    }
+
+    function srgbTransfer(c) {
+      const clamped = Math.max(0, Math.min(1, c));
+      return clamped <= 0.0031308 ? 12.92 * clamped : 1.055 * Math.pow(clamped, 1 / 2.4) - 0.055;
+    }
+
+    function maxChromaInGamut(L, Hdeg, gamutCheckFn) {
+      const rad = (Hdeg * Math.PI) / 180;
+      const cosH = Math.cos(rad);
+      const sinH = Math.sin(rad);
+      let lo = 0;
+      let hi = 0.45;
+      for (let i = 0; i < 18; i++) {
+        const mid = (lo + hi) * 0.5;
+        const lin = oklabToLinearSRGB(L, mid * cosH, mid * sinH);
+        const test = gamutCheckFn(lin);
+        if (inUnitGamut(test)) lo = mid;
+        else hi = mid;
+      }
+      return lo;
+    }
+
+    function rgbToHex(r, g, b) {
+      const toH = v => Math.round(Math.max(0, Math.min(1, v)) * 255).toString(16).padStart(2, '0');
+      return `#${toH(r)}${toH(g)}${toH(b)}`;
+    }
+
+    function relLuminance(lin) {
+      const r = Math.max(0, Math.min(1, lin[0]));
+      const g = Math.max(0, Math.min(1, lin[1]));
+      const b = Math.max(0, Math.min(1, lin[2]));
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    }
+
+    function renderAnchorButtons() {
+      const grid = document.getElementById('anchor-palette-grid');
+      if (!grid) return;
+
+      grid.innerHTML = EIGHT_ANCHORS.map(anc => {
+        const rad = (anc.H * Math.PI) / 180;
+        const maxC = maxChromaInGamut(anc.L, anc.H, x => x);
+        const mappedC = Math.min(anc.C, maxC);
+        const lin = oklabToLinearSRGB(anc.L, mappedC * Math.cos(rad), mappedC * Math.sin(rad));
+        const hex = rgbToHex(srgbTransfer(lin[0]), srgbTransfer(lin[1]), srgbTransfer(lin[2]));
+        const isActive = anc.id === activeAnchorId ? 'active' : '';
+        return `<button type="button" class="anchor-btn ${isActive}" onclick="selectAnchor('${anc.id}')">
+          <div class="anchor-swatch" style="background-color: ${hex};"></div>
+          <span class="anchor-name">${anc.name}</span>
+          <span class="anchor-code">${anc.role}</span>
+          <span class="anchor-code">oklch(${anc.L.toFixed(2)} ${anc.C.toFixed(3)} ${anc.H})</span>
+        </button>`;
+      }).join('');
+    }
+
+    function selectAnchor(id) {
+      const anc = EIGHT_ANCHORS.find(a => a.id === id);
+      if (!anc) return;
+      activeAnchorId = id;
+      colorL = anc.L;
+      colorC = anc.C;
+      colorH = anc.H;
+
+      const lR = document.getElementById('oklch-l-range');
+      const lN = document.getElementById('oklch-l-num');
+      const cR = document.getElementById('oklch-c-range');
+      const cN = document.getElementById('oklch-c-num');
+      const hR = document.getElementById('oklch-h-range');
+      const hN = document.getElementById('oklch-h-num');
+      if (lR) lR.value = colorL;
+      if (lN) lN.value = colorL;
+      if (cR) cR.value = colorC;
+      if (cN) cN.value = colorC;
+      if (hR) hR.value = colorH;
+      if (hN) hN.value = colorH;
+
+      const nameEl = document.getElementById('swatch-target-name');
+      if (nameEl) nameEl.textContent = anc.name;
+
+      renderAnchorButtons();
+      updateColorLab();
+    }
+
+    function onLSlider(val) {
+      colorL = parseFloat(val) || 0.5;
+      const num = document.getElementById('oklch-l-num');
+      if (num) num.value = colorL;
+      clearCustomAnchorName();
+      updateColorLab();
+    }
+    function onLNumber(val) {
+      colorL = Math.max(0.15, Math.min(0.98, parseFloat(val) || 0.5));
+      const rng = document.getElementById('oklch-l-range');
+      if (rng) rng.value = colorL;
+      clearCustomAnchorName();
+      updateColorLab();
+    }
+    function onCSlider(val) {
+      colorC = parseFloat(val) || 0;
+      const num = document.getElementById('oklch-c-num');
+      if (num) num.value = colorC;
+      clearCustomAnchorName();
+      updateColorLab();
+    }
+    function onCNumber(val) {
+      colorC = Math.max(0, Math.min(0.34, parseFloat(val) || 0));
+      const rng = document.getElementById('oklch-c-range');
+      if (rng) rng.value = colorC;
+      clearCustomAnchorName();
+      updateColorLab();
+    }
+    function onHSlider(val) {
+      colorH = parseFloat(val) || 0;
+      const num = document.getElementById('oklch-h-num');
+      if (num) num.value = colorH;
+      clearCustomAnchorName();
+      updateColorLab();
+    }
+    function onHNumber(val) {
+      colorH = Math.max(0, Math.min(360, parseFloat(val) || 0));
+      const rng = document.getElementById('oklch-h-range');
+      if (rng) rng.value = colorH;
+      clearCustomAnchorName();
+      updateColorLab();
+    }
+
+    function clearCustomAnchorName() {
+      const anc = EIGHT_ANCHORS.find(a => a.id === activeAnchorId);
+      const nameEl = document.getElementById('swatch-target-name');
+      if (nameEl && anc) {
+        nameEl.textContent = `${anc.name} (aangepast)`;
+      }
+    }
+
+    function updateColorLab() {
+      const rad = (colorH * Math.PI) / 180;
+      const a = colorC * Math.cos(rad);
+      const b = colorC * Math.sin(rad);
+
+      const linSRGB = oklabToLinearSRGB(colorL, a, b);
+      const linP3 = linearSRGBToP3(linSRGB);
+      const linRec = linearSRGBToRec2020(linSRGB);
+
+      const inSRGB = inUnitGamut(linSRGB);
+      const inP3 = inUnitGamut(linP3);
+      const inRec = inUnitGamut(linRec);
+
+      const maxCsrgb = maxChromaInGamut(colorL, colorH, x => x);
+      const mappedC = Math.min(colorC, maxCsrgb);
+      const mappedLin = oklabToLinearSRGB(colorL, mappedC * Math.cos(rad), mappedC * Math.sin(rad));
+
+      const rS = srgbTransfer(mappedLin[0]);
+      const gS = srgbTransfer(mappedLin[1]);
+      const bS = srgbTransfer(mappedLin[2]);
+      const hex = rgbToHex(rS, gS, bS);
+
+      const rP3 = srgbTransfer(linP3[0]);
+      const gP3 = srgbTransfer(linP3[1]);
+      const bP3 = srgbTransfer(linP3[2]);
+
+      /* Luminance & Contrast */
+      const lum = relLuminance(mappedLin);
+      const crWhite = 1.05 / (lum + 0.05);
+      const lumInk = 0.0091;
+      const crInk = (lum + 0.05) / (lumInk + 0.05);
+      const textColor = crInk >= crWhite ? `var(--on-surface)` : `var(--on-primary)`;
+
+      const swTarget = document.getElementById('swatch-target');
+      const swMapped = document.getElementById('swatch-mapped');
+      if (swTarget) {
+        swTarget.style.backgroundColor = `oklch(${colorL.toFixed(3)} ${colorC.toFixed(3)} ${colorH.toFixed(0)})`;
+        swTarget.style.color = textColor;
+      }
+      if (swMapped) {
+        swMapped.style.backgroundColor = hex;
+        swMapped.style.color = textColor;
+      }
+      const hexEl = document.getElementById('swatch-mapped-hex');
+      if (hexEl) hexEl.textContent = hex.toUpperCase();
+
+      const elOklch = document.getElementById('readout-oklch');
+      const elOklab = document.getElementById('readout-oklab');
+      const elP3 = document.getElementById('readout-p3');
+      const elSrgb = document.getElementById('readout-srgb');
+      const elGamut = document.getElementById('readout-gamut');
+      const elWcag = document.getElementById('readout-wcag');
+      const lBadge = document.getElementById('gamut-slice-l-badge');
+
+      if (elOklch) elOklch.textContent = `oklch(${colorL.toFixed(3)} ${colorC.toFixed(3)} ${colorH.toFixed(0)}deg)`;
+      if (elOklab) elOklab.textContent = `oklab(${colorL.toFixed(3)} ${a.toFixed(3)} ${b.toFixed(3)})`;
+      if (elP3) {
+        elP3.textContent = inP3
+          ? `color(display-p3 ${rP3.toFixed(3)} ${gP3.toFixed(3)} ${bP3.toFixed(3)})`
+          : `buiten Display-P3 (${linP3.map(v => v.toFixed(2)).join(' ')})`;
+      }
+      if (elSrgb) {
+        elSrgb.textContent = `${hex.toUpperCase()} · rgb(${Math.round(rS*255)} ${Math.round(gS*255)} ${Math.round(bS*255)}) · C=${mappedC.toFixed(3)}`;
+      }
+      if (elGamut) {
+        if (inSRGB) elGamut.innerHTML = `<span class="tag tag-green">Binnen sRGB &amp; Display-P3</span>`;
+        else if (inP3) elGamut.innerHTML = `<span class="tag tag-amber">Binnen Display-P3 (C verlaagd naar ${mappedC.toFixed(3)} voor sRGB)</span>`;
+        else if (inRec) elGamut.innerHTML = `<span class="tag tag-red">Alleen Rec.2020 (buiten sRGB &amp; P3)</span>`;
+        else elGamut.innerHTML = `<span class="tag tag-red">Buiten Rec.2020 (virtueel)</span>`;
+      }
+      if (elWcag) {
+        const bestCR = Math.max(crWhite, crInk);
+        const passAA = bestCR >= 4.5 ? `AA ✓` : `AA ✗`;
+        elWcag.textContent = `op wit ${crWhite.toFixed(2)}:1 · op inkt ${crInk.toFixed(2)}:1 (${passAA})`;
+      }
+      if (lBadge) lBadge.textContent = `L = ${colorL.toFixed(2)}`;
+
+      drawGamutSliceCanvas(colorL, colorC, colorH, mappedC);
+    }
+
+    function drawGamutSliceCanvas(L, C, Hdeg, mappedC) {
+      const canvas = document.getElementById('gamut-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const cs = getComputedStyle(document.documentElement);
+      const colInk = cs.getPropertyValue('--on-surface').trim() || `#17181a`;
+      const colVariant = cs.getPropertyValue('--on-surface-variant').trim() || `#56585c`;
+      const colGrid = cs.getPropertyValue('--outline-variant').trim() || `#dedad0`;
+      const colPrimary = cs.getPropertyValue('--secondary').trim() || `#1f4e5f`;
+      const colAccent = cs.getPropertyValue('--data-4').trim() || `#b84a39`;
+
+      const cx = w * 0.5;
+      const cy = h * 0.5;
+      const scale = Math.min(w, h) * 1.12; /* maps ab radius ~0.38 into canvas */
+
+      /* Grid axes */
+      ctx.strokeStyle = colGrid;
+      ctx.lineWidth = 1;
+      [0.1, 0.2, 0.3].forEach(r => {
+        ctx.beginPath();
+        ctx.arc(cx, cy, r * scale, 0, Math.PI * 2);
+        ctx.stroke();
+      });
+      ctx.beginPath();
+      ctx.moveTo(20, cy); ctx.lineTo(w - 20, cy);
+      ctx.moveTo(cx, 20); ctx.lineTo(cx, h - 20);
+      ctx.stroke();
+
+      ctx.fillStyle = colVariant;
+      ctx.font = `11px "Geist Mono", monospace`;
+      ctx.fillText(`+a (rood)`, w - 72, cy - 6);
+      ctx.fillText(`-a (groen)`, 14, cy - 6);
+      ctx.fillText(`+b (geel)`, cx + 6, 20);
+      ctx.fillText(`-b (blauw)`, cx + 6, h - 10);
+
+      function traceBoundary(gamutFn, strokeCol, dash, lineW) {
+        ctx.save();
+        ctx.strokeStyle = strokeCol;
+        ctx.lineWidth = lineW;
+        ctx.setLineDash(dash);
+        ctx.beginPath();
+        for (let deg = 0; deg <= 360; deg += 4) {
+          const mc = maxChromaInGamut(L, deg, gamutFn);
+          const rad = (deg * Math.PI) / 180;
+          const px = cx + mc * Math.cos(rad) * scale;
+          const py = cy - mc * Math.sin(rad) * scale;
+          if (deg === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      /* Draw 3 gamuts */
+      traceBoundary(linearSRGBToRec2020, colVariant, [2, 4], 1.3);
+      traceBoundary(linearSRGBToP3, colPrimary, [6, 4], 2);
+      traceBoundary(x => x, colInk, [], 2.2);
+
+      /* Draw selected point & gamut mapping segment */
+      const rad = (Hdeg * Math.PI) / 180;
+      const px = cx + C * Math.cos(rad) * scale;
+      const py = cy - C * Math.sin(rad) * scale;
+      const mx = cx + mappedC * Math.cos(rad) * scale;
+      const my = cy - mappedC * Math.sin(rad) * scale;
+
+      /* Neutral line */
+      ctx.strokeStyle = colGrid;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(px, py);
+      ctx.stroke();
+
+      if (C > mappedC + 0.001) {
+        ctx.strokeStyle = colAccent;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(px, py);
+        ctx.lineTo(mx, my);
+        ctx.stroke();
+
+        ctx.fillStyle = colInk;
+        ctx.beginPath();
+        ctx.arc(mx, my, 5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.fillStyle = colAccent;
+      ctx.strokeStyle = colInk;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(px, py, 6.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    /* ======================================================================= */
+    /* MODULE 03: AUTOSTEREOGRAM (1:166,6667) & WEYL-METRIEK LAB               */
+    /* ======================================================================= */
+    let stereoE = 63;
+    let stereoD = 400;
+    let stereoZReal = 16.7;
+    let stereoShape = 'pentagon';
+    let showWeylOverlay = false;
+    let showXRayDepth = false;
+    const SCALE_FACTOR = 166.6667;
+
+    function onStereoESlider(v) {
+      stereoE = parseFloat(v) || 63;
+      const el = document.getElementById('stereo-e-num');
+      if (el) el.value = stereoE;
+      updateStereoLab();
+    }
+    function onStereoENumber(v) {
+      stereoE = Math.max(54, Math.min(72, parseFloat(v) || 63));
+      const el = document.getElementById('stereo-e-range');
+      if (el) el.value = stereoE;
+      updateStereoLab();
+    }
+    function onStereoDSlider(v) {
+      stereoD = parseFloat(v) || 400;
+      const el = document.getElementById('stereo-d-num');
+      if (el) el.value = stereoD;
+      updateStereoLab();
+    }
+    function onStereoDNumber(v) {
+      stereoD = Math.max(250, Math.min(650, parseFloat(v) || 400));
+      const el = document.getElementById('stereo-d-range');
+      if (el) el.value = stereoD;
+      updateStereoLab();
+    }
+    function onStereoZSlider(v) {
+      stereoZReal = parseFloat(v) || 0;
+      const el = document.getElementById('stereo-zreal-num');
+      if (el) el.value = stereoZReal;
+      updateStereoLab();
+    }
+    function onStereoZNumber(v) {
+      stereoZReal = Math.max(0, Math.min(50, parseFloat(v) || 0));
+      const el = document.getElementById('stereo-zreal-range');
+      if (el) el.value = stereoZReal;
+      updateStereoLab();
+    }
+    function onStereoShapeChange(v) {
+      stereoShape = v;
+      renderSIRDSCanvas();
+    }
+    function toggleWeylOverlay() {
+      showWeylOverlay = !showWeylOverlay;
+      const btn = document.getElementById('btn-weyl-toggle');
+      if (btn) btn.classList.toggle('active', showWeylOverlay);
+      renderStereoRaySVG();
+    }
+    function toggleDepthMapPreview() {
+      showXRayDepth = !showXRayDepth;
+      const btn = document.getElementById('btn-xray-toggle');
+      if (btn) btn.classList.toggle('active', showXRayDepth);
+      renderSIRDSCanvas();
+    }
+
+    function calcSep(E, D, z) {
+      return E * (z / (D + z));
+    }
+
+    function updateStereoLab() {
+      const zMax = 400;
+      const dz = (stereoZReal * 1000) / SCALE_FACTOR; /* 1 m -> 6 mm */
+      const z = Math.max(0, zMax - dz);
+      const sMax = calcSep(stereoE, stereoD, zMax);
+      const s = calcSep(stereoE, stereoD, z);
+      const ds = sMax - s;
+
+      const px96 = Math.round((ds * 96) / 25.4);
+      const px300 = Math.round((ds * 300) / 25.4);
+
+      const elDz = document.getElementById('kpi-dz');
+      const elZPos = document.getElementById('kpi-z-pos');
+      const elSep = document.getElementById('kpi-sep');
+      const elDs = document.getElementById('kpi-ds');
+      const elPx = document.getElementById('kpi-px');
+      const elMu = document.getElementById('kpi-mu');
+
+      if (elDz) elDz.textContent = `${dz.toFixed(1)} mm`;
+      if (elZPos) elZPos.textContent = `Voorgrond op z = ${z.toFixed(1)} mm (achtergrond 400 mm)`;
+      if (elSep) elSep.textContent = `${s.toFixed(2)} mm`;
+      if (elDs) elDs.textContent = `Δs = ${ds.toFixed(2)} mm t.o.v. achtergrond`;
+      if (elPx) elPx.textContent = `${px96} px / ${px300} px`;
+      if (elMu) elMu.textContent = `Achtergrond s_max = ${sMax.toFixed(2)} mm`;
+
+      /* Reference table */
+      const tbody = document.getElementById('stereo-table-body');
+      if (tbody) {
+        const rowsZ = [400, 394, 300, 200, 100, 0];
+        tbody.innerHTML = rowsZ.map(zv => {
+          const zMeters = ((400 - zv) * SCALE_FACTOR) / 1000;
+          const sv = calcSep(stereoE, stereoD, zv);
+          const dsv = sMax - sv;
+          const p96 = Math.round((sv * 96) / 25.4);
+          const p300 = Math.round((sv * 300) / 25.4);
+          return `<tr>
+            <td class="num">${zMeters.toFixed(1)} m</td>
+            <td class="num">${zv} mm</td>
+            <td class="num">${sv.toFixed(2)} mm</td>
+            <td class="num">${dsv.toFixed(2)} mm</td>
+            <td class="num">~${p96} px</td>
+            <td class="num">~${p300} px</td>
+          </tr>`;
+        }).join('');
+      }
+
+      renderStereoRaySVG();
+      renderSIRDSCanvas();
+    }
+
+    function renderStereoRaySVG() {
+      const wrap = document.getElementById('stereo-ray-svg');
+      const cap = document.getElementById('weyl-caption');
+      if (!wrap) return;
+
+      const zMax = 400;
+      const dz = (stereoZReal * 1000) / SCALE_FACTOR;
+      const z = Math.max(0, zMax - dz);
+
+      const eyeY = 212;
+      const planeY = 122;
+      const zFrac = Math.min(1, z / 450);
+      const virtY = planeY - zFrac * 92;
+
+      const leftEyeX = 160;
+      const rightEyeX = 260;
+      const midX = 210;
+
+      /* Intersection on screen plane from eyes to (midX, virtY) */
+      const t = (eyeY - planeY) / (eyeY - virtY);
+      const pLeftX = leftEyeX + t * (midX - leftEyeX);
+      const pRightX = rightEyeX + t * (midX - rightEyeX);
+
+      let weylLayer = ``;
+      if (showWeylOverlay) {
+        weylLayer = `
+          <rect x="26" y="114" width="368" height="16" fill="var(--tag-amber-bg)" opacity="0.7" rx="2"/>
+          <text x="32" y="108" font-family="var(--font-label)" font-size="10" fill="var(--tertiary)" font-weight="600">ds_A: vaste papiermetriek (mm / DPI)</text>
+          <path d="M 35,34 Q 210,10 385,34" fill="none" stroke="var(--data-4)" stroke-width="2" stroke-dasharray="4 3"/>
+          <text x="35" y="22" font-family="var(--font-label)" font-size="10" fill="var(--data-4)" font-weight="600">ds_E: opgeschaalde ruimtemetriek (× 166,6667 via ijkschaal)</text>
+        `;
+        if (cap) cap.textContent = `Weyl-brug actief: het vlak (ds_A) behoudt vaste millimeters, terwijl schaalfactor 166,6667 de macroscopische diepte (ds_E) projecteert.`;
+      } else {
+        if (cap) cap.textContent = `Gelijkvormige driehoeken: s(z) = E · z / (D + z). Bij z = ${z.toFixed(1)} mm ligt de separatie op ${calcSep(stereoE, stereoD, z).toFixed(2)} mm.`;
+      }
+
+      wrap.innerHTML = `<svg width="100%" height="235" viewBox="0 0 420 235" role="img" aria-label="Straalgeometrie autostereogram">
+        ${weylLayer}
+        <!-- Screen plane -->
+        <line x1="25" y1="${planeY}" x2="395" y2="${planeY}" stroke="var(--outline)" stroke-width="2.5"/>
+        <text x="30" y="${planeY + 16}" font-family="var(--font-label)" font-size="10" fill="var(--on-surface-variant)">Scherm-/papiervlak (D = ${stereoD} mm)</text>
+
+        <!-- Sight rays -->
+        <line x1="${leftEyeX}" y1="${eyeY}" x2="${midX}" y2="${virtY}" stroke="var(--secondary)" stroke-width="1.8"/>
+        <line x1="${rightEyeX}" y1="${eyeY}" x2="${midX}" y2="${virtY}" stroke="var(--secondary)" stroke-width="1.8"/>
+
+        <!-- Separation segment s(z) -->
+        <line x1="${pLeftX}" y1="${planeY}" x2="${pRightX}" y2="${planeY}" stroke="var(--data-4)" stroke-width="4.5"/>
+        <circle cx="${pLeftX}" cy="${planeY}" r="4.5" fill="var(--data-4)"/>
+        <circle cx="${pRightX}" cy="${planeY}" r="4.5" fill="var(--data-4)"/>
+        <text x="${midX}" y="${planeY - 8}" text-anchor="middle" font-family="var(--font-label)" font-size="11" font-weight="600" fill="var(--data-4)">s = ${calcSep(stereoE, stereoD, z).toFixed(1)} mm</text>
+
+        <!-- Virtual 3D point -->
+        <circle cx="${midX}" cy="${virtY}" r="6" fill="var(--primary-container)" stroke="var(--outline)" stroke-width="1.8"/>
+        <text x="${midX + 10}" y="${virtY + 4}" font-family="var(--font-label)" font-size="10.5" font-weight="600" fill="var(--on-surface)">Virtueel 3D-punt (z = ${z.toFixed(0)} mm)</text>
+
+        <!-- Eyes -->
+        <circle cx="${leftEyeX}" cy="${eyeY}" r="6" fill="var(--on-surface)"/>
+        <circle cx="${rightEyeX}" cy="${eyeY}" r="6" fill="var(--on-surface)"/>
+        <line x1="${leftEyeX}" y1="${eyeY}" x2="${rightEyeX}" y2="${eyeY}" stroke="var(--on-surface-variant)" stroke-width="1" stroke-dasharray="3 2"/>
+        <text x="${midX}" y="${eyeY + 18}" text-anchor="middle" font-family="var(--font-label)" font-size="10.5" fill="var(--on-surface-variant)">Oogafstand E = ${stereoE} mm</text>
+      </svg>`;
+    }
+
+    function depthAtPixel(nx, ny, shape) {
+      /* nx, ny in [-1, 1]; returns depth factor 0 (background) to 1 (foreground) */
+      if (shape === 'pentagon') {
+        /* Regular pentagon (108 deg interior angles) */
+        const r = Math.hypot(nx * 1.4, ny);
+        const angle = Math.atan2(ny, nx * 1.4);
+        const sector = (2 * Math.PI) / 5;
+        const aMod = ((angle % sector) + sector) % sector - sector / 2;
+        const pentEdge = 0.56 / Math.cos(aMod);
+        if (r < pentEdge) return 0.72 + 0.28 * (1 - r / pentEdge);
+        return 0;
+      } else if (shape === 'cube') {
+        if (Math.abs(nx) < 0.48 && Math.abs(ny) < 0.55) {
+          const ridge = 1 - Math.max(Math.abs(nx) / 0.48, Math.abs(ny) / 0.55) * 0.45;
+          return ridge;
+        }
+        return 0;
+      } else {
+        /* 3 discrete depth steps */
+        if (Math.abs(nx) < 0.65 && Math.abs(ny) < 0.68) {
+          if (Math.abs(nx) < 0.22 && Math.abs(ny) < 0.30) return 1.0;
+          if (Math.abs(nx) < 0.44 && Math.abs(ny) < 0.50) return 0.6;
+          return 0.3;
+        }
+        return 0;
+      }
+    }
+
+    function renderSIRDSCanvas() {
+      const canvas = document.getElementById('sirds-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width;
+      const H = canvas.height;
+      const img = ctx.createImageData(W, H);
+      const data = img.data;
+
+      /* Compute strip width in pixels proportional to s_max (approx 72-92 px on canvas) */
+      const zMax = 400;
+      const sMax = calcSep(stereoE, stereoD, zMax);
+      const dz = (stereoZReal * 1000) / SCALE_FACTOR;
+      const zFg = Math.max(40, zMax - dz);
+      const sFg = calcSep(stereoE, stereoD, zFg);
+      const dsRatio = Math.max(0.05, Math.min(0.45, (sMax - sFg) / sMax));
+
+      const basePeriod = Math.round(sMax * 2.75);
+      const maxShift = Math.round(basePeriod * dsRatio);
+
+      /* Polychromos Koud Grijs III (#75797c), Helioturkoois (#2095a6), Paper (#faf9f5), Ink (#17181a) */
+      const palette = [
+        [117, 121, 124],
+        [32, 149, 166],
+        [241, 239, 232],
+        [31, 78, 95]
+      ];
+
+      /* Deterministic PRNG for clean reproducible stipple texture */
+      let seed = 404108;
+      function rand() {
+        seed = (seed * 1664525 + 1013904223) % 4294967296;
+        return seed / 4294967296;
+      }
+
+      const rowColors = new Array(W);
+      for (let y = 0; y < H; y++) {
+        const ny = (y - H * 0.54) / (H * 0.42);
+        for (let x = 0; x < W; x++) {
+          const nx = (x - W * 0.5) / (W * 0.42);
+          const d = (y > 28) ? depthAtPixel(nx, ny, stereoShape) : 0;
+
+          if (showXRayDepth) {
+            const val = Math.round(235 - d * 185);
+            const idx = (y * W + x) * 4;
+            data[idx] = d > 0 ? Math.round(32 + (1 - d) * 180) : 241;
+            data[idx + 1] = d > 0 ? Math.round(149 - d * 40) : 239;
+            data[idx + 2] = d > 0 ? Math.round(166 - d * 20) : 232;
+            data[idx + 3] = 255;
+            continue;
+          }
+
+          const shift = Math.round(d * maxShift);
+          const sep = basePeriod - shift;
+          let col;
+          if (x < sep) {
+            col = palette[Math.floor(rand() * palette.length)];
+          } else {
+            col = rowColors[x - sep];
+          }
+          rowColors[x] = col;
+          const idx = (y * W + x) * 4;
+          data[idx] = col[0];
+          data[idx + 1] = col[1];
+          data[idx + 2] = col[2];
+          data[idx + 3] = 255;
+        }
+      }
+      ctx.putImageData(img, 0, 0);
+
+      /* Top convergence guide dots separated by basePeriod */
+      const cs = getComputedStyle(document.documentElement);
+      ctx.fillStyle = cs.getPropertyValue('--on-surface').trim() || `#17181a`;
+      ctx.fillRect(0, 0, W, 26);
+      ctx.fillStyle = cs.getPropertyValue('--primary-container').trim() || `#f2b705`;
+      const dot1 = Math.round(W * 0.5 - basePeriod * 0.5);
+      const dot2 = Math.round(W * 0.5 + basePeriod * 0.5);
+      ctx.beginPath(); ctx.arc(dot1, 13, 5, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(dot2, 13, 5, 0, Math.PI * 2); ctx.fill();
+    }
+
+    /* ======================================================================= */
+    /* MODULE 04: IPv6 CODEERSYSTEMEN & ENCAPSULATIE / FAILOVER SIMULATOR      */
+    /* ======================================================================= */
+    function setIPv6Preset(addr) {
+      const inp = document.getElementById('ipv6-input');
+      if (inp) inp.value = addr;
+      analyzeIPv6Input(addr);
+    }
+
+    function expandIPv6(addr) {
+      const clean = addr.trim().toLowerCase();
+      if (!clean) return null;
+      const parts = clean.split('::');
+      if (parts.length > 2) return null;
+
+      let left = parts[0] ? parts[0].split(':') : [];
+      let right = parts.length === 2 ? (parts[1] ? parts[1].split(':') : []) : [];
+
+      if (parts.length === 1 && left.length !== 8) return null;
+      const missing = 8 - (left.length + right.length);
+      if (missing < 0) return null;
+
+      const full = [...left, ...Array(parts.length === 2 ? missing : 0).fill('0'), ...right];
+      if (full.length !== 8) return null;
+
+      const hexRe = /^[0-9a-f]{1,4}$/;
+      for (let g of full) {
+        if (!hexRe.test(g)) return null;
+      }
+      return full.map(g => g.padStart(4, '0'));
+    }
+
+    function compressIPv6(groups) {
+      const stripped = groups.map(g => g.replace(/^0+/, '') || '0');
+      let bestStart = -1;
+      let bestLen = 0;
+      let curStart = -1;
+      let curLen = 0;
+
+      for (let i = 0; i < 8; i++) {
+        if (stripped[i] === '0') {
+          if (curStart === -1) curStart = i;
+          curLen++;
+          if (curLen > bestLen) {
+            bestLen = curLen;
+            bestStart = curStart;
+          }
+        } else {
+          curStart = -1;
+          curLen = 0;
+        }
+      }
+
+      if (bestLen < 2) return stripped.join(':');
+      const left = stripped.slice(0, bestStart).join(':');
+      const right = stripped.slice(bestStart + bestLen).join(':');
+      return `${left}::${right}`;
+    }
+
+    function analyzeIPv6Input(raw) {
+      const errEl = document.getElementById('ipv6-error-msg');
+      const gridEl = document.getElementById('ipv6-hextet-grid');
+      const compEl = document.getElementById('ipv6-compressed');
+      const splitEl = document.getElementById('ipv6-split');
+      const scopeEl = document.getElementById('ipv6-scope');
+
+      const expanded = expandIPv6(raw);
+      if (!expanded) {
+        if (errEl) errEl.textContent = `Ongeldige IPv6-syntaxis: gebruik max. één "::" en maximaal 8 hexadecimale 16-bit groepen.`;
+        return;
+      }
+      if (errEl) errEl.textContent = ``;
+
+      if (gridEl) {
+        gridEl.innerHTML = expanded.map((g, idx) => {
+          const isPrefix = idx < 4;
+          const cls = isPrefix ? 'is-prefix' : 'is-iid';
+          const role = idx < 3 ? `Routing` : (idx === 3 ? `SID` : `IID`);
+          return `<div class="hextet-box ${cls}">
+            <div class="hextet-hex">${g}</div>
+            <div class="hextet-idx">B${idx + 1} · ${role}</div>
+          </div>`;
+        }).join('');
+      }
+
+      if (compEl) compEl.textContent = compressIPv6(expanded);
+      if (splitEl) splitEl.textContent = `Prefix: ${expanded.slice(0, 4).join(':')} /64  |  IID: ${expanded.slice(4, 8).join(':')}`;
+
+      if (scopeEl) {
+        const firstByte = parseInt(expanded[0].slice(0, 2), 16);
+        const firstWord = parseInt(expanded[0], 16);
+        let desc = `Global Unicast (2000::/3 — wereldwijd routeerbaar)`;
+        if (firstByte === 0xff) desc = `Multicast (FF00::/8 — groepsadressering volgens RFC 4291)`;
+        else if ((firstWord & 0xffc0) === 0xfe80) desc = `Link-Local Unicast (FE80::/10 — lokaal segment, niet routeerbaar)`;
+        else if ((firstByte & 0xfe) === 0xfc) desc = `Unique Local Address (ULA FC00::/7 — RFC 4193/4864 intern domein)`;
+        else if (expanded.slice(0, 7).every(x => x === '0000') && expanded[7] === '0001') desc = `Loopback (::1/128)`;
+        scopeEl.textContent = desc;
+      }
+    }
+
+    const PROTO_MODES = {
+      native: {
+        name: `Native IPv6 + RFC 4864 LNP`,
+        bytes: 60,
+        sessionNormal: `End-to-end intact`,
+        sessionFail: `Herschakeling via nieuwe SLAAC/DHCP-PD prefix (sessie reset zonder Shim6)`,
+        descNormal: `End-to-end IPv6 met vaste 40-byte basisheader (RFC 8200), directe TCP-connectiviteit en bescherming via een stateful firewall (RFC 4864) — nul NAT-vertaling.`,
+        descFail: `Bij uitval van ISP-A zonder multihoming-laag moet een nieuwe verbinding worden opgezet via de alternatieve ISP-B-prefix.`,
+        layers: [
+          { tag: `IPv6 Basis (40B)`, cls: ``, detail: `Src: 2001:db8:a::10 → Dst: 2001:db8:99::50 · Next Header = 6 (TCP)`, size: `40 bytes` },
+          { tag: `Transport (TCP)`, cls: `layer-payload`, detail: `Poorten 49200 → 443 · Echte end-to-end eindpunten (geen NAT)`, size: `20 bytes` },
+          { tag: `Applicatie-data`, cls: `layer-payload`, detail: `Payload (IPsec/SIP adressen in payload blijven ongeschonden)`, size: `≤ 1440 B` }
+        ]
+      },
+      shim6: {
+        name: `Shim6 Multihoming (RFC 5533)`,
+        bytes: 68,
+        sessionNormal: `Actief (ULID = 2001:db8:a::10)`,
+        sessionFail: `Behouden! Locator → ISP-B (2001:db8:b::10)`,
+        descNormal: `De applicatie gebruikt het stabiele ULID-paar. Shim6 voegt slechts 8 octetten toe in de Payload Extension Header en bewaakt meerdere locators.`,
+        descFail: `ISP-A valt uit: Shim6 herschrijft op laag 3 transparant de buitenste locator naar ISP-B's prefix. De TCP-sessie blijft 100% in leven zonder NAT of BGP-tabelvervuiling.`,
+        layers: [
+          { tag: `IPv6 Basis (40B)`, cls: ``, detailNormal: `Locator Src: ISP-A (2001:db8:a::10) · Next Header = 61`, detailFail: `Locator Src: ISP-B (2001:db8:b::10) · Next Header = 61`, size: `40 bytes` },
+          { tag: `Shim6 Ext (8B)`, cls: `layer-ext`, detail: `Context Tag CT(peer) · Koppelt Locator aan stabiele ULID (MTU -8B)`, size: `8 bytes` },
+          { tag: `Transport (TCP)`, cls: `layer-payload`, detail: `ULID ongewijzigd → TCP-checksum & sessietoestand blijven geldig`, size: `20 bytes` },
+          { tag: `Applicatie-data`, cls: `layer-payload`, detail: `Ononderbroken stroom`, size: `≤ 1432 B` }
+        ]
+      },
+      tunnel: {
+        name: `IPv6-in-IPv6 Tunnel (RFC 2473)`,
+        bytes: 100,
+        sessionNormal: `End-to-end via virtuele link`,
+        sessionFail: `Herroutering over alternatief tunnel-eindpunt`,
+        descNormal: `Een volledig origineel IPv6-pakket wordt geëncapsuleerd met een buitenste tunnelheader (Next Header = 41), zoals gebruikt bij Mobile IPv6 topology hiding (RFC 4864).`,
+        descFail: `Het entry-point node stuurt de buitenste tunnelheader via het secundaire pad (ISP-B) terwijl het binnenste pakket ongewijzigd blijft.`,
+        layers: [
+          { tag: `Tunnel IPv6 (40B)`, cls: `layer-tunnel`, detailNormal: `Tunnel Entry (ISP-A) → Exit Node · Next Header = 41 (IPv6-in-IPv6)`, detailFail: `Tunnel Entry (ISP-B backup) → Exit Node · Next Header = 41`, size: `40 bytes` },
+          { tag: `Binnenste IPv6 (40B)`, cls: ``, detail: `Originele eindpuntadressen + Tunnel Encapsulation Limit`, size: `40 bytes` },
+          { tag: `Transport (TCP)`, cls: `layer-payload`, detail: `Originele TCP-header intact binnen tunnel`, size: `20 bytes` },
+          { tag: `Applicatie-data`, cls: `layer-payload`, detail: `Path MTU aangepast voor +40B encapsulatie`, size: `≤ 1400 B` }
+        ]
+      },
+      srv6: {
+        name: `SRv6 Segment Routing (RFC 8754)`,
+        bytes: 108,
+        sessionNormal: `Programmeerbaar pad via SID-lijst`,
+        sessionFail: `Directe dataplane-omleiding via Backup SID`,
+        descNormal: `De bron voegt een Segment Routing Header (Routing Type 4) toe met 128-bit Segment Identifiers (SIDs) en optionele HMAC/PAD TLVs voor expliciete padsturing.`,
+        descFail: `Bij een lijnbreuk op ISP-A leidt een TI-LFA backup-SID het pakket direct in de dataplane om via ISP-B zonder centrale herconvergentie.`,
+        layers: [
+          { tag: `IPv6 Basis (40B)`, cls: ``, detailNormal: `Dst = SID[0] (ISP-A Transit) · Next Header = 43 (Routing)`, detailFail: `Dst = SID[backup] (ISP-B Bypass) · Next Header = 43`, size: `40 bytes` },
+          { tag: `SRH Type 4 (48B)`, cls: `layer-ext`, detail: `Segments Left = 1 · 2× 128-bit SIDs + PAD/HMAC TLV (RFC 8754)`, size: `48 bytes` },
+          { tag: `Transport (TCP)`, cls: `layer-payload`, detail: `End-to-end sessie naar finale SID behouden`, size: `20 bytes` },
+          { tag: `Applicatie-data`, cls: `layer-payload`, detail: `Snelle dataplane-redundantie`, size: `≤ 1392 B` }
+        ]
+      }
+    };
+
+    let currentProtoMode = 'native';
+    let ispAFailed = false;
+
+    function selectProtoMode(mode) {
+      currentProtoMode = mode;
+      const btns = document.querySelectorAll('#proto-mode-buttons .btn-choice');
+      btns.forEach(b => b.classList.toggle('active', b.dataset.proto === mode));
+      renderProtoSimulator();
+    }
+
+    function toggleISPFailover() {
+      ispAFailed = !ispAFailed;
+      const btn = document.getElementById('btn-failover');
+      const pill = document.getElementById('failover-status-pill');
+      if (btn) {
+        btn.classList.toggle('alert-active', ispAFailed);
+        btn.textContent = ispAFailed ? `Herstel ISP-A lijn` : `Simuleer uitval van ISP-A`;
+      }
+      if (pill) {
+        pill.className = ispAFailed ? `tag tag-red` : `tag tag-green`;
+        pill.textContent = ispAFailed ? `Storing: ISP-A lijn verbroken!` : `Linkstatus: ISP-A & ISP-B actief`;
+      }
+      renderProtoSimulator();
+    }
+
+    function renderProtoSimulator() {
+      const m = PROTO_MODES[currentProtoMode];
+      if (!m) return;
+
+      const stackEl = document.getElementById('packet-stack-view');
+      const topoEl = document.getElementById('net-topology-svg');
+      const expEl = document.getElementById('proto-explanation');
+      const bytesEl = document.getElementById('proto-bytes');
+      const mtuEl = document.getElementById('proto-mtu');
+      const sessEl = document.getElementById('proto-session');
+
+      if (expEl) expEl.textContent = ispAFailed ? m.descFail : m.descNormal;
+      if (bytesEl) bytesEl.textContent = `${m.bytes} B`;
+      if (mtuEl) mtuEl.textContent = `${1500 - m.bytes} B`;
+      if (sessEl) sessEl.textContent = ispAFailed ? m.sessionFail : m.sessionNormal;
+
+      if (stackEl) {
+        stackEl.innerHTML = m.layers.map(l => {
+          const txt = l.detail || (ispAFailed ? l.detailFail : l.detailNormal);
+          return `<div class="packet-layer ${l.cls}">
+            <strong>${l.tag}</strong>
+            <span style="color: var(--on-surface-variant);">${txt}</span>
+            <span class="mono-value" style="text-align: right;">${l.size}</span>
+          </div>`;
+        }).join('');
+      }
+
+      if (topoEl) {
+        const pathAColor = ispAFailed ? `var(--error)` : `var(--positive)`;
+        const pathADash = ispAFailed ? `4 4` : `none`;
+        const pathBActive = ispAFailed && currentProtoMode !== 'native';
+        const pathBColor = pathBActive ? `var(--positive)` : `var(--outline-variant)`;
+        const pathBW = pathBActive ? `3.5` : `2`;
+
+        topoEl.innerHTML = `<svg width="100%" height="198" viewBox="0 0 420 198" role="img" aria-label="IPv6 redundantie netwerktopologie">
+          <!-- Links -->
+          <line x1="78" y1="98" x2="170" y2="48" stroke="${pathAColor}" stroke-width="3" stroke-dasharray="${pathADash}"/>
+          <line x1="170" y1="48" x2="340" y2="98" stroke="${pathAColor}" stroke-width="3" stroke-dasharray="${pathADash}"/>
+          <line x1="78" y1="98" x2="170" y2="148" stroke="${pathBColor}" stroke-width="${pathBW}"/>
+          <line x1="170" y1="148" x2="340" y2="98" stroke="${pathBColor}" stroke-width="${pathBW}"/>
+
+          <!-- Failure X on ISP-A -->
+          ${ispAFailed ? `<g>
+            <circle cx="255" cy="73" r="11" fill="var(--error)"/>
+            <path d="M250,68 L260,78 M260,68 L250,78" stroke="var(--on-error)" stroke-width="2.2"/>
+          </g>` : ``}
+
+          <!-- Nodes -->
+          <rect x="14" y="76" width="76" height="44" rx="4" fill="var(--surface-container)" stroke="var(--outline)" stroke-width="1.8"/>
+          <text x="52" y="96" text-anchor="middle" font-family="var(--font-label)" font-size="10.5" font-weight="600" fill="var(--on-surface)">Host</text>
+          <text x="52" y="110" text-anchor="middle" font-family="var(--font-label)" font-size="9" fill="var(--secondary)">Geen NAT</text>
+
+          <rect x="142" y="26" width="84" height="42" rx="4" fill="${ispAFailed ? 'var(--tag-red-bg)' : 'var(--tag-green-bg)'}" stroke="${pathAColor}" stroke-width="1.8"/>
+          <text x="184" y="45" text-anchor="middle" font-family="var(--font-label)" font-size="10.5" font-weight="600" fill="var(--on-surface)">ISP-A</text>
+          <text x="184" y="59" text-anchor="middle" font-family="var(--font-label)" font-size="8.5" fill="var(--on-surface-variant)">2001:db8:a::/48</text>
+
+          <rect x="142" y="128" width="84" height="42" rx="4" fill="${pathBActive ? 'var(--tag-green-bg)' : 'var(--surface-container-low)'}" stroke="${pathBActive ? 'var(--positive)' : 'var(--outline-variant)'}" stroke-width="1.8"/>
+          <text x="184" y="147" text-anchor="middle" font-family="var(--font-label)" font-size="10.5" font-weight="600" fill="var(--on-surface)">ISP-B</text>
+          <text x="184" y="161" text-anchor="middle" font-family="var(--font-label)" font-size="8.5" fill="var(--on-surface-variant)">2001:db8:b::/48</text>
+
+          <rect x="330" y="76" width="76" height="44" rx="4" fill="var(--surface-container)" stroke="var(--outline)" stroke-width="1.8"/>
+          <text x="368" y="96" text-anchor="middle" font-family="var(--font-label)" font-size="10.5" font-weight="600" fill="var(--on-surface)">Server</text>
+          <text x="368" y="110" text-anchor="middle" font-family="var(--font-label)" font-size="9" fill="var(--on-surface-variant)">2001:db8:99::</text>
+        </svg>`;
+      }
+    }
+
+    /* ======================================================================= */
+    /* INITIALIZATION                                                          */
+    /* ======================================================================= */
+    document.addEventListener('DOMContentLoaded', function() {
+      if (typeof renderMathInElement === 'function') {
+        renderMathInElement(document.body, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '\\(', right: '\\)', display: false },
+            { left: '$', right: '$', display: false }
+          ],
+          throwOnError: false
+        });
+      }
+
+      renderBuoyView();
+      selectAnchor('helioturkoois');
+      updateStereoLab();
+      analyzeIPv6Input('2001:0db8:0000:0042:0000:0000:8a2e:0370');
+      renderProtoSimulator();
+    });
+  </script>
+</body>
+</html>
