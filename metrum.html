@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <title>The Raven 108 — Web Audio API Sequencer (18 Strofen · 6 Regels · 108° · Q₆)</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #fff4d8;       /* FC 103 Ivoor */
+      --surface-alt: #f8f6f1;
+      --ink: #1c1d1f;           /* FC 199 Zwart */
+      --muted: #3d4147;
+      --accent: #a31c1c;        /* Zeeuws Meekrap-rood (AAA op wit) */
+      --accent-ink: #ffffff;
+      --info: #1d5fa8;          /* FC 143 Cobalt Blue */
+      --ok: #135c36;
+      --border: #1c1d1f;
+      --border-soft: #8d939b;
+      --focus: #0044cc;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, Cantarell, sans-serif;
+      --font-mono: ui-monospace, "Cascadia Mono", "DejaVu Sans Mono", Menlo, Consolas, monospace;
+      --radius: 8px;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; background: var(--bg); color: var(--ink);
+      font-family: var(--font-sans); font-size: 16px; line-height: 1.5;
+      overflow-x: clip;
+    }
+    :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+    header { border-bottom: 4px solid var(--accent); background: var(--surface); padding: 0.75rem 1rem; }
+    .wrap, main { max-width: 1460px; margin: 0 auto; display: grid; gap: 0.85rem; }
+    main { padding: 0.9rem 1rem; }
+
+    .topbar, .btn-row { display: flex; flex-wrap: wrap; gap: 0.45rem; align-items: center; }
+    .topbar { justify-content: space-between; }
+
+    h1 { margin: 0; font-size: clamp(1.15rem, 0.95rem + 0.9vw, 1.6rem); line-height: 1.2; }
+    h2 { margin: 0 0 0.4rem; font-size: 1.04rem; border-bottom: 2px solid var(--accent); padding-bottom: 0.2rem; }
+    .subtitle { margin: 0.15rem 0 0; color: var(--muted); font-size: 0.86rem; }
+
+    .layout { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(340px, 1fr); gap: 0.9rem; align-items: start; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 0.8rem; }
+
+    .card {
+      border: 2px solid var(--border); border-radius: var(--radius);
+      background: var(--surface-alt); padding: 0.85rem; display: grid; gap: 0.6rem;
+    }
+    .card-ivory { background: var(--surface); }
+
+    .btn {
+      min-height: 44px; min-width: 44px; padding: 0.35rem 0.75rem;
+      border: 2px solid var(--border); border-radius: var(--radius);
+      background: var(--bg); color: var(--ink); font-family: inherit;
+      font-size: 0.86rem; font-weight: 700; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem;
+      touch-action: manipulation;
+    }
+    .btn:hover { background: var(--surface-alt); }
+    .btn.is-active, .btn-primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+    .btn-ok { background: var(--ok); color: #ffffff; border-color: var(--border); }
+    .btn-info { background: var(--info); color: #ffffff; border-color: var(--border); }
+    .btn-sm { min-height: 40px; padding: 0.28rem 0.56rem; font-size: 0.8rem; }
+
+    label.field { display: grid; gap: 0.2rem; font-weight: 700; font-size: 0.84rem; }
+    input[type="range"] { width: 100%; min-height: 36px; accent-color: var(--accent); cursor: pointer; }
+    select {
+      width: 100%; min-height: 44px; padding: 0.35rem 0.55rem;
+      border: 2px solid var(--border); border-radius: var(--radius);
+      background: var(--bg); color: var(--ink); font-family: var(--font-mono); font-size: 0.85rem;
+    }
+
+    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+    .status-line {
+      padding: 0.52rem 0.72rem; border-left: 5px solid var(--accent);
+      background: var(--bg); font-family: var(--font-mono); font-size: 0.82rem; word-break: break-word;
+    }
+
+    .canvas-wrap {
+      border: 3px solid var(--border); border-radius: var(--radius);
+      background: var(--surface); overflow: hidden;
+    }
+    #audio-canvas { display: block; width: 100%; height: clamp(320px, 46dvh, 460px); }
+
+    /* 6-regels ABCBBB rijm- & hexagram-indicator */
+    .rhyme-rows { display: grid; gap: 0.35rem; }
+    .rhyme-row {
+      display: grid; grid-template-columns: 76px 52px 1fr 110px; gap: 0.45rem; align-items: center;
+      padding: 0.35rem 0.55rem; border: 2px solid var(--border); border-radius: 6px;
+      background: var(--bg); font-family: var(--font-mono); font-size: 0.78rem;
+    }
+    .rhyme-row.is-now { background: #eef5fc; border-color: var(--info); box-shadow: 0 0 0 2px var(--info); }
+    .rhyme-row.is-refrain.is-now { background: #fdecec; border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+    .beat-dots { display: flex; gap: 3px; align-items: center; flex-wrap: wrap; }
+    .beat-dot {
+      width: 11px; height: 11px; border-radius: 50%; border: 1.5px solid var(--border);
+      background: var(--surface); display: inline-block;
+    }
+    .beat-dot.is-strong { width: 14px; height: 14px; background: var(--surface-alt); }
+    .beat-dot.is-lit { background: var(--accent); border-color: var(--accent); transform: scale(1.18); }
+
+    /* 18 Strofen rooster (1-108) */
+    .stanza-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 0.4rem; }
+    .stanza-btn {
+      padding: 0.42rem 0.5rem; border: 2px solid var(--border); border-radius: 6px;
+      background: var(--bg); color: var(--ink); text-align: left; cursor: pointer;
+      font-family: var(--font-mono); font-size: 0.74rem; display: grid; gap: 0.15rem;
+    }
+    .stanza-btn:hover { background: var(--surface-alt); }
+    .stanza-btn.is-active { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+    .stanza-btn small { opacity: 0.85; font-size: 0.68rem; }
+
+    .table-wrap { overflow-x: auto; border: 2px solid var(--border); border-radius: var(--radius); background: var(--bg); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
+    th, td { padding: 0.42rem 0.55rem; border-bottom: 1px solid var(--border-soft); text-align: left; }
+    thead th { background: var(--surface); border-bottom: 2px solid var(--border); }
+
+    footer {
+      max-width: 1460px; margin: 1rem auto 2rem; padding: 0.85rem 1rem;
+      border-top: 3px solid var(--border); font-size: 0.88rem; font-weight: 700;
+    }
+    @media (max-width: 980px) { .layout { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="topbar">
+        <div>
+          <h1>The Raven (18 × 6 = 108) — Web Audio API Klank- &amp; Structuurstudio</h1>
+          <p class="subtitle">Rijmschema ABCBBB · Trocheïsche octameter (regels 1–5) + Catalektische tetrameter (regel 6) · 108 Hz / 108° Pentagon / Earth–Man–Heaven Q₆</p>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-ok" id="btn-play">▶ Speel (Web Audio)</button>
+          <button type="button" class="btn btn-primary" id="btn-stop">■ Stop</button>
+          <button type="button" class="btn btn-info" id="btn-step">⏭ Volgende strofe</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="layout">
+      <!-- LINKER KOLOM: LIVE AUDIO-VISUALISATIE + 6 REGELS ABCBBB -->
+      <div style="display: grid; gap: 0.7rem;">
+        <div class="canvas-wrap">
+          <canvas id="audio-canvas" aria-label="Live Web Audio oscilloscoop, 108 graden pentagon en 18-strofen polaire klok"></canvas>
+        </div>
+
+        <div class="status-line" id="live-status" aria-live="polite">
+          Gereed · Klik op "Speel" om de 108-regelige Web Audio-synthese te starten (Strofe 1, regel 1–6).
+        </div>
+
+        <section class="card card-ivory" aria-labelledby="h-lines">
+          <h2 id="h-lines">Actieve Strofe — 6 Regels (ABCBBB ↔ 6 Hexagramlijnen)</h2>
+          <div class="rhyme-rows" id="rhyme-rows"></div>
+        </section>
+      </div>
+
+      <!-- RECHTER KOLOM: SYNTHESE-CONTROLES & KNOOPPUNT -->
+      <div style="display: grid; gap: 0.75rem;">
+        <section class="card card-ivory" aria-labelledby="h-synth">
+          <h2 id="h-synth">1. Web Audio API Stemming &amp; Klankkleur</h2>
+          <label class="field">Harmonisch systeem (108-knooppunt)
+            <select id="sel-mode">
+              <option value="acoustics108" selected>Natuurwetenschap — 108 Hz Grondtoon (108 / 216 / 432 Hz)</option>
+              <option value="pentagon108">Geometrie — 108° Pentagon &amp; Gulden Snede (φ = 1,618)</option>
+              <option value="hexagram6">Oosterse filosofie — Earth–Man–Heaven (Q₆ 3-laags)</option>
+              <option value="poeGothic">Literatuur — Poe Gotisch (d-klein + Klok &amp; Tapping)</option>
+            </select>
+          </label>
+
+          <div class="grid-2">
+            <label class="field">Tempo (BPM trochee): <span class="mono" id="lbl-bpm">126 BPM</span>
+              <input type="range" id="sl-bpm" min="72" max="180" step="2" value="126">
+            </label>
+            <label class="field">Master volume: <span class="mono" id="lbl-vol">55%</span>
+              <input type="range" id="sl-vol" min="5" max="100" step="5" value="55">
+            </label>
+          </div>
+
+          <div class="btn-row">
+            <button type="button" class="btn btn-sm is-active" id="tog-tap" aria-pressed="true">Kamerdeur "Tapping": Aan</button>
+            <button type="button" class="btn btn-sm is-active" id="tog-drone" aria-pressed="true">108 Hz Basisdrone: Aan</button>
+            <button type="button" class="btn btn-sm" id="tog-loop" aria-pressed="false">Herhaal 1 strofe: Uit</button>
+          </div>
+        </section>
+
+        <section class="card" aria-labelledby="h-nexus">
+          <h2 id="h-nexus">2. Knooppunt 18 · 6 · 108 (Live Analyse)</h2>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Domein</th><th>Actieve koppeling</th></tr></thead>
+              <tbody id="nexus-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- 18 STROFEN SELECTOR (REGELS 1 T/M 108) -->
+    <section class="card card-ivory" aria-labelledby="h-stanzas">
+      <h2 id="h-stanzas">3. Alle 18 Strofen (Regels 1–108 · Klik om direct te springen)</h2>
+      <div class="stanza-grid" id="stanza-grid" role="group" aria-label="Kies strofe 1 tot en met 18"></div>
+    </section>
+  </main>
+
+  <footer>
+    Alleen voor particulier en persoonlijk gebruik. Bedrijven en overheid hebben geen toestemming tot gebruik van deze code of lay-out.
+  </footer>
+
+  <script>
+    "use strict";
+
+    /* =====================================================================
+       1. STRUCTUURDATA: 18 STROFEN × 6 REGELS = 108 REGELS (THE RAVEN, 1845)
+       ===================================================================== */
+    const STANZAS = [
+      { n: 1,  refrain: "Only this and nothing more." },
+      { n: 2,  refrain: "Nameless here for evermore." },
+      { n: 3,  refrain: "This it is and nothing more." },
+      { n: 4,  refrain: "Darkness there and nothing more." },
+      { n: 5,  refrain: "Merely this and nothing more." },
+      { n: 6,  refrain: "'Tis the wind and nothing more!" },
+      { n: 7,  refrain: "Perched, and sat, and nothing more." },
+      { n: 8,  refrain: "Quoth the Raven \"Nevermore.\"" },
+      { n: 9,  refrain: "With such name as \"Nevermore.\"" },
+      { n: 10, refrain: "Then the bird said \"Nevermore.\"" },
+      { n: 11, refrain: "Of 'Never—nevermore'." },
+      { n: 12, refrain: "Meant in croaking \"Nevermore.\"" },
+      { n: 13, refrain: "She shall press, ah, nevermore!" },
+      { n: 14, refrain: "Quoth the Raven \"Nevermore.\"" },
+      { n: 15, refrain: "Quoth the Raven \"Nevermore.\"" },
+      { n: 16, refrain: "Quoth the Raven \"Nevermore.\"" },
+      { n: 17, refrain: "Quoth the Raven \"Nevermore.\"" },
+      { n: 18, refrain: "Shall be lifted—nevermore!" }
+    ];
+
+    /* 6 regels per strofe: rijm, aantal lettergrepen/slagen en Earth-Man-Heaven laag */
+    const LINE_SPEC = [
+      { idx: 0, rhyme: "A", beats: 16, meter: "Troch. octameter (16)", layer: "Aarde 1" },
+      { idx: 1, rhyme: "B", beats: 15, meter: "Catal. octameter (15)", layer: "Aarde 2" },
+      { idx: 2, rhyme: "C", beats: 16, meter: "Troch. octameter (16)", layer: "Mens 3"  },
+      { idx: 3, rhyme: "B", beats: 15, meter: "Catal. octameter (15)", layer: "Mens 4"  },
+      { idx: 4, rhyme: "B", beats: 15, meter: "Catal. octameter (15)", layer: "Hemel 5" },
+      { idx: 5, rhyme: "B", beats: 7,  meter: "Catal. tetrameter (7)", layer: "Hemel 6 (Refrein)" }
+    ];
+
+    const PHI = (1 + Math.sqrt(5)) / 2;
+
+    const state = {
+      isPlaying: false,
+      stanzaIdx: 0,     /* 0..17 */
+      lineIdx: 0,       /* 0..5 */
+      beatIdx: 0,       /* 0..beats-1 */
+      mode: "acoustics108",
+      bpm: 126,
+      volume: 0.55,
+      tapping: true,
+      drone: true,
+      loopOne: false,
+      timerId: null
+    };
+
+    /* =====================================================================
+       2. WEB AUDIO API ENGINE (SYNTHESE, DRONE, TAPPING & ANALYSER)
+       ===================================================================== */
+    let audioCtx = null;
+    let masterGain = null;
+    let analyser = null;
+    let droneOsc = null;
+    let droneGain = null;
+
+    function ensureAudio() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AC();
+        masterGain = audioCtx.createGain();
+        masterGain.gain.value = state.volume * 0.5;
+        analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 1024;
+        masterGain.connect(analyser);
+        analyser.connect(audioCtx.destination);
+      }
+      if (audioCtx.state === "suspended") audioCtx.resume();
+    }
+
+    function updateDrone() {
+      if (!audioCtx || !masterGain) return;
+      if (state.isPlaying && state.drone) {
+        if (!droneOsc) {
+          droneOsc = audioCtx.createOscillator();
+          droneGain = audioCtx.createGain();
+          droneOsc.type = "sine";
+          droneOsc.frequency.value = 108; /* Exact 108 Hz grondtoon */
+          droneGain.gain.value = 0.14;
+          droneOsc.connect(droneGain);
+          droneGain.connect(masterGain);
+          droneOsc.start();
+        }
+        const fDrone = state.mode === "poeGothic" ? 73.42 : 108; /* D2 of 108 Hz */
+        droneOsc.frequency.setTargetAtTime(fDrone, audioCtx.currentTime, 0.08);
+        droneGain.gain.setTargetAtTime(0.14, audioCtx.currentTime, 0.08);
+      } else if (droneGain) {
+        droneGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.08);
+      }
+    }
+
+    /* Bereken frequentie (Hz) op basis van klankmodus, strofe, regel (ABCBBB) en klemtoon */
+    function computeNoteFreq(stanzaIdx, lineIdx, beatIdx, isStrong) {
+      const spec = LINE_SPEC[lineIdx];
+      const stanzaShift = (stanzaIdx % 6) * 0.03;
+
+      if (state.mode === "acoustics108") {
+        /* 108 Hz harmonische reeks: A = 216*5/4, B = 216 (of 108 bij refrein), C = 216*3/2 */
+        const base = spec.rhyme === "A" ? 270 : (spec.rhyme === "C" ? 324 : (lineIdx === 5 ? 108 : 216));
+        return base * (isStrong ? 1.0 : 0.8889) * (1 + (beatIdx % 4 === 0 ? 0.0 : 0.0));
+      }
+      if (state.mode === "pentagon108") {
+        /* 108° vijfhoek & gulden snede φ */
+        const f0 = 108;
+        const mult = spec.rhyme === "A" ? PHI * 1.5 : (spec.rhyme === "C" ? PHI * PHI : (lineIdx === 5 ? 1.0 : PHI));
+        return f0 * mult * (isStrong ? 1.0 : 1 / Math.pow(PHI, 0.25));
+      }
+      if (state.mode === "hexagram6") {
+        /* 3 Earth-Man-Heaven lagen: Aarde (108-162), Mens (216-324), Hemel (324-432) */
+        const layerBase = lineIdx < 2 ? 144 : (lineIdx < 4 ? 216 : (lineIdx === 5 ? 108 : 324));
+        const bit = ((stanzaIdx + 1) >> lineIdx) & 1; /* 6-bits patroon per strofe */
+        return layerBase * (bit ? 1.125 : 1.0) * (isStrong ? 1.0 : 0.9);
+      }
+      /* Poe Gotisch (d-klein: D3=146.83, F3=174.61, A3=220, Bb3=233.08, D4=293.66) */
+      const gothic = { A: 220.0, B: 174.61, C: 233.08 };
+      const f = lineIdx === 5 ? 146.83 : gothic[spec.rhyme];
+      return f * (isStrong ? 1.0 : 0.89) * (1 + stanzaShift * 0.2);
+    }
+
+    function playTrocheeBeat(stanzaIdx, lineIdx, beatIdx) {
+      if (!audioCtx || !masterGain) return;
+      const now = audioCtx.currentTime;
+      const spec = LINE_SPEC[lineIdx];
+      const isStrong = (beatIdx % 2 === 0); /* Trochee = DUM (even) - da (oneven) */
+      const isRefrainEnd = (lineIdx === 5 && beatIdx === spec.beats - 1);
+      const freq = computeNoteFreq(stanzaIdx, lineIdx, beatIdx, isStrong);
+
+      /* Hoofdtoon-oscillator */
+      const osc = audioCtx.createOscillator();
+      const env = audioCtx.createGain();
+      osc.type = isRefrainEnd ? "sawtooth" : (isStrong ? "triangle" : "sine");
+      osc.frequency.setValueAtTime(freq, now);
+
+      /* Filter voor warme gotische / akoestische klank */
+      const filt = audioCtx.createBiquadFilter();
+      filt.type = "lowpass";
+      filt.frequency.setValueAtTime(isRefrainEnd ? 680 : (isStrong ? 1600 : 900), now);
+
+      const dur = isRefrainEnd ? 0.95 : (isStrong ? 0.24 : 0.14);
+      const peak = isRefrainEnd ? 0.48 : (isStrong ? 0.28 : 0.12);
+      env.gain.setValueAtTime(0.0001, now);
+      env.gain.linearRampToValueAtTime(peak, now + 0.012);
+      env.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+      osc.connect(filt); filt.connect(env); env.connect(masterGain);
+      osc.start(now); osc.stop(now + dur + 0.03);
+
+      /* Extra klok-boventoon bij het refrein ("Nevermore") */
+      if (isRefrainEnd) {
+        const bell = audioCtx.createOscillator();
+        const bEnv = audioCtx.createGain();
+        bell.type = "sine";
+        bell.frequency.setValueAtTime(freq * 2.5, now); /* Inharmonische klokkleur */
+        bEnv.gain.setValueAtTime(0.22, now);
+        bEnv.gain.exponentialRampToValueAtTime(0.0001, now + 1.15);
+        bell.connect(bEnv); bEnv.connect(masterGain);
+        bell.start(now); bell.stop(now + 1.2);
+      }
+
+      /* Zacht "tapping at my chamber door" percussie-tikje op sterke tel 0 en 8 */
+      if (state.tapping && isStrong && (beatIdx === 0 || beatIdx === 8)) {
+        const tapOsc = audioCtx.createOscillator();
+        const tapEnv = audioCtx.createGain();
+        tapOsc.type = "triangle";
+        tapOsc.frequency.setValueAtTime(165, now);
+        tapOsc.frequency.exponentialRampToValueAtTime(52, now + 0.045);
+        tapEnv.gain.setValueAtTime(0.24, now);
+        tapEnv.gain.exponentialRampToValueAtTime(0.0001, now + 0.05);
+        tapOsc.connect(tapEnv); tapEnv.connect(masterGain);
+        tapOsc.start(now); tapOsc.stop(now + 0.06);
+      }
+    }
+
+    function stepSequencer() {
+      if (!state.isPlaying) return;
+      playTrocheeBeat(state.stanzaIdx, state.lineIdx, state.beatIdx);
+      updateUIState();
+
+      const spec = LINE_SPEC[state.lineIdx];
+      const isLineEnd = (state.beatIdx >= spec.beats - 1);
+      const baseMs = (60 / state.bpm) * 500; /* 1 lettergreep = halve tel */
+      const delayMs = isLineEnd ? (state.lineIdx === 5 ? baseMs * 3.4 : baseMs * 1.8) : baseMs;
+
+      /* Bereken volgende positie */
+      state.beatIdx++;
+      if (state.beatIdx >= spec.beats) {
+        state.beatIdx = 0;
+        state.lineIdx++;
+        if (state.lineIdx >= 6) {
+          state.lineIdx = 0;
+          if (!state.loopOne) {
+            state.stanzaIdx = (state.stanzaIdx + 1) % 18;
+          }
+        }
+      }
+      state.timerId = setTimeout(stepSequencer, delayMs);
+    }
+
+    function startPlayback() {
+      ensureAudio();
+      if (state.isPlaying) return;
+      state.isPlaying = true;
+      updateDrone();
+      stepSequencer();
+    }
+
+    function stopPlayback() {
+      state.isPlaying = false;
+      if (state.timerId) { clearTimeout(state.timerId); state.timerId = null; }
+      updateDrone();
+      updateUIState();
+    }
+
+    /* =====================================================================
+       3. LIVE VISUALISATIE: 108° PENTAGON + 18-STROFEN KLOK + OSCILLOSCOOP
+       ===================================================================== */
+    function drawVisualizer() {
+      const c = document.getElementById("audio-canvas");
+      const dpr = window.devicePixelRatio || 1;
+      const cw = c.clientWidth || 720, ch = c.clientHeight || 360;
+      if (c.width !== Math.round(cw * dpr) || c.height !== Math.round(ch * dpr)) {
+        c.width = Math.round(cw * dpr); c.height = Math.round(ch * dpr);
+      }
+      const ctx = c.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      ctx.fillStyle = "#FFF4D8";
+      ctx.fillRect(0, 0, cw, ch);
+
+      const cx = cw * 0.5, cy = ch * 0.5;
+      const R = Math.min(cw, ch) * 0.40;
+
+      /* 1. 18-strofen polaire klok (18 sectoren × 20° = 360°) */
+      for (let i = 0; i < 18; i++) {
+        const a0 = -Math.PI / 2 + (i / 18) * Math.PI * 2;
+        const a1 = -Math.PI / 2 + ((i + 1) / 18) * Math.PI * 2;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, R, a0, a1);
+        ctx.closePath();
+        ctx.fillStyle = i === state.stanzaIdx ? "rgba(163, 28, 28, 0.22)" : (i % 2 === 0 ? "rgba(29, 95, 168, 0.05)" : "rgba(255,255,255,0.25)");
+        ctx.fill();
+        ctx.strokeStyle = "rgba(28, 29, 31, 0.22)";
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        const am = (a0 + a1) / 2;
+        ctx.fillStyle = i === state.stanzaIdx ? "#A31C1C" : "#1C1D1F";
+        ctx.font = "bold 10px ui-monospace, monospace";
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText(String(i + 1), cx + Math.cos(am) * (R + 13), cy + Math.sin(am) * (R + 13));
+      }
+
+      /* 2. Regelmatige vijfhoek (108° binnenhoeken) */
+      ctx.save();
+      ctx.strokeStyle = "#1D5FA8";
+      ctx.lineWidth = 2.0;
+      ctx.beginPath();
+      for (let k = 0; k < 5; k++) {
+        const ang = -Math.PI / 2 + (k * 2 * Math.PI) / 5;
+        const px = cx + Math.cos(ang) * (R * 0.72), py = cy + Math.sin(ang) * (R * 0.72);
+        if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.stroke();
+
+      /* 108° hoeklabel op bovenste top */
+      ctx.fillStyle = "#1D5FA8";
+      ctx.font = "bold 11px ui-monospace, monospace";
+      ctx.textAlign = "center";
+      ctx.fillText("108°", cx, cy - R * 0.72 + 16);
+      ctx.restore();
+
+      /* 3. 6 concentrische hexagram-cirkels (Aarde 1-2, Mens 3-4, Hemel 5-6) */
+      for (let l = 0; l < 6; l++) {
+        const rl = R * (0.22 + l * 0.08);
+        ctx.strokeStyle = l === state.lineIdx ? "#A31C1C" : "rgba(28, 29, 31, 0.22)";
+        ctx.lineWidth = l === state.lineIdx ? 2.4 : 1;
+        ctx.setLineDash(LINE_SPEC[l].rhyme === "B" ? [] : [5, 4]);
+        ctx.beginPath(); ctx.arc(cx, cy, rl, 0, Math.PI * 2); ctx.stroke();
+      }
+      ctx.setLineDash([]);
+
+      /* 4. Live Web Audio oscilloscoop-golfvorm */
+      if (analyser && state.isPlaying) {
+        const buf = new Uint8Array(analyser.fftSize);
+        analyser.getByteTimeDomainData(buf);
+        ctx.save();
+        ctx.strokeStyle = "#A31C1C";
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        for (let i = 0; i < buf.length; i++) {
+          const x = (i / (buf.length - 1)) * cw;
+          const v = (buf[i] - 128) / 128;
+          const y = cy + v * (ch * 0.34);
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      /* 5. Centrale regel-teller (1 t/m 108) */
+      const absLine = state.stanzaIdx * 6 + state.lineIdx + 1;
+      ctx.fillStyle = "#1C1D1F";
+      ctx.font = "bold 13px ui-monospace, monospace";
+      ctx.textAlign = "center";
+      ctx.fillText("Regel " + absLine + " / 108", cx, cy - 6);
+      ctx.fillStyle = "#A31C1C";
+      ctx.font = "bold 11px ui-monospace, monospace";
+      ctx.fillText("Rijm " + LINE_SPEC[state.lineIdx].rhyme, cx, cy + 12);
+
+      requestAnimationFrame(drawVisualizer);
+    }
+
+    /* =====================================================================
+       4. UI-BOUW & SYNCHRONISATIE
+       ===================================================================== */
+    function buildUI() {
+      /* 18 Strofen knoppen */
+      const sg = document.getElementById("stanza-grid"); sg.replaceChildren();
+      STANZAS.forEach(function (st, idx) {
+        const b = document.createElement("button"); b.type = "button"; b.className = "stanza-btn";
+        b.setAttribute("data-stanza", String(idx));
+        const rStart = idx * 6 + 1, rEnd = idx * 6 + 6;
+        const hd = document.createElement("strong"); hd.textContent = "Str. " + st.n + " (" + rStart + "–" + rEnd + ")";
+        const sm = document.createElement("small"); sm.textContent = st.refrain;
+        b.append(hd, sm);
+        b.addEventListener("click", function () {
+          state.stanzaIdx = idx; state.lineIdx = 0; state.beatIdx = 0;
+          updateUIState();
+        });
+        sg.appendChild(b);
+      });
+
+      /* 6 Regels ABCBBB weergave */
+      const rr = document.getElementById("rhyme-rows"); rr.replaceChildren();
+      LINE_SPEC.forEach(function (sp) {
+        const row = document.createElement("div");
+        row.className = "rhyme-row" + (sp.idx === 5 ? " is-refrain" : "");
+        row.id = "rhyme-row-" + sp.idx;
+        const c1 = document.createElement("strong"); c1.textContent = "Regel " + (sp.idx + 1);
+        const c2 = document.createElement("span"); c2.textContent = "Rijm " + sp.rhyme;
+        const dots = document.createElement("div"); dots.className = "beat-dots"; dots.id = "beats-" + sp.idx;
+        for (let b = 0; b < sp.beats; b++) {
+          const d = document.createElement("span");
+          d.className = "beat-dot" + (b % 2 === 0 ? " is-strong" : "");
+          dots.appendChild(d);
+        }
+        const c4 = document.createElement("span"); c4.textContent = sp.layer;
+        row.append(c1, c2, dots, c4);
+        rr.appendChild(row);
+      });
+    }
+
+    function updateUIState() {
+      const st = STANZAS[state.stanzaIdx];
+      const sp = LINE_SPEC[state.lineIdx];
+      const absLine = state.stanzaIdx * 6 + state.lineIdx + 1;
+
+      document.querySelectorAll("[data-stanza]").forEach(function (b) {
+        b.classList.toggle("is-active", parseInt(b.getAttribute("data-stanza"), 10) === state.stanzaIdx);
+      });
+
+      LINE_SPEC.forEach(function (l) {
+        const row = document.getElementById("rhyme-row-" + l.idx);
+        row.classList.toggle("is-now", l.idx === state.lineIdx);
+        const dots = document.getElementById("beats-" + l.idx).children;
+        for (let b = 0; b < dots.length; b++) {
+          dots[b].classList.toggle("is-lit", l.idx === state.lineIdx && b === state.beatIdx);
+        }
+      });
+
+      document.getElementById("live-status").textContent =
+        (state.isPlaying ? "▶ Speelt: " : "■ Gepauzeerd: ") +
+        "Strofe " + st.n + " · Regel " + absLine + "/108 (Rijm " + sp.rhyme + ", " + sp.meter + ") · Refrein: " + st.refrain;
+
+      /* Update Knooppunt-tabel */
+      const fNow = computeNoteFreq(state.stanzaIdx, state.lineIdx, state.beatIdx, state.beatIdx % 2 === 0);
+      const rows = [
+        ["Literatuur (The Raven)", "Strofe " + st.n + "/18 · Regel " + absLine + "/108 · " + st.refrain],
+        ["Geometrie (108° / Q₆)", "Pentagonhoek 108° · Sector " + (state.stanzaIdx * 20) + "°–" + ((state.stanzaIdx + 1) * 20) + "° · As " + (state.lineIdx + 1) + "/6"],
+        ["Oosterse filosofie", "Hexagram-laag: " + sp.layer + " · Mala-kraal #" + absLine + " van 108"],
+        ["Natuurwetenschap & Audio", "Frequentie: " + fNow.toFixed(1).replace(".", ",") + " Hz · Basis: 108 Hz (216 / 432 Hz)"]
+      ];
+      const tb = document.getElementById("nexus-tbody"); tb.replaceChildren();
+      rows.forEach(function (r) {
+        const tr = document.createElement("tr");
+        const td1 = document.createElement("td"); const strong = document.createElement("strong"); strong.textContent = r[0]; td1.appendChild(strong);
+        const td2 = document.createElement("td"); td2.className = "mono"; td2.textContent = r[1];
+        tr.append(td1, td2); tb.appendChild(tr);
+      });
+    }
+
+    function init() {
+      buildUI();
+      document.getElementById("btn-play").addEventListener("click", startPlayback);
+      document.getElementById("btn-stop").addEventListener("click", stopPlayback);
+      document.getElementById("btn-step").addEventListener("click", function () {
+        state.stanzaIdx = (state.stanzaIdx + 1) % 18; state.lineIdx = 0; state.beatIdx = 0;
+        updateUIState();
+      });
+      document.getElementById("sel-mode").addEventListener("change", function (e) {
+        state.mode = e.target.value; updateDrone(); updateUIState();
+      });
+      document.getElementById("sl-bpm").addEventListener("input", function (e) {
+        state.bpm = +e.target.value; document.getElementById("lbl-bpm").textContent = e.target.value + " BPM";
+      });
+      document.getElementById("sl-vol").addEventListener("input", function (e) {
+        state.volume = (+e.target.value) / 100; document.getElementById("lbl-vol").textContent = e.target.value + "%";
+        if (masterGain && audioCtx) masterGain.gain.setTargetAtTime(state.volume * 0.5, audioCtx.currentTime, 0.05);
+      });
+      document.getElementById("tog-tap").addEventListener("click", function (ev) {
+        state.tapping = !state.tapping;
+        ev.currentTarget.classList.toggle("is-active", state.tapping);
+        ev.currentTarget.setAttribute("aria-pressed", state.tapping ? "true" : "false");
+        ev.currentTarget.textContent = "Kamerdeur \"Tapping\": " + (state.tapping ? "Aan" : "Uit");
+      });
+      document.getElementById("tog-drone").addEventListener("click", function (ev) {
+        state.drone = !state.drone;
+        ev.currentTarget.classList.toggle("is-active", state.drone);
+        ev.currentTarget.setAttribute("aria-pressed", state.drone ? "true" : "false");
+        ev.currentTarget.textContent = "108 Hz Basisdrone: " + (state.drone ? "Aan" : "Uit");
+        updateDrone();
+      });
+      document.getElementById("tog-loop").addEventListener("click", function (ev) {
+        state.loopOne = !state.loopOne;
+        ev.currentTarget.classList.toggle("is-active", state.loopOne);
+        ev.currentTarget.setAttribute("aria-pressed", state.loopOne ? "true" : "false");
+        ev.currentTarget.textContent = "Herhaal 1 strofe: " + (state.loopOne ? "Aan" : "Uit");
+      });
+
+      updateUIState();
+      requestAnimationFrame(drawVisualizer);
+    }
+
+    init();
+  </script>
+</body>
+</html>
