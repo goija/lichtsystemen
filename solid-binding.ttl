@@ -8,7 +8,7 @@
 
 <> a ldp:BasicContainer, ldp:Container ;
    dct:title "Lichtsystemen — Automatische Solid Pod Binding" ;
-   dct:modified "2026-12-26T15:13:44.117Z"^^xsd:dateTime ;
+   dct:modified "2026-12-26T15:37:49.939Z"^^xsd:dateTime ;
    dct:license "Alleen voor particulier en persoonlijk gebruik. Bedrijven en overheid hebben geen toestemming." ;
    ldp:contains
      <bind.html>,
@@ -42,6 +42,7 @@
      <paulklee.jpeg>,
      <pibcassovuuroren.jpeg>,
      <picassomeetkundig.jpeg>,
+     <raaf.html>,
      <rene%20margerite%20.jpeg>,
      <renemargarite%20meetkundig.jpeg>,
      <roodbaars.html>,

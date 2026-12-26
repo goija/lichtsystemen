@@ -1,6 +1,6 @@
 {
   "base": "https://lichtsystemen.vercel.app/",
-  "updated": "2026-12-26T15:13:44.117Z",
+  "updated": "2026-12-26T15:37:49.939Z",
   "external": [
     {
       "title": "Uitgebreid Leerblad: C2PA Content Credentials",
@@ -163,6 +163,11 @@
       "name": "picassomeetkundig.jpeg",
       "href": "./picassomeetkundig.jpeg",
       "format": "application/octet-stream"
+    },
+    {
+      "name": "raaf.html",
+      "href": "./raaf.html",
+      "format": "text/html"
     },
     {
       "name": "rene margerite .jpeg",
