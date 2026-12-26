@@ -1,0 +1,2495 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="broadsheet">
+  <title>Kleurpotloodtechnieken &amp; Het 6-Fasen Tekenplan van het 444-Model</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bitter:ital,wght@0,500..800;1,400..700&family=IBM+Plex+Mono:wght@400;500;600&family=Source+Sans+3:wght@400;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* 1. Broadsheet basis aangepast op FC 103 Ivory (#FFF4D8) & FC 199 Black (#1C1D1F) */
+      --background: #FFF4D8;
+      --surface-container-low: #F4E7C5;
+      --surface-container: #EAD9B0;
+      --surface-container-high: #DEC997;
+
+      /* Inkt */
+      --on-surface: #1C1D1F;
+      --on-surface-variant: #46484C;
+
+      /* Lijnen & regels */
+      --outline: #1C1D1F;
+      --outline-variant: #C6B58E;
+
+      /* Accenten (WCAG AA/AAA op #FFF4D8) */
+      --primary: #990F3D;
+      --on-primary: #FFF4D8;
+      --primary-container: #F2D7D0;
+      --on-primary-container: #6B0A2A;
+      --secondary: #0B6A73;
+      --tertiary: #1B4E75;
+      --error: #B3261E;
+      --on-error: #FFF4D8;
+
+      /* Semantische kleuren */
+      --positive: #25613E;
+      --warning: #7D4F06;
+      --focus: #990F3D;
+
+      /* Datareeksen */
+      --data-1: #990F3D;
+      --data-2: #0B6A73;
+      --data-3: #1B4E75;
+      --data-4: #7D4F06;
+      --data-context: #B8A782;
+
+      /* 8 Faber-Castell Polychromos 444-Ankers & Referentiepigmenten */
+      --fc-103: #FFF4D8;       /* Ivory (VP1 exact) */
+      --fc-232: #A6A8AB;       /* Cold Grey III (preview TBD) */
+      --fc-199: #1C1D1F;       /* Black (VP1 exact) */
+      --fc-181: #414954;       /* Payne's Grey (preview TBD) */
+      --fc-219: #C8232C;       /* Deep Scarlet Red (preview TBD) */
+      --fc-161: #166B4F;       /* Phthalo Green (preview TBD) */
+      --fc-155: #008B99;       /* Helio Turquoise (preview TBD) */
+      --fc-107: #F2C72C;       /* Cadmium Yellow (preview TBD) */
+      --fc-211-ref: #DF2B34;   /* Pyrrole Red (opgeschoonde ref.) */
+      --fc-261-ref: #3A7D56;   /* Green Jasper (opgeschoonde ref.) */
+      --fc-143-ref: #1F5CA9;   /* Cobalt Blue (Kandinsky ref.) */
+      --fc-138-ref: #7A4B8E;   /* Violet (Kandinsky overgang) */
+
+      /* Typografie */
+      --font-headline: 'Bitter', serif;
+      --font-body: 'Source Serif 4', serif;
+      --font-label: 'Source Sans 3', sans-serif;
+      --font-mono: 'IBM Plex Mono', monospace;
+
+      /* Vormgeving (Broadsheet: strikt vierkant) */
+      --rounded: 0;
+      --rounded-lg: 0;
+      --rounded-full: 0;
+
+      /* Stijl-effecten */
+      --rule-masthead: 3px double var(--on-surface);
+      --rule-ink: 1px solid var(--on-surface);
+      --rule-section: 2px solid var(--outline);
+      --rule-column: 1px solid var(--outline-variant);
+
+      /* Schaal (Narrative) */
+      --display-size:  clamp(2.35rem, 1.4rem + 3.6vw, 4.1rem);
+      --headline-size: clamp(1.65rem, 1.2rem + 1.8vw, 2.35rem);
+      --subhead-size:  clamp(1.2rem, 1.05rem + 0.5vw, 1.45rem);
+      --body-size:     clamp(1.02rem, 0.98rem + 0.2vw, 1.125rem);
+      --label-size:    clamp(0.75rem, 0.72rem + 0.12vw, 0.8125rem);
+
+      /* Ruimteschaal (4pt basis) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Beweging */
+      --ease-out:    cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+      font-optical-sizing: auto;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-xl);
+      padding: var(--space-lg);
+      max-width: 1220px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Focus states */
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Typografie */
+    h1, h2, h3, h4 {
+      font-family: var(--font-headline);
+      color: var(--on-surface);
+      margin: 0;
+    }
+    h1 {
+      font-weight: 800;
+      font-size: var(--display-size);
+      line-height: 1.07;
+      letter-spacing: -0.015em;
+    }
+    h2 {
+      font-weight: 700;
+      font-size: var(--headline-size);
+      line-height: 1.12;
+      letter-spacing: -0.01em;
+    }
+    h3 {
+      font-weight: 700;
+      font-size: var(--subhead-size);
+      line-height: 1.2;
+    }
+    h4 {
+      font-weight: 700;
+      font-size: 1.06rem;
+      line-height: 1.25;
+    }
+    p {
+      margin: 0 0 var(--space-md) 0;
+      max-width: 66ch;
+    }
+    p:last-child { margin-bottom: 0; }
+
+    .lede {
+      font-family: var(--font-body);
+      font-size: clamp(1.12rem, 1.05rem + 0.35vw, 1.32rem);
+      line-height: 1.5;
+      color: var(--on-surface-variant);
+      max-width: 64ch;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: lining-nums tabular-nums;
+      font-size: 0.9em;
+    }
+
+    /* Broadsheet masthead */
+    .masthead-line {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      border-bottom: var(--rule-masthead);
+      padding-bottom: var(--space-sm);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .masthead {
+      border-bottom: var(--rule-ink);
+      padding-block: var(--space-lg) var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .masthead-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm) var(--space-lg);
+      border-top: var(--rule-column);
+      padding-top: var(--space-sm);
+    }
+    .masthead-nav a {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--primary);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      text-decoration-thickness: 1px;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+    }
+    .masthead-nav a:hover {
+      text-decoration-thickness: 2px;
+      color: var(--on-surface);
+    }
+
+    /* Broadsheet key figures row */
+    .columns {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0;
+      border-bottom: var(--rule-ink);
+      padding-bottom: var(--space-md);
+    }
+    .columns > * {
+      border-left: var(--rule-column);
+      padding: var(--space-xs) var(--space-md);
+      background: transparent;
+    }
+    .columns > :first-child {
+      border-left: 0;
+      padding-left: 0;
+    }
+    .kf-label {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+      margin-bottom: var(--space-xs);
+    }
+    .kf-value {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: clamp(1.35rem, 1.1rem + 1vw, 1.85rem);
+      font-variant-numeric: lining-nums tabular-nums;
+      line-height: 1.1;
+      color: var(--on-surface);
+    }
+    .kf-delta {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--secondary);
+      margin-top: var(--space-xs);
+    }
+
+    /* Section openers */
+    .section-open {
+      border-top: var(--rule-section);
+      padding-top: var(--space-md);
+      display: grid;
+      gap: var(--space-lg);
+    }
+    .section-header {
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .section-label {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--primary);
+    }
+    .tag {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--secondary);
+      background: transparent;
+      padding: 0;
+      display: inline-block;
+    }
+
+    /* Splits & grids */
+    .split-2 {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: var(--space-xl);
+      align-items: start;
+    }
+    .split-asymmetric {
+      display: grid;
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+      gap: var(--space-xl);
+      align-items: start;
+    }
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(270px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+    .card-wrapper { container-type: inline-size; }
+
+    /* Ruled items & rare filled panels */
+    .ruled-item {
+      border-top: var(--rule-ink);
+      padding-top: var(--space-sm);
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .panel-box {
+      background: var(--surface-container-low);
+      border: var(--rule-ink);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .callout-rule {
+      border-left: 3px solid var(--primary);
+      padding-left: var(--space-md);
+      margin-block: var(--space-sm);
+      font-style: italic;
+      color: var(--on-surface-variant);
+    }
+
+    /* Tables */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      border-top: var(--rule-ink);
+      border-bottom: var(--rule-ink);
+      font-size: 0.95rem;
+    }
+    th {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      text-align: left;
+      padding: var(--space-sm) var(--space-sm);
+      border-bottom: var(--rule-ink);
+      color: var(--on-surface);
+    }
+    td {
+      padding: var(--space-sm) var(--space-sm);
+      border-bottom: var(--rule-column);
+      vertical-align: top;
+    }
+    tr:last-child td { border-bottom: 0; }
+    .num {
+      text-align: right;
+      font-family: var(--font-mono);
+      font-variant-numeric: lining-nums tabular-nums;
+      white-space: nowrap;
+    }
+
+    /* Buttons & controls */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    button, .btn {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      min-height: 44px;
+      padding: 0 var(--space-md);
+      border-radius: var(--rounded);
+      border: 1px solid var(--outline);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    button:hover {
+      background: var(--surface-container-high);
+    }
+    button.btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    button.btn-primary:hover {
+      background: var(--on-primary-container);
+      border-color: var(--on-primary-container);
+    }
+    button.active-tab, button[aria-pressed="true"] {
+      background: var(--on-surface);
+      color: var(--background);
+      border-color: var(--on-surface);
+    }
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Form controls */
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+      gap: var(--space-md);
+      align-items: end;
+    }
+    .field {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .field label {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--on-surface);
+    }
+    input[type="number"], select {
+      font-family: var(--font-mono);
+      font-size: 0.95rem;
+      min-height: 44px;
+      padding: 0 var(--space-sm);
+      background: var(--background);
+      color: var(--on-surface);
+      border: 1px solid var(--outline);
+      border-radius: var(--rounded);
+      width: 100%;
+    }
+    select {
+      font-family: var(--font-label);
+      font-weight: 600;
+      padding-right: var(--space-xl);
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      min-height: 44px;
+      cursor: pointer;
+    }
+    .dual-input {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 88px;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    /* Interactive Canvas Workbench */
+    .canvas-stage {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: var(--space-md);
+    }
+    .canvas-frame {
+      border: var(--rule-ink);
+      background: var(--background);
+      padding: var(--space-sm);
+      display: grid;
+      gap: var(--space-xs);
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 240px;
+      min-height: 240px;
+      border: 1px solid var(--outline-variant);
+      background: var(--fc-103);
+      touch-action: none;
+    }
+
+    /* Technique cards */
+    .tech-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(265px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .tech-card {
+      border-top: var(--rule-ink);
+      border-bottom: var(--rule-column);
+      padding: var(--space-sm) 0 var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+      align-content: start;
+    }
+    .tech-card.hidden-card { display: none; }
+    .tech-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+    }
+
+    /* Swatch cards for 8 Polychromos anchors */
+    .legend-block {
+      display: grid;
+      gap: var(--space-md);
+    }
+    .swatch-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .swatch-card {
+      border: var(--rule-ink);
+      background: var(--background);
+      display: grid;
+      grid-template-rows: 64px auto;
+    }
+    .swatch-band {
+      border-bottom: var(--rule-ink);
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      padding: var(--space-xs) var(--space-sm);
+    }
+    .swatch-body {
+      padding: var(--space-sm);
+      display: grid;
+      gap: var(--space-xs);
+      font-size: 0.9rem;
+    }
+
+    /* Swatch fill tokens (no inline hex in HTML!) */
+    .bg-fc-103 { background-color: var(--fc-103); color: var(--fc-199); }
+    .bg-fc-232 { background-color: var(--fc-232); color: var(--fc-199); }
+    .bg-fc-199 { background-color: var(--fc-199); color: var(--fc-103); }
+    .bg-fc-181 { background-color: var(--fc-181); color: var(--fc-103); }
+    .bg-fc-219 { background-color: var(--fc-219); color: var(--fc-103); }
+    .bg-fc-161 { background-color: var(--fc-161); color: var(--fc-103); }
+    .bg-fc-155 { background-color: var(--fc-155); color: var(--fc-103); }
+    .bg-fc-107 { background-color: var(--fc-107); color: var(--fc-199); }
+
+    /* SVG diagrams */
+    .diagram-box {
+      border: var(--rule-ink);
+      background: var(--background);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .diagram-box svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    figcaption {
+      border-top: var(--rule-column);
+      padding-top: var(--space-xs);
+      font-size: 0.9rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* OKLCH preview plate */
+    .oklch-plate {
+      border: var(--rule-ink);
+      padding: var(--space-lg);
+      min-height: 170px;
+      display: grid;
+      gap: var(--space-sm);
+      align-content: center;
+      transition: background-color var(--dur-short) var(--ease-out);
+    }
+    .oklch-sample-text {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 1.35rem;
+    }
+    .status-badge {
+      display: inline-block;
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 2px 8px;
+      border: 1px solid var(--outline);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+    }
+    .status-pass { border-color: var(--positive); color: var(--positive); }
+    .status-warn { border-color: var(--warning); color: var(--warning); }
+    .status-fail { border-color: var(--error); color: var(--error); }
+
+    /* 6-Phase interactive stepper */
+    .phase-list {
+      display: grid;
+      gap: 0;
+      border-top: var(--rule-ink);
+    }
+    .phase-item {
+      border-bottom: var(--rule-column);
+      padding: var(--space-sm) 0;
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .phase-btn {
+      width: 100%;
+      justify-content: space-between;
+      text-align: left;
+      background: transparent;
+      border: 0;
+      padding: var(--space-xs) 0;
+      color: var(--on-surface);
+      text-transform: none;
+      letter-spacing: 0;
+      font-family: var(--font-headline);
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+    .phase-btn:hover { background: var(--surface-container-low); padding-inline: var(--space-xs); }
+    .phase-btn[aria-expanded="true"] {
+      color: var(--primary);
+    }
+    .phase-detail {
+      padding: var(--space-xs) 0 var(--space-sm) var(--space-md);
+      border-left: 2px solid var(--primary);
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .phase-detail.collapsed { display: none; }
+
+    /* Checklist & 4x4 worksheet grid */
+    .check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding-block: var(--space-xs);
+      cursor: pointer;
+    }
+    .check-row input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      margin-top: 3px;
+      accent-color: var(--primary);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .worksheet-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(185px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+    .worksheet-cell {
+      border: var(--rule-ink);
+      background: var(--background);
+      padding: var(--space-sm);
+      display: grid;
+      gap: var(--space-xs);
+      cursor: pointer;
+      min-height: 110px;
+      align-content: space-between;
+    }
+    .worksheet-cell.done {
+      background: var(--surface-container);
+      border-color: var(--positive);
+    }
+
+    /* Progress bar */
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: var(--surface-container);
+      border: 1px solid var(--outline);
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      width: 0%;
+      transition: width var(--dur-short) var(--ease-out);
+    }
+
+    /* Responsive adaptations */
+    @container (max-width: 440px) {
+      .canvas-stage { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 860px) {
+      .split-2, .split-asymmetric, .canvas-stage {
+        grid-template-columns: 1fr;
+      }
+      .columns {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--space-sm);
+      }
+      .columns > * {
+        border-left: 0;
+        border-top: var(--rule-column);
+        padding: var(--space-sm) 0;
+      }
+    }
+    @media (max-width: 640px) {
+      .page-grid { padding: var(--space-sm); gap: var(--space-lg); }
+      .columns { grid-template-columns: 1fr; }
+      .dual-input { grid-template-columns: 1fr; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration:  0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior:     auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+    <!-- MASTHEAD -->
+    <header class="masthead">
+      <div class="masthead-line">
+        <span>444-Model Vademecum &middot; Kleurpotlood, Metriek &amp; Cartografie</span>
+        <span>VP1-Basis: FC 103 Ivory &amp; FC 199 Black</span>
+      </div>
+      <h1>Alle Tekentechnieken met Kleurpotloden &amp; het Complete 6-Fasen Tekenplan</h1>
+      <p class="lede">
+        Een technisch en kunstzinnig handboek waarin basistechnieken voor kleurpotlood — van greep, puntvorm en 5-staps drukdosering tot optisch mengen, burnishen en sgraffito — samenkomen met vogelveren, visschubben, vuurtorens op schaal 1:166,6667 en cartografische kustarcering op een achtdelige Polychromos-kleurarchitectuur.
+      </p>
+      <nav class="masthead-nav" aria-label="Hoofdstuknavigatie">
+        <a href="#technieken">I. Alle Potloodtechnieken</a>
+        <a href="#onderwerpen">II. Vogels, Vissen, Vuurtoren &amp; Kaart</a>
+        <a href="#ankers-oklch">III. 8 Polychromos-Ankers &amp; OKLCH</a>
+        <a href="#tekenplan">IV. 6-Fasen Tekenplan</a>
+        <a href="#werkblad">V. 10-Vakjes Oefenblad</a>
+      </nav>
+    </header>
+
+    <!-- KEY FIGURES -->
+    <section class="columns" aria-label="Kernparameters van het 444-model">
+      <div>
+        <div class="kf-label">Polychromos-ankers</div>
+        <div class="kf-value">8 Potloden</div>
+        <div class="kf-delta">3 legendablokken &middot; Kandinsky</div>
+      </div>
+      <div>
+        <div class="kf-label">Tekenschaal vuurtoren</div>
+        <div class="kf-value">1 : 166,6667</div>
+        <div class="kf-delta">1 m werkelijk = 6 mm papier</div>
+      </div>
+      <div>
+        <div class="kf-label">OKLCH-contrast op Ivoor</div>
+        <div class="kf-value">&Delta;L &ge; 45&ndash;60%</div>
+        <div class="kf-delta">Basis #FFF4D8 (L = 96,85%)</div>
+      </div>
+      <div>
+        <div class="kf-label">Richting vs. grootte (p. 89)</div>
+        <div class="kf-value">12&ndash;24 stappen</div>
+        <div class="kf-delta">Hoogste onderscheidbaarheid</div>
+      </div>
+    </section>
+
+    <!-- HOOFDSTUK I: ALGEMENE KLEURPOTLOODTECHNIEKEN -->
+    <section id="technieken" class="section-open">
+      <div class="section-header">
+        <span class="section-label">Hoofdstuk I &middot; Materiaal, Streekleer &amp; Opbouw</span>
+        <h2>Kleurpotlood vraagt om dunne lagen: wie te vroeg hard drukt, sluit de papiertand af</h2>
+        <p>
+          In tegenstelling tot grafiet of zacht pastel meng je kleurpotlood niet door te vegen op een palet, maar optisch en mechanisch in dunne, doorschijnende lagen op het tekenpapier. Zowel Nederlandse lesboeken (p. 40&ndash;61) als studiohandleidingen hanteren één hoofdregel: begin licht, behoud de korrel (&ldquo;tand&rdquo;) van het papier zolang mogelijk, en bewaar zware druk en polijsten voor de allerlaatste fase.
+        </p>
+      </div>
+
+      <!-- 1.1 Materiaal, puntvorm, greep & papier -->
+      <div class="split-2">
+        <div class="ruled-item">
+          <span class="tag">Wasbasis vs. Oliebasis</span>
+          <h3>Waarom Faber-Castell Polychromos (3,8 mm) het 444-Model draagt</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Eigenschap</th>
+                  <th>Wasbasis</th>
+                  <th>Oliebasis (Polychromos)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Streekgevoel</td>
+                  <td>Zacht, romig, geeft snel veel pigment af</td>
+                  <td>Steviger, directe controle zonder waswaas</td>
+                </tr>
+                <tr>
+                  <td>Puntbehoud</td>
+                  <td>Slijt sneller, breekt eerder bij fijne druk</td>
+                  <td>Houdt lang een scherpe punt voor veren &amp; lijnen</td>
+                </tr>
+                <tr>
+                  <td>Laagcapaciteit</td>
+                  <td>Vult de papiertand sneller; risico op witte waas</td>
+                  <td>Laat zeer veel dunne glazes en menglagen toe</td>
+                </tr>
+                <tr>
+                  <td>Beste inzet</td>
+                  <td>Snelle kleurvlakken, zachte vinnen &amp; vloeiende blends</td>
+                  <td>Detailwerk, cartografische arcering &amp; gelaagd realisme</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="callout-rule">
+            Bij tekenen met kleurpotlood zet je nooit alleen een streek voor vorm of textuur neer — elke lijn is tegelijk een kleurdrager (p. 46).
+          </p>
+        </div>
+
+        <div class="ruled-item">
+          <span class="tag">Puntvorm, Greep &amp; Papiertand</span>
+          <h3>Drie fysieke variabelen vóór je de eerste kleur kiest</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Variabele</th>
+                  <th>Variant &amp; Toepassing</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Puntvorm (p. 40)</strong></td>
+                  <td><em>Scherpe punt</em> (slijper/schuurplankje): fijne haartjes, oogranden, dunne arcering. <em>Stompe punt</em>: zachte luchten en egale overgangen. <em>Beitel / mes-slijpsel</em>: brede, hoekige streken door veel blootliggende stift.</td>
+                </tr>
+                <tr>
+                  <td><strong>Greep (p. 42&ndash;43)</strong></td>
+                  <td><em>Bovenhands</em> (tussen duim en wijsvinger): nauwkeurige hoekvariatie en korte detailstreken. <em>Onderhands</em> (onder de hand gestuurd): lange, brede, schetsmatige partijen. <em>Rolgreep</em>: houdt lijnbreedte en slijtage gelijkmatig.</td>
+                </tr>
+                <tr>
+                  <td><strong>Papieroppervlak (p. 43, 45)</strong></td>
+                  <td><em>Glad tekenpapier</em>: strakke, massieve lijnen maar weinig laagjes. <em>Machinepersing</em>: karakteristieke onderbroken grein. <em>Ruw / licht getand papier</em>: houdt pigment vast voor diepe glazes.</td>
+                </tr>
+                <tr>
+                  <td><strong>5-Staps Drukschaal</strong></td>
+                  <td>Niveau 1&ndash;2 (fluisterlicht) voor basislagen; niveau 3 voor middentonen; niveau 4 voor schaduw; niveau 5 uitsluitend voor het finale burnishen.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- 1.2 Volledige 14-technieken catalogus -->
+      <div class="ruled-item">
+        <div class="tech-meta">
+          <div>
+            <span class="tag">Volledige Techniekencatalogus</span>
+            <h3>De 14 kleurpotloodtechnieken: van lijnvoering tot sgraffito</h3>
+          </div>
+          <div class="btn-row" role="group" aria-label="Filter kleurpotloodtechnieken">
+            <button type="button" class="active-tab" onclick="filterTechniques('all', this)">Alle (14)</button>
+            <button type="button" onclick="filterTechniques('lijn', this)">Lijn &amp; Textuur</button>
+            <button type="button" onclick="filterTechniques('laag', this)">Laag &amp; Menging</button>
+            <button type="button" onclick="filterTechniques('relief', this)">Reliëf &amp; Correctie</button>
+          </div>
+        </div>
+
+        <div class="tech-grid" id="tech-catalog">
+          <article class="tech-card" data-cat="laag">
+            <div class="tech-meta"><h4>1. Druk doseren (5 niveaus)</h4><span class="tag">Fundament</span></div>
+            <p>Lichtste druk (1&ndash;2) houdt de papiertand open; zware druk (4&ndash;5) verzadigt de kleur en verdicht de schaduw. Warm-up: maak drukverloopbalken en rijen cirkels van licht naar zwaar.</p>
+          </article>
+          <article class="tech-card" data-cat="lijn">
+            <div class="tech-meta"><h4>2. Directionele lijnen</h4><span class="tag">Lijn</span></div>
+            <p>Vloeiende heen-en-weerstreken die de 3D-welving van het object volgen (cilinderromp, snavel, vogelborst). Lijnen die van dik naar dun verlopen leiden het oog het beeld in en uit (p. 46).</p>
+          </article>
+          <article class="tech-card" data-cat="lijn">
+            <div class="tech-meta"><h4>3. Parallelle arcering (Hatching)</h4><span class="tag">Lijn</span></div>
+            <p>Evenwijdige lijntjes met papierwit ertussen. Dicht bij elkaar overheerst de streekrand en kleurdichtheid; ver uiteen bepaalt het witte tussenruim de lichtwaarde (p. 58).</p>
+          </article>
+          <article class="tech-card" data-cat="lijn">
+            <div class="tech-meta"><h4>4. Kruisarcering (Crosshatching)</h4><span class="tag">Lijn</span></div>
+            <p>Meerdere lagen parallelle arcering onder wisselende hoeken. Creëert architecturale schaduw, perspectivische diepte (kleiner/lichter naar achteren, p. 61) en optische Moiré-kromming.</p>
+          </article>
+          <article class="tech-card" data-cat="lijn">
+            <div class="tech-meta"><h4>5. Kleine cirkeltjes (Circling)</h4><span class="tag">Textuur</span></div>
+            <p>Strakke, overlappende mini-cirkels met lichte druk en scherpe punt. Verbergt lijnrichting volledig en levert zijdezachte huid-, viskop- en luchtverlopen zonder strepen.</p>
+          </article>
+          <article class="tech-card" data-cat="lijn">
+            <div class="tech-meta"><h4>6. Scumbling &amp; Krabbelstreken</h4><span class="tag">Textuur</span></div>
+            <p>Ononderbroken, losse cirkelbewegingen zonder optillen (fluwelige wolken, schors, steen) of energieke willekeurige krabbels (<em>scribbles</em>) voor gras, mos en kustvegetatie.</p>
+          </article>
+          <article class="tech-card" data-cat="lijn">
+            <div class="tech-meta"><h4>7. Stippen (Stippling / Pointillisme)</h4><span class="tag">Lijn &amp; Kleur</span></div>
+            <p>Potloodpunt bijna rechtop op het papier laten vallen. Dichtheid stuurt licht/donker. Zuivere kleurpigmenten naast elkaar geven een sprankelende optische menging (p. 41&ndash;42).</p>
+          </article>
+          <article class="tech-card" data-cat="laag">
+            <div class="tech-meta"><h4>8. Laagjes / Glazing &amp; Optisch mengen</h4><span class="tag">Menging</span></div>
+            <p>Veel dunne, transparante kleurlagen over elkaar (bijv. geel over blauw = levendig groen). De volgorde waarin kleuren worden opgebracht beïnvloedt de uiteindelijke toon (p. 60).</p>
+          </article>
+          <article class="tech-card" data-cat="laag">
+            <div class="tech-meta"><h4>9. Kleurverloop (Gradient)</h4><span class="tag">Menging</span></div>
+            <p>Overgang binnen één kleur (3D-volume) of tussen naburige regenboogkleuren (rood-oranje-geel). Gebruik monochrome eilandjes om bonte partijen extra kracht te geven (STAEDTLER).</p>
+          </article>
+          <article class="tech-card" data-cat="laag">
+            <div class="tech-meta"><h4>10. Onderschildering</h4><span class="tag">Opbouw</span></div>
+            <p>Grisaille (koele grijzen voor toonwaarde vooraf) of complementaire onderschildering (bijv. koel blauw/groen onder warm rood) om kleurtemperatuur en schaduw eerst vast te leggen.</p>
+          </article>
+          <article class="tech-card" data-cat="laag">
+            <div class="tech-meta"><h4>11. Blenden (Blender, wit &amp; doezelaar)</h4><span class="tag">Menging</span></div>
+            <p>Overgangen gladstrijken met een kleurloze blender, licht potlood (pas op voor kalkachtig wit) of papieren doezelaar/tortillon — werkt pas goed als er voldoende pigmentlagen liggen.</p>
+          </article>
+          <article class="tech-card" data-cat="laag">
+            <div class="tech-meta"><h4>12. Burnishen (Polijsten)</h4><span class="tag">Eindstap</span></div>
+            <p>Zware, gelijkmatige druk met een licht potlood of kleurloze blender om al het pigment in de papierkorrel te drukken. Geeft schilderachtige glans (oog, water, metaal), maar sluit verdere lagen uit.</p>
+          </article>
+          <article class="tech-card" data-cat="laag">
+            <div class="tech-meta"><h4>13. Oplosmiddelen (OMS / Zest-It)</h4><span class="tag">Menging</span></div>
+            <p>Met een licht bevochtigd wattenstaafje (geurloze terpentine/OMS in een geventileerde ruimte) het bindmiddel smelten voor een egale onderlaag zonder de papiertand plat te drukken.</p>
+          </article>
+          <article class="tech-card" data-cat="relief">
+            <div class="tech-meta"><h4>14. Sgraffito, Frottage, Impressing &amp; Gum</h4><span class="tag">Reliëf</span></div>
+            <p><em>Impressing</em>: groeven persen vóór het kleuren (witte haren/snorharen). <em>Frottage</em>: wrijven over reliëf. <em>Sgraffito</em>: donkere toplaag wegkrassen met mesje. <em>Gum</em>: kneedgum of elektrische gum voor scherpe schub- en ooghighlights.</p>
+          </article>
+        </div>
+      </div>
+
+      <!-- 1.3 Interactieve Technieken-Werkbank (Canvas) -->
+      <div class="panel-box card-wrapper">
+        <div class="tech-meta">
+          <div>
+            <span class="section-label">Interactieve Werkbank &middot; Streek- &amp; Druksimulator</span>
+            <h3>Vergelijk techniek, druk (1&ndash;5) en puntvorm op FC 103 Ivory papier</h3>
+          </div>
+          <button type="button" onclick="clearUserCanvas()">Wis oefenvlak</button>
+        </div>
+
+        <div class="controls-grid">
+          <div class="field">
+            <label for="sim-tech">Techniek</label>
+            <select id="sim-tech" onchange="renderStrokeDemo()">
+              <option value="arcering">Parallelle arcering</option>
+              <option value="kruis">Kruisarcering (30°/120°)</option>
+              <option value="cirkels">Kleine cirkeltjes</option>
+              <option value="scumbling">Scumbling (fluweel)</option>
+              <option value="stippen">Stippen (pointillisme)</option>
+              <option value="optisch">Optisch mengen (Geel + Blauw)</option>
+              <option value="burnish">Burnishen (tand gevuld)</option>
+              <option value="sgraffito">Sgraffito (kras-highlight)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="sim-color">Polychromos-anker</label>
+            <select id="sim-color" onchange="renderStrokeDemo()">
+              <option value="--fc-199">FC 199 Black (Zwart)</option>
+              <option value="--fc-219">FC 219 Deep Scarlet Red</option>
+              <option value="--fc-155">FC 155 Helio Turquoise</option>
+              <option value="--fc-161">FC 161 Phthalo Green</option>
+              <option value="--fc-181">FC 181 Payne's Grey</option>
+              <option value="--fc-232">FC 232 Cold Grey III</option>
+              <option value="--fc-107">FC 107 Cadmium Yellow</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="sim-tip">Puntvorm (p. 40)</label>
+            <select id="sim-tip" onchange="renderStrokeDemo()">
+              <option value="scherp">Scherpe punt (detail)</option>
+              <option value="stomp">Stompe punt (zacht)</option>
+              <option value="beitel">Beitelpunt (breed)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="sim-pressure">Potlooddruk (<span id="sim-pressure-val" class="mono">3</span> / 5)</label>
+            <input type="range" id="sim-pressure" min="1" max="5" step="1" value="3" oninput="updatePressureDemo(this.value)">
+          </div>
+        </div>
+
+        <div class="canvas-stage">
+          <div class="canvas-frame">
+            <div class="kf-label">Macro-demonstratie op getand papier</div>
+            <canvas id="demo-canvas" width="520" height="240" aria-label="Macro-demonstratie van de gekozen kleurpotloodtechniek"></canvas>
+            <div id="sim-caption" class="mono" style="font-size: 0.82rem; color: var(--on-surface-variant);"></div>
+          </div>
+          <div class="canvas-frame">
+            <div class="kf-label">Zelf testen (sleep met muis of vinger)</div>
+            <canvas id="draw-canvas" width="520" height="240" aria-label="Interactief tekenvlak om de gekozen streek zelf te oefenen"></canvas>
+            <div class="mono" style="font-size: 0.82rem; color: var(--on-surface-variant);">Gebruikt de actief gekozen techniek, puntvorm, druk en ankerkleur.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- HOOFDSTUK II: SPECIFIEKE ONDERWERPTECHNIEKEN -->
+    <section id="onderwerpen" class="section-open">
+      <div class="section-header">
+        <span class="section-label">Hoofdstuk II &middot; Dieren, Architectuur &amp; Cartografie</span>
+        <h2>Vier domeinen, vier geometrieën: veren, schubben, vuurtoren-metriek en kustlijnen</h2>
+        <p>
+          Wanneer kleurpotloodtechnieken worden ingezet voor concrete onderwerpen, bepaalt de onderliggende geometrie of een tekening overtuigt. Zowel bij vogels en vissen als bij vuurtorens en kaarten gaat vorm en richting vooraf aan fijn detail.
+        </p>
+      </div>
+
+      <!-- 2.1 Vogels & 2.2 Vissen -->
+      <div class="split-2">
+        <!-- Vogels & Veren -->
+        <article class="diagram-box">
+          <span class="tag">2.1 Vogels &amp; Veren</span>
+          <h3>Van ei, cirkel en wig naar iriserende verengroepen</h3>
+          <svg viewBox="0 0 460 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Schema van vogelopbouw met basisvormen en dakpansgewijze verengroepen">
+            <!-- Basisvormen links -->
+            <ellipse cx="95" cy="128" rx="54" ry="34" fill="none" stroke="var(--fc-232)" stroke-width="1.5" stroke-dasharray="4 3"/>
+            <circle cx="145" cy="84" r="22" fill="none" stroke="var(--fc-232)" stroke-width="1.5" stroke-dasharray="4 3"/>
+            <polygon points="44,126 12,155 48,144" fill="none" stroke="var(--fc-232)" stroke-width="1.5" stroke-dasharray="4 3"/>
+            <text x="16" y="34" font-family="var(--font-label)" font-size="11" font-weight="700" fill="var(--on-surface-variant)">1. BASISVORMEN</text>
+            <text x="16" y="50" font-family="var(--font-mono)" font-size="10" fill="var(--on-surface-variant)">Ei + Cirkel + Wig</text>
+            <!-- Vogel silhouet + groepen rechts -->
+            <path d="M 245 140 C 265 92, 315 68, 355 72 C 378 75, 392 92, 384 114 C 374 140, 325 162, 265 154 L 205 178 L 222 150 Z" fill="var(--surface-container-low)" stroke="var(--fc-199)" stroke-width="2"/>
+            <!-- Snavel -->
+            <polygon points="384,90 412,98 385,106" fill="var(--fc-107)" stroke="var(--fc-199)" stroke-width="1.5"/>
+            <!-- Oog met highlight -->
+            <circle cx="364" cy="91" r="6" fill="var(--fc-155)"/>
+            <circle cx="364" cy="91" r="4" fill="var(--fc-199)"/>
+            <circle cx="366" cy="89" r="1.5" fill="var(--fc-103)"/>
+            <!-- Verengroepen (dakpansgewijs + richting) -->
+            <path d="M 278 106 Q 312 102 332 122" fill="none" stroke="var(--fc-161)" stroke-width="2"/>
+            <path d="M 262 118 Q 302 116 322 136" fill="none" stroke="var(--fc-155)" stroke-width="2"/>
+            <path d="M 246 132 Q 284 130 306 146" fill="none" stroke="var(--fc-181)" stroke-width="2"/>
+            <!-- Flicking strokes -->
+            <line x1="322" y1="104" x2="342" y2="112" stroke="var(--fc-199)" stroke-width="1.2"/>
+            <line x1="316" y1="114" x2="338" y2="124" stroke="var(--fc-199)" stroke-width="1.2"/>
+            <line x1="304" y1="126" x2="328" y2="136" stroke="var(--fc-199)" stroke-width="1.2"/>
+            <text x="200" y="34" font-family="var(--font-label)" font-size="11" font-weight="700" fill="var(--primary)">2. OOG, GROEPEN &amp; IRISATIE</text>
+            <text x="200" y="50" font-family="var(--font-mono)" font-size="10" fill="var(--on-surface-variant)">Blauw + Groen + Bruin onder Zwart</text>
+            <text x="348" y="72" font-family="var(--font-mono)" font-size="10" fill="var(--on-surface)">Oog eerst</text>
+            <text x="255" y="198" font-family="var(--font-mono)" font-size="10" fill="var(--secondary)">Flicking strokes volgen groeirichting</text>
+          </svg>
+          <ul>
+            <li><strong>Oog als ankerpunt:</strong> werk eerst het oog (diepblauw onder zwart voor diepte, plus crisp wit lichtpuntje) en de snavel uit; dat geeft direct leven.</li>
+            <li><strong>Verengroepen vóór losse veren:</strong> teken overlappende rijen zoals dakpannen. Laat alleen langs randen enkele veertjes uit de contour breken; omlijn nooit elke veer in hard zwart.</li>
+            <li><strong>Iriserende glans &amp; wit verenkleed:</strong> bouw donkere veren op met blauw, groen en warm bruin onder zwart. Leg onder witte/grijze veren eerst <span class="mono">FC 232 Cold Grey III</span> en glaze subtiel met reflectiekleuren uit de omgeving.</li>
+            <li><strong>Streekrichting:</strong> gebruik korte, tikkende streken (<em>flicking motions</em>) vanuit de schaduwzijde naar de lichte top van de veer.</li>
+          </ul>
+        </article>
+
+        <!-- Vissen & Schubben -->
+        <article class="diagram-box">
+          <span class="tag">2.2 Vissen &amp; Schubben</span>
+          <h3>X-hatch raster, S-curves en schone iriserende glans</h3>
+          <svg viewBox="0 0 460 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Schema van schubbengeometrie met schuin kruisraster en schubcontrast van links naar rechts">
+            <!-- Vislichaam met meebuigende S-curves -->
+            <path d="M 35 125 C 85 68, 210 58, 275 112 L 325 78 L 315 125 L 325 172 L 275 138 C 210 192, 85 182, 35 125 Z" fill="var(--surface-container-low)" stroke="var(--fc-199)" stroke-width="2"/>
+            <!-- X-hatch S-curves -->
+            <path d="M 105 84 Q 140 125 105 166" fill="none" stroke="var(--fc-232)" stroke-width="1.2"/>
+            <path d="M 140 76 Q 178 125 140 174" fill="none" stroke="var(--fc-232)" stroke-width="1.2"/>
+            <path d="M 175 76 Q 212 125 175 174" fill="none" stroke="var(--fc-232)" stroke-width="1.2"/>
+            <path d="M 210 82 Q 242 125 210 168" fill="none" stroke="var(--fc-232)" stroke-width="1.2"/>
+            <path d="M 100 100 L 215 152" fill="none" stroke="var(--fc-155)" stroke-width="1" stroke-dasharray="3 3"/>
+            <path d="M 100 150 L 215 98" fill="none" stroke="var(--fc-155)" stroke-width="1" stroke-dasharray="3 3"/>
+            <!-- Oog -->
+            <circle cx="66" cy="116" r="7" fill="var(--fc-155)"/>
+            <circle cx="66" cy="116" r="4" fill="var(--fc-199)"/>
+            <circle cx="68" cy="114" r="1.5" fill="var(--fc-103)"/>
+            <!-- Uitvergrote schub rechts -->
+            <rect x="342" y="54" width="102" height="122" fill="var(--background)" stroke="var(--fc-199)" stroke-width="1.5"/>
+            <path d="M 358 115 C 358 84, 412 84, 412 115 C 412 146, 358 146, 358 115 Z" fill="var(--fc-107)" stroke="var(--fc-199)" stroke-width="1.5"/>
+            <path d="M 358 115 C 358 92, 382 88, 382 115 C 382 142, 358 138, 358 115 Z" fill="var(--fc-219)" opacity="0.65"/>
+            <path d="M 398 96 A 18 18 0 0 1 404 134" fill="none" stroke="var(--fc-103)" stroke-width="2.5"/>
+            <text x="16" y="34" font-family="var(--font-label)" font-size="11" font-weight="700" fill="var(--primary)">1. X-HATCH &amp; S-CURVES</text>
+            <text x="16" y="50" font-family="var(--font-mono)" font-size="10" fill="var(--on-surface-variant)">Groot in midden, kleiner aan kop/staart</text>
+            <text x="344" y="42" font-family="var(--font-label)" font-size="11" font-weight="700" fill="var(--secondary)">2. SCHUBDETAIL</text>
+            <text x="348" y="166" font-family="var(--font-mono)" font-size="9" fill="var(--on-surface)">Links: overlap &middot; Rechts: gum</text>
+          </svg>
+          <ul>
+            <li><strong>Schubbengeometrie (John Muir Laws):</strong> zet eerst een schuin kruisraster (<em>X-hatch</em>) met meebuigende S-curves om de ronde buik; teken niet elk schubje uit de losse pols.</li>
+            <li><strong>Richting &amp; maatverloop:</strong> schubben zijn het grootst op het midden van de flank, kleiner naar kop en staart, en draaien mee met de ronding van het lichaam.</li>
+            <li><strong>Schaduw &amp; reflectie per schub:</strong> elke schub is links donkerder (overlap van de vorige schub) en rechts lichter; til de hoogste glansboogjes op met een elektrische gum of kneedgum.</li>
+            <li><strong>Schone irisatie:</strong> spaar het <span class="mono">#FFF4D8</span> papierwit, meng geen complementaire kleuren door elkaar (voorkomt modder), en geef doorschijnende vinnen eerst een koele grijs/blauwe basislaag vóór warme glazes.</li>
+          </ul>
+        </article>
+      </div>
+
+      <!-- 2.3 Vuurtoren, Schaal 1:166,6667 & Metriek (p. 110) -->
+      <div class="panel-box">
+        <div class="section-header">
+          <span class="tag">2.3 Vuurtoren, Schaal 1 : 166,6667 &amp; Metriek (p. 110)</span>
+          <h3>Autostereogram-diepte en dubbele metriek in de Rotring-vuurtorenschets</h3>
+          <p>
+            De vuurtoren combineert klassieke perspectiefopbouw (cilinderbasis, hulp-ellipsen, balkon met verticale steuntjes, lantaarnkamer, kegeldak en horizontale golfarcering) met een exacte schaal- en kleurcodering uit de metrische aantekeningen (bron 03): <strong>schaal 1 : 166,6667 (1 : 500/3)</strong>, waarbij <span class="mono">1 m</span> werkelijkheid precies <span class="mono">6 mm</span> op tekening meet (<span class="mono">1 mm &approx; 0,167 m</span>).
+          </p>
+        </div>
+
+        <div class="split-asymmetric">
+          <!-- Controls & live formulas -->
+          <div class="ruled-item">
+            <div class="controls-grid">
+              <div class="field">
+                <label for="sl-dist">Kijkafstand D (mm)</label>
+                <div class="dual-input">
+                  <input type="range" id="sl-dist" min="250" max="700" step="10" value="400" oninput="syncDistFromSlider(this.value)">
+                  <input type="number" id="num-dist" min="250" max="700" step="10" value="400" oninput="syncDistFromNumber(this.value)">
+                </div>
+              </div>
+              <div class="field">
+                <label for="sl-depth">Virtuele diepte z (mm)</label>
+                <div class="dual-input">
+                  <input type="range" id="sl-depth" min="20" max="500" step="10" value="400" oninput="syncDepthFromSlider(this.value)">
+                  <input type="number" id="num-depth" min="20" max="500" step="10" value="400" oninput="syncDepthFromNumber(this.value)">
+                </div>
+              </div>
+              <div class="field">
+                <label for="sl-height">Torenhoogte (m)</label>
+                <div class="dual-input">
+                  <input type="range" id="sl-height" min="5" max="60" step="1" value="25" oninput="syncHeightFromSlider(this.value)">
+                  <input type="number" id="num-height" min="5" max="60" step="1" value="25" oninput="syncHeightFromNumber(this.value)">
+                </div>
+              </div>
+            </div>
+
+            <div class="table-wrap" style="margin-top: var(--space-sm);">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Parameter (E = 63 mm)</th>
+                    <th class="num">Berekende waarde</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Autostereogram-separatie <span class="mono">s(z) = E &middot; z / (D + z)</span></td>
+                    <td class="num" id="out-sep">31,50 mm</td>
+                  </tr>
+                  <tr>
+                    <td>Dieptesprong &Delta;z = 6 mm (1 m) &rarr; <span class="mono">&Delta;s</span></td>
+                    <td class="num" id="out-ds">0,24 mm (~2,8 px @ 300 DPI)</td>
+                  </tr>
+                  <tr>
+                    <td>Tekeninghoogte op schaal <span class="mono">1 : 166,6667</span></td>
+                    <td class="num" id="out-draw-h">150,0 mm (15,0 cm)</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div style="margin-top: var(--space-sm);">
+              <div class="kf-label">Metrische lagen in-/uitschakelen (Rotring profil Art. 522 236)</div>
+              <div class="btn-row">
+                <button type="button" id="btn-layer-dsa" aria-pressed="true" onclick="toggleLighthouseLayer('dsa', this)">ds_A (Toren &amp; Horizon)</button>
+                <button type="button" id="btn-layer-dse" aria-pressed="true" onclick="toggleLighthouseLayer('dse', this)">ds_E (Cirkels &amp; Assen)</button>
+                <button type="button" id="btn-layer-weyl" aria-pressed="true" onclick="toggleLighthouseLayer('weyl', this)">Weyl-ijkfactor (Stralen)</button>
+              </div>
+            </div>
+
+            <p style="font-size: 0.92rem; margin-top: var(--space-sm);">
+              <strong>Pagina 110 &mdash; Twee metrieken &amp; Weyl-meetkunde:</strong> atomaire metriek <span class="mono">ds_A</span> vs. gravitationele metriek <span class="mono">ds_E &prop; t&middot;ds_A</span> (A/C) resp. <span class="mono">t<sup>&minus;1</sup>&middot;ds_A</span> (B), met Weyl-lengteverandering <span class="mono">dl = l &middot; &kappa;<sub>&mu;</sub> &middot; dx<sup>&mu;</sup></span> en ijktransformatie <span class="mono">&kappa;<sub>&mu;</sub> &rarr; &kappa;<sub>&mu;</sub> + d(log &lambda;)/dx<sup>&mu;</sup></span>.
+            </p>
+          </div>
+
+          <!-- Interactive SVG Lighthouse Diagram -->
+          <figure class="diagram-box" style="margin: 0;">
+            <svg id="lighthouse-svg" viewBox="0 0 460 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Vuurtorenschets met metrische kleurlagen ds_A, ds_E en Weyl-ijkfactor">
+              <!-- Layer: ds_E (grote cirkels en assen in blauw) -->
+              <g id="layer-dse">
+                <circle cx="210" cy="115" r="95" fill="none" stroke="var(--fc-155)" stroke-width="1.4" stroke-dasharray="5 4"/>
+                <circle cx="210" cy="115" r="55" fill="none" stroke="var(--fc-155)" stroke-width="1.2"/>
+                <line x1="210" y1="12" x2="210" y2="302" stroke="var(--fc-155)" stroke-width="1.2" stroke-dasharray="6 3"/>
+                <line x1="24" y1="115" x2="436" y2="115" stroke="var(--fc-155)" stroke-width="1.2" stroke-dasharray="6 3"/>
+                <text x="312" y="40" font-family="var(--font-mono)" font-size="11" fill="var(--secondary)">ds_E (Blauw: grote cirkels &amp; assen)</text>
+              </g>
+              <!-- Layer: Weyl-ijkfactor (meeschalende bogen & lichtstralen in geel/rood) -->
+              <g id="layer-weyl">
+                <polygon points="210,115 445,42 445,105" fill="var(--fc-107)" opacity="0.55"/>
+                <polygon points="210,115 20,76 20,132" fill="var(--fc-107)" opacity="0.4"/>
+                <line x1="210" y1="115" x2="445" y2="42" stroke="var(--fc-199)" stroke-width="1.2"/>
+                <line x1="210" y1="115" x2="445" y2="105" stroke="var(--fc-219)" stroke-width="1.8"/>
+                <path d="M 275 95 A 68 68 0 0 1 278 112" fill="none" stroke="var(--fc-219)" stroke-width="2.2"/>
+                <path d="M 335 76 A 130 130 0 0 1 339 111" fill="none" stroke="var(--fc-219)" stroke-width="2.2"/>
+                <text x="278" y="138" font-family="var(--font-mono)" font-size="11" fill="var(--primary)">Weyl: dl = l &middot; &kappa;_&mu; &middot; dx^&mu;</text>
+              </g>
+              <!-- Layer: ds_A (torencontouren & horizon in zwart/ivoor) -->
+              <g id="layer-dsa">
+                <!-- Horizon & golven -->
+                <line x1="16" y1="248" x2="444" y2="248" stroke="var(--fc-199)" stroke-width="2"/>
+                <line x1="34" y1="262" x2="145" y2="262" stroke="var(--fc-181)" stroke-width="1.2"/>
+                <line x1="275" y1="266" x2="410" y2="266" stroke="var(--fc-181)" stroke-width="1.2"/>
+                <line x1="65" y1="278" x2="165" y2="278" stroke="var(--fc-181)" stroke-width="1.2"/>
+                <!-- Rotsbasis -->
+                <path d="M 142 268 L 166 238 L 254 238 L 278 272 Z" fill="var(--surface-container)" stroke="var(--fc-199)" stroke-width="2"/>
+                <!-- Cilindertoren -->
+                <polygon points="184,238 192,138 228,138 236,238" fill="var(--fc-103)" stroke="var(--fc-199)" stroke-width="2"/>
+                <!-- Hulp-ellipsen voor ronding -->
+                <path d="M 188 192 A 22 6 0 0 0 232 192" fill="none" stroke="var(--fc-232)" stroke-width="1.3"/>
+                <path d="M 190 164 A 20 5 0 0 0 230 164" fill="none" stroke="var(--fc-232)" stroke-width="1.3"/>
+                <!-- Balkon & steuntjes -->
+                <rect x="184" y="130" width="52" height="8" fill="var(--surface-container-high)" stroke="var(--fc-199)" stroke-width="1.8"/>
+                <line x1="192" y1="130" x2="192" y2="120" stroke="var(--fc-199)" stroke-width="1.3"/>
+                <line x1="204" y1="130" x2="204" y2="120" stroke="var(--fc-199)" stroke-width="1.3"/>
+                <line x1="216" y1="130" x2="216" y2="120" stroke="var(--fc-199)" stroke-width="1.3"/>
+                <line x1="228" y1="130" x2="228" y2="120" stroke="var(--fc-199)" stroke-width="1.3"/>
+                <!-- Lantaarnkamer & kegeldak -->
+                <rect x="196" y="102" width="28" height="28" fill="var(--fc-107)" fill-opacity="0.45" stroke="var(--fc-199)" stroke-width="1.8"/>
+                <polygon points="190,102 210,72 230,102" fill="var(--fc-199)"/>
+                <text x="20" y="240" font-family="var(--font-mono)" font-size="11" fill="var(--on-surface)">ds_A (Toren &amp; Horizon)</text>
+                <!-- Schaalbalk -->
+                <line x1="24" y1="298" x2="84" y2="298" stroke="var(--fc-199)" stroke-width="2.5"/>
+                <text x="92" y="302" font-family="var(--font-mono)" font-size="10" fill="var(--on-surface-variant)">60 mm = 10 m (1 : 166,6667)</text>
+              </g>
+            </svg>
+            <figcaption>
+              <strong>Metrische kleurcodering:</strong> <span class="mono">ds_A</span> in FC 199 Black / FC 103 Ivory (met FC 199-contour rond het geel van de lantaarn), <span class="mono">ds_E</span> in blauw, en de Weyl-ijkfactor als meeschalende bogen/stralen.
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+
+      <!-- 2.4 Kaarten, Cartografie & Onderscheidbaarheid (p. 89) -->
+      <div class="split-2">
+        <div class="diagram-box">
+          <span class="tag">2.4 Kaarten &amp; Cartografie</span>
+          <h3>Kustarcering, isometrische kliffen, rhumblijnen en waterlijnen</h3>
+          <svg viewBox="0 0 460 225" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Cartografische voorbeelden van kustarcering, kliffen, stippengradiënt en rhumblijnen">
+            <!-- Zeegrond -->
+            <rect x="8" y="8" width="444" height="209" fill="var(--fc-103)" stroke="var(--fc-199)" stroke-width="1.5"/>
+            <!-- Rhumblijnen vanuit kompasroos -->
+            <g stroke="var(--fc-232)" stroke-width="1" opacity="0.85">
+              <line x1="365" y1="138" x2="180" y2="20"/>
+              <line x1="365" y1="138" x2="150" y2="138"/>
+              <line x1="365" y1="138" x2="210" y2="212"/>
+              <line x1="365" y1="138" x2="445" y2="58"/>
+              <line x1="365" y1="138" x2="445" y2="195"/>
+            </g>
+            <!-- Kompasroos 8-punts -->
+            <g transform="translate(365,138)">
+              <circle r="24" fill="var(--fc-103)" stroke="var(--fc-199)" stroke-width="1.2"/>
+              <polygon points="0,-24 5,-5 24,0 5,5 0,24 -5,5 -24,0 -5,-5" fill="var(--fc-199)"/>
+              <polygon points="0,-14 3,-3 14,0 3,3 0,14 -3,3 -14,0 -3,-3" fill="var(--fc-219)" transform="rotate(45)"/>
+              <text x="-4" y="-28" font-family="var(--font-mono)" font-size="10" font-weight="600" fill="var(--fc-199)">N</text>
+            </g>
+            <!-- Exponentiële waterlijnen (buffer ^ 1.4) -->
+            <path d="M 18 50 Q 95 62, 130 98 T 185 162 Q 165 196, 120 212" fill="none" stroke="var(--fc-155)" stroke-width="1.2" opacity="0.7"/>
+            <path d="M 18 35 Q 112 46, 152 90 T 208 170 Q 190 202, 155 214" fill="none" stroke="var(--fc-155)" stroke-width="1" opacity="0.45"/>
+            <!-- Stippen die vervagen vanaf de kust -->
+            <g fill="var(--fc-181)">
+              <circle cx="152" cy="72" r="1.6"/><circle cx="164" cy="84" r="1.6"/><circle cx="176" cy="98" r="1.5"/>
+              <circle cx="192" cy="116" r="1.4"/><circle cx="204" cy="134" r="1.3"/><circle cx="212" cy="152" r="1.2"/>
+              <circle cx="182" cy="64" r="1.1"/><circle cx="216" cy="102" r="1.1"/><circle cx="236" cy="132" r="1"/>
+            </g>
+            <!-- Landmassa + verschoven kleurvulling (handgekleurd effect) -->
+            <path d="M 12 12 L 128 12 Q 148 56, 122 86 T 165 154 Q 144 190, 96 210 L 12 210 Z" fill="var(--fc-161)" opacity="0.22" transform="translate(4,3)"/>
+            <path d="M 12 12 L 122 12 Q 144 54, 118 84 T 160 152 Q 140 188, 92 210 L 12 210 Z" fill="var(--surface-container-low)" stroke="var(--fc-199)" stroke-width="2"/>
+            <!-- Isometrische kliffen (hellend & licht gekarteld) -->
+            <path d="M 126 32 L 132 54 M 136 46 L 141 68 M 120 74 L 127 94 M 132 98 L 139 120 M 148 122 L 155 144" stroke="var(--fc-199)" stroke-width="1.6"/>
+            <!-- Kustarcering (parallel langs kust) -->
+            <path d="M 164 150 L 178 150 M 158 160 L 174 160 M 148 170 L 166 170 M 136 180 L 154 180" stroke="var(--fc-181)" stroke-width="1.3"/>
+            <!-- Rivier (voegt samen, splitst nooit!) -->
+            <path d="M 32 32 Q 62 56, 78 88 T 134 118" fill="none" stroke="var(--fc-155)" stroke-width="2"/>
+            <path d="M 46 112 Q 68 104, 78 88" fill="none" stroke="var(--fc-155)" stroke-width="1.3"/>
+            <text x="20" y="198" font-family="var(--font-mono)" font-size="10" fill="var(--fc-199)">Kustarcering &amp; Kliffen</text>
+            <text x="255" y="34" font-family="var(--font-mono)" font-size="10" fill="var(--secondary)">Rhumblijnen &amp; Buffer^1.4</text>
+          </svg>
+          <ul>
+            <li><strong>Kustarcering &amp; waterlijnen:</strong> parallelle lijntjes vanaf de oever en meervoudige waterbuffers (<span class="mono">buffer ^ 1.4</span>) scheiden land en zee zelfs zonder kleurvulling.</li>
+            <li><strong>Isometrische kliffen:</strong> teken vanaf de kustlijn licht hellende, gekartelde verticale kliflijnen (nooit kaarsrecht) plus korte golflijnen langs de voet.</li>
+            <li><strong>Stippen &amp; verschoven kleur:</strong> plaats waterstippen in een regelmatig-gerandomiseerd raster dat naar open zee vervaagt; laat een transparante tintband net iets langs de inktlijn verschuiven voor een handgekleurd antiek effect.</li>
+            <li><strong>Hydrologische regel:</strong> rivieren stromen bergafwaarts en voegen samen — maak nooit de &ldquo;Split River&rdquo;-fout waarbij één rivier zich splitst naar twee zeeën.</li>
+          </ul>
+        </div>
+
+        <!-- Onderscheidbaarheid p. 89 -->
+        <div class="ruled-item">
+          <span class="tag">Codeergrootheden &amp; Stappen (p. 89)</span>
+          <h3>Waarom richting en kleur samen de kaart-legenda moeten dragen</h3>
+          <p>
+            Niet elke visuele variabele laat zich door het menselijk oog in evenveel stappen betrouwbaar onderscheiden. Zonder directe referentie haalt <strong>grootte</strong> slechts circa 3 bruikbare stappen, terwijl <strong>richting</strong> 12 tot 24 onderscheidbare stappen biedt.
+          </p>
+
+          <figure class="diagram-box" style="margin-block: var(--space-sm);">
+            <svg viewBox="0 0 460 190" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Staafdiagram van onderscheidbare stappen per codeergrootheid op pagina 89">
+              <!-- Gridlines & zero baseline -->
+              <line x1="120" y1="20" x2="120" y2="155" stroke="var(--outline)" stroke-width="1.2"/>
+              <line x1="200" y1="20" x2="200" y2="155" stroke="var(--outline-variant)" stroke-width="1"/>
+              <line x1="280" y1="20" x2="280" y2="155" stroke="var(--outline-variant)" stroke-width="1"/>
+              <line x1="360" y1="20" x2="360" y2="155" stroke="var(--outline-variant)" stroke-width="1"/>
+              <line x1="440" y1="20" x2="440" y2="155" stroke="var(--outline-variant)" stroke-width="1"/>
+              <!-- X ticks -->
+              <text x="116" y="172" font-family="var(--font-mono)" font-size="10" fill="var(--on-surface-variant)">0</text>
+              <text x="196" y="172" font-family="var(--font-mono)" font-size="10" fill="var(--on-surface-variant)">6</text>
+              <text x="273" y="172" font-family="var(--font-mono)" font-size="10" fill="var(--on-surface-variant)">12</text>
+              <text x="353" y="172" font-family="var(--font-mono)" font-size="10" fill="var(--on-surface-variant)">18</text>
+              <text x="430" y="172" font-family="var(--font-mono)" font-size="10" fill="var(--on-surface-variant)">24 st.</text>
+
+              <!-- 1. Grootte: ~3 -->
+              <text x="10" y="42" font-family="var(--font-label)" font-size="12" font-weight="700" fill="var(--on-surface)">Grootte</text>
+              <rect x="120" y="28" width="40" height="20" fill="var(--data-context)"/>
+              <text x="168" y="42" font-family="var(--font-mono)" font-size="11" font-weight="600" fill="var(--on-surface)">~3 stappen (slecht zonder ref.)</text>
+
+              <!-- 2. Flikkering: 2-4 -->
+              <text x="10" y="76" font-family="var(--font-label)" font-size="12" font-weight="700" fill="var(--on-surface)">Flikkering</text>
+              <rect x="120" y="62" width="27" height="20" fill="var(--data-context)"/>
+              <rect x="147" y="62" width="26" height="20" fill="var(--data-4)"/>
+              <text x="181" y="76" font-family="var(--font-mono)" font-size="11" font-weight="600" fill="var(--on-surface)">2 tot 4 stappen</text>
+
+              <!-- 3. Kleur: 6-11 -->
+              <text x="10" y="110" font-family="var(--font-label)" font-size="12" font-weight="700" fill="var(--on-surface)">Kleur</text>
+              <rect x="120" y="96" width="80" height="20" fill="var(--data-2)"/>
+              <rect x="200" y="96" width="66" height="20" fill="var(--data-2)" opacity="0.45"/>
+              <text x="274" y="110" font-family="var(--font-mono)" font-size="11" font-weight="600" fill="var(--secondary)">6 tot 11 stappen</text>
+
+              <!-- 4. Richting: 12-24 -->
+              <text x="10" y="144" font-family="var(--font-label)" font-size="12" font-weight="700" fill="var(--primary)">Richting</text>
+              <rect x="120" y="130" width="160" height="20" fill="var(--data-1)"/>
+              <rect x="280" y="130" width="160" height="20" fill="var(--data-1)" opacity="0.4"/>
+              <text x="286" y="144" font-family="var(--font-mono)" font-size="11" font-weight="600" fill="var(--on-primary)">12 &ndash; 24 st.</text>
+            </svg>
+            <figcaption>
+              <strong>Legenda-architectuurregel (p. 89):</strong> gebruik <em>kleur</em> voor de categorie of functie (max. 8 ankers in 3 blokken) en combineer dit met <em>vorm/richting</em> voor de geometrie (arcering, rhumblijnen, verengroei, schubbenas), met behoud van OKLCH &Delta;L-contrast.
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- HOOFDSTUK III: 8 POLYCHROMOS-ANKERS, 3 LEGENDABLOKKEN, KANDINSKY & OKLCH -->
+    <section id="ankers-oklch" class="section-open">
+      <div class="section-header">
+        <span class="section-label">Hoofdstuk III &middot; Kleurprofielen, Kandinsky &amp; Contrastmetrie</span>
+        <h2>De 8 Polychromos-ankers in 3 legendablokken &amp; OKLCH &Delta;L-regels</h2>
+        <p>
+          Het 444-Model beperkt het palet bewust tot 8 ankerkleuren (gegroepeerd in drie functionele legendablokken), aangezien 6&ndash;8 potloden per werkstuk op het papier gemengd worden zonder dat het oog zijn houvast verliest. Voor <span class="mono">FC 103 Ivory</span> en <span class="mono">FC 199 Black</span> zijn de exacte VP1-kleurprofielen (zonverduistering 2026-12-25) vastgelegd; de overige zes ankers hebben hun rol en previewstaal met VP1-status <span class="mono">TBD</span>.
+        </p>
+      </div>
+
+      <!-- 3 Legendablokken -->
+      <div class="legend-block">
+        <div>
+          <span class="tag">Legendablok 1 &middot; Basis &amp; Neutralen (3 ankers)</span>
+          <div class="swatch-grid" style="margin-top: var(--space-sm);">
+            <div class="swatch-card">
+              <div class="swatch-band bg-fc-103">
+                <span class="mono" style="font-weight: 600;">FC 103</span>
+                <span class="mono">L = 96,85%</span>
+              </div>
+              <div class="swatch-body">
+                <strong>Ivory / Ivoor (Lichtbasis)</strong>
+                <div class="mono">#FFF4D8 &middot; rgb(255, 244, 216)</div>
+                <div class="mono">oklch(96.85% 0.0384 89)</div>
+                <div class="mono">display-p3(0.9925 0.9583 0.8585)</div>
+                <span>Kandinsky: stilte met mogelijkheden. Hooglichten en papierwit.</span>
+              </div>
+            </div>
+            <div class="swatch-card">
+              <div class="swatch-band bg-fc-232">
+                <span class="mono" style="font-weight: 600;">FC 232</span>
+                <span class="mono">VP1: TBD</span>
+              </div>
+              <div class="swatch-body">
+                <strong>Cold Grey III (Raster)</strong>
+                <div class="mono">Constructieraster &amp; onderschildering</div>
+                <span>Basisschaduw onder witte vogelveren, X-hatch schubben en transparante vinnen.</span>
+              </div>
+            </div>
+            <div class="swatch-card">
+              <div class="swatch-band bg-fc-199">
+                <span class="mono" style="font-weight: 600;">FC 199</span>
+                <span class="mono">L = 23,05%</span>
+              </div>
+              <div class="swatch-body">
+                <strong>Black / Zwart (Contouren / ds_A)</strong>
+                <div class="mono">#1C1D1F &middot; rgb(28, 29, 31)</div>
+                <div class="mono">oklch(23.05% 0.0041 264)</div>
+                <div class="mono">display-p3(0.1105 0.1136 0.1208)</div>
+                <span>Kandinsky: stilte zonder mogelijkheden. Projectiepad, <span class="mono">ds_A</span> en contour rond FC 107.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="split-asymmetric">
+          <div>
+            <span class="tag">Legendablok 2 &middot; Atmosfeer / Diepte (1 anker)</span>
+            <div class="swatch-grid" style="margin-top: var(--space-sm);">
+              <div class="swatch-card">
+                <div class="swatch-band bg-fc-181">
+                  <span class="mono" style="font-weight: 600;">FC 181</span>
+                  <span class="mono">VP1: TBD</span>
+                </div>
+                <div class="swatch-body">
+                  <strong>Payne's Grey (Diepte &amp; Schaduw)</strong>
+                  <span>Koele klifschaduwen, golfdalen, kustarcering en atmosferische afstand op zee.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <span class="tag">Legendablok 3 &middot; Signaal &amp; Geometrie (4 ankers)</span>
+            <div class="swatch-grid" style="margin-top: var(--space-sm);">
+              <div class="swatch-card">
+                <div class="swatch-band bg-fc-219">
+                  <span class="mono" style="font-weight: 600;">FC 219</span>
+                  <span class="mono">VP1: TBD</span>
+                </div>
+                <div class="swatch-body">
+                  <strong>Deep Scarlet Red (Kracht / Impuls)</strong>
+                  <span>Weyl-stralen, warme visvinnen &amp; snavelaccenten. <em>Opgeschoonde ref.: FC 211 Pyrrole Red #DF2B34, oklch(58.71% 0.2134 25).</em></span>
+                </div>
+              </div>
+              <div class="swatch-card">
+                <div class="swatch-band bg-fc-161">
+                  <span class="mono" style="font-weight: 600;">FC 161</span>
+                  <span class="mono">VP1: TBD</span>
+                </div>
+                <div class="swatch-body">
+                  <strong>Phthalo Green (Rust / Veld)</strong>
+                  <span>Landtinten en iriserend verenkleed. <em>Opgeschoonde ref.: FC 261 Green Jasper #3A7D56, oklch(53.47% 0.0925 156).</em></span>
+                </div>
+              </div>
+              <div class="swatch-card">
+                <div class="swatch-band bg-fc-155">
+                  <span class="mono" style="font-weight: 600;">FC 155</span>
+                  <span class="mono">VP1: TBD</span>
+                </div>
+                <div class="swatch-body">
+                  <strong>Helio Turquoise (Diepte / ds_E)</strong>
+                  <span>Grote cirkels &amp; assen (<span class="mono">ds_E</span>), waterlijnen (<span class="mono">buffer ^ 1.4</span>) en iriserende glans.</span>
+                </div>
+              </div>
+              <div class="swatch-card">
+                <div class="swatch-band bg-fc-107">
+                  <span class="mono" style="font-weight: 600;">FC 107</span>
+                  <span class="mono">Let op L!</span>
+                </div>
+                <div class="swatch-body">
+                  <strong>Cadmium Yellow (Dynamiek / Spanning)</strong>
+                  <span>Lichtstralen &amp; schubhoogtepunt. Hoge natuurlijke <span class="mono">L</span> vraagt om contour in <strong>FC 199</strong> of donker achtervlak.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Kandinsky-tabel & Interactieve OKLCH Delta-L Tester -->
+      <div class="split-2">
+        <div class="ruled-item">
+          <span class="tag">Kandinsky-Klank &amp; Polychromos-Mapping</span>
+          <h3>Klankwaarde van elke ankerkleur in het 444-Model</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Kleur</th>
+                  <th>Kandinsky-klank</th>
+                  <th>Polychromos-mapping</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Geel</strong></td>
+                  <td>Dynamiek / spanning</td>
+                  <td class="mono">FC 107 Cadmium Yellow</td>
+                </tr>
+                <tr>
+                  <td><strong>Rood</strong></td>
+                  <td>Kracht / impuls</td>
+                  <td class="mono">FC 217 / FC 219 Deep Scarlet Red</td>
+                </tr>
+                <tr>
+                  <td><strong>Blauw</strong></td>
+                  <td>Diepte / koelte</td>
+                  <td class="mono">FC 143 Cobalt / FC 120 Ultramarine (444: FC 155)</td>
+                </tr>
+                <tr>
+                  <td><strong>Groen</strong></td>
+                  <td>Rust / veld</td>
+                  <td class="mono">FC 266 / FC 267 (444: FC 161 Phthalo Green)</td>
+                </tr>
+                <tr>
+                  <td><strong>Violet</strong></td>
+                  <td>Overgang</td>
+                  <td class="mono">FC 138 / FC 136 (glaze-overgang)</td>
+                </tr>
+                <tr>
+                  <td><strong>Zwart / Ivoor</strong></td>
+                  <td>Stilte zonder resp. met mogelijkheden</td>
+                  <td class="mono">FC 199 Black / FC 103 Ivory</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Interactieve OKLCH Delta-L Tester -->
+        <div class="panel-box">
+          <div>
+            <span class="section-label">Interactieve OKLCH &Delta;L-Contrastmeter</span>
+            <h3>Toets &Delta;L = |L<sub>achtergrond</sub> &minus; L<sub>voorgrond</sub>| aan WCAG 2.x</h3>
+          </div>
+
+          <div class="controls-grid">
+            <div class="field">
+              <label for="oklch-bg">Achtergrond (L<sub>achtergrond</sub>)</label>
+              <select id="oklch-bg" onchange="updateOklchContrast()">
+                <option value="96.85">FC 103 Ivory #FFF4D8 (L = 96,85%)</option>
+                <option value="23.05">FC 199 Black #1C1D1F (L = 23,05%)</option>
+                <option value="69.00">FC 232 Cold Grey III (L &approx; 69,0%)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="oklch-preset">Kies voorgrondanker</label>
+              <select id="oklch-preset" onchange="applyOklchPreset(this.value)">
+                <option value="23.05">FC 199 Black (L = 23,05%)</option>
+                <option value="58.71">FC 211/219 Pyrrole / Scarlet (L = 58,71%)</option>
+                <option value="53.47">FC 261/161 Green Jasper / Phthalo (L = 53,47%)</option>
+                <option value="58.00">FC 155 Helio Turquoise (L &approx; 58%)</option>
+                <option value="38.00">FC 181 Payne's Grey (L &approx; 38%)</option>
+                <option value="86.00">FC 107 Cadmium Yellow (L &approx; 86% &mdash; let op!)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="controls-grid">
+            <div class="field">
+              <label for="sl-lfg">Voorgrond Lightness L (<span id="lfg-val" class="mono">23,05%</span>)</label>
+              <div class="dual-input">
+                <input type="range" id="sl-lfg" min="10" max="98" step="0.5" value="23.05" oninput="syncLfgFromSlider(this.value)">
+                <input type="number" id="num-lfg" min="10" max="98" step="0.5" value="23.05" oninput="syncLfgFromNumber(this.value)">
+              </div>
+            </div>
+            <div class="field">
+              <label for="oklch-contour">FC 199-Contourbeveiliging</label>
+              <button type="button" id="oklch-contour" aria-pressed="false" onclick="toggleContourGuard(this)">Contour FC 199: UIT</button>
+            </div>
+          </div>
+
+          <div id="oklch-preview" class="oklch-plate bg-fc-103">
+            <div class="oklch-sample-text" id="oklch-sample-line">Voorbeeldlijn &amp; label op ondergrond (&Delta;L = 73,80%)</div>
+            <div class="btn-row" id="oklch-badges"></div>
+            <div id="oklch-advice" style="font-size: 0.92rem;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- HOOFDSTUK IV: HET COMPLETE 6-FASEN TEKENPLAN (444-MODEL SYNTHESE) -->
+    <section id="tekenplan" class="section-open">
+      <div class="section-header">
+        <span class="section-label">Hoofdstuk IV &middot; Complete Synthese</span>
+        <h2>Het 6-Fasen Tekenplan: vogels, vissen, vuurtoren &amp; kaartarceringen in één tekening</h2>
+        <p>
+          Dit complete werkplan voegt alle vier onderwerpen, de acht Polychromos-ankers en de metrische en contrastregels samen tot één samenhangende compositie op <span class="mono">FC 103 Ivory</span>-papier (schaal <span class="mono">1 : 166,6667</span>). Klik op een fase links om het bijbehorende stadium in het compositieschema rechts op te lichten en uw voortgang af te vinken.
+        </p>
+      </div>
+
+      <div class="split-asymmetric">
+        <!-- 6-Fasen stappenplan -->
+        <div>
+          <div class="kf-label">Voortgang tekenplan (<span id="plan-progress-label" class="mono">0 / 12 stappen</span>)</div>
+          <div class="progress-track" style="margin-bottom: var(--space-md);">
+            <div class="progress-fill" id="plan-progress-bar"></div>
+          </div>
+
+          <div class="phase-list" id="phase-accordion">
+            <!-- Fase 1 -->
+            <div class="phase-item">
+              <button type="button" class="phase-btn" aria-expanded="true" onclick="selectPhase(1, this)">
+                <span>Fase 1 &middot; Geometrie, schaal 1:166,6667 &amp; ds_A-opzet</span>
+                <span class="mono tag">FC 232 &middot; FC 199</span>
+              </button>
+              <div class="phase-detail" id="phase-detail-1">
+                <p><strong>Handeling:</strong> Schets met lichte druk (1&ndash;2) en bovenhandse greep eerst het rooster in <span class="mono">FC 232 Cold Grey III</span>. Zet de vuurtoren (<span class="mono">ds_A</span>: cilinder + hulp-ellipsen + horizon, <span class="mono">1 m = 6 mm</span>), vogel-basisvormen (ei/cirkel/wig), vis-S-curve met X-hatch schubbenraster en de niet-splitsende rivier &amp; kustlijn uit.</p>
+                <label class="check-row"><input type="checkbox" data-check="p1a" onchange="handlePlanCheck()"><span>Schaal 1:166,6667 (6 mm/m) en <span class="mono">ds_A</span> horizon &amp; toren uitgezet</span></label>
+                <label class="check-row"><input type="checkbox" data-check="p1b" onchange="handlePlanCheck()"><span>Vogelbasisvormen, vis-X-hatch en kustlijn licht op papier gezet</span></label>
+              </div>
+            </div>
+
+            <!-- Fase 2 -->
+            <div class="phase-item">
+              <button type="button" class="phase-btn" aria-expanded="false" onclick="selectPhase(2, this)">
+                <span>Fase 2 &middot; Onderschildering, atmosfeer &amp; ds_E-assen</span>
+                <span class="mono tag">FC 181 &middot; FC 155 &middot; FC 232</span>
+              </button>
+              <div class="phase-detail collapsed" id="phase-detail-2">
+                <p><strong>Handeling:</strong> Zet schaduwvlakken op vóór het detail: <span class="mono">FC 232</span> onder witte vogelveren en transparante vinnen; <span class="mono">FC 181 Payne's Grey</span> voor rots- en golfdalen; <span class="mono">FC 155 Helio Turquoise</span> voor de grote cirkels en assen van de gravitationele metriek (<span class="mono">ds_E</span>).</p>
+                <label class="check-row"><input type="checkbox" data-check="p2a" onchange="handlePlanCheck()"><span>Grisaille-schaduwen in FC 232 &amp; FC 181 aangebracht met open papiertand</span></label>
+                <label class="check-row"><input type="checkbox" data-check="p2b" onchange="handlePlanCheck()"><span>Grote <span class="mono">ds_E</span>-cirkels en coördinaatassen getrokken in FC 155</span></label>
+              </div>
+            </div>
+
+            <!-- Fase 3 -->
+            <div class="phase-item">
+              <button type="button" class="phase-btn" aria-expanded="false" onclick="selectPhase(3, this)">
+                <span>Fase 3 &middot; Kaartarcering, kliffen &amp; richtingscodering (p. 89)</span>
+                <span class="mono tag">FC 199 &middot; FC 181 &middot; FC 155</span>
+              </button>
+              <div class="phase-detail collapsed" id="phase-detail-3">
+                <p><strong>Handeling:</strong> Teken hellende, gekartelde isometrische kliffen, parallelle kustarcering, exponentiële waterlijnen (<span class="mono">buffer ^ 1.4</span>), uitdovende kuststippen en een 8/16-punts kompasroos met rhumblijnen (12&ndash;24 richtingsstappen gekoppeld aan de 3 legendablokken).</p>
+                <label class="check-row"><input type="checkbox" data-check="p3a" onchange="handlePlanCheck()"><span>Kustarcering, isometrische kliffen en vervagende stippen getekend</span></label>
+                <label class="check-row"><input type="checkbox" data-check="p3b" onchange="handlePlanCheck()"><span>Kompasroos, rhumblijnen en waterlijnen gecontroleerd op richting</span></label>
+              </div>
+            </div>
+
+            <!-- Fase 4 -->
+            <div class="phase-item">
+              <button type="button" class="phase-btn" aria-expanded="false" onclick="selectPhase(4, this)">
+                <span>Fase 4 &middot; Verengroepen, visschubben &amp; optisch mengen</span>
+                <span class="mono tag">FC 161 &middot; FC 155 &middot; FC 219 &middot; FC 107</span>
+              </button>
+              <div class="phase-detail collapsed" id="phase-detail-4">
+                <p><strong>Handeling:</strong> Werk vogeloog eerst af; bouw iriserende veren in tikkende streken (groeirichting) met <span class="mono">FC 155 + FC 161</span> onder <span class="mono">FC 199</span>. Werk visschubben stuk voor stuk uit (donker links bij overlap, schoon glanzen zonder complementaire modder) en glaze de vinnen warm over koel.</p>
+                <label class="check-row"><input type="checkbox" data-check="p4a" onchange="handlePlanCheck()"><span>Vogeloog + dakpansgewijze verengroepen met flicking strokes uitgewerkt</span></label>
+                <label class="check-row"><input type="checkbox" data-check="p4b" onchange="handlePlanCheck()"><span>Visschubben links-donker / rechts-licht &amp; transparante vinnen geglazeerd</span></label>
+              </div>
+            </div>
+
+            <!-- Fase 5 -->
+            <div class="phase-item">
+              <button type="button" class="phase-btn" aria-expanded="false" onclick="selectPhase(5, this)">
+                <span>Fase 5 &middot; Weyl-lichtstralen &amp; OKLCH &Delta;L-contourbewaking</span>
+                <span class="mono tag">FC 107 &middot; FC 219 &middot; FC 199</span>
+              </button>
+              <div class="phase-detail collapsed" id="phase-detail-5">
+                <p><strong>Handeling:</strong> Voeg de meeschalende Weyl-ijkbogen en vuurtorenstralen toe in <span class="mono">FC 107 Cadmium Yellow</span> (dynamiek) en <span class="mono">FC 219 Deep Scarlet Red</span> (impuls). Omlijn het lichte geel met een scherpe <span class="mono">FC 199</span>-contour op het <span class="mono">#FFF4D8</span>-ivoor voor <span class="mono">&Delta;L &ge; 40%</span> (lijnen) resp. <span class="mono">&ge; 60%</span> (kleine labels).</p>
+                <label class="check-row"><input type="checkbox" data-check="p5a" onchange="handlePlanCheck()"><span>Weyl-bogen en lichtstralen geplaatst in FC 107 &amp; FC 219</span></label>
+                <label class="check-row"><input type="checkbox" data-check="p5b" onchange="handlePlanCheck()"><span>FC 107-geel begrensd met FC 199-contour tegen te laag &Delta;L op Ivoor</span></label>
+              </div>
+            </div>
+
+            <!-- Fase 6 -->
+            <div class="phase-item">
+              <button type="button" class="phase-btn" aria-expanded="false" onclick="selectPhase(6, this)">
+                <span>Fase 6 &middot; Burnishen, sgraffito &amp; finale highlights</span>
+                <span class="mono tag">Alle 8 Ankers &middot; Gum / Mes</span>
+              </button>
+              <div class="phase-detail collapsed" id="phase-detail-6">
+                <p><strong>Handeling:</strong> Polijst (burnish, druk 5) uitsluitend de hoogste glanspunten: het vogeloog, de vuurtorenlantaarn en natte golfreflecties (of verzacht vooraf met OMS vóór de eindlaag). Trek scherpe schub- en schuimhighlights op met elektrische gum, kneedgum of fijn sgraffito.</p>
+                <label class="check-row"><input type="checkbox" data-check="p6a" onchange="handlePlanCheck()"><span>Selectief geburnisht op oog, lantaarn en spiegelend water</span></label>
+                <label class="check-row"><input type="checkbox" data-check="p6b" onchange="handlePlanCheck()"><span>Schubranden &amp; golfkammen opgelicht (gum / sgraffito) en 3 legendablokken geverifieerd</span></label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactief Compositieschema (SVG) -->
+        <figure class="diagram-box" style="margin: 0;">
+          <div class="tech-meta">
+            <span class="tag" id="comp-stage-badge">Actief stadium: Fase 1</span>
+            <span class="mono" style="font-size: 0.85rem;">444-Model Compositieblad</span>
+          </div>
+          <svg id="composition-svg" viewBox="0 0 500 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Interactief 6-fasen compositieschema van het 444-Model met vuurtoren, kaartkust, vogel en vis">
+            <!-- Papierbasis FC 103 Ivory -->
+            <rect x="8" y="8" width="484" height="344" fill="var(--fc-103)" stroke="var(--fc-199)" stroke-width="2"/>
+
+            <!-- FASE 1: Geometrie, schaal 1:166,6667 & ds_A basis -->
+            <g id="comp-f1">
+              <!-- Raster FC 232 -->
+              <line x1="16" y1="224" x2="484" y2="224" stroke="var(--fc-199)" stroke-width="1.5"/>
+              <line x1="140" y1="20" x2="140" y2="340" stroke="var(--fc-232)" stroke-width="0.9" stroke-dasharray="3 3"/>
+              <!-- Vuurtoren ds_A -->
+              <polygon points="122,224 128,118 152,118 158,224" fill="var(--fc-103)" stroke="var(--fc-199)" stroke-width="1.8"/>
+              <rect x="124" y="112" width="32" height="6" fill="var(--surface-container-high)" stroke="var(--fc-199)" stroke-width="1.3"/>
+              <rect x="131" y="92" width="18" height="20" fill="none" stroke="var(--fc-199)" stroke-width="1.4"/>
+              <polygon points="127,92 140,72 153,92" fill="var(--fc-199)"/>
+              <!-- Kustlijn & rivier -->
+              <path d="M 16 184 Q 95 190, 118 224 Q 158 258, 124 304 L 16 336 Z" fill="none" stroke="var(--fc-199)" stroke-width="1.8"/>
+              <!-- Vogel basisvormen rechtsboven -->
+              <ellipse cx="368" cy="112" rx="34" ry="20" fill="none" stroke="var(--fc-232)" stroke-width="1.3" stroke-dasharray="4 3"/>
+              <circle cx="404" cy="86" r="14" fill="none" stroke="var(--fc-232)" stroke-width="1.3" stroke-dasharray="4 3"/>
+              <polygon points="335,112 310,132 338,124" fill="none" stroke="var(--fc-232)" stroke-width="1.3" stroke-dasharray="4 3"/>
+              <!-- Vis basisvormen rechtsonder -->
+              <path d="M 272 288 C 312 246, 392 246, 430 282 L 462 258 L 456 288 L 462 318 L 430 294 C 392 330, 312 330, 272 288 Z" fill="none" stroke="var(--fc-232)" stroke-width="1.4" stroke-dasharray="4 3"/>
+              <text x="20" y="338" font-family="var(--font-mono)" font-size="10" fill="var(--fc-199)">Schaal 1 : 166,6667 (1 m = 6 mm)</text>
+            </g>
+
+            <!-- FASE 2: Onderschildering FC 181/232 & ds_E assen FC 155 -->
+            <g id="comp-f2" opacity="0.18">
+              <circle cx="140" cy="102" r="76" fill="none" stroke="var(--fc-155)" stroke-width="1.4" stroke-dasharray="5 3"/>
+              <circle cx="140" cy="102" r="44" fill="none" stroke="var(--fc-155)" stroke-width="1.1"/>
+              <line x1="24" y1="102" x2="290" y2="102" stroke="var(--fc-155)" stroke-width="1.1" stroke-dasharray="6 3"/>
+              <path d="M 90 224 L 118 224 L 154 244 L 84 244 Z" fill="var(--fc-181)" opacity="0.55"/>
+              <path d="M 16 184 Q 95 190, 118 224 Q 158 258, 124 304 L 16 336 Z" fill="var(--fc-232)" opacity="0.28"/>
+            </g>
+
+            <!-- FASE 3: Kaartarcering, kliffen, stippen & rhumblijnen -->
+            <g id="comp-f3" opacity="0.15">
+              <!-- Kliffen & kustarcering -->
+              <path d="M 120 226 L 126 244 M 130 238 L 136 256 M 134 260 L 140 278 M 126 282 L 132 300" stroke="var(--fc-199)" stroke-width="1.4"/>
+              <path d="M 148 240 L 166 240 M 150 250 L 172 250 M 146 260 L 168 260" stroke="var(--fc-181)" stroke-width="1.2"/>
+              <path d="M 152 212 Q 178 248, 148 310" fill="none" stroke="var(--fc-155)" stroke-width="1.1"/>
+              <!-- Rhumblijnen & kompasroos -->
+              <line x1="236" y1="268" x2="140" y2="210" stroke="var(--fc-232)" stroke-width="1"/>
+              <line x1="236" y1="268" x2="310" y2="205" stroke="var(--fc-232)" stroke-width="1"/>
+              <line x1="236" y1="268" x2="180" y2="338" stroke="var(--fc-232)" stroke-width="1"/>
+              <circle cx="236" cy="268" r="14" fill="var(--fc-103)" stroke="var(--fc-199)" stroke-width="1.1"/>
+              <polygon points="236,254 239,265 250,268 239,271 236,282 233,271 222,268 233,265" fill="var(--fc-199)"/>
+              <!-- Stippen -->
+              <circle cx="176" cy="236" r="1.4" fill="var(--fc-181)"/><circle cx="190" cy="252" r="1.3" fill="var(--fc-181)"/><circle cx="182" cy="272" r="1.2" fill="var(--fc-181)"/>
+            </g>
+
+            <!-- FASE 4: Veren & Schubben in kleur -->
+            <g id="comp-f4" opacity="0.15">
+              <!-- Vogel uitgewerkt -->
+              <path d="M 332 114 C 348 88, 386 76, 408 82 C 420 86, 422 98, 412 112 C 398 130, 362 138, 332 126 L 304 140 L 318 122 Z" fill="var(--fc-161)" fill-opacity="0.35" stroke="var(--fc-199)" stroke-width="1.6"/>
+              <polygon points="416,88 434,94 416,99" fill="var(--fc-219)"/>
+              <path d="M 346 106 Q 374 102 390 116" fill="none" stroke="var(--fc-155)" stroke-width="1.8"/>
+              <path d="M 336 116 Q 364 114 380 126" fill="none" stroke="var(--fc-161)" stroke-width="1.8"/>
+              <!-- Vis uitgewerkt -->
+              <path d="M 272 288 C 312 246, 392 246, 430 282 L 462 258 L 456 288 L 462 318 L 430 294 C 392 330, 312 330, 272 288 Z" fill="var(--fc-107)" fill-opacity="0.38" stroke="var(--fc-199)" stroke-width="1.6"/>
+              <path d="M 430 282 L 462 258 L 456 288 L 462 318 L 430 294 Z" fill="var(--fc-219)" fill-opacity="0.45"/>
+              <path d="M 330 264 Q 348 288 330 312 M 356 260 Q 376 288 356 316 M 382 264 Q 400 288 382 312" fill="none" stroke="var(--fc-219)" stroke-width="1.3"/>
+            </g>
+
+            <!-- FASE 5: Weyl-lichtstralen & OKLCH FC 199-contour -->
+            <g id="comp-f5" opacity="0.15">
+              <polygon points="140,102 325,48 325,95" fill="var(--fc-107)" opacity="0.58"/>
+              <line x1="140" y1="102" x2="325" y2="48" stroke="var(--fc-199)" stroke-width="1.4"/>
+              <line x1="140" y1="102" x2="325" y2="95" stroke="var(--fc-219)" stroke-width="1.8"/>
+              <path d="M 205 83 A 68 68 0 0 1 208 99" fill="none" stroke="var(--fc-219)" stroke-width="2"/>
+              <path d="M 255 68 A 120 120 0 0 1 258 98" fill="none" stroke="var(--fc-219)" stroke-width="2"/>
+              <rect x="131" y="92" width="18" height="20" fill="var(--fc-107)" stroke="var(--fc-199)" stroke-width="2"/>
+            </g>
+
+            <!-- FASE 6: Burnishen & highlights -->
+            <g id="comp-f6" opacity="0.15">
+              <!-- Vogeloog glans -->
+              <circle cx="404" cy="89" r="4" fill="var(--fc-199)"/>
+              <circle cx="405.5" cy="87.5" r="1.4" fill="var(--fc-103)"/>
+              <!-- Visoog & schub-highlights -->
+              <circle cx="294" cy="283" r="4.5" fill="var(--fc-199)"/>
+              <circle cx="295.5" cy="281.5" r="1.5" fill="var(--fc-103)"/>
+              <path d="M 339 276 A 10 10 0 0 1 342 290 M 365 272 A 10 10 0 0 1 368 286 M 390 278 A 10 10 0 0 1 393 292" fill="none" stroke="var(--fc-103)" stroke-width="2.2"/>
+              <!-- Lantaarn & waterreflectie -->
+              <circle cx="140" cy="102" r="4" fill="var(--fc-103)"/>
+              <line x1="175" y1="229" x2="215" y2="229" stroke="var(--fc-103)" stroke-width="2.2"/>
+            </g>
+          </svg>
+          <figcaption id="comp-stage-desc">
+            Fase 1 zet het constructieraster (FC 232) en de <span class="mono">ds_A</span>-contouren (FC 199) op schaal 1:166,6667 neer.
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- HOOFDSTUK V: 10-VAKJES OEFENBLAD & PERSISTENTIE -->
+    <section id="werkblad" class="section-open">
+      <div class="section-header">
+        <span class="section-label">Hoofdstuk V &middot; Praktijkwerkblad &amp; Voortgang</span>
+        <h2>Het 10-Vakjes Oefenblad (4 &times; 4 cm) vóór je aan de eindtekening begint</h2>
+        <p>
+          Oefen volgens het tekenboek eerst alle streken in tien afzonderlijke proefvakjes van circa 4 &times; 4 cm. Klik een vakje aan om het als voltooid te markeren; uw tekenplan- en werkbladvoortgang wordt lokaal in de sessie opgeslagen.
+        </p>
+      </div>
+
+      <div class="btn-row" style="justify-content: space-between;">
+        <div class="mono" id="worksheet-status" style="font-size: 0.9rem; color: var(--on-surface-variant);">
+          0 van 10 proefvakjes afgerond. Klik op een vakje om te starten.
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn-primary" onclick="exportPlanSummary()">Exporteer tekenplan (.txt)</button>
+          <button type="button" id="btn-reset-progress" onclick="resetAllProgress(this)">Wis voortgang</button>
+        </div>
+      </div>
+
+      <div class="worksheet-grid" id="worksheet-grid">
+        <div class="worksheet-cell" tabindex="0" role="checkbox" aria-checked="false" data-ws="w1" onclick="toggleWorksheetCell(this)" onkeydown="handleWorksheetKey(event, this)">
+          <span class="mono tag">Vak 01</span>
+          <strong>Egale kleur, lichte druk</strong>
+          <span class="mono" style="font-size: 0.8rem;">Druk 1&ndash;2 &middot; Open tand</span>
+        </div>
+        <div class="worksheet-cell" tabindex="0" role="checkbox" aria-checked="false" data-ws="w2" onclick="toggleWorksheetCell(this)" onkeydown="handleWorksheetKey(event, this)">
+          <span class="mono tag">Vak 02</span>
+          <strong>Egale kleur, burnish</strong>
+          <span class="mono" style="font-size: 0.8rem;">Druk 5 &middot; Glad gepolijst</span>
+        </div>
+        <div class="worksheet-cell" tabindex="0" role="checkbox" aria-checked="false" data-ws="w3" onclick="toggleWorksheetCell(this)" onkeydown="handleWorksheetKey(event, this)">
+          <span class="mono tag">Vak 03</span>
+          <strong>Kleurverloop licht &rarr; donker</strong>
+          <span class="mono" style="font-size: 0.8rem;">5-staps schaal</span>
+        </div>
+        <div class="worksheet-cell" tabindex="0" role="checkbox" aria-checked="false" data-ws="w4" onclick="toggleWorksheetCell(this)" onkeydown="handleWorksheetKey(event, this)">
+          <span class="mono tag">Vak 04</span>
+          <strong>Parallelle arcering</strong>
+          <span class="mono" style="font-size: 0.8rem;">Kustlijn &amp; golf</span>
+        </div>
+        <div class="worksheet-cell" tabindex="0" role="checkbox" aria-checked="false" data-ws="w5" onclick="toggleWorksheetCell(this)" onkeydown="handleWorksheetKey(event, this)">
+          <span class="mono tag">Vak 05</span>
+          <strong>Kruisarcering (X-hatch)</strong>
+          <span class="mono" style="font-size: 0.8rem;">Schubben &amp; schaduw</span>
+        </div>
+        <div class="worksheet-cell" tabindex="0" role="checkbox" aria-checked="false" data-ws="w6" onclick="toggleWorksheetCell(this)" onkeydown="handleWorksheetKey(event, this)">
+          <span class="mono tag">Vak 06</span>
+          <strong>Stippen (3 dichtheden)</strong>
+          <span class="mono" style="font-size: 0.8rem;">Pointillisme op zee</span>
+        </div>
+        <div class="worksheet-cell" tabindex="0" role="checkbox" aria-checked="false" data-ws="w7" onclick="toggleWorksheetCell(this)" onkeydown="handleWorksheetKey(event, this)">
+          <span class="mono tag">Vak 07</span>
+          <strong>Laagjes: geel / blauw / rood</strong>
+          <span class="mono" style="font-size: 0.8rem;">Optisch mengen</span>
+        </div>
+        <div class="worksheet-cell" tabindex="0" role="checkbox" aria-checked="false" data-ws="w8" onclick="toggleWorksheetCell(this)" onkeydown="handleWorksheetKey(event, this)">
+          <span class="mono tag">Vak 08</span>
+          <strong>Sgraffito &amp; gum-highlight</strong>
+          <span class="mono" style="font-size: 0.8rem;">Schubrand &amp; veer</span>
+        </div>
+        <div class="worksheet-cell" tabindex="0" role="checkbox" aria-checked="false" data-ws="w9" onclick="toggleWorksheetCell(this)" onkeydown="handleWorksheetKey(event, this)">
+          <span class="mono tag">Vak 09</span>
+          <strong>Frottage / Impressing</strong>
+          <span class="mono" style="font-size: 0.8rem;">Rots &amp; vogelbaard</span>
+        </div>
+        <div class="worksheet-cell" tabindex="0" role="checkbox" aria-checked="false" data-ws="w10" onclick="toggleWorksheetCell(this)" onkeydown="handleWorksheetKey(event, this)">
+          <span class="mono tag">Vak 10</span>
+          <strong>FC 107 + FC 199 contourcheck</strong>
+          <span class="mono" style="font-size: 0.8rem;">OKLCH &Delta;L op #FFF4D8</span>
+        </div>
+      </div>
+
+      <div id="export-feedback" class="mono" style="font-size: 0.85rem; color: var(--positive);"></div>
+    </section>
+
+    <!-- BRONVERMELDING -->
+    <footer class="ruled-item" style="margin-top: var(--space-md); padding-bottom: var(--space-xl);">
+      <span class="section-label">Bronnen &amp; Verantwoording</span>
+      <p style="font-size: 0.92rem; color: var(--on-surface-variant);">
+        Samengesteld uit de 444-Model werkaantekeningen (<em>01 &ndash; Kleurprofielen, Polychromos-ankers en OKLCH-contrast</em>, <em>02 &ndash; Onderscheidbaarheid p. 89 en Kandinsky-koppeling</em>, <em>03 &ndash; Autostereogram, Schaal 1:166,6667 en Metriek p. 110</em>), het klassieke tekenboek (p. 40&ndash;61 over streken, puntvorm, greep, papiertextuur en arceren) en praktijkhandleidingen van The Pencil Drawing Hub, It's Easy To Draw, Artools, STAEDTLER, Matou&scaron; N&#283;mec, Carrie L. Lewis, John Muir Laws, Gemma Chambers Art, Lisa Galley Art, Learn My Craft, Andy Woodruff, Map Effects, Fantasy Map Creator, Artistic Haven, DrawDojo, Mayo International School, Pencil Topics en Vaessen Creative.
+      </p>
+    </footer>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    // --- State model ---
+    const appState = {
+      activePhase: 1,
+      planChecks: {},
+      worksheetDone: {}
+    };
+
+    const phaseDescriptions = {
+      1: `Fase 1 zet het constructieraster (FC 232) en de ds_A-contouren (FC 199) op schaal 1:166,6667 neer.`,
+      2: `Fase 2 voegt de koele onderschildering (FC 232 & FC 181) en de grote ds_E-cirkels/assen (FC 155) toe.`,
+      3: `Fase 3 werkt de kaartlaag uit met kustarcering, hellende kliffen, stippengradiënt en rhumblijnen (p. 89 richting).`,
+      4: `Fase 4 brengt kleur en volume in verengroepen (flicking) en X-hatch visschubben zonder complementaire modder.`,
+      5: `Fase 5 plaatst de Weyl-ijkbogen/lichtstralen (FC 107 & FC 219) en borgt ΔL-contrast via een FC 199-contour.`,
+      6: `Fase 6 polijst selectief (burnishen op oog, lantaarn, water) en licht schubranden en golfkammen op.`
+    };
+
+    const techCaptions = {
+      arcering: `Parallelle arcering: gelijke tussenruimtes laten het #FFF4D8 Ivoor doorademen; dichtere druk verhoogt de kleurdichtheid.`,
+      kruis: `Kruisarcering: tweede lijnlaag onder een andere hoek bouwt snel diepte, architecturale schaduw en X-hatch structuur.`,
+      cirkels: `Kleine cirkeltjes: dicht opeengepakte mini-rotaties geven egale overgangen zonder zichtbare streepjes.`,
+      scumbling: `Scumbling: vloeiende, losse lussen zonder het potlood op te tillen voor wolken, steen en zachte vacht.`,
+      stippen: `Stippen (pointillisme): verticale puntjes; dichtheid bepaalt de toonwaarde terwijl het pigment zuiver blijft.`,
+      optisch: `Optisch mengen: dun geel (FC 107) geglazeerd over turkooisblauw (FC 155) vormt op het papier een levendig groen.`,
+      burnish: `Burnishen (eindstap): zware druk vult de hele papierkorrel tot één glad, glanzend oppervlak.`,
+      sgraffito: `Sgraffito: over een diepe pigmentlaag worden met een fijn mesje haarfijne highlights teruggekrast.`
+    };
+
+    // Helper: read CSS token safely
+    function cssVar(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
+    // --- 1. Technique catalog filter ---
+    function filterTechniques(cat, btn) {
+      const container = document.getElementById(`tech-catalog`);
+      if (!container) return;
+      const cards = container.querySelectorAll(`.tech-card`);
+      cards.forEach(function (card) {
+        if (cat === `all` || card.dataset.cat === cat) {
+          card.classList.remove(`hidden-card`);
+        } else {
+          card.classList.add(`hidden-card`);
+        }
+      });
+      if (btn && btn.parentElement) {
+        btn.parentElement.querySelectorAll(`button`).forEach(function (b) {
+          b.classList.remove(`active-tab`);
+        });
+        btn.classList.add(`active-tab`);
+      }
+    }
+
+    // --- 2. Canvas Stroke Demo & Interactive Drawing ---
+    let isDrawing = false;
+    let lastPt = null;
+
+    function updatePressureDemo(val) {
+      const lbl = document.getElementById(`sim-pressure-val`);
+      if (lbl) lbl.textContent = String(val);
+      renderStrokeDemo();
+    }
+
+    function drawPaperGrain(ctx, w, h, ivoryColor, grainColor) {
+      ctx.fillStyle = ivoryColor;
+      ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = grainColor;
+      for (let i = 0; i < 900; i++) {
+        const x = (i * 73) % w;
+        const y = (i * 137) % h;
+        ctx.globalAlpha = 0.08;
+        ctx.fillRect(x, y, 1.5, 1.5);
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    function renderStrokeDemo() {
+      const canvas = document.getElementById(`demo-canvas`);
+      if (!canvas) return;
+      const ctx = canvas.getContext(`2d`);
+      if (!ctx) return;
+
+      const techEl = document.getElementById(`sim-tech`);
+      const colorEl = document.getElementById(`sim-color`);
+      const tipEl = document.getElementById(`sim-tip`);
+      const presEl = document.getElementById(`sim-pressure`);
+      const capEl = document.getElementById(`sim-caption`);
+
+      const tech = techEl ? techEl.value : `arcering`;
+      const colorToken = colorEl ? colorEl.value : `--fc-199`;
+      const tip = tipEl ? tipEl.value : `scherp`;
+      const pressure = presEl ? Number(presEl.value) : 3;
+
+      const color = cssVar(colorToken);
+      const ivory = cssVar(`--fc-103`);
+      const grain = cssVar(`--fc-232`);
+      const yellow = cssVar(`--fc-107`);
+      const turq = cssVar(`--fc-155`);
+
+      const w = canvas.width;
+      const h = canvas.height;
+      drawPaperGrain(ctx, w, h, ivory, grain);
+
+      if (capEl) capEl.textContent = techCaptions[tech] || ``;
+
+      const lineW = tip === `scherp` ? 1.3 : (tip === `stomp` ? 3.2 : 5.5);
+      const alpha = Math.min(0.95, 0.16 + pressure * 0.16);
+      const step = Math.max(4, 15 - pressure * 2);
+
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = lineW;
+      ctx.lineCap = tip === `beitel` ? `butt` : `round`;
+
+      if (tech === `arcering` || tech === `kruis`) {
+        ctx.globalAlpha = alpha;
+        for (let x = -h; x < w + h; x += step) {
+          ctx.beginPath();
+          ctx.moveTo(x, 24);
+          ctx.lineTo(x + 90, h - 24);
+          ctx.stroke();
+        }
+        if (tech === `kruis`) {
+          ctx.globalAlpha = alpha * 0.85;
+          for (let x = -h; x < w + h; x += step) {
+            ctx.beginPath();
+            ctx.moveTo(x + 90, 24);
+            ctx.lineTo(x, h - 24);
+            ctx.stroke();
+          }
+        }
+      } else if (tech === `cirkels`) {
+        ctx.globalAlpha = alpha * 0.7;
+        for (let y = 30; y < h - 24; y += 10) {
+          for (let x = 28; x < w - 24; x += 10) {
+            ctx.beginPath();
+            ctx.arc(x + ((y * 3) % 5), y, 4.5 + lineW * 0.5, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+        }
+      } else if (tech === `scumbling`) {
+        ctx.globalAlpha = alpha * 0.75;
+        ctx.beginPath();
+        for (let t = 0; t < 240; t++) {
+          const x = 30 + t * 1.9 + Math.sin(t * 0.8) * 14;
+          const y = h / 2 + Math.cos(t * 0.45) * 65 + Math.sin(t * 1.3) * 16;
+          if (t === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      } else if (tech === `stippen`) {
+        const count = pressure * 180;
+        ctx.globalAlpha = 0.85;
+        for (let i = 0; i < count; i++) {
+          const x = 24 + ((i * 97 + (i % 7) * 19) % (w - 48));
+          const y = 24 + ((i * 53 + (i % 5) * 23) % (h - 48));
+          ctx.beginPath();
+          ctx.arc(x, y, lineW * 0.65, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      } else if (tech === `optisch`) {
+        ctx.globalAlpha = 0.42;
+        ctx.strokeStyle = turq;
+        for (let x = 24; x < w - 24; x += 6) {
+          ctx.beginPath();
+          ctx.moveTo(x, 26);
+          ctx.lineTo(x + 25, h - 26);
+          ctx.stroke();
+        }
+        ctx.strokeStyle = yellow;
+        for (let x = 24; x < w - 24; x += 6) {
+          ctx.beginPath();
+          ctx.moveTo(x + 25, 26);
+          ctx.lineTo(x, h - 26);
+          ctx.stroke();
+        }
+      } else if (tech === `burnish`) {
+        ctx.globalAlpha = 0.92;
+        ctx.fillStyle = color;
+        ctx.fillRect(28, 28, w - 56, h - 56);
+        ctx.globalAlpha = 0.25;
+        ctx.fillStyle = ivory;
+        ctx.fillRect(60, 50, w - 180, 32);
+      } else if (tech === `sgraffito`) {
+        ctx.globalAlpha = 0.9;
+        ctx.fillStyle = color;
+        ctx.fillRect(28, 28, w - 56, h - 56);
+        ctx.strokeStyle = ivory;
+        ctx.lineWidth = 1.8;
+        ctx.globalAlpha = 0.95;
+        for (let i = 0; i < 16; i++) {
+          const sx = 52 + i * 26;
+          ctx.beginPath();
+          ctx.moveTo(sx, h - 38);
+          ctx.quadraticCurveTo(sx + 8, h / 2, sx + 18, 42);
+          ctx.stroke();
+        }
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    function initDrawCanvas() {
+      const canvas = document.getElementById(`draw-canvas`);
+      if (!canvas) return;
+      const ctx = canvas.getContext(`2d`);
+      if (!ctx) return;
+      drawPaperGrain(ctx, canvas.width, canvas.height, cssVar(`--fc-103`), cssVar(`--fc-232`));
+
+      function getCoords(e) {
+        const rect = canvas.getBoundingClientRect();
+        const scaleX = canvas.width / rect.width;
+        const scaleY = canvas.height / rect.height;
+        const clientX = e.touches && e.touches[0] ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches && e.touches[0] ? e.touches[0].clientY : e.clientY;
+        return { x: (clientX - rect.left) * scaleX, y: (clientY - rect.top) * scaleY };
+      }
+
+      function paintAt(pt, prev) {
+        const techEl = document.getElementById(`sim-tech`);
+        const colorEl = document.getElementById(`sim-color`);
+        const tipEl = document.getElementById(`sim-tip`);
+        const presEl = document.getElementById(`sim-pressure`);
+        const tech = techEl ? techEl.value : `arcering`;
+        const color = cssVar(colorEl ? colorEl.value : `--fc-199`);
+        const tip = tipEl ? tipEl.value : `scherp`;
+        const pressure = presEl ? Number(presEl.value) : 3;
+
+        const baseW = tip === `scherp` ? 1.4 : (tip === `stomp` ? 3.5 : 6.5);
+        const alpha = tech === `burnish` ? 0.92 : Math.min(0.9, 0.14 + pressure * 0.15);
+
+        ctx.strokeStyle = tech === `sgraffito` ? cssVar(`--fc-103`) : color;
+        ctx.fillStyle = color;
+        ctx.lineWidth = tech === `sgraffito` ? 2 : baseW;
+        ctx.lineCap = tip === `beitel` ? `butt` : `round`;
+        ctx.globalAlpha = alpha;
+
+        if (tech === `stippen`) {
+          for (let i = 0; i < pressure + 2; i++) {
+            const ox = (Math.random() - 0.5) * 14;
+            const oy = (Math.random() - 0.5) * 14;
+            ctx.beginPath();
+            ctx.arc(pt.x + ox, pt.y + oy, baseW * 0.55, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        } else if (tech === `cirkels` || tech === `scumbling`) {
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, tech === `cirkels` ? 4.5 : 9, 0, Math.PI * 2);
+          ctx.stroke();
+        } else {
+          ctx.beginPath();
+          ctx.moveTo(prev.x, prev.y);
+          ctx.lineTo(pt.x, pt.y);
+          ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      canvas.addEventListener(`pointerdown`, function (e) {
+        isDrawing = true;
+        lastPt = getCoords(e);
+        paintAt(lastPt, lastPt);
+      });
+      canvas.addEventListener(`pointermove`, function (e) {
+        if (!isDrawing || !lastPt) return;
+        const pt = getCoords(e);
+        paintAt(pt, lastPt);
+        lastPt = pt;
+      });
+      window.addEventListener(`pointerup`, function () {
+        isDrawing = false;
+        lastPt = null;
+      });
+    }
+
+    function clearUserCanvas() {
+      const canvas = document.getElementById(`draw-canvas`);
+      if (!canvas) return;
+      const ctx = canvas.getContext(`2d`);
+      if (!ctx) return;
+      drawPaperGrain(ctx, canvas.width, canvas.height, cssVar(`--fc-103`), cssVar(`--fc-232`));
+    }
+
+    // --- 3. Lighthouse Stereogram & Scale 1:166.6667 Calculator ---
+    function syncDistFromSlider(val) {
+      const num = document.getElementById(`num-dist`);
+      if (num) num.value = val;
+      updateLighthouseMath();
+    }
+    function syncDistFromNumber(val) {
+      const sl = document.getElementById(`sl-dist`);
+      if (sl) sl.value = val;
+      updateLighthouseMath();
+    }
+    function syncDepthFromSlider(val) {
+      const num = document.getElementById(`num-depth`);
+      if (num) num.value = val;
+      updateLighthouseMath();
+    }
+    function syncDepthFromNumber(val) {
+      const sl = document.getElementById(`sl-depth`);
+      if (sl) sl.value = val;
+      updateLighthouseMath();
+    }
+    function syncHeightFromSlider(val) {
+      const num = document.getElementById(`num-height`);
+      if (num) num.value = val;
+      updateLighthouseMath();
+    }
+    function syncHeightFromNumber(val) {
+      const sl = document.getElementById(`sl-height`);
+      if (sl) sl.value = val;
+      updateLighthouseMath();
+    }
+
+    function updateLighthouseMath() {
+      const dEl = document.getElementById(`num-dist`);
+      const zEl = document.getElementById(`num-depth`);
+      const hEl = document.getElementById(`num-height`);
+      const outSep = document.getElementById(`out-sep`);
+      const outDs = document.getElementById(`out-ds`);
+      const outH = document.getElementById(`out-draw-h`);
+
+      const D = dEl ? Math.max(100, Number(dEl.value) || 400) : 400;
+      const z = zEl ? Math.max(1, Number(zEl.value) || 400) : 400;
+      const H = hEl ? Math.max(1, Number(hEl.value) || 25) : 25;
+      const E = 63;
+
+      const s = (E * z) / (D + z);
+      const sNext = (E * (z + 6)) / (D + z + 6);
+      const ds = Math.abs(sNext - s);
+      const px300 = (ds / 25.4) * 300;
+      const drawMm = H * 6;
+
+      if (outSep) outSep.textContent = `${s.toFixed(2).replace(`.`, `,`)} mm`;
+      if (outDs) outDs.textContent = `${ds.toFixed(2).replace(`.`, `,`)} mm (~${px300.toFixed(1).replace(`.`, `,`)} px @ 300 DPI)`;
+      if (outH) outH.textContent = `${drawMm.toFixed(1).replace(`.`, `,`)} mm (${(drawMm / 10).toFixed(1).replace(`.`, `,`)} cm)`;
+    }
+
+    function toggleLighthouseLayer(layerKey, btn) {
+      const layer = document.getElementById(`layer-${layerKey}`);
+      if (!layer || !btn) return;
+      const pressed = btn.getAttribute(`aria-pressed`) === `true`;
+      const next = !pressed;
+      btn.setAttribute(`aria-pressed`, next ? `true` : `false`);
+      layer.style.display = next ? `inline` : `none`;
+    }
+
+    // --- 4. OKLCH Delta-L Contrast Meter ---
+    let contourGuard = false;
+
+    function applyOklchPreset(val) {
+      const sl = document.getElementById(`sl-lfg`);
+      const num = document.getElementById(`num-lfg`);
+      if (sl) sl.value = val;
+      if (num) num.value = val;
+      updateOklchContrast();
+    }
+
+    function syncLfgFromSlider(val) {
+      const num = document.getElementById(`num-lfg`);
+      if (num) num.value = val;
+      updateOklchContrast();
+    }
+
+    function syncLfgFromNumber(val) {
+      const sl = document.getElementById(`sl-lfg`);
+      if (sl) sl.value = val;
+      updateOklchContrast();
+    }
+
+    function toggleContourGuard(btn) {
+      contourGuard = !contourGuard;
+      if (btn) {
+        btn.setAttribute(`aria-pressed`, contourGuard ? `true` : `false`);
+        btn.textContent = contourGuard ? `Contour FC 199: AAN` : `Contour FC 199: UIT`;
+      }
+      updateOklchContrast();
+    }
+
+    function updateOklchContrast() {
+      const bgEl = document.getElementById(`oklch-bg`);
+      const lfgEl = document.getElementById(`num-lfg`);
+      const preview = document.getElementById(`oklch-preview`);
+      const sample = document.getElementById(`oklch-sample-line`);
+      const badges = document.getElementById(`oklch-badges`);
+      const advice = document.getElementById(`oklch-advice`);
+      if (!bgEl || !lfgEl || !preview || !sample || !badges || !advice) return;
+
+      const lBg = Number(bgEl.value);
+      const lFg = Math.min(98, Math.max(10, Number(lfgEl.value) || 23.05));
+      const lfgLbl = document.getElementById(`lfg-val`);
+      if (lfgLbl) lfgLbl.textContent = `${lFg.toFixed(2).replace(`.`, `,`)}%`;
+
+      const deltaL = Math.abs(lBg - lFg);
+      const effDelta = contourGuard ? Math.max(deltaL, Math.abs(lBg - 23.05)) : deltaL;
+
+      // Update background plate class cleanly via tokens
+      preview.className = `oklch-plate`;
+      if (lBg > 90) preview.classList.add(`bg-fc-103`);
+      else if (lBg < 30) preview.classList.add(`bg-fc-199`);
+      else preview.classList.add(`bg-fc-232`);
+
+      sample.style.color = `oklch(${lFg}% 0.12 85)`;
+      if (lFg < 30) sample.style.color = cssVar(`--fc-199`);
+      else if (lFg > 80) sample.style.color = cssVar(`--fc-107`);
+      else if (lFg > 57 && lFg < 60) sample.style.color = cssVar(`--fc-211-ref`);
+      else if (lFg > 52 && lFg < 55) sample.style.color = cssVar(`--fc-261-ref`);
+      else sample.style.color = `oklch(${lFg}% 0.11 215)`;
+
+      sample.style.textShadow = contourGuard
+        ? `-1px -1px 0 ${cssVar(`--fc-199`)}, 1px -1px 0 ${cssVar(`--fc-199`)}, -1px 1px 0 ${cssVar(`--fc-199`)}, 1px 1px 0 ${cssVar(`--fc-199`)}`
+        : `none`;
+
+      sample.textContent = `Voorbeeldlijn & tekst (ΔL = ${deltaL.toFixed(2).replace(`.`, `,`)}%${contourGuard ? ` → begrensd met FC 199` : ``})`;
+
+      const passLarge = effDelta >= 35;
+      const passBody = effDelta >= 45;
+      const passAAA = effDelta >= 60;
+
+      badges.innerHTML =
+        `<span class="status-badge ${passLarge ? `status-pass` : `status-fail`}">Groot / Lijnen (&ge;35%): ${passLarge ? `AA OK` : `Te zwak`}</span>` +
+        `<span class="status-badge ${passBody ? `status-pass` : `status-warn`}">Broodtekst (&ge;45%): ${passBody ? `AA OK` : `Risico`}</span>` +
+        `<span class="status-badge ${passAAA ? `status-pass` : `status-warn`}">Kleine labels (&ge;60%): ${passAAA ? `AAA OK` : `Onder AAA`}</span>`;
+
+      if (lFg > 78 && lBg > 90 && !contourGuard) {
+        advice.textContent = `Let op (FC 107 Cadmium Yellow): hoge natuurlijke L geeft ΔL = ${deltaL.toFixed(1).replace(`.`, `,`)}% op #FFF4D8. Schakel een FC 199 Black-contour of donker achtervlak in.`;
+      } else if (contourGuard) {
+        advice.textContent = `Met FC 199 Black-contour rond het pigment blijft de rand leesbaar (effectief ΔL = ${effDelta.toFixed(1).replace(`.`, `,`)}%).`;
+      } else {
+        advice.textContent = `Gemeten contrastverschil ΔL = ${deltaL.toFixed(2).replace(`.`, `,`)}%.`;
+      }
+    }
+
+    // --- 5. 6-Phase Drawing Plan & SVG Synchronizer ---
+    function selectPhase(phaseNum, btn) {
+      appState.activePhase = phaseNum;
+
+      for (let i = 1; i <= 6; i++) {
+        const detail = document.getElementById(`phase-detail-${i}`);
+        const phaseGroup = document.getElementById(`comp-f${i}`);
+        if (detail) {
+          if (i === phaseNum) detail.classList.remove(`collapsed`);
+          else detail.classList.add(`collapsed`);
+        }
+        if (phaseGroup) {
+          phaseGroup.setAttribute(`opacity`, i <= phaseNum ? `1` : `0.15`);
+        }
+      }
+
+      const accordion = document.getElementById(`phase-accordion`);
+      if (accordion) {
+        accordion.querySelectorAll(`.phase-btn`).forEach(function (b) {
+          b.setAttribute(`aria-expanded`, `false`);
+        });
+      }
+      if (btn) btn.setAttribute(`aria-expanded`, `true`);
+
+      const badge = document.getElementById(`comp-stage-badge`);
+      const desc = document.getElementById(`comp-stage-desc`);
+      if (badge) badge.textContent = `Actief stadium: Fase ${phaseNum}`;
+      if (desc) desc.textContent = phaseDescriptions[phaseNum] || ``;
+
+      persistState();
+    }
+
+    function handlePlanCheck() {
+      const boxes = document.querySelectorAll(`#phase-accordion input[type="checkbox"]`);
+      let checkedCount = 0;
+      boxes.forEach(function (box) {
+        const key = box.dataset.check;
+        if (key) appState.planChecks[key] = box.checked;
+        if (box.checked) checkedCount++;
+      });
+      updatePlanProgressUI(checkedCount, boxes.length);
+      persistState();
+    }
+
+    function updatePlanProgressUI(done, total) {
+      const lbl = document.getElementById(`plan-progress-label`);
+      const bar = document.getElementById(`plan-progress-bar`);
+      if (lbl) lbl.textContent = `${done} / ${total} stappen`;
+      if (bar) bar.style.width = `${total > 0 ? Math.round((done / total) * 100) : 0}%`;
+    }
+
+    // --- 6. 10-Square Worksheet Tracker ---
+    function toggleWorksheetCell(cell) {
+      if (!cell) return;
+      const key = cell.dataset.ws;
+      const next = !cell.classList.contains(`done`);
+      if (next) cell.classList.add(`done`);
+      else cell.classList.remove(`done`);
+      cell.setAttribute(`aria-checked`, next ? `true` : `false`);
+      if (key) appState.worksheetDone[key] = next;
+      updateWorksheetStatus();
+      persistState();
+    }
+
+    function handleWorksheetKey(e, cell) {
+      if (e.key === ` ` || e.key === `Enter`) {
+        e.preventDefault();
+        toggleWorksheetCell(cell);
+      }
+    }
+
+    function updateWorksheetStatus() {
+      const cells = document.querySelectorAll(`#worksheet-grid .worksheet-cell`);
+      let done = 0;
+      cells.forEach(function (c) {
+        if (c.classList.contains(`done`)) done++;
+      });
+      const st = document.getElementById(`worksheet-status`);
+      if (st) {
+        st.textContent = done === 0
+          ? `0 van 10 proefvakjes afgerond. Klik op een vakje om te starten.`
+          : `${done} van 10 proefvakjes afgerond (${Math.round((done / 10) * 100)}%).`;
+      }
+    }
+
+    function resetAllProgress(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `Klik nogmaals om te wissen`;
+        return;
+      }
+      btn.dataset.armed = `false`;
+      btn.textContent = `Wis voortgang`;
+
+      appState.planChecks = {};
+      appState.worksheetDone = {};
+      document.querySelectorAll(`#phase-accordion input[type="checkbox"]`).forEach(function (b) {
+        b.checked = false;
+      });
+      document.querySelectorAll(`#worksheet-grid .worksheet-cell`).forEach(function (c) {
+        c.classList.remove(`done`);
+        c.setAttribute(`aria-checked`, `false`);
+      });
+      updatePlanProgressUI(0, 12);
+      updateWorksheetStatus();
+      persistState();
+    }
+
+    function exportPlanSummary() {
+      const donePlan = Object.keys(appState.planChecks).filter(function (k) { return appState.planChecks[k]; }).length;
+      const doneWs = Object.keys(appState.worksheetDone).filter(function (k) { return appState.worksheetDone[k]; }).length;
+      const lines = [
+        `444-MODEL TEKENPLAN & KLEURPOTLOOD-CHECKLIST`,
+        `===========================================`,
+        `Actieve tekenfase: Fase ${appState.activePhase} van 6`,
+        `Afgevinkte planstappen: ${donePlan} / 12`,
+        `Afgeronde 4x4 cm oefenvakjes: ${doneWs} / 10`,
+        ``,
+        `8 POLYCHROMOS-ANKERS (3 LEGENDABLOKKEN):`,
+        `- Blok 1 Basis & Neutralen: FC 103 Ivory (#FFF4D8, L=96.85%), FC 232 Cold Grey III, FC 199 Black (#1C1D1F, L=23.05%)`,
+        `- Blok 2 Atmosfeer: FC 181 Payne's Grey`,
+        `- Blok 3 Signaal & Geometrie: FC 219 Deep Scarlet Red, FC 161 Phthalo Green, FC 155 Helio Turquoise, FC 107 Cadmium Yellow (contour in FC 199!)`,
+        ``,
+        `VUURTOREN & METRIEK (p. 110):`,
+        `- Schaal 1:166,6667 (1 m werkelijk = 6 mm papier)`,
+        `- Autostereogram: s(z) = E * z / (D + z), E = 63 mm`,
+        `- ds_A (toren/horizon in FC 199/103), ds_E (cirkels/assen in blauw), Weyl-ijkfactor (stralen in geel/rood)`
+      ].join(`\n`);
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: lines,
+          contentType: `text/plain`,
+          encoding: `UTF-8`,
+          filename: `444-model-tekenplan.txt`
+        });
+      }
+      const fb = document.getElementById(`export-feedback`);
+      if (fb) fb.textContent = `Tekenplan geëxporteerd (${donePlan}/12 fasestappen, ${doneWs}/10 oefenvakjes).`;
+    }
+
+    // --- 7. Persistence via notebookAppApi ---
+    async function persistState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+        try {
+          await window.notebookAppApi.setAppState({
+            activePhase: appState.activePhase,
+            planChecks: appState.planChecks,
+            worksheetDone: appState.worksheetDone
+          });
+        } catch (_err) {
+          // Ignore sandbox persistence errors when running outside host
+        }
+      }
+    }
+
+    function restoreFromState(saved) {
+      if (!saved || typeof saved !== `object`) return;
+      if (saved.planChecks && typeof saved.planChecks === `object`) {
+        appState.planChecks = saved.planChecks;
+        const boxes = document.querySelectorAll(`#phase-accordion input[type="checkbox"]`);
+        let done = 0;
+        boxes.forEach(function (box) {
+          const k = box.dataset.check;
+          if (k && appState.planChecks[k]) {
+            box.checked = true;
+            done++;
+          }
+        });
+        updatePlanProgressUI(done, boxes.length);
+      }
+      if (saved.worksheetDone && typeof saved.worksheetDone === `object`) {
+        appState.worksheetDone = saved.worksheetDone;
+        document.querySelectorAll(`#worksheet-grid .worksheet-cell`).forEach(function (cell) {
+          const k = cell.dataset.ws;
+          if (k && appState.worksheetDone[k]) {
+            cell.classList.add(`done`);
+            cell.setAttribute(`aria-checked`, `true`);
+          }
+        });
+        updateWorksheetStatus();
+      }
+      if (typeof saved.activePhase === `number` && saved.activePhase >= 1 && saved.activePhase <= 6) {
+        const btns = document.querySelectorAll(`#phase-accordion .phase-btn`);
+        selectPhase(saved.activePhase, btns[saved.activePhase - 1] || null);
+      }
+    }
+
+    async function initApp() {
+      renderStrokeDemo();
+      initDrawCanvas();
+      updateLighthouseMath();
+      updateOklchContrast();
+      updateWorksheetStatus();
+      updatePlanProgressUI(0, 12);
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved) restoreFromState(saved);
+        } catch (_err) {
+          // Ignore if no prior state
+        }
+      }
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener(`DOMContentLoaded`, initApp);
+  </script>
+</body>
+</html>
