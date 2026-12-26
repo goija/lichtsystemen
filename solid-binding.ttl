@@ -8,7 +8,7 @@
 
 <> a ldp:BasicContainer, ldp:Container ;
    dct:title "Lichtsystemen — Automatische Solid Pod Binding" ;
-   dct:modified "2026-12-26T16:55:29.350Z"^^xsd:dateTime ;
+   dct:modified "2026-12-26T16:56:34.666Z"^^xsd:dateTime ;
    dct:license "Alleen voor particulier en persoonlijk gebruik. Bedrijven en overheid hebben geen toestemming." ;
    ldp:contains
      <bind.html>,
@@ -47,6 +47,7 @@
      <rene%20margerite%20.jpeg>,
      <renemargarite%20meetkundig.jpeg>,
      <roodbaars.html>,
+     <studiogids_techniekenatlas_kleurpotloodtechnieken.html>,
      <techniek.html>,
      <tessellatie.html>,
      <totaalcockpit_v17_lichtsystemen_vortex_xerte_pro_solid_lws_suite%281%29.html>,
