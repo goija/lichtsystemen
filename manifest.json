@@ -1,6 +1,6 @@
 {
   "base": "https://lichtsystemen.vercel.app/",
-  "updated": "2026-12-26T17:23:34.582Z",
+  "updated": "2026-12-26T17:33:15.401Z",
   "external": [
     {
       "title": "Uitgebreid Leerblad: C2PA Content Credentials",
@@ -65,6 +65,11 @@
       "format": "application/octet-stream"
     },
     {
+      "name": "Het_verenkleed_van_de_raaf_—_Kleurpotlood___444-Model.html",
+      "href": "./Het_verenkleed_van_de_raaf_%E2%80%94_Kleurpotlood___444-Model.html",
+      "format": "text/html"
+    },
+    {
       "name": "How_Your_Brain_Actively_Edits_Reality.mp4",
       "href": "./How_Your_Brain_Actively_Edits_Reality.mp4",
       "format": "video/mp4"
@@ -92,6 +97,11 @@
     {
       "name": "kadinsky.html",
       "href": "./kadinsky.html",
+      "format": "text/html"
+    },
+    {
+      "name": "Kleurcodering,_Onderscheidbaarheid_en_Metriek_(444-Model).html",
+      "href": "./Kleurcodering%2C_Onderscheidbaarheid_en_Metriek_%28444-Model%29.html",
       "format": "text/html"
     },
     {
@@ -155,6 +165,11 @@
       "format": "application/octet-stream"
     },
     {
+      "name": "oefenblad-kleurpotlood-4x4.pdf",
+      "href": "./oefenblad-kleurpotlood-4x4.pdf",
+      "format": "application/pdf"
+    },
+    {
       "name": "paulklee meetkundig.jpeg",
       "href": "./paulklee%20meetkundig.jpeg",
       "format": "application/octet-stream"
@@ -195,6 +210,11 @@
       "format": "text/html"
     },
     {
+      "name": "studiogids_techniekenatlas_alle_technieken_met_kleurpotloden.html",
+      "href": "./studiogids_techniekenatlas_alle_technieken_met_kleurpotloden.html",
+      "format": "text/html"
+    },
+    {
       "name": "studiogids_techniekenatlas_kleurpotloodtechnieken.html",
       "href": "./studiogids_techniekenatlas_kleurpotloodtechnieken.html",
       "format": "text/html"
@@ -212,6 +232,16 @@
     {
       "name": "totaalcockpit_v17_lichtsystemen_vortex_xerte_pro_solid_lws_suite(1).html",
       "href": "./totaalcockpit_v17_lichtsystemen_vortex_xerte_pro_solid_lws_suite%281%29.html",
+      "format": "text/html"
+    },
+    {
+      "name": "Vissen,_schubben___vinnen_—_Kleurpotlood___444-Model.html",
+      "href": "./Vissen%2C_schubben___vinnen_%E2%80%94_Kleurpotlood___444-Model.html",
+      "format": "text/html"
+    },
+    {
+      "name": "Vuurtorens,_schaal___metriek_—_Kleurpotlood___444-Model.html",
+      "href": "./Vuurtorens%2C_schaal___metriek_%E2%80%94_Kleurpotlood___444-Model.html",
       "format": "text/html"
     },
     {
