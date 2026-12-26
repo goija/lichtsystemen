@@ -8,7 +8,7 @@
 
 <> a ldp:BasicContainer, ldp:Container ;
    dct:title "Lichtsystemen — Automatische Solid Pod Binding" ;
-   dct:modified "2026-12-26T17:54:31.353Z"^^xsd:dateTime ;
+   dct:modified "2026-12-26T19:52:21.419Z"^^xsd:dateTime ;
    dct:license "Alleen voor particulier en persoonlijk gebruik. Bedrijven en overheid hebben geen toestemming." ;
    ldp:contains
      <Arcering%20%26%20Kleurstudie%20%E2%80%94%20Raaf%2C%20Vissen%2C%20Vuurtorens%20%28A4%29.html>,
