@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light">
+  <title>Vuurtoren — Wiskundige Constructie &amp; Kandinsky 8 FC Kleurstudie</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #fff4d8;       /* FC 103 Ivoor */
+      --surface-alt: #f8f6f1;
+      --ink: #1c1d1f;           /* FC 199 Zwart */
+      --accent: #a31c1c;        /* FC 214 Meekrap */
+      --info: #1d5fa8;          /* FC 143 Cobalt Blue */
+      --ok: #135c36;
+      --border: #1c1d1f;
+      --focus: #0044cc;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, sans-serif;
+      --font-mono: ui-monospace, "Cascadia Mono", "DejaVu Sans Mono", Menlo, Consolas, monospace;
+      --radius: 8px;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; background: var(--bg); color: var(--ink);
+      font-family: var(--font-sans); font-size: 16px; line-height: 1.5;
+    }
+    :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+    header { border-bottom: 4px solid var(--accent); background: var(--surface); padding: 0.75rem 1rem; }
+    .wrap, main { max-width: 1440px; margin: 0 auto; display: grid; gap: 0.85rem; }
+    main { padding: 0.9rem 1rem; }
+    h1 { margin: 0; font-size: clamp(1.15rem, 1rem + 0.8vw, 1.55rem); }
+    h2 { margin: 0 0 0.4rem; font-size: 1.02rem; border-bottom: 2px solid var(--accent); padding-bottom: 0.2rem; }
+    .subtitle { margin: 0.15rem 0 0; font-size: 0.86rem; color: #3d4147; }
+    .layout { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(340px, 1fr); gap: 0.9rem; align-items: start; }
+    .card { border: 2px solid var(--border); border-radius: var(--radius); background: var(--surface-alt); padding: 0.8rem; display: grid; gap: 0.6rem; }
+    .card-ivory { background: var(--surface); }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; }
+    .btn {
+      min-height: 44px; min-width: 44px; padding: 0.35rem 0.68rem;
+      border: 2px solid var(--border); border-radius: var(--radius);
+      background: var(--bg); color: var(--ink); font-family: inherit;
+      font-size: 0.84rem; font-weight: 700; cursor: pointer;
+    }
+    .btn:hover { background: var(--surface-alt); }
+    .btn.is-active, .btn-primary { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+    .btn-ok { background: var(--ok); color: #ffffff; border-color: var(--border); }
+    label.field { display: grid; gap: 0.2rem; font-weight: 700; font-size: 0.83rem; }
+    input[type="range"] { width: 100%; min-height: 36px; accent-color: var(--accent); cursor: pointer; }
+    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+    .status-line {
+      padding: 0.52rem 0.7rem; border-left: 5px solid var(--accent);
+      background: var(--bg); font-family: var(--font-mono); font-size: 0.81rem;
+    }
+    .canvas-wrap {
+      border: 3px solid var(--border); border-radius: var(--radius);
+      background: var(--surface); overflow: hidden;
+    }
+    #kandinsky-canvas { display: block; width: 100%; height: clamp(480px, 72dvh, 760px); }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.55rem; }
+    .swatch-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 0.4rem; }
+    .swatch-chip {
+      display: flex; align-items: center; gap: 0.45rem;
+      padding: 0.35rem 0.5rem; border: 2px solid var(--border); border-radius: 6px;
+      background: var(--bg); font-family: var(--font-mono); font-size: 0.75rem; font-weight: 700;
+    }
+    .swatch-box { width: 18px; height: 18px; border: 1.5px solid var(--border); border-radius: 3px; flex-shrink: 0; }
+    footer {
+      max-width: 1440px; margin: 1rem auto 2rem; padding: 0.85rem 1rem;
+      border-top: 3px solid var(--border); font-size: 0.88rem; font-weight: 700;
+    }
+    @media (max-width: 980px) { .layout { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div>
+        <h1>Vuurtoren — Metrische Constructie &amp; Kandinsky 8 FC Kleurstudie</h1>
+        <p class="subtitle">Trapezium (b₁=4,0 · b₂=2,4 · h=6,5 · 83°) · Lantaarn M(0; 8,0) · Stralen 10°/25°/40°/60° · Bauhaus Kleur-Vormtheorie in 8 FC-kleuren</p>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="layout">
+      <!-- LINKER KOLOM: CANVAS + 8 FC KLEURSTALEN -->
+      <div style="display: grid; gap: 0.65rem;">
+        <div class="canvas-wrap">
+          <canvas id="kandinsky-canvas" aria-label="Metrische geometrische vuurtorenconstructie met 8 FC Kandinsky-kleuren"></canvas>
+        </div>
+        <div class="status-line" id="math-metrics" aria-live="polite">Berekenen…</div>
+        <div class="swatch-strip" id="fc-swatches" aria-label="8 Faber-Castell Polychromos kleurstalen"></div>
+      </div>
+
+      <!-- RECHTER KOLOM: LAGEN & PARAMETERS -->
+      <div style="display: grid; gap: 0.75rem;">
+
+        <!-- 1. CONSTRUCTIE- & KLEURLAGEN -->
+        <section class="card card-ivory" aria-labelledby="h-layers">
+          <h2 id="h-layers">1. Teken- &amp; Constructielagen</h2>
+          <div class="btn-row">
+            <button type="button" class="btn is-active" id="tog-grid" aria-pressed="true">Metrisch Raster</button>
+            <button type="button" class="btn is-active" id="tog-color" aria-pressed="true">Kandinsky 8 FC</button>
+            <button type="button" class="btn is-active" id="tog-beams" aria-pressed="true">Stralen &amp; Bogen</button>
+            <button type="button" class="btn is-active" id="tog-float" aria-pressed="true">Zwevende Vormen</button>
+            <button type="button" class="btn is-active" id="tog-waves" aria-pressed="true">Zigzag &amp; Sikkels</button>
+            <button type="button" class="btn is-active" id="tog-annot" aria-pressed="true">Maatlabels</button>
+            <button type="button" class="btn" id="tog-dark" aria-pressed="false">Donkere Lichtbak</button>
+          </div>
+        </section>
+
+        <!-- 2. METRISCHE TORENPARAMETERS -->
+        <section class="card" aria-labelledby="h-params">
+          <h2 id="h-params">2. Metrische Parameters (1 eenheid = 10 mm)</h2>
+          <div class="grid-2">
+            <label class="field">Onderbasis b₁: <span class="mono" id="lbl-b1">4,0</span>
+              <input type="range" id="sl-b1" min="2.8" max="5.4" step="0.1" value="4.0">
+            </label>
+            <label class="field">Bovenbasis b₂: <span class="mono" id="lbl-b2">2,4</span>
+              <input type="range" id="sl-b2" min="1.6" max="3.4" step="0.1" value="2.4">
+            </label>
+            <label class="field">Romphoogte h: <span class="mono" id="lbl-h">6,5</span>
+              <input type="range" id="sl-h" min="4.5" max="8.0" step="0.1" value="6.5">
+            </label>
+            <label class="field">Buitenboog r₂: <span class="mono" id="lbl-r2">3,8</span>
+              <input type="range" id="sl-r2" min="2.4" max="5.2" step="0.1" value="3.8">
+            </label>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn" id="btn-reset">Herstel metrische basis</button>
+            <button type="button" class="btn btn-ok" id="btn-svg">Download .svg</button>
+          </div>
+        </section>
+
+        <!-- 3. KANDINSKY KLEUR-VORM LEGENDA -->
+        <section class="card card-ivory" aria-labelledby="h-theory">
+          <h2 id="h-theory">3. Kandinsky Kleur-Vormregel</h2>
+          <div class="status-line">
+            <strong>Driehoek → FC 107 Geel</strong> (spits 75°, zigzag 45°–70°, stralen)<br>
+            <strong>Vierkant → FC 219 Rood</strong> (lantaarn 1,8×1,6, galerij, accenten)<br>
+            <strong>Cirkel → FC 143 / 120 Blauw</strong> (bogen r₁/r₂, C(x,y), kern)<br>
+            <strong>Trapezium → FC 214 Meekrap</strong> (romp 83°, as x = 0)<br>
+            <strong>Sikkels → FC 155 Turkoois</strong> (golven &amp; maansikkels langs y = 0)
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    Alleen voor particulier en persoonlijk gebruik. Bedrijven en overheid hebben geen toestemming tot gebruik van deze code of lay-out.
+  </footer>
+
+  <script>
+    "use strict";
+
+    const FC_PALETTE = [
+      { id: "FC 107", name: "Cadmium Yellow",   hex: "#FFD100", role: "Driehoek / Stralen" },
+      { id: "FC 219", name: "Deep Scarlet Red", hex: "#C9222B", role: "Vierkant / Lantaarn" },
+      { id: "FC 214", name: "Thuliet Meekrap",  hex: "#A31C1C", role: "Trapezium / As" },
+      { id: "FC 143", name: "Cobalt Blue",      hex: "#1D5FA8", role: "Cirkel / Bogen" },
+      { id: "FC 120", name: "Ultramarine",      hex: "#274399", role: "Diepe Cirkels" },
+      { id: "FC 155", name: "Helio Turquoise",  hex: "#007D94", role: "Sikkels / Golven" },
+      { id: "FC 199", name: "Black",            hex: "#1C1D1F", role: "ISO Lijnen / Grid" },
+      { id: "FC 103", name: "Ivory",            hex: "#FFF4D8", role: "Ondergrond / Kern" }
+    ];
+
+    const state = {
+      b1: 4.0, b2: 2.4, h: 6.5, r1: 1.8, r2: 3.8,
+      grid: true, color: true, beams: true, floaters: true, waves: true, annot: true, dark: false
+    };
+
+    function fmtNL(n, d) { return Number(n).toFixed(d).replace(".", ","); }
+
+    function drawCrescent(ctx, toC, scale, cx, cy, r, rotDeg, fillCol, strokeCol) {
+      ctx.save();
+      const p = toC(cx, cy);
+      ctx.translate(p.x, p.y);
+      ctx.rotate((rotDeg * Math.PI) / 180);
+      const R = r * scale;
+      ctx.beginPath();
+      ctx.arc(0, 0, R, -0.75 * Math.PI, 0.75 * Math.PI, false);
+      ctx.arc(R * 0.42, 0, R * 0.78, 0.62 * Math.PI, -0.62 * Math.PI, true);
+      ctx.closePath();
+      if (fillCol) { ctx.fillStyle = fillCol; ctx.fill(); }
+      ctx.strokeStyle = strokeCol; ctx.lineWidth = 1.6; ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawMiniGrid(ctx, toC, scale, cx, cy, cols, rows, cell, angleDeg, strokeCol) {
+      ctx.save();
+      const p = toC(cx, cy);
+      ctx.translate(p.x, p.y);
+      ctx.rotate((angleDeg * Math.PI) / 180);
+      const w = cols * cell * scale, h = rows * cell * scale;
+      ctx.strokeStyle = strokeCol; ctx.lineWidth = 1.1;
+      for (let i = 0; i <= cols; i++) {
+        const x = -w / 2 + i * cell * scale;
+        ctx.beginPath(); ctx.moveTo(x, -h / 2); ctx.lineTo(x, h / 2); ctx.stroke();
+      }
+      for (let j = 0; j <= rows; j++) {
+        const y = -h / 2 + j * cell * scale;
+        ctx.beginPath(); ctx.moveTo(-w / 2, y); ctx.lineTo(w / 2, y); ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function render() {
+      const c = document.getElementById("kandinsky-canvas");
+      const dpr = window.devicePixelRatio || 1;
+      const cw = c.clientWidth || 720, ch = c.clientHeight || 620;
+      if (c.width !== Math.round(cw * dpr) || c.height !== Math.round(ch * dpr)) {
+        c.width = Math.round(cw * dpr); c.height = Math.round(ch * dpr);
+      }
+      const ctx = c.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      /* Wereldruimte: x in [-7.5, +7.5], y in [-2.6, +12.8] */
+      const scale = Math.min(cw / 15.2, ch / 15.6);
+      const ox = cw * 0.5, oy = ch * 0.82;
+      function toC(x, y) { return { x: ox + x * scale, y: oy - y * scale }; }
+
+      const bgCol = state.dark ? "#0c1018" : "#FFF4D8";
+      const lineCol = state.dark ? "#E8EEF5" : "#1C1D1F";
+      ctx.fillStyle = bgCol;
+      ctx.fillRect(0, 0, cw, ch);
+
+      const mY = state.h + 1.5; /* Middelpunt lantaarn M(0, h + 1.5) -> 8.0 bij h = 6.5 */
+
+      /* 1. METRISCH RASTER (1 eenheid = 10 mm) */
+      if (state.grid) {
+        ctx.save();
+        ctx.strokeStyle = state.dark ? "rgba(120, 165, 220, 0.16)" : "rgba(28, 29, 31, 0.10)";
+        ctx.lineWidth = 1;
+        for (let x = -8; x <= 8; x += 1) {
+          const p0 = toC(x, -3), p1 = toC(x, 13);
+          ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
+        }
+        for (let y = -3; y <= 13; y += 1) {
+          const p0 = toC(-8, y), p1 = toC(8, y);
+          ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
+        }
+        /* Symmetrie-as x = 0 en zeeniveau y = 0 */
+        ctx.strokeStyle = "rgba(163, 28, 28, 0.55)";
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([8, 4, 2, 4]);
+        let a0 = toC(0, -2.5), a1 = toC(0, 12.2);
+        ctx.beginPath(); ctx.moveTo(a0.x, a0.y); ctx.lineTo(a1.x, a1.y); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.strokeStyle = state.dark ? "rgba(0, 125, 148, 0.65)" : "rgba(29, 95, 168, 0.45)";
+        let b0 = toC(-7.5, 0), b1 = toC(7.5, 0);
+        ctx.beginPath(); ctx.moveTo(b0.x, b0.y); ctx.lineTo(b1.x, b1.y); ctx.stroke();
+        ctx.restore();
+      }
+
+      /* 2. POLAIRE STRALEN & CONCENTRISCHE BOGEN VANUIT M(0, mY) */
+      if (state.beams) {
+        const pM = toC(0, mY);
+        const angles = [10, 25, 40, 60];
+        ctx.save();
+        /* Gele stralenbundels (FC 107) */
+        if (state.color) {
+          [[10, 25], [155, 170], [-15, -5], [185, 195]].forEach(function (pair) {
+            const a1 = (-pair[0] * Math.PI) / 180, a2 = (-pair[1] * Math.PI) / 180;
+            ctx.fillStyle = "rgba(255, 209, 0, 0.38)";
+            ctx.beginPath();
+            ctx.moveTo(pM.x, pM.y);
+            ctx.arc(pM.x, pM.y, (state.r2 + 1.8) * scale, a1, a2, true);
+            ctx.closePath();
+            ctx.fill();
+          });
+        }
+        /* Concentrische bogen r1 en r2 (FC 143 Cobalt Blue) */
+        [state.r1, state.r2].forEach(function (r, idx) {
+          ctx.strokeStyle = state.color ? (idx === 0 ? "#1D5FA8" : "#274399") : lineCol;
+          ctx.lineWidth = idx === 0 ? 2.2 : 1.6;
+          ctx.beginPath();
+          ctx.arc(pM.x, pM.y, r * scale, -Math.PI * 1.12, Math.PI * 0.12);
+          ctx.stroke();
+        });
+        /* Stralen 10°, 25°, 40°, 60° (rechts en gespiegeld links) */
+        ctx.strokeStyle = lineCol; ctx.lineWidth = 1.1; ctx.setLineDash([5, 4]);
+        angles.forEach(function (deg) {
+          [deg, 180 - deg].forEach(function (d) {
+            const rad = (d * Math.PI) / 180;
+            const pEnd = toC(Math.cos(rad) * (state.r2 + 2.0), mY + Math.sin(rad) * (state.r2 + 2.0));
+            ctx.beginPath(); ctx.moveTo(pM.x, pM.y); ctx.lineTo(pEnd.x, pEnd.y); ctx.stroke();
+          });
+        });
+        ctx.setLineDash([]);
+        ctx.restore();
+      }
+
+      /* 3. ZWEVENDE BAUHAUS-ELEMENTEN */
+      if (state.floaters) {
+        ctx.save();
+        /* Concentrische cirkels links & rechts (FC 143 / FC 120) */
+        [[-3.6, 5.2, 0.55], [4.4, 5.1, 0.42], [-4.5, 8.2, 0.68]].forEach(function (ci, i) {
+          const p = toC(ci[0], ci[1]);
+          if (state.color) {
+            ctx.fillStyle = i === 1 ? "rgba(39, 67, 153, 0.72)" : "rgba(29, 95, 168, 0.65)";
+            ctx.beginPath(); ctx.arc(p.x, p.y, ci[2] * scale, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = "#FFF4D8";
+            ctx.beginPath(); ctx.arc(p.x, p.y, ci[2] * 0.52 * scale, 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.strokeStyle = lineCol; ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.arc(p.x, p.y, ci[2] * scale, 0, Math.PI * 2); ctx.stroke();
+          ctx.beginPath(); ctx.arc(p.x, p.y, ci[2] * 0.52 * scale, 0, Math.PI * 2); ctx.stroke();
+        });
+
+        /* Zwevende vierkanten (FC 219 Rood) */
+        [[-5.8, 2.2, 0.45], [5.4, 6.2, 0.35], [-5.2, 6.5, 0.35]].forEach(function (sq) {
+          const p = toC(sq[0], sq[1]), s = sq[2] * scale;
+          if (state.color) { ctx.fillStyle = "#C9222B"; ctx.fillRect(p.x - s / 2, p.y - s / 2, s, s); }
+          ctx.strokeStyle = lineCol; ctx.lineWidth = 1.5; ctx.strokeRect(p.x - s / 2, p.y - s / 2, s, s);
+        });
+
+        /* Loodrechte snijdende lijnen links */
+        const lp1 = toC(-5.4, 5.4), lp2 = toC(-3.8, 1.8), lp3 = toC(-5.6, 3.1), lp4 = toC(-3.2, 4.2);
+        ctx.strokeStyle = lineCol; ctx.lineWidth = 2.0;
+        ctx.beginPath(); ctx.moveTo(lp1.x, lp1.y); ctx.lineTo(lp2.x, lp2.y); ctx.moveTo(lp3.x, lp3.y); ctx.lineTo(lp4.x, lp4.y); ctx.stroke();
+
+        /* Orthogonale rasters (3x5 links, geroteerd rechts) */
+        drawMiniGrid(ctx, toC, scale, -4.8, 1.3, 3, 5, 0.28, 0, lineCol);
+        drawMiniGrid(ctx, toC, scale, 4.9, 1.7, 4, 4, 0.24, 34, lineCol);
+
+        /* Maansikkels rond toren (FC 155 Turkoois) */
+        drawCrescent(ctx, toC, scale, 4.1, 6.3, 0.62, -25, state.color ? "#007D94" : null, lineCol);
+        drawCrescent(ctx, toC, scale, 4.4, 3.8, 0.95, 135, state.color ? "rgba(0, 125, 148, 0.78)" : null, lineCol);
+        ctx.restore();
+      }
+
+      /* 4. HOOFDCONSTRUCTIE VUURTOREN (TRAPEZIUM, GALERIJ, LANTAARN, SPITS) */
+      ctx.save();
+      const b1h = state.b1 / 2, b2h = state.b2 / 2, h = state.h;
+
+      /* 4A. Gelijkbenig trapezium (FC 214 Meekrap + FC 103 kern) */
+      const tBL = toC(-b1h, 0), tBR = toC(b1h, 0), tTR = toC(b2h, h), tTL = toC(-b2h, h);
+      ctx.beginPath();
+      ctx.moveTo(tBL.x, tBL.y); ctx.lineTo(tBR.x, tBR.y); ctx.lineTo(tTR.x, tTR.y); ctx.lineTo(tTL.x, tTL.y); ctx.closePath();
+      if (state.color) { ctx.fillStyle = "#A31C1C"; ctx.fill(); }
+      ctx.strokeStyle = lineCol; ctx.lineWidth = 2.4; ctx.stroke();
+
+      /* Middenstrook (FC 103 Ivoor) & ramen/deur (FC 199 Zwart) */
+      if (state.color) {
+        const sBL = toC(-b1h * 0.34, 0), sBR = toC(b1h * 0.34, 0), sTR = toC(b2h * 0.34, h), sTL = toC(-b2h * 0.34, h);
+        ctx.fillStyle = "#FFF4D8";
+        ctx.beginPath(); ctx.moveTo(sBL.x, sBL.y); ctx.lineTo(sBR.x, sBR.y); ctx.lineTo(sTR.x, sTR.y); ctx.lineTo(sTL.x, sTL.y); ctx.closePath(); ctx.fill();
+      }
+      /* Ramen & Deur */
+      const door = toC(-0.32, 1.15);
+      ctx.fillStyle = state.color ? "#1C1D1F" : "transparent";
+      ctx.strokeStyle = lineCol; ctx.lineWidth = 1.6;
+      ctx.fillRect(door.x, door.y, 0.64 * scale, 1.15 * scale);
+      ctx.strokeRect(door.x, door.y, 0.64 * scale, 1.15 * scale);
+      [3.7, 5.5].forEach(function (wy) {
+        const w = toC(-0.20, wy + 0.55);
+        ctx.fillRect(w.x, w.y, 0.40 * scale, 0.55 * scale);
+        ctx.strokeRect(w.x, w.y, 0.40 * scale, 0.55 * scale);
+      });
+
+      /* 4B. Galerij (3.2 x 0.5 — FC 219 Rood) */
+      const gal = toC(-1.6, h + 0.5);
+      if (state.color) { ctx.fillStyle = "#C9222B"; ctx.fillRect(gal.x, gal.y, 3.2 * scale, 0.5 * scale); }
+      ctx.strokeStyle = lineCol; ctx.lineWidth = 2.0;
+      ctx.strokeRect(gal.x, gal.y, 3.2 * scale, 0.5 * scale);
+
+      /* 4C. Vierkante lantaarn (1.8 x 1.6 rond M(0, h + 1.5)) */
+      const lan = toC(-0.9, h + 2.3);
+      if (state.color) { ctx.fillStyle = "#C9222B"; ctx.fillRect(lan.x, lan.y, 1.8 * scale, 1.6 * scale); }
+      ctx.strokeStyle = lineCol; ctx.lineWidth = 2.0;
+      ctx.strokeRect(lan.x, lan.y, 1.8 * scale, 1.6 * scale);
+
+      /* Ingeschreven cirkel r = 0.6 op M(0, mY) */
+      const pM = toC(0, mY);
+      if (state.color) { ctx.fillStyle = "#FFF4D8"; ctx.beginPath(); ctx.arc(pM.x, pM.y, 0.6 * scale, 0, Math.PI * 2); ctx.fill(); }
+      ctx.strokeStyle = state.color ? "#1D5FA8" : lineCol; ctx.lineWidth = 2.0;
+      ctx.beginPath(); ctx.arc(pM.x, pM.y, 0.6 * scale, 0, Math.PI * 2); ctx.stroke();
+
+      /* 4D. Driehoekige spits (b = 2.2, h = 1.6, tophoek 75° — FC 107 Geel) */
+      const apL = toC(-1.1, h + 2.3), apR = toC(1.1, h + 2.3), apT = toC(0, h + 3.9);
+      ctx.beginPath(); ctx.moveTo(apL.x, apL.y); ctx.lineTo(apR.x, apR.y); ctx.lineTo(apT.x, apT.y); ctx.closePath();
+      if (state.color) { ctx.fillStyle = "#FFD100"; ctx.fill(); }
+      ctx.strokeStyle = lineCol; ctx.lineWidth = 2.2; ctx.stroke();
+
+      /* Topbol op spits */
+      const pTop = toC(0, h + 4.15);
+      if (state.color) { ctx.fillStyle = "#FFD100"; ctx.beginPath(); ctx.arc(pTop.x, pTop.y, 0.25 * scale, 0, Math.PI * 2); ctx.fill(); }
+      ctx.strokeStyle = lineCol; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.arc(pTop.x, pTop.y, 0.25 * scale, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+
+      /* 5. ZIGZAG-DRIEHOEKEN (45°–70°) & SIKKELS LANGS y = 0 */
+      if (state.waves) {
+        ctx.save();
+        const zigPts = [[-7.0, -0.4], [-5.6, 0.5], [-4.4, -0.8], [-3.0, 1.0], [-1.7, -0.7], [-0.4, 0.2], [1.1, -0.9], [2.7, 0.9], [4.1, -0.8], [5.4, 0.4], [6.9, -0.5]];
+        if (state.color) {
+          /* Geel en blauw zigzag-banden (Kandinsky golven) */
+          ctx.fillStyle = "rgba(29, 95, 168, 0.75)";
+          ctx.beginPath();
+          zigPts.forEach(function (pt, i) { const p = toC(pt[0], pt[1]); if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y); });
+          ctx.lineTo(toC(6.9, -1.6).x, toC(6.9, -1.6).y); ctx.lineTo(toC(-7.0, -1.6).x, toC(-7.0, -1.6).y); ctx.closePath(); ctx.fill();
+
+          ctx.fillStyle = "rgba(255, 209, 0, 0.85)";
+          ctx.beginPath();
+          zigPts.forEach(function (pt, i) { const p = toC(pt[0], pt[1] - 0.65); if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y); });
+          ctx.lineTo(toC(6.9, -1.9).x, toC(6.9, -1.9).y); ctx.lineTo(toC(-7.0, -1.9).x, toC(-7.0, -1.9).y); ctx.closePath(); ctx.fill();
+        }
+        ctx.strokeStyle = lineCol; ctx.lineWidth = 2.0;
+        ctx.beginPath();
+        zigPts.forEach(function (pt, i) { const p = toC(pt[0], pt[1]); if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y); });
+        ctx.stroke();
+
+        drawCrescent(ctx, toC, scale, -4.4, -0.6, 1.35, 65, state.color ? "#007D94" : null, lineCol);
+        drawCrescent(ctx, toC, scale, 4.3, -0.5, 1.25, 115, state.color ? "#007D94" : null, lineCol);
+        ctx.restore();
+      }
+
+      /* 6. MAATLABELS */
+      if (state.annot) {
+        ctx.save();
+        ctx.fillStyle = state.dark ? "#FFF4D8" : "#1C1D1F";
+        ctx.font = "bold 11px ui-monospace, monospace";
+        const baseAngle = (Math.atan2(state.h, Math.max(0.05, (state.b1 - state.b2) / 2)) * 180) / Math.PI;
+        ctx.fillText("x = 0", toC(0.15, 11.7).x, toC(0.15, 11.7).y);
+        ctx.fillText("M(0; " + fmtNL(mY, 1) + ")", toC(1.15, mY + 0.1).x, toC(1.15, mY + 0.1).y);
+        ctx.fillText("r₁=" + fmtNL(state.r1, 1) + " · r₂=" + fmtNL(state.r2, 1), toC(1.8, mY + 2.8).x, toC(1.8, mY + 2.8).y);
+        ctx.fillText(fmtNL(baseAngle, 1) + "°", toC(-b1h - 0.85, 0.35).x, toC(-b1h - 0.85, 0.35).y);
+        ctx.fillText("y = 0", toC(5.8, 0.25).x, toC(5.8, 0.25).y);
+        ctx.restore();
+      }
+
+      /* Live wiskundige samenvatting */
+      const dxBase = Math.max(0.001, (state.b1 - state.b2) / 2);
+      const theta = (Math.atan2(state.h, dxBase) * 180) / Math.PI;
+      const areaTrap = ((state.b1 + state.b2) / 2) * state.h;
+      const sideLen = Math.hypot(dxBase, state.h);
+      document.getElementById("math-metrics").textContent =
+        "Basishoek θ = " + fmtNL(theta, 2) + "° · Zijde s = " + fmtNL(sideLen, 2) +
+        " · Oppervlakte trapezium A = " + fmtNL(areaTrap, 2) +
+        " · Middelpunt M(0; " + fmtNL(mY, 1) + ") · Totale hoogte = " + fmtNL(state.h + 4.4, 1);
+    }
+
+    function exportSvg() {
+      const b1h = state.b1 / 2, b2h = state.b2 / 2, h = state.h, mY = h + 1.5;
+      const lines = [
+        '<?xml version="1.0" encoding="UTF-8"?>',
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-80 -130 160 160" width="160mm" height="160mm">',
+        '  <rect x="-80" y="-130" width="160" height="160" fill="#FFF4D8"/>',
+        '  <g stroke="#1C1D1F" stroke-width="0.5" stroke-linejoin="round">',
+        '    <circle cx="0" cy="' + (-mY * 10).toFixed(1) + '" r="' + (state.r2 * 10).toFixed(1) + '" fill="none" stroke="#274399" stroke-width="0.4"/>',
+        '    <circle cx="0" cy="' + (-mY * 10).toFixed(1) + '" r="' + (state.r1 * 10).toFixed(1) + '" fill="none" stroke="#1D5FA8" stroke-width="0.5"/>',
+        '    <polygon points="' + (-b1h * 10).toFixed(1) + ',0 ' + (b1h * 10).toFixed(1) + ',0 ' + (b2h * 10).toFixed(1) + ',' + (-h * 10).toFixed(1) + ' ' + (-b2h * 10).toFixed(1) + ',' + (-h * 10).toFixed(1) + '" fill="' + (state.color ? "#A31C1C" : "none") + '"/>',
+        '    <rect x="-16" y="' + (-(h + 0.5) * 10).toFixed(1) + '" width="32" height="5" fill="' + (state.color ? "#C9222B" : "none") + '"/>',
+        '    <rect x="-9" y="' + (-(h + 2.3) * 10).toFixed(1) + '" width="18" height="16" fill="' + (state.color ? "#C9222B" : "none") + '"/>',
+        '    <circle cx="0" cy="' + (-mY * 10).toFixed(1) + '" r="6" fill="#FFF4D8" stroke="#1D5FA8"/>',
+        '    <polygon points="-11,' + (-(h + 2.3) * 10).toFixed(1) + ' 11,' + (-(h + 2.3) * 10).toFixed(1) + ' 0,' + (-(h + 3.9) * 10).toFixed(1) + '" fill="' + (state.color ? "#FFD100" : "none") + '"/>',
+        '  </g>',
+        '</svg>'
+      ];
+      const blob = new Blob([lines.join("\n")], { type: "image/svg+xml;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a"); a.href = url; a.download = "vuurtoren_kandinsky_8fc.svg";
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    }
+
+    function init() {
+      const swBox = document.getElementById("fc-swatches");
+      FC_PALETTE.forEach(function (c) {
+        const chip = document.createElement("div"); chip.className = "swatch-chip";
+        const box = document.createElement("span"); box.className = "swatch-box"; box.style.backgroundColor = c.hex;
+        const txt = document.createElement("span"); txt.textContent = c.id + " · " + c.role;
+        chip.append(box, txt); swBox.appendChild(chip);
+      });
+
+      [["tog-grid", "grid"], ["tog-color", "color"], ["tog-beams", "beams"], ["tog-float", "floaters"], ["tog-waves", "waves"], ["tog-annot", "annot"], ["tog-dark", "dark"]].forEach(function (p) {
+        document.getElementById(p[0]).addEventListener("click", function (ev) {
+          state[p[1]] = !state[p[1]];
+          ev.currentTarget.classList.toggle("is-active", state[p[1]]);
+          ev.currentTarget.setAttribute("aria-pressed", state[p[1]] ? "true" : "false");
+          render();
+        });
+      });
+
+      [["sl-b1", "lbl-b1", "b1"], ["sl-b2", "lbl-b2", "b2"], ["sl-h", "lbl-h", "h"], ["sl-r2", "lbl-r2", "r2"]].forEach(function (cfg) {
+        document.getElementById(cfg[0]).addEventListener("input", function (ev) {
+          state[cfg[2]] = parseFloat(ev.target.value);
+          document.getElementById(cfg[1]).textContent = fmtNL(state[cfg[2]], 1);
+          render();
+        });
+      });
+
+      document.getElementById("btn-reset").addEventListener("click", function () {
+        Object.assign(state, { b1: 4.0, b2: 2.4, h: 6.5, r2: 3.8 });
+        [["sl-b1", "lbl-b1", 4.0], ["sl-b2", "lbl-b2", 2.4], ["sl-h", "lbl-h", 6.5], ["sl-r2", "lbl-r2", 3.8]].forEach(function (r) {
+          document.getElementById(r[0]).value = String(r[2]);
+          document.getElementById(r[1]).textContent = fmtNL(r[2], 1);
+        });
+        render();
+      });
+      document.getElementById("btn-svg").addEventListener("click", exportSvg);
+      window.addEventListener("resize", render);
+      render();
+    }
+
+    init();
+  </script>
+</body>
+</html>
