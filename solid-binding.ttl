@@ -8,11 +8,15 @@
 
 <> a ldp:BasicContainer, ldp:Container ;
    dct:title "Lichtsystemen — Automatische Solid Pod Binding" ;
-   dct:modified "2026-12-26T08:09:21.158Z"^^xsd:dateTime ;
+   dct:modified "2026-12-26T08:12:22.151Z"^^xsd:dateTime ;
    dct:license "Alleen voor particulier en persoonlijk gebruik. Bedrijven en overheid hebben geen toestemming." ;
    ldp:contains
      <bind.html>,
      <De_Architectuur_van_het_Zichtbare_%E2%80%94_Observatorium_voor_Ste%281%29.html>,
+     <gemini-code-1798271486879.html>,
+     <gemini-code-1798271709349.html>,
+     <gemini-code-1798271753446.html>,
+     <gemini-code-1798272209828.html>,
      <How_Your_Brain_Actively_Edits_Reality.mp4>,
      <index.html>,
      <Kleurenkaart_en_Lichtechtheidsoverzicht.html>,

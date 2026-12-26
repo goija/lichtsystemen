@@ -1,6 +1,6 @@
 {
   "base": "https://lichtsystemen.vercel.app/",
-  "updated": "2026-12-26T08:09:21.158Z",
+  "updated": "2026-12-26T08:12:22.151Z",
   "external": [
     {
       "title": "Uitgebreid Leerblad: C2PA Content Credentials",
@@ -17,6 +17,26 @@
     {
       "name": "De_Architectuur_van_het_Zichtbare_—_Observatorium_voor_Ste(1).html",
       "href": "./De_Architectuur_van_het_Zichtbare_%E2%80%94_Observatorium_voor_Ste%281%29.html",
+      "format": "text/html"
+    },
+    {
+      "name": "gemini-code-1798271486879.html",
+      "href": "./gemini-code-1798271486879.html",
+      "format": "text/html"
+    },
+    {
+      "name": "gemini-code-1798271709349.html",
+      "href": "./gemini-code-1798271709349.html",
+      "format": "text/html"
+    },
+    {
+      "name": "gemini-code-1798271753446.html",
+      "href": "./gemini-code-1798271753446.html",
+      "format": "text/html"
+    },
+    {
+      "name": "gemini-code-1798272209828.html",
+      "href": "./gemini-code-1798272209828.html",
       "format": "text/html"
     },
     {
