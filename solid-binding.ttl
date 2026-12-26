@@ -8,7 +8,7 @@
 
 <> a ldp:BasicContainer, ldp:Container ;
    dct:title "Lichtsystemen — Automatische Solid Pod Binding" ;
-   dct:modified "2026-12-26T17:41:59.037Z"^^xsd:dateTime ;
+   dct:modified "2026-12-26T17:43:52.930Z"^^xsd:dateTime ;
    dct:license "Alleen voor particulier en persoonlijk gebruik. Bedrijven en overheid hebben geen toestemming." ;
    ldp:contains
      <bind.html>,
@@ -48,6 +48,7 @@
      <paulklee.jpeg>,
      <pibcassovuuroren.jpeg>,
      <picassomeetkundig.jpeg>,
+     <Raaf%20Arcering%20Werkblad.html>,
      <raaf.html>,
      <rene%20margerite%20.jpeg>,
      <renemargarite%20meetkundig.jpeg>,
@@ -57,6 +58,7 @@
      <techniek.html>,
      <tessellatie.html>,
      <totaalcockpit_v17_lichtsystemen_vortex_xerte_pro_solid_lws_suite%281%29.html>,
+     <Vissen%20%26%20Vuurtorens%20Arcering.html>,
      <Vissen%2C_schubben___vinnen_%E2%80%94_Kleurpotlood___444-Model.html>,
      <Vuurtorens%2C_schaal___metriek_%E2%80%94_Kleurpotlood___444-Model.html>,
      <werkblad_kandinsky_detail.png>,

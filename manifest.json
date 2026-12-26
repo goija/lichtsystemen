@@ -1,6 +1,6 @@
 {
   "base": "https://lichtsystemen.vercel.app/",
-  "updated": "2026-12-26T17:41:59.037Z",
+  "updated": "2026-12-26T17:43:52.930Z",
   "external": [
     {
       "title": "Uitgebreid Leerblad: C2PA Content Credentials",
@@ -195,6 +195,11 @@
       "format": "application/octet-stream"
     },
     {
+      "name": "Raaf Arcering Werkblad.html",
+      "href": "./Raaf%20Arcering%20Werkblad.html",
+      "format": "text/html"
+    },
+    {
       "name": "raaf.html",
       "href": "./raaf.html",
       "format": "text/html"
@@ -237,6 +242,11 @@
     {
       "name": "totaalcockpit_v17_lichtsystemen_vortex_xerte_pro_solid_lws_suite(1).html",
       "href": "./totaalcockpit_v17_lichtsystemen_vortex_xerte_pro_solid_lws_suite%281%29.html",
+      "format": "text/html"
+    },
+    {
+      "name": "Vissen & Vuurtorens Arcering.html",
+      "href": "./Vissen%20%26%20Vuurtorens%20Arcering.html",
       "format": "text/html"
     },
     {
