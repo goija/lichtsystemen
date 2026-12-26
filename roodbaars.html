@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light">
+  <title>ln(x) Studie — Technische Teken- &amp; Constructiemodule</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #fff4d8;       /* FC 103 Ivoor */
+      --surface-alt: #f8f6f1;
+      --ink: #1c1d1f;           /* FC 199 Zwart */
+      --accent: #a31c1c;        /* Zeeuws Meekrap-rood */
+      --info: #1d5fa8;
+      --ok: #135c36;
+      --border: #1c1d1f;
+      --focus: #0044cc;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, sans-serif;
+      --font-mono: ui-monospace, "Cascadia Mono", "DejaVu Sans Mono", Menlo, Consolas, monospace;
+      --radius: 8px;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; background: var(--bg); color: var(--ink);
+      font-family: var(--font-sans); font-size: 16px; line-height: 1.5;
+    }
+    :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+    header { border-bottom: 4px solid var(--accent); background: var(--surface); padding: 0.75rem 1rem; }
+    .wrap, main { max-width: 1420px; margin: 0 auto; display: grid; gap: 0.85rem; }
+    main { padding: 0.9rem 1rem; }
+    h1 { margin: 0; font-size: clamp(1.15rem, 1rem + 0.8vw, 1.55rem); }
+    h2 { margin: 0 0 0.4rem; font-size: 1.05rem; border-bottom: 2px solid var(--accent); padding-bottom: 0.2rem; }
+    .subtitle { margin: 0.15rem 0 0; font-size: 0.86rem; color: #3d4147; }
+    .layout { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(320px, 1fr); gap: 0.9rem; align-items: start; }
+    .card { border: 2px solid var(--border); border-radius: var(--radius); background: var(--surface-alt); padding: 0.8rem; display: grid; gap: 0.6rem; }
+    .card-ivory { background: var(--surface); }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; }
+    .btn {
+      min-height: 44px; min-width: 44px; padding: 0.35rem 0.7rem;
+      border: 2px solid var(--border); border-radius: var(--radius);
+      background: var(--bg); color: var(--ink); font-family: inherit;
+      font-size: 0.86rem; font-weight: 700; cursor: pointer;
+    }
+    .btn:hover { background: var(--surface-alt); }
+    .btn.is-active, .btn-primary { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+    .btn-ok { background: var(--ok); color: #ffffff; border-color: var(--border); }
+    .btn-info { background: var(--info); color: #ffffff; border-color: var(--border); }
+    label.field { display: grid; gap: 0.2rem; font-weight: 700; font-size: 0.84rem; }
+    input[type="range"] { width: 100%; min-height: 36px; accent-color: var(--accent); cursor: pointer; }
+    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+    .status-line {
+      padding: 0.5rem 0.7rem; border-left: 5px solid var(--accent);
+      background: var(--bg); font-family: var(--font-mono); font-size: 0.82rem;
+    }
+    .canvas-wrap {
+      border: 3px solid var(--border); border-radius: var(--radius);
+      background: var(--surface); overflow: hidden;
+    }
+    #study-canvas { display: block; width: 100%; height: clamp(420px, 64dvh, 660px); cursor: crosshair; touch-action: none; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.55rem; }
+    footer {
+      max-width: 1420px; margin: 1rem auto 2rem; padding: 0.85rem 1rem;
+      border-top: 3px solid var(--border); font-size: 0.88rem; font-weight: 700;
+    }
+    @media (max-width: 980px) { .layout { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div>
+        <h1>ln(x) Studie — Technische Teken- &amp; Constructiemodule</h1>
+        <p class="subtitle">Dubbel Raster (Cartesisch + Polair) · Logaritmische hulplijn y = a·ln(b·(x−x₀)) + y₀ · ISO-pennen (0,18–0,70 mm) · Live SVG-export</p>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="layout">
+      <!-- LINKER KOLOM: CANVAS & TELEMETRIE -->
+      <div style="display: grid; gap: 0.65rem;">
+        <div class="canvas-wrap">
+          <canvas id="study-canvas" tabindex="0" aria-label="Interactief technisch tekenblad voor de ln(x) studie"></canvas>
+        </div>
+        <div class="status-line" id="telemetry" aria-live="polite">
+          Positie: (0,0; 0,0) mm · Actieve pen: 0,50 mm (Doorgetrokken) · Vrije lijnen: 0
+        </div>
+      </div>
+
+      <!-- RECHTER KOLOM: TECHNIEK-LAGEN & PARAMETERS -->
+      <div style="display: grid; gap: 0.75rem;">
+
+        <!-- 1. CONSTRUCTIELAGEN (STAPPENPLAN) -->
+        <section class="card card-ivory" aria-labelledby="h-layers">
+          <h2 id="h-layers">1. Constructielagen (Stap voor stap)</h2>
+          <div class="btn-row">
+            <button type="button" class="btn is-active" id="tog-grid" aria-pressed="true">Dubbel Raster</button>
+            <button type="button" class="btn is-active" id="tog-lnx" aria-pressed="true">ln(x)-Curve (0,18)</button>
+            <button type="button" class="btn is-active" id="tog-contour" aria-pressed="true">Hoofdcontour (0,50)</button>
+            <button type="button" class="btn is-active" id="tog-details" aria-pressed="true">Oog &amp; Kieuw (0,35)</button>
+            <button type="button" class="btn is-active" id="tog-fins" aria-pressed="true">Vinnen &amp; Stralen (0,25)</button>
+            <button type="button" class="btn is-active" id="tog-labels" aria-pressed="true">Labels (ln(x), 16, 59)</button>
+            <button type="button" class="btn" id="tog-handles" aria-pressed="false">Bézier-punten</button>
+          </div>
+        </section>
+
+        <!-- 2. WISKUNDIGE LN(X) CURVE -->
+        <section class="card" aria-labelledby="h-math">
+          <h2 id="h-math">2. Wiskundige ln(x)-Hulplijn</h2>
+          <div class="grid-2">
+            <label class="field">Amplitude a: <span class="mono" id="lbl-a">14,0</span>
+              <input type="range" id="sl-a" min="4" max="30" step="0.5" value="14">
+            </label>
+            <label class="field">Schaal b: <span class="mono" id="lbl-b">0,18</span>
+              <input type="range" id="sl-b" min="0.05" max="0.60" step="0.01" value="0.18">
+            </label>
+            <label class="field">Verschuiving x₀ (mm): <span class="mono" id="lbl-x0">-52</span>
+              <input type="range" id="sl-x0" min="-70" max="-20" step="1" value="-52">
+            </label>
+            <label class="field">Hoogte y₀ (mm): <span class="mono" id="lbl-y0">-12</span>
+              <input type="range" id="sl-y0" min="-35" max="20" step="1" value="-12">
+            </label>
+          </div>
+          <div class="status-line" id="formula-out">y(x) = 14,0 · ln(0,18 · (x + 52)) − 12,0</div>
+        </section>
+
+        <!-- 3. ZELF OVERTEKENEN (ISO-PENNEN) -->
+        <section class="card card-ivory" aria-labelledby="h-pen">
+          <h2 id="h-pen">3. Zelf Overtekenen (Rotring / ISO)</h2>
+          <div class="btn-row" role="group" aria-label="Kies ISO pen">
+            <button type="button" class="btn" data-pen="0.18" data-dash="dotted">0,18 mm Stip [1]</button>
+            <button type="button" class="btn" data-pen="0.25" data-dash="solid">0,25 mm Vin [2]</button>
+            <button type="button" class="btn" data-pen="0.35" data-dash="solid">0,35 mm Detail [3]</button>
+            <button type="button" class="btn is-active" data-pen="0.50" data-dash="solid">0,50 mm Contour [4]</button>
+            <button type="button" class="btn" data-pen="0.70" data-dash="solid">0,70 mm Zwaar [5]</button>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn" id="btn-undo">Stap terug (Ctrl+Z)</button>
+            <button type="button" class="btn" id="btn-clear-user">Wis eigen lijnen</button>
+            <button type="button" class="btn btn-ok" id="btn-export-svg">Download .svg</button>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    Alleen voor particulier en persoonlijk gebruik. Bedrijven en overheid hebben geen toestemming tot gebruik van deze code of lay-out.
+  </footer>
+
+  <script>
+    "use strict";
+
+    const PX_PER_MM = 5.5; /* 1 mm = 5.5 px op standaard zoom */
+
+    const state = {
+      layers: { grid: true, lnx: true, contour: true, details: true, fins: true, labels: true, handles: false },
+      lnx: { a: 14.0, b: 0.18, x0: -52, y0: -12 },
+      penMm: 0.50,
+      penDash: "solid",
+      userStrokes: [],
+      activeStroke: null,
+      isDown: false
+    };
+
+    /* Vooraf geconstrueerde Bézier-segmenten in mm (oorsprong 0,0 in midden) */
+    const FISH_BEZIERS = {
+      /* Hoofdcontour: rug, buik, staart */
+      back:  [{ x: -52, y: -4 }, { x: -35, y: 28 }, { x: 8, y: 30 }, { x: 34, y: 2 }],
+      belly: [{ x: -50, y: -8 }, { x: -24, y: -22 }, { x: 6, y: -12 }, { x: 34, y: -6 }],
+      tailTop: [{ x: 34, y: 2 }, { x: 46, y: 12 }, { x: 58, y: 18 }, { x: 64, y: 16 }],
+      tailMidTop: [{ x: 64, y: 16 }, { x: 52, y: 6 }, { x: 48, y: -2 }, { x: 47, y: -4 }],
+      tailMidBot: [{ x: 47, y: -4 }, { x: 49, y: -10 }, { x: 52, y: -18 }, { x: 50, y: -32 }],
+      tailBot: [{ x: 34, y: -6 }, { x: 38, y: -16 }, { x: 44, y: -26 }, { x: 50, y: -32 }],
+      /* Kieuwdeksel & Bek */
+      gill:  [{ x: -25, y: 10 }, { x: -18, y: -2 }, { x: -24, y: -14 }, { x: -34, y: -16 }],
+      mouth: [{ x: -52, y: -4 }, { x: -45, y: -5 }, { x: -42, y: -7 }, { x: -50, y: -8 }],
+      /* Vinnen */
+      dorsal: [{ x: -26, y: 22 }, { x: -12, y: 42 }, { x: 14, y: 34 }, { x: 28, y: 11 }],
+      pectoral: [{ x: -18, y: -2 }, { x: -6, y: 6 }, { x: 4, y: 8 }, { x: -8, y: -8 }],
+      pelvic: [{ x: -16, y: -16 }, { x: -12, y: -26 }, { x: -4, y: -30 }, { x: -4, y: -17 }],
+      anal: [{ x: 6, y: -11 }, { x: 14, y: -22 }, { x: 20, y: -16 }, { x: 24, y: -8 }]
+    };
+
+    const EYE = { x: -39, y: 2, rOuter: 4.2, rPupil: 2.1 };
+
+    function fmtNL(n, d) { return Number(n).toFixed(d).replace(".", ","); }
+    function mmToCanvas(xMm, yMm, cw, ch) {
+      return { x: cw / 2 + xMm * PX_PER_MM, y: ch / 2 - yMm * PX_PER_MM };
+    }
+    function canvasToMm(cx, cy, cw, ch) {
+      return { x: (cx - cw / 2) / PX_PER_MM, y: (ch / 2 - cy) / PX_PER_MM };
+    }
+    function lwPx(mm) { return Math.max(0.8, mm * 3.8); }
+
+    function drawCubic(ctx, pts, cw, ch) {
+      const p0 = mmToCanvas(pts[0].x, pts[0].y, cw, ch);
+      const p1 = mmToCanvas(pts[1].x, pts[1].y, cw, ch);
+      const p2 = mmToCanvas(pts[2].x, pts[2].y, cw, ch);
+      const p3 = mmToCanvas(pts[3].x, pts[3].y, cw, ch);
+      ctx.beginPath();
+      ctx.moveTo(p0.x, p0.y);
+      ctx.bezierCurveTo(p1.x, p1.y, p2.x, p2.y, p3.x, p3.y);
+      ctx.stroke();
+
+      if (state.layers.handles) {
+        ctx.save();
+        ctx.strokeStyle = "#1d5fa8"; ctx.lineWidth = 1; ctx.setLineDash([3, 3]);
+        ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.moveTo(p3.x, p3.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+        ctx.setLineDash([]);
+        [p0, p1, p2, p3].forEach(function (p, i) {
+          ctx.fillStyle = (i === 0 || i === 3) ? "#a31c1c" : "#ffd100";
+          ctx.strokeStyle = "#1c1d1f"; ctx.lineWidth = 1.2;
+          ctx.beginPath(); ctx.arc(p.x, p.y, 4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        });
+        ctx.restore();
+      }
+    }
+
+    function render() {
+      const c = document.getElementById("study-canvas");
+      const dpr = window.devicePixelRatio || 1;
+      const cw = c.clientWidth || 760, ch = c.clientHeight || 500;
+      if (c.width !== Math.round(cw * dpr) || c.height !== Math.round(ch * dpr)) {
+        c.width = Math.round(cw * dpr); c.height = Math.round(ch * dpr);
+      }
+      const ctx = c.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      /* Basis Ivoor */
+      ctx.fillStyle = "#fff4d8";
+      ctx.fillRect(0, 0, cw, ch);
+
+      /* LAAG 1: DUBBEL RASTER (CARTESISCH + POLAIR) */
+      if (state.layers.grid) {
+        ctx.save();
+        const step = 10 * PX_PER_MM;
+        ctx.strokeStyle = "rgba(114, 121, 130, 0.25)";
+        ctx.lineWidth = 1;
+        for (let x = (cw / 2) % step; x < cw; x += step) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, ch); ctx.stroke(); }
+        for (let y = (ch / 2) % step; y < ch; y += step) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(cw, y); ctx.stroke(); }
+
+        /* Polaire bogen & stralen */
+        ctx.strokeStyle = "rgba(29, 95, 168, 0.24)";
+        for (let r = step; r < Math.max(cw, ch); r += step * 1.5) {
+          ctx.beginPath(); ctx.arc(cw / 2, ch / 2, r, 0, Math.PI * 2); ctx.stroke();
+        }
+        [0, 30, 45, 60, 90, 120, 135, 150, 180, 210, 225, 240, 270, 300, 315, 330].forEach(function (deg) {
+          const rad = (deg * Math.PI) / 180;
+          ctx.beginPath();
+          ctx.moveTo(cw / 2, ch / 2);
+          ctx.lineTo(cw / 2 + Math.cos(rad) * cw, ch / 2 - Math.sin(rad) * cw);
+          ctx.stroke();
+        });
+        /* Hoofdassen */
+        ctx.strokeStyle = "rgba(163, 28, 28, 0.40)";
+        ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.moveTo(0, ch / 2); ctx.lineTo(cw, ch / 2); ctx.moveTo(cw / 2, 0); ctx.lineTo(cw / 2, ch); ctx.stroke();
+        ctx.restore();
+      }
+
+      /* LAAG 2: WISKUNDIGE LN(X)-CURVE (0,18 MM STIPPELLIJN) */
+      if (state.layers.lnx) {
+        ctx.save();
+        ctx.strokeStyle = "#1c1d1f";
+        ctx.lineWidth = lwPx(0.18);
+        ctx.setLineDash([2, 4]);
+        ctx.beginPath();
+        let started = false;
+        for (let xMm = state.lnx.x0 + 1.5; xMm <= 36; xMm += 0.5) {
+          const arg = state.lnx.b * (xMm - state.lnx.x0);
+          if (arg <= 0.01) continue;
+          const yMm = state.lnx.a * Math.log(arg) + state.lnx.y0;
+          const p = mmToCanvas(xMm, yMm, cw, ch);
+          if (!started) { ctx.moveTo(p.x, p.y); started = true; } else ctx.lineTo(p.x, p.y);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      /* LAAG 3A: HOOFDCONTOUR (0,50 MM) */
+      if (state.layers.contour) {
+        ctx.save();
+        ctx.strokeStyle = "#1c1d1f";
+        ctx.lineWidth = lwPx(0.50);
+        ctx.lineCap = "round"; ctx.lineJoin = "round";
+        drawCubic(ctx, FISH_BEZIERS.back, cw, ch);
+        drawCubic(ctx, FISH_BEZIERS.belly, cw, ch);
+        drawCubic(ctx, FISH_BEZIERS.tailTop, cw, ch);
+        drawCubic(ctx, FISH_BEZIERS.tailMidTop, cw, ch);
+        drawCubic(ctx, FISH_BEZIERS.tailMidBot, cw, ch);
+        drawCubic(ctx, FISH_BEZIERS.tailBot, cw, ch);
+        ctx.restore();
+      }
+
+      /* LAAG 3B: OOG (PASSER) & KIEUWDEKSEL (0,35 MM) */
+      if (state.layers.details) {
+        ctx.save();
+        ctx.strokeStyle = "#1c1d1f";
+        ctx.lineWidth = lwPx(0.35);
+        ctx.lineCap = "round";
+        drawCubic(ctx, FISH_BEZIERS.gill, cw, ch);
+        drawCubic(ctx, FISH_BEZIERS.mouth, cw, ch);
+
+        const ep = mmToCanvas(EYE.x, EYE.y, cw, ch);
+        ctx.beginPath(); ctx.arc(ep.x, ep.y, EYE.rOuter * PX_PER_MM, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = "#1c1d1f";
+        ctx.beginPath(); ctx.arc(ep.x, ep.y, EYE.rPupil * PX_PER_MM, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath(); ctx.arc(ep.x - 2, ep.y - 2, 2.2, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+
+      /* LAAG 3C: VINNEN & VINSTRALEN (0,25 MM) */
+      if (state.layers.fins) {
+        ctx.save();
+        ctx.strokeStyle = "#1c1d1f";
+        ctx.lineWidth = lwPx(0.25);
+        ctx.lineCap = "round";
+        drawCubic(ctx, FISH_BEZIERS.dorsal, cw, ch);
+        drawCubic(ctx, FISH_BEZIERS.pectoral, cw, ch);
+        drawCubic(ctx, FISH_BEZIERS.pelvic, cw, ch);
+        drawCubic(ctx, FISH_BEZIERS.anal, cw, ch);
+
+        /* Vinstraal-arcering op rugvin (0,18 mm) */
+        ctx.lineWidth = lwPx(0.18);
+        for (let i = 0; i < 10; i++) {
+          const t = (i + 1) / 11;
+          const bx = -24 + t * 48, by = 22 + Math.sin(t * Math.PI) * 8;
+          const tx = bx - 3, ty = by + 11 - t * 6;
+          const p0 = mmToCanvas(bx, by, cw, ch), p1 = mmToCanvas(tx, ty, cw, ch);
+          ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      /* LAAG 3D: LABELS (ln(x), 16, 59) */
+      if (state.layers.labels) {
+        ctx.save();
+        ctx.fillStyle = "#1c1d1f";
+        ctx.font = "bold 22px Georgia, serif";
+        const pLn = mmToCanvas(-6, 13, cw, ch);
+        const p16 = mmToCanvas(-4, -25, cw, ch);
+        const p59 = mmToCanvas(-56, 30, cw, ch);
+        ctx.fillText("ln(x)", pLn.x, pLn.y);
+        ctx.fillText("16", p16.x, p16.y);
+        ctx.fillText("59", p59.x, p59.y);
+        ctx.restore();
+      }
+
+      /* LAAG 4: EIGEN OVERGETEKENDE LIJNEN */
+      const allStrokes = state.activeStroke ? state.userStrokes.concat([state.activeStroke]) : state.userStrokes;
+      allStrokes.forEach(function (st) {
+        if (st.pts.length < 2) return;
+        ctx.save();
+        ctx.strokeStyle = "#a31c1c";
+        ctx.lineWidth = lwPx(st.mm);
+        ctx.lineCap = "round"; ctx.lineJoin = "round";
+        ctx.setLineDash(st.dash === "dotted" ? [2, 4] : []);
+        ctx.beginPath();
+        st.pts.forEach(function (pt, idx) {
+          const p = mmToCanvas(pt.x, pt.y, cw, ch);
+          if (idx === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
+        });
+        ctx.stroke();
+        ctx.restore();
+      });
+    }
+
+    function exportSvg() {
+      const w = 160, h = 110; /* mm */
+      const lines = [
+        '<?xml version="1.0" encoding="UTF-8"?>',
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + (-w / 2) + ' ' + (-h / 2) + ' ' + w + ' ' + h + '" width="' + w + 'mm" height="' + h + 'mm">',
+        '  <rect x="' + (-w / 2) + '" y="' + (-h / 2) + '" width="' + w + '" height="' + h + '" fill="#FFF4D8"/>'
+      ];
+      function pushCubic(pts, sw) {
+        const d = "M " + pts[0].x + "," + (-pts[0].y) + " C " + pts[1].x + "," + (-pts[1].y) + " " + pts[2].x + "," + (-pts[2].y) + " " + pts[3].x + "," + (-pts[3].y);
+        lines.push('  <path d="' + d + '" fill="none" stroke="#1C1D1F" stroke-width="' + sw + '" stroke-linecap="round"/>');
+      }
+      if (state.layers.contour) {
+        ["back", "belly", "tailTop", "tailMidTop", "tailMidBot", "tailBot"].forEach(function (k) { pushCubic(FISH_BEZIERS[k], 0.50); });
+      }
+      if (state.layers.details) {
+        pushCubic(FISH_BEZIERS.gill, 0.35); pushCubic(FISH_BEZIERS.mouth, 0.35);
+        lines.push('  <circle cx="' + EYE.x + '" cy="' + (-EYE.y) + '" r="' + EYE.rOuter + '" fill="none" stroke="#1C1D1F" stroke-width="0.35"/>');
+        lines.push('  <circle cx="' + EYE.x + '" cy="' + (-EYE.y) + '" r="' + EYE.rPupil + '" fill="#1C1D1F"/>');
+      }
+      if (state.layers.fins) {
+        ["dorsal", "pectoral", "pelvic", "anal"].forEach(function (k) { pushCubic(FISH_BEZIERS[k], 0.25); });
+      }
+      if (state.layers.lnx) {
+        const pts = [];
+        for (let x = state.lnx.x0 + 1.5; x <= 36; x += 1) {
+          const arg = state.lnx.b * (x - state.lnx.x0);
+          if (arg > 0.01) pts.push((pts.length ? "L" : "M") + x.toFixed(1) + "," + (-(state.lnx.a * Math.log(arg) + state.lnx.y0)).toFixed(1));
+        }
+        lines.push('  <path d="' + pts.join(" ") + '" fill="none" stroke="#1C1D1F" stroke-width="0.18" stroke-dasharray="1 1.5"/>');
+      }
+      state.userStrokes.forEach(function (st) {
+        if (st.pts.length < 2) return;
+        const d = st.pts.map(function (p, i) { return (i ? "L" : "M") + p.x.toFixed(1) + "," + (-p.y).toFixed(1); }).join(" ");
+        lines.push('  <path d="' + d + '" fill="none" stroke="#A31C1C" stroke-width="' + st.mm + '" stroke-linecap="round"/>');
+      });
+      lines.push("</svg>");
+      const blob = new Blob([lines.join("\n")], { type: "image/svg+xml;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a"); a.href = url; a.download = "lnx_studie_techniek.svg";
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    }
+
+    function updateFormulaText() {
+      const signX = state.lnx.x0 <= 0 ? "+ " + Math.abs(state.lnx.x0) : "− " + state.lnx.x0;
+      const signY = state.lnx.y0 >= 0 ? "+ " + fmtNL(state.lnx.y0, 1) : "− " + fmtNL(Math.abs(state.lnx.y0), 1);
+      document.getElementById("formula-out").textContent =
+        "y(x) = " + fmtNL(state.lnx.a, 1) + " · ln(" + fmtNL(state.lnx.b, 2) + " · (x " + signX + ")) " + signY;
+    }
+
+    function init() {
+      /* Laag-toggles */
+      [["tog-grid", "grid"], ["tog-lnx", "lnx"], ["tog-contour", "contour"], ["tog-details", "details"], ["tog-fins", "fins"], ["tog-labels", "labels"], ["tog-handles", "handles"]].forEach(function (pair) {
+        document.getElementById(pair[0]).addEventListener("click", function (ev) {
+          state.layers[pair[1]] = !state.layers[pair[1]];
+          ev.currentTarget.classList.toggle("is-active", state.layers[pair[1]]);
+          ev.currentTarget.setAttribute("aria-pressed", state.layers[pair[1]] ? "true" : "false");
+          render();
+        });
+      });
+
+      /* ln(x) sliders */
+      [["sl-a", "lbl-a", "a", 1], ["sl-b", "lbl-b", "b", 2], ["sl-x0", "lbl-x0", "x0", 0], ["sl-y0", "lbl-y0", "y0", 0]].forEach(function (cfg) {
+        document.getElementById(cfg[0]).addEventListener("input", function (ev) {
+          state.lnx[cfg[2]] = parseFloat(ev.target.value);
+          document.getElementById(cfg[1]).textContent = fmtNL(state.lnx[cfg[2]], cfg[3]);
+          updateFormulaText(); render();
+        });
+      });
+
+      /* ISO-pennen */
+      document.querySelectorAll("[data-pen]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          state.penMm = parseFloat(b.getAttribute("data-pen"));
+          state.penDash = b.getAttribute("data-dash");
+          document.querySelectorAll("[data-pen]").forEach(function (x) { x.classList.toggle("is-active", x === b); });
+        });
+      });
+
+      document.getElementById("btn-undo").addEventListener("click", function () { state.userStrokes.pop(); render(); });
+      document.getElementById("btn-clear-user").addEventListener("click", function () { state.userStrokes = []; render(); });
+      document.getElementById("btn-export-svg").addEventListener("click", exportSvg);
+
+      /* Tekenen op canvas */
+      const c = document.getElementById("study-canvas");
+      function getMm(ev) {
+        const r = c.getBoundingClientRect();
+        return canvasToMm(ev.clientX - r.left, ev.clientY - r.top, c.clientWidth, c.clientHeight);
+      }
+      c.addEventListener("pointerdown", function (ev) {
+        state.isDown = true; c.setPointerCapture(ev.pointerId);
+        state.activeStroke = { mm: state.penMm, dash: state.penDash, pts: [getMm(ev)] };
+        render();
+      });
+      c.addEventListener("pointermove", function (ev) {
+        const mm = getMm(ev);
+        document.getElementById("telemetry").textContent =
+          "Positie: (" + fmtNL(mm.x, 1) + "; " + fmtNL(mm.y, 1) + ") mm · Actieve pen: " + fmtNL(state.penMm, 2) + " mm (" + state.penDash + ") · Vrije lijnen: " + state.userStrokes.length;
+        if (state.isDown && state.activeStroke) { state.activeStroke.pts.push(mm); render(); }
+      });
+      c.addEventListener("pointerup", function () {
+        if (state.isDown && state.activeStroke) { state.userStrokes.push(state.activeStroke); state.activeStroke = null; }
+        state.isDown = false; render();
+      });
+
+      /* Sneltoetsen 1-5 & Ctrl+Z */
+      document.addEventListener("keydown", function (e) {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); state.userStrokes.pop(); render(); return; }
+        const btns = document.querySelectorAll("[data-pen]");
+        if (/^[1-5]$/.test(e.key)) { btns[parseInt(e.key, 10) - 1].click(); }
+      });
+
+      window.addEventListener("resize", render);
+      updateFormulaText();
+      render();
+    }
+
+    init();
+  </script>
+</body>
+</html>
