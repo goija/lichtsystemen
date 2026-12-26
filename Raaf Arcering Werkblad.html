@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Raaf — Arcering &amp; Complementaire Kleuren</title>
+<style>
+  :root{
+    --paper:#faf4e4; --ink:#1c1c2b; --line:#2a2a3a;
+    --c199:#202030; --c232a:#A0A0A0; --c232b:#B0B0B0; --c231:#C0C0C0;
+    --c271a:#C0B0B0; --c271b:#C0B0A0; --c270:#D0C0B0;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);
+       font-family:"Segoe UI",system-ui,-apple-system,sans-serif;line-height:1.35}
+  .sheet{max-width:1100px;margin:0 auto;padding:28px 26px 40px}
+  header{border-bottom:3px solid var(--line);padding-bottom:12px;margin-bottom:16px}
+  h1{font-size:1.55rem;margin:0 0 4px;letter-spacing:.2px}
+  .sub{margin:0;font-size:.92rem;opacity:.8}
+  .legend{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 6px}
+  .chip{display:flex;align-items:center;gap:6px;border:1.5px solid var(--line);
+        border-radius:8px;padding:4px 8px;background:#fff8ea;font-size:.74rem}
+  .chip i{display:block;width:18px;height:18px;border-radius:4px;border:1px solid rgba(0,0,0,.35)}
+  .rule{margin:10px 0 18px;padding:10px 14px;border-left:5px solid #8a1f1f;
+        background:#fff8ea;border-radius:4px;font-size:.86rem}
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+  .box{border:2px solid var(--line);border-radius:10px;background:#fffdf6;
+       padding:10px 12px 12px;break-inside:avoid;page-break-inside:avoid}
+  .box h2{font-size:.95rem;margin:0 0 2px;display:flex;gap:8px;align-items:baseline}
+  .num{display:inline-flex;width:22px;height:22px;border-radius:50%;
+       background:#8a1f1f;color:#fff;font-size:.75rem;align-items:center;
+       justify-content:center;flex:none}
+  .pair{font-size:.74rem;margin:2px 0 6px;opacity:.85;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  .dot{width:11px;height:11px;border-radius:50%;display:inline-block;border:1px solid rgba(0,0,0,.35);vertical-align:-1px}
+  .preview{width:100%;height:auto;display:block;border:1px solid #c9bfa6;border-radius:6px;
+           background:#fffdf6}
+  dl{margin:8px 0 0;font-size:.8rem}
+  dt{font-weight:700;display:inline}
+  dd{margin:0 0 3px;display:inline}
+  .tip{color:#6d1a1a}
+  @media print{
+    body{background:#fff}
+    .sheet{max-width:none;padding:10mm 10mm}
+    .box{background:#fff}
+    .grid{grid-template-columns:repeat(2,1fr);gap:6mm}
+    .rule{background:#fff}
+    .chip{background:#fff}
+  }
+  @media (max-width:700px){ .grid{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <header>
+    <h1>Raaf — Arcering &amp; complementaire kleuren</h1>
+    <p class="sub">Tien vakjes: elk vakje toont één arceringstechniek en het bijbehorende complementaire kleurpaar uit de 8 FC-kleurstudie. Druk 1 = licht, 5 = stevig.</p>
+  </header>
+
+  <div class="legend" id="legend"></div>
+
+  <div class="rule">
+    <strong>Kernregel complementair:</strong> naast elkaar houden ze elkaar levend (kou warmt op, warm koelt af) — over elkaar heen neutraliseren ze tot grijs.
+    In de raafstudie zijn de ankers vrijwel neutraal, dus het complement werkt als <em>warm-versus-koud</em>:
+    #202030 (blauwzwart) ↔ #D0C0B0 (warm zand); #A0A0A0/#B0B0B0 (koel grijs) ↔ #C0B0A0/#C0B0B0 (warm taupe);
+    #C0C0C0 (licht koel) ↔ #C0B0B0 (warm mauve-grijs). Voor de iriserende glans: turquoise/groen (155/161) ↔ warm bruin (#C0B0A0) — nooit door elkaar heen, alleen naast de glans.
+  </div>
+
+  <div class="grid" id="grid"></div>
+</div>
+
+<script>
+const NS = "http://www.w3.org/2000/svg";
+const W = 320, H = 120;
+const C = {
+  c199: "#202030", c232a: "#A0A0A0", c232b: "#B0B0B0", c231: "#C0C0C0",
+  c271a: "#C0B0B0", c271b: "#C0B0A0", c270: "#D0C0B0"
+};
+const SWATCH = [
+  ["FC 199 Black", "#202030"], ["FC 232 Cold Grey III", "#A0A0A0"],
+  ["FC 232 Cold Grey III", "#B0B0B0"], ["FC 231 Cold Grey II", "#C0C0C0"],
+  ["FC 271 Warm Grey", "#C0B0B0"], ["FC 271 Warm Grey", "#C0B0A0"],
+  ["FC 270 Warm Grey", "#D0C0B0"]
+];
+
+function mulberry32(a){return function(){let t=a+=0x6D2B79F5;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
+function svgEl(n,a){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);return e;}
+function line(g,x1,y1,x2,y2,color,w,op,rnd,round){
+  const j=round?0:0.6;
+  const e=svgEl("line",{
+    x1:(x1+(rnd()-.5)*j).toFixed(1), y1:(y1+(rnd()-.5)*j).toFixed(1),
+    x2:(x2+(rnd()-.5)*j).toFixed(1), y2:(y2+(rnd()-.5)*j).toFixed(1),
+    stroke:color,"stroke-width":w,"stroke-opacity":op,
+    "stroke-linecap":round?"round":"butt"
+  });
+  g.appendChild(e);
+}
+function clip(g){ // borders are drawn by CSS; keep strokes inside via clipPath
+  const cp=svgEl("clipPath",{id:"clip-"+g.dataset.id});
+  cp.appendChild(svgEl("rect",{x:0,y:0,width:W,height:H}));
+  g.appendChild(cp);
+}
+
+/* ---------- technieken ---------- */
+const DRAW = {
+  single(g,c1,c2,rnd){
+    // warm vlak eerst, koud zwart als arcering erover
+    for(let x=-H;x<W;x+=9){ line(g,x,0,x+H,H,c2,1.2,.85,rnd); }
+    for(let x=-H;x<W;x+=9){
+      if(rnd()<.72) line(g,x+3.5,0,x+3.5+H,H,c1,1.25,.9,rnd);
+    }
+  },
+  cross(g,c1,c2,rnd){
+    for(let x=-H;x<W;x+=9){ line(g,x,0,x+H,H,c1,1.2,.85,rnd); }
+    for(let x=0;x<W+H;x+=9){ line(g,x,0,x-H,H,c2,1.2,.8,rnd); }
+    // kruispunten extra diep
+    for(let i=0;i<40;i++){
+      const x=rnd()*W,y=rnd()*H;
+      g.appendChild(svgEl("circle",{cx:x,cy:y,r:1.1,fill:c1,"fill-opacity":.5}));
+    }
+  },
+  cross3(g,c1,c2,rnd){
+    for(let x=-H;x<W;x+=10){ line(g,x,0,x+H*.6,H,c1,1.1,.8,rnd); }
+    for(let x=0;x<W+H;x+=10){ line(g,x,0,x-H*.6,H,c1,1.1,.65,rnd); }
+    for(let y=8;y<H;y+=10){ line(g,0,y,W,y+3,c2,1.0,.75,rnd); }
+  },
+  flick(g,c1,c2,rnd){
+    // korte tikkende streekjes, richting volgt een boog
+    for(let y=10;y<H-6;y+=9){
+      for(let x=6;x<W-6;x+=8+rnd()*3){
+        const flow=Math.sin((x/W)*Math.PI);
+        const ang=(75+flow*55)*Math.PI/180;
+        const len=7+rnd()*6;
+        const col=rnd()<.55?c1:c2;
+        line(g,x,y,x+Math.cos(ang)*len,y+Math.sin(ang)*len,col,1.25,.85,rnd,true);
+      }
+    }
+  },
+  dash(g,c1,c2,rnd){
+    for(let y=10;y<H-6;y+=8){
+      let x=4+rnd()*10;
+      while(x<W-6){
+        const len=10+rnd()*14;
+        const col=rnd()<.5?c1:c2;
+        line(g,x,y,Math.min(W-4,x+len),y+2,c1===col?c1:c2,1.3,.85,rnd);
+        x+=len+5+rnd()*7;
+      }
+    }
+  },
+  curved(g,c1,c2,rnd){
+    const cx=W*0.5, cy=H+46;
+    for(let r=40;r<cy+16;r+=8){
+      let d="M "+(cx-r)+" "+cy+" A "+r+" "+r+" 0 0 1 "+(cx+r)+" "+cy;
+      const col=(Math.round(r/8)%3===0)?c2:c1;
+      g.appendChild(svgEl("path",{d,fill:"none",stroke:col,"stroke-width":1.4,"stroke-opacity":.85,"stroke-linecap":"round"}));
+      // korte onderbrekingen voor "hand"
+      for(let k=0;k<5;k++){
+        const x=6+rnd()*(W-12), y=cy-Math.sqrt(Math.max(0,r*r-(x-cx)*(x-cx)));
+        if(y>6&&y<H-4){
+          g.appendChild(svgEl("line",{x1:x,y1:y-4,x2:x+2+rnd()*3,y2:y+2,stroke:c1,"stroke-width":1.2,"stroke-opacity":.7,"stroke-linecap":"round"}));
+        }
+      }
+    }
+  },
+  scale(g,c1,c2,rnd){
+    // dakpan: rijen halve maantjes, bovenrand licht, onderrand donker
+    for(let row=0;row<8;row++){
+      const y=4+row*15;
+      const off=(row%2)?11:0;
+      for(let x=-14+off;x<W+14;x+=22){
+        const d="M "+x+" "+y+" a 11 11 0 0 0 22 0";
+        g.appendChild(svgEl("path",{d,fill:"none",stroke:c1,"stroke-width":1.6,"stroke-opacity":.9,"stroke-linecap":"round"}));
+        const d2="M "+(x+3)+" "+(y-3)+" a 8 8 0 0 0 16 0";
+        g.appendChild(svgEl("path",{d:d2,fill:"none",stroke:c2,"stroke-width":1.5,"stroke-opacity":.95,"stroke-linecap":"round"}));
+      }
+    }
+  },
+  stipple(g,c1,c2,rnd){
+    for(let y=6;y<H-4;y+=4){
+      for(let x=5;x<W-4;x+=4){
+        const dens=(x/W);
+        if(rnd()<dens*.85){
+          g.appendChild(svgEl("circle",{cx:x+(rnd()-.5)*3,cy:y+(rnd()-.5)*3,r:.8+rnd()*1.4,fill:c1,"fill-opacity":.85}));
+        }
+        if(rnd()<.22){
+          g.appendChild(svgEl("circle",{cx:x+(rnd()-.5)*3,cy:y+(rnd()-.5)*3,r:.7+rnd(),fill:c2,"fill-opacity":.8}));
+        }
+      }
+    }
+    // lijntjes die de punten verbinden
+    for(let i=0;i<26;i++){
+      const x=6+rnd()*(W-24), y=8+rnd()*(H-16);
+      line(g,x,y,x+5+rnd()*5,y+(rnd()-.5)*4,rnd()<.5?c1:c2,1.1,.8,rnd,true);
+    }
+  },
+  adjacent(g,c1,c2,rnd){
+    let i=0;
+    for(let x=-H;x<W;x+=7){
+      line(g,x,0,x+H,H,(i%2)?c2:c1,1.5,.95,rnd);
+      i++;
+    }
+  },
+  glaze(g,c1,c2,rnd){
+    for(let x=-H;x<W;x+=5){ line(g,x,0,x+H,H,c2,1.4,.55,rnd); }
+    for(let x=0;x<W+H;x+=5){ line(g,x,0,x-H,H,c1,1.4,.5,rnd); }
+    for(let x=-H;x<W;x+=5){ line(g,x,0,x+H,H,c2,1.0,.25,rnd); }
+  }
+};
+
+const BOXES = [
+  { n:1, title:"Rechte arcering", tech:"single",
+    pair:["FC 270 #D0C0B0","FC 199 #202030"],
+    what:"Evenwijdige lijnen onder 45°, ± 2 mm uit elkaar.",
+    comp:"Warm zand als vlak, koud blauwzwart als arcering erover: het zwart laat het beige oplichten.",
+    how:"Druk 1: eerst FC 270 het hele vak licht vullen; daarna FC 199 als losse lijnen. Niet te dicht op elkaar — het witte papier moet blijven meespelen.",
+    tip:"Houd de onderlinge afstand gelijk; varieer alleen de druk." },
+
+  { n:2, title:"Kruisarcering", tech:"cross",
+    pair:["FC 199 #202030","FC 270 #D0C0B0"],
+    what:"Twee richtingen: 45° en 135°, als ruitjes over elkaar.",
+    comp:"Waar ze kruisen neutraliseren ze tot grijs; naast de kruising blijft de warm-koude trilling zichtbaar.",
+    how:"Eerste laag FC 199 (45°, druk 1–2), tweede laag FC 270 (135°, druk 1). In de donkerste holtes een klein dotje FC 199 op de kruispunten.",
+    tip:"Bouw op van licht naar donker: de tweede laag mag nooit het patroon van de eerste doodslaan." },
+
+  { n:3, title:"Kruisarcering fijn (3 richtingen)", tech:"cross3",
+    pair:["FC 232 #A0A0A0","FC 271 #C0B0A0"],
+    what:"Drie richtingen: schuin op, schuin neer en horizontaal.",
+    comp:"Koel grijs tegen warm taupe: samen een neutraal grijs met een warme gloed.",
+    how:"Alleen in de schaduwranden van de vleugel; druk 1–2. De horizontale laag in FC 271 is het dunst.",
+    tip:"Drie richtingen pas gebruiken als twee niet donker genoeg zijn — anders wordt het een klont." },
+
+  { n:4, title:"Korte tikarcering (veren)", tech:"flick",
+    pair:["FC 232 #B0B0B0","FC 270 #D0C0B0"],
+    what:"Korte, schuin aflopende streepjes met de klok mee, als veerbaardjes.",
+    comp:"Het koele grijs geeft de schaduw, het warme beige de lichtrand — tegen elkaar krijgen de tikkjes reliëf.",
+    how:"Druk 1–2, punt scherp. In het licht staan de tikkjes verder uit elkaar; in de schaduw dichter op elkaar en iets schuiner.",
+    tip:"Beweeg vanuit de pols, alsof je een veer wegveegt; niet drukken als een schrijflijn." },
+
+  { n:5, title:"Liggende streepjes (vacht)", tech:"dash",
+    pair:["FC 231 #C0C0C0","FC 271 #C0B0B0"],
+    what:"Korte horizontale streepjes, verspringend in rijen.",
+    comp:"Licht koel grijs naast warm mauve-grijs: zachte vacht zonder harde lijn.",
+    how:"Druk 1. Eerst FC 231 als losse liggende streepjes, dan FC 271 ertussen op de plekken waar het licht schuin valt.",
+    tip:"Laat de uiteinden van de streepjes verspringen; rechte rijen ogen als een patroontje." },
+
+  { n:6, title:"Gebogen arcering (contour)", tech:"curved",
+    pair:["FC 232 #A0A0A0","FC 270 #D0C0B0"],
+    what:"Bogen die de vorm van de vogel volgen — rond de borst en de hals.",
+    comp:"Elke derde boog in warm beige maakt dat het koude grijs gaat trillen.",
+    how:"Druk 1–2, lijnen dicht bij elkaar maar nooit rakend. Bogen langer maken naarmate de vorm groter is.",
+    tip:"Teken vanuit de elleboog, niet vanuit de vingers — dan blijven de bogen vloeiend." },
+
+  { n:7, title:"Dakpan-arcering (schubben)", tech:"scale",
+    pair:["FC 199 #202030","FC 270 #D0C0B0"],
+    what:"Overlappende rijen halve maantjes, verspringend als dakpannen.",
+    comp:"Donkere onderrand (199) tegen een lichte bovenrand (270) geeft reliëf; de warme rand boven de koude maan laat elke schub loskomen.",
+    how:"Druk 2–3. Eerst de schubben in FC 199, dan de bovenrand dun in FC 270. Voor glans mag er een klein turquoise streepje (FC 155) op de bovenrand.",
+    tip:"Werk van boven naar beneden; elke nieuwe rij valt over de vorige heen." },
+
+  { n:8, title:"Stippen en lijnen", tech:"stipple",
+    pair:["FC 232 #B0B0B0","FC 271 #C0B0A0"],
+    what:"Puntjes die dicht naar rechts toenemen, met korte verbindingslijntjes.",
+    comp:"Koele puntjes tegen warme puntjes: in het dichte gebied wordt het een neutraal grijs, in de speling blijft de tint apart zichtbaar.",
+    how:"Druk 1–2, punt van het potlood recht op het papier (95°). Links verder uit elkaar, rechts dichter op elkaar.",
+    tip:"Prikken, niet slepen: de punt even laten vallen en weer opnemen." },
+
+  { n:9, title:"Naast elkaar (optisch mengen)", tech:"adjacent",
+    pair:["FC 199 #202030","FC 270 #D0C0B0"],
+    what:"Afwisselend één koude en één warme lijn, 1–2 mm uit elkaar.",
+    comp:"Van dichtbij zie je twee kleuren; van een afstand mengen ze optisch tot grijs. Zo krijg je glans zonder modder.",
+    how:"Druk 1–2, hetzelfde ritme aanhouden. Bij glansranden de koude lijn iets zwaarder zetten.",
+    tip:"Alleen geschikt voor kleine vlakken; te groot oogt het als streepjespapier." },
+
+  { n:10, title:"Over elkaar (glazing)", tech:"glaze",
+    pair:["FC 231 #C0C0C0","FC 271 #C0B0B0"],
+    what:"Twee dichte lagen kruisend over elkaar, beide heel licht van druk.",
+    comp:"Over elkaar heen heffen de complementen elkaar op tot grijs — dit is de neutralisatietechniek.",
+    how:"Druk 1, drie lagen (231, 271, 231) met de punt schuin. Alleen in schaduwvlakken; nooit in de glans, daar wordt het modderig.",
+    tip:"Als het grijs doods wordt: stoppen met de warme laag en de koude lijn laten staan." }
+];
+
+/* ---------- render ---------- */
+const legend=document.getElementById("legend");
+SWATCH.forEach(([name,hex])=>{
+  const c=document.createElement("span"); c.className="chip";
+  c.innerHTML='<i style="background:'+hex+'"></i>'+name+' <span style="opacity:.65">'+hex+'</span>';
+  legend.appendChild(c);
+});
+
+const grid=document.getElementById("grid");
+BOXES.forEach((b,idx)=>{
+  const card=document.createElement("section"); card.className="box";
+  const h2=document.createElement("h2");
+  h2.innerHTML='<span class="num">'+b.n+'</span>'+b.title;
+  card.appendChild(h2);
+
+  const pair=document.createElement("div"); pair.className="pair";
+  const [p1,p2]=b.pair;
+  [p1,p2].forEach((p,i)=>{
+    const hex=p.match(/#[0-9A-Fa-f]{6}/)[0];
+    const sp=document.createElement("span");
+    sp.innerHTML='<span class="dot" style="background:'+hex+'"></span> '+p;
+    pair.appendChild(sp);
+    if(i===0){ const x=document.createElement("span"); x.textContent="↔"; x.style.opacity=".6"; pair.appendChild(x); }
+  });
+  card.appendChild(pair);
+
+  const svg=svgEl("svg",{viewBox:"0 0 "+W+" "+H,class:"preview","aria-label":b.title});
+  const g=svgEl("g",{}); g.dataset.id="b"+idx;
+  svg.appendChild(g);
+  const cp=svgEl("clipPath",{id:"clip-b"+idx});
+  cp.appendChild(svgEl("rect",{x:0,y:0,width:W,height:H}));
+  svg.appendChild(cp);
+  g.setAttribute("clip-path","url(#clip-b"+idx+")");
+
+  const c1=b.pair[0].match(/#[0-9A-Fa-f]{6}/)[0];
+  const c2=b.pair[1].match(/#[0-9A-Fa-f]{6}/)[0];
+  DRAW[b.tech](g,c1,c2,mulberry32(1000+idx*77));
+  card.appendChild(svg);
+
+  const dl=document.createElement("dl");
+  dl.innerHTML=
+    "<div><dt>Wat:</dt> <dd>"+b.what+"</dd></div>"+
+    "<div><dt>Complement:</dt> <dd>"+b.comp+"</dd></div>"+
+    "<div><dt>Zo:</dt> <dd>"+b.how+"</dd></div>"+
+    "<div class='tip'><dt>Tip:</dt> <dd>"+b.tip+"</dd></div>";
+  card.appendChild(dl);
+  grid.appendChild(card);
+});
+</script>
+</body>
+</html>
