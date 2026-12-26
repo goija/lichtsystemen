@@ -8,7 +8,7 @@
 
 <> a ldp:BasicContainer, ldp:Container ;
    dct:title "Lichtsystemen — Automatische Solid Pod Binding" ;
-   dct:modified "2026-12-26T20:14:50.537Z"^^xsd:dateTime ;
+   dct:modified "2026-12-26T20:17:13.178Z"^^xsd:dateTime ;
    dct:license "Alleen voor particulier en persoonlijk gebruik. Bedrijven en overheid hebben geen toestemming." ;
    ldp:contains
      <Arcering%20%26%20Kleurstudie%20%E2%80%94%20Raaf%2C%20Vissen%2C%20Vuurtorens%20%28A4%29.html>,
@@ -16,6 +16,7 @@
      <dali%20.jpeg>,
      <dalimeetkunde.jpeg>,
      <De_Architectuur_van_het_Zichtbare_%E2%80%94_Observatorium_voor_Ste%281%29.html>,
+     <document.pdf>,
      <eshervuurtoenen.jpeg>,
      <gemini-code-1798271486879.html>,
      <gemini-code-1798271709349.html>,

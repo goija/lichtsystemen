@@ -1,6 +1,6 @@
 {
   "base": "https://lichtsystemen.vercel.app/",
-  "updated": "2026-12-26T20:14:50.537Z",
+  "updated": "2026-12-26T20:17:13.178Z",
   "external": [
     {
       "title": "Uitgebreid Leerblad: C2PA Content Credentials",
@@ -33,6 +33,11 @@
       "name": "De_Architectuur_van_het_Zichtbare_—_Observatorium_voor_Ste(1).html",
       "href": "./De_Architectuur_van_het_Zichtbare_%E2%80%94_Observatorium_voor_Ste%281%29.html",
       "format": "text/html"
+    },
+    {
+      "name": "document.pdf",
+      "href": "./document.pdf",
+      "format": "application/pdf"
     },
     {
       "name": "eshervuurtoenen.jpeg",
