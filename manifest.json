@@ -1,0 +1,48 @@
+{
+  "base": "https://lichtsystemen.vercel.app/",
+  "updated": "2026-12-26T08:09:01.282Z",
+  "external": [
+    {
+      "title": "Uitgebreid Leerblad: C2PA Content Credentials",
+      "url": "https://goija.substack.com/p/uitgebreid-leerblad-c2pa-content",
+      "type": "schema:Article"
+    }
+  ],
+  "files": [
+    {
+      "name": "bind.html",
+      "href": "./bind.html",
+      "format": "text/html"
+    },
+    {
+      "name": "De_Architectuur_van_het_Zichtbare_—_Observatorium_voor_Ste(1).html",
+      "href": "./De_Architectuur_van_het_Zichtbare_%E2%80%94_Observatorium_voor_Ste%281%29.html",
+      "format": "text/html"
+    },
+    {
+      "name": "How_Your_Brain_Actively_Edits_Reality.mp4",
+      "href": "./How_Your_Brain_Actively_Edits_Reality.mp4",
+      "format": "video/mp4"
+    },
+    {
+      "name": "index.html",
+      "href": "./index.html",
+      "format": "text/html"
+    },
+    {
+      "name": "Kleurenkaart_en_Lichtechtheidsoverzicht.html",
+      "href": "./Kleurenkaart_en_Lichtechtheidsoverzicht.html",
+      "format": "text/html"
+    },
+    {
+      "name": "leerblad.html",
+      "href": "./leerblad.html",
+      "format": "text/html"
+    },
+    {
+      "name": "totaalcockpit_v17_lichtsystemen_vortex_xerte_pro_solid_lws_suite(1).html",
+      "href": "./totaalcockpit_v17_lichtsystemen_vortex_xerte_pro_solid_lws_suite%281%29.html",
+      "format": "text/html"
+    }
+  ]
+}

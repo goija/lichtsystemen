@@ -1,0 +1,17 @@
+@base   <https://lichtsystemen.vercel.app/> .
+@prefix acl:  <http://www.w3.org/ns/auth/acl#> .
+
+<#owner>
+   a acl:Authorization ;
+   acl:agent <https://jouw-pod.example/profile/card#me> ;
+   acl:accessTo
+     <solid-binding.ttl>,
+     <bind.html>,
+     <De_Architectuur_van_het_Zichtbare_%E2%80%94_Observatorium_voor_Ste%281%29.html>,
+     <How_Your_Brain_Actively_Edits_Reality.mp4>,
+     <index.html>,
+     <Kleurenkaart_en_Lichtechtheidsoverzicht.html>,
+     <leerblad.html>,
+     <totaalcockpit_v17_lichtsystemen_vortex_xerte_pro_solid_lws_suite%281%29.html> ;
+   acl:default <> ;
+   acl:mode acl:Read, acl:Write, acl:Control .
