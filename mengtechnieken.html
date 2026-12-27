@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arceer- en mengtechnieken – interactief oefenen</title>
+<style>
+  :root{
+    --paper:#faf5ec; --card:#fffdf8; --ink:#3d3730; --muted:#8a7f70;
+    --terra:#c4643e; --line:#e2d7c3;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;padding:24px;background:var(--paper);color:var(--ink);
+       font-family:Georgia,'Times New Roman',serif}
+  h1{font-size:26px;margin:0 0 4px}
+  h1 span{color:var(--terra)}
+  .lead{color:var(--muted);margin:0 0 20px;max-width:74ch;line-height:1.5}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+  .tab{border:1px solid var(--line);background:var(--card);color:var(--ink);
+       padding:9px 14px;border-radius:10px;cursor:pointer;font-family:inherit;
+       font-size:14.5px;transition:.15s}
+  .tab:hover{border-color:var(--terra)}
+  .tab.active{background:var(--ink);color:#fdf8ef;border-color:var(--ink)}
+  .tab small{display:block;font-size:11px;opacity:.7}
+  .panel{display:none}
+  .panel.active{display:block}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:860px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+  .card h2{margin:0 0 4px;font-size:18px}
+  .card h2 .sub{color:var(--terra)}
+  p.hint{color:var(--muted);font-size:13.5px;margin:0 0 10px;line-height:1.45}
+  canvas{width:100%;height:auto;aspect-ratio:520/340;display:block;
+         border-radius:10px;border:1px solid var(--line);
+         background:var(--card);touch-action:none}
+  .ctls{margin-top:4px}
+  .ctl{display:flex;align-items:center;gap:10px;margin:8px 0}
+  .ctl label{font-size:14px;min-width:170px}
+  .ctl output{font-size:13px;color:var(--muted);min-width:48px;text-align:right}
+  input[type=range]{flex:1;accent-color:#6d4aff}
+  input[type=checkbox]{accent-color:#6d4aff;width:17px;height:17px}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
+  button.play{background:var(--terra);color:#fff;border:none;border-radius:9px;
+       padding:9px 16px;font-family:inherit;font-size:15px;cursor:pointer}
+  button.play:hover{filter:brightness(1.07)}
+  button.ghost{background:transparent;color:var(--muted);border:1px solid var(--line);
+       border-radius:9px;padding:8px 13px;font-family:inherit;font-size:14px;cursor:pointer}
+  button.ghost:hover{color:var(--ink);border-color:var(--muted)}
+  .tipTxt{color:var(--muted);font-size:13px}
+  .groupTitle{margin:22px 0 6px;font-size:13px;letter-spacing:.12em;
+       text-transform:uppercase;color:var(--terra)}
+  footer{margin-top:26px;color:var(--muted);font-size:13.5px;line-height:1.55}
+  footer a{color:#6d4aff}
+</style>
+</head>
+<body>
+
+<h1>Arceer- &amp; <span>mengtechnieken</span></h1>
+<p class="lead">Arceertechnieken én mengtechnieken met potloden. Elk tabblad toont meteen een voorbeeld; met &ldquo;Opnieuw afspelen&rdquo; zie je de opbouw stap voor stap. Pas de parameters aan en oefen zelf op het oefenveld, eventueel met een vaag voorbeeld als richtlijn.</p>
+
+<div class="groupTitle">Arceertechnieken</div>
+<div class="tabs" id="tabs-arceer"></div>
+
+<div class="groupTitle">Mengtechnieken met potloden</div>
+<div class="tabs" id="tabs-meng"></div>
+
+<div id="panels"></div>
+
+<footer>
+  Extra oefenmateriaal online:
+  <a href="https://www.rijksmuseum.nl/nl/stories/van-leerling-tot-meester" target="_blank" rel="noopener">Rijksmuseum – Van leerling tot meester, les 1: Arceren</a>
+  &middot;
+  <a href="https://villavaria.weebly.com/materialen-en-technieken-les-1-potlood.html" target="_blank" rel="noopener">Villavaria – Materialen en technieken: potlood</a>
+</footer>
+
+<script>
+"use strict";
+(function(){
+
+/* ============================================================
+   BASIS
+   ============================================================ */
+
+var W=520, H=340;
+var TERRA="#c4643e";
+var GRAPH="#5a5f6b";
+var USER_COL="#9a4f30";
+
+function rnd(i,seed){
+  var x=Math.sin(i*127.1+seed*311.7)*43758.5453;
+  return x-Math.floor(x);
+}
+function lerp(a,b,t){ return a+(b-a)*t; }
+function clamp(v,lo,hi){ return v<lo?lo:(v>hi?hi:v); }
+
+/* filter-ondersteuning detecteren (voor de meng-effecten) */
+var FILTER_OK=false;
+try{
+  var tc=document.createElement("canvas").getContext("2d");
+  tc.filter="blur(2px)";
+  FILTER_OK=(tc.filter==="blur(2px)");
+}catch(e){ FILTER_OK=false; }
+
+/* ============================================================
+   TEKEN-HULP
+   ============================================================ */
+
+function strokeLine(ctx,pts,w,a,col){
+  if(!pts||pts.length<2) return;
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(pts[0][0],pts[0][1]);
+  for(var i=1;i<pts.length;i++) ctx.lineTo(pts[i][0],pts[i][1]);
+  ctx.lineWidth=w;
+  ctx.strokeStyle=col||TERRA;
+  ctx.globalAlpha=clamp(a,0,1);
+  ctx.lineCap="round";
+  ctx.lineJoin="round";
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawSegs(ctx,s,mul){
+  var segs=s.segs;
+  if(!segs||!segs.length) return;
+  ctx.save();
+  ctx.beginPath();
+  for(var i=0;i<segs.length;i++){
+    var p1=segs[i][0], p2=segs[i][1];
+    ctx.moveTo(p1[0],p1[1]);
+    ctx.lineTo(p2[0],p2[1]);
+  }
+  ctx.lineWidth=s.w;
+  ctx.strokeStyle=TERRA;
+  ctx.globalAlpha=clamp(s.a*(mul==null?1:mul),0,1);
+  ctx.lineCap="round";
+  ctx.stroke();
+  ctx.restore();
+}
+
+/* arceervulling binnen een rechthoek (clip zelf vooraf) */
+function hatchLines(ctx,rect,angleDeg,gap,w,a,prog,mul,col,jitter){
+  var x=rect[0], y=rect[1], cw=rect[2], ch=rect[3];
+  if(cw<=0||ch<=0||gap<=0) return;
+  var ang=angleDeg*Math.PI/180;
+  var dx=Math.cos(ang), dy=Math.sin(ang), nx=-dy, ny=dx;
+  var diag=Math.sqrt(cw*cw+ch*ch)+4;
+  var midX=x+cw/2, midY=y+ch/2;
+  var n=Math.max(1,Math.floor(diag/gap));
+  var upto=Math.min(n, Math.floor(n*clamp(prog,0,1)));
+  var m=(mul==null)?1:mul;
+  for(var i=0;i<upto;i++){
+    var d=-diag/2+i*gap;
+    var j=jitter?(rnd(i,77)-0.5)*2:0;
+    var sx=midX+nx*(d+j), sy=midY+ny*(d+j);
+    strokeLine(ctx,
+      [[sx-dx*diag/2, sy-dy*diag/2],[sx+dx*diag/2, sy+dy*diag/2]],
+      w, a*m, col);
+  }
+}
+
+/* ============================================================
+   ARCEER-VOORBEELDEN (stroke-lijsten)
+   ============================================================ */
+
+function buildDakpan(p){
+  var strokes=[], r=p.size, dy=Math.max(r*0.55,p.step), idx=0;
+  for(var row=0;;row++){
+    var y=r+18+row*dy;
+    if(y>H-6) break;
+    var off=(row%2)? r*0.85 : 0;
+    for(var x=-r+off; x<W+r; x+=r*1.75, idx++){
+      var pts=[];
+      for(var s=0;s<=12;s++){
+        var a=Math.PI+Math.PI*(s/12);
+        pts.push([ x+r*Math.cos(a)+(rnd(idx,1)-0.5),
+                   y+r*Math.sin(a)+(rnd(idx,2)-0.5) ]);
+      }
+      strokes.push({pts:pts, w:2+rnd(idx,3)*0.9, a:0.45+rnd(idx,4)*0.25});
+    }
+  }
+  return strokes;
+}
+
+function buildContour(p){
+  var strokes=[], cx=W/2, cy=H/2, R=Math.min(W,H)/2-28;
+  var nLines=8;
+  for(var i=0;i<nLines;i++){
+    var fy=-0.75+1.5*(i/(nLines-1));
+    var y=cy+fy*R;
+    var half=Math.sqrt(Math.max(0, R*R-(fy*R)*(fy*R)));
+    var rx=half*1.05;
+    var ry=Math.max(6, rx*(p.curve/100)*(0.5+Math.abs(fy)));
+    var dir=(fy<0)? -1 : 1;
+    var pts=[];
+    for(var s=0;s<=20;s++){
+      var a=Math.PI*(s/20);
+      pts.push([ cx+rx*Math.cos(a), y+dir*ry*Math.sin(a) ]);
+    }
+    strokes.push({pts:pts, w:1.9, a:0.55});
+  }
+  return strokes;
+}
+
+function buildWaier(p){
+  var strokes=[], px=W/2, py=H-18;
+  var n=Math.max(3, Math.round(p.count));
+  var half=p.spread/2;
+  var a0=(-90-half)*Math.PI/180, a1=(-90+half)*Math.PI/180;
+  var maxlen=H-52;
+  for(var i=0;i<n;i++){
+    var ang=lerp(a0,a1,i/(n-1));
+    var mid=(n-1)/2;
+    var tt=(mid>0)? 1-Math.abs(i-mid)/mid : 1;
+    var len=maxlen*(0.5+0.5*tt);
+    var ex=px+len*Math.cos(ang), ey=py+len*Math.sin(ang);
+    strokes.push({pts:[
+      [px,py],
+      [lerp(px,ex,0.5)+(rnd(i,11)-0.5)*3, lerp(py,ey,0.5)+(rnd(i,12)-0.5)*3],
+      [ex,ey]
+    ], w:2+rnd(i,13)*0.8, a:0.5+rnd(i,14)*0.25});
+  }
+  return strokes;
+}
+
+function buildDruk(p){
+  var strokes=[], nCol=5, nStr=Math.max(2, Math.round(p.strokes));
+  var x0=42, colW=(W-140)/(nCol-1);
+  for(var c=0;c<nCol;c++){
+    var press=c+1;
+    var wid=0.6+press*0.5;
+    var alpha=0.08+press*0.14;
+    for(var s=0;s<nStr;s++){
+      var y=34+s*((H-92)/Math.max(1,nStr-1));
+      var bx=x0+c*colW;
+      for(var q=0;q<press;q++){
+        var o=(q-(press-1)/2)*1.8;
+        strokes.push({
+          pts:[[bx+o,y],[bx+34+o*0.5,y+13],[bx+54+o,y+26]],
+          w:wid, a:alpha/Math.sqrt(press)
+        });
+      }
+    }
+  }
+  return strokes;
+}
+
+function buildRecht(p){
+  var strokes=[];
+  var ang=p.angle*Math.PI/180;
+  var dx=Math.cos(ang), dy=Math.sin(ang);
+  var nx=-dy, ny=dx;
+  var gap=p.gap, idx=0;
+  var diag=Math.sqrt(W*W+H*H);
+  for(var d=-diag/2; d<diag/2; d+=gap, idx++){
+    var pts=[];
+    for(var s=0;s<=10;s++){
+      var t=-diag/2+diag*(s/10);
+      pts.push([
+        W/2+nx*d+dx*t+(rnd(idx,1)-0.5)*1.5,
+        H/2+ny*d+dy*t+(rnd(idx,2)-0.5)*1.5
+      ]);
+    }
+    strokes.push({pts:pts, w:2+rnd(idx,3)*0.6, a:0.5+rnd(idx,4)*0.15});
+  }
+  return strokes;
+}
+
+function buildKruis(p){
+  var strokes=[];
+  var angles=[p.angle1, p.angle1+p.cross];
+  if(p.third) angles.push(p.angle1+p.cross/2+45);
+  var diag=Math.sqrt(W*W+H*H), idx=0;
+  for(var ai=0; ai<angles.length; ai++){
+    var ang=angles[ai]*Math.PI/180;
+    var dx=Math.cos(ang), dy=Math.sin(ang);
+    var nx=-dy, ny=dx;
+    var gap=p.gap*(ai===0?1:1.15);
+    for(var d=-diag/2; d<diag/2; d+=gap, idx++){
+      var pts=[];
+      for(var s=0;s<=10;s++){
+        var t=-diag/2+diag*(s/10);
+        pts.push([
+          W/2+nx*d+dx*t+(rnd(idx,1)-0.5)*1.5,
+          H/2+ny*d+dy*t+(rnd(idx,2)-0.5)*1.5
+        ]);
+      }
+      strokes.push({pts:pts, w:1.9+rnd(idx,3)*0.6, a:0.42+rnd(idx,4)*0.12});
+    }
+  }
+  return strokes;
+}
+
+function buildStip(p){
+  var cx=W/2, cy=H/2;
+  var R=Math.min(W,H)/2-24, R2=R*R;
+  var gap=p.gap, segs=[];
+  for(var y=cy-R; y<=cy+R; y+=gap){
+    for(var x=cx-R; x<=cx+R; x+=gap){
+      var dx=x-cx, dy=y-cy;
+      var d2=dx*dx+dy*dy;
+      if(d2>R2) continue;
+      var dist=Math.sqrt(d2)/R;
+      var chance=lerp(0.95,0.12,dist);
+      for(var q=0;q<3;q++){
+        if(rnd(x*0.13+y,q+30)>chance) continue;
+        var px=x+(rnd(x*0.31+y,q+40)-0.5)*gap;
+        var py=y+(rnd(x*0.17+y,q+50)-0.5)*gap;
+        segs.push([[px,py],[px+0.6,py]]);
+      }
+    }
+  }
+  /* één gebundelde "strokes" met alle stipjes = snel te tekenen */
+  return segs.length? [{segs:segs, w:1.4, a:0.85}] : [];
+}
+
+function buildScrumble(p){
+  var strokes=[], cx=W/2, cy=H/2;
+  var R=Math.min(W,H)/2-26;
+  var n=Math.max(10, Math.round(p.amount));
+  for(var i=0;i<n;i++){
+    var rr=Math.sqrt(rnd(i,60))*R;
+    var aa=rnd(i,61)*Math.PI*2;
+    var x=cx+rr*Math.cos(aa), y=cy+rr*Math.sin(aa);
+    var r0=p.ring*(0.7+rnd(i,62)*0.6);
+    var start=rnd(i,63)*Math.PI*2;
+    var pts=[];
+    var seg=14;
+    for(var s=0;s<=seg;s++){
+      var a=start+(s/seg)*Math.PI*1.6;
+      pts.push([ x+r0*Math.cos(a), y+r0*Math.sin(a)*(0.8+rnd(i,64)*0.3) ]);
+    }
+    strokes.push({pts:pts, w:1.7, a:0.30+rnd(i,65)*0.15});
+  }
+  return strokes;
+}
+
+function buildVisgraat(p){
+  var strokes=[], idx=0;
+  var zig=p.zig, h=zig*0.6, gap=p.gap;
+  for(var y=h; y<H-4; y+=gap, idx++){
+    var pts=[];
+    var flip=(idx%2)?1:-1;
+    for(var x=-zig; x<=W+zig; x+=zig){
+      pts.push([x,y]);
+      pts.push([x+zig/2, y-flip*h]);
+    }
+    strokes.push({pts:pts, w:2+rnd(idx,70)*0.5, a:0.5});
+  }
+  return strokes;
+}
+
+function buildWeef(p){
+  var strokes=[], cell=Math.max(8,p.cell);
+  for(var x=cell/2; x<W; x+=cell){
+    for(var y=0; y<H; y+=cell*1.4){
+      strokes.push({pts:[[x,y],[x,y+cell*0.9]], w:2, a:0.5});
+    }
+  }
+  for(var y2=cell/2; y2<H; y2+=cell){
+    for(var x2=0; x2<W; x2+=cell*1.4){
+      strokes.push({pts:[[x2,y2],[x2+cell*0.9,y2]], w:2, a:0.5});
+    }
+  }
+  return strokes;
+}
+
+/* ============================================================
+   DECORATIES
+   ============================================================ */
+
+function decorContour(ctx){
+  var cx=W/2, cy=H/2, R=Math.min(W,H)/2-28;
+  ctx.save();
+  ctx.strokeStyle="#8a7f70"; ctx.lineWidth=1.2; ctx.setLineDash([4,5]);
+  ctx.beginPath(); ctx.arc(cx,cy,R,0,Math.PI*2); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(cx-R,cy); ctx.lineTo(cx+R,cy); ctx.stroke();
+  ctx.restore();
+}
+function decorDruk(ctx){
+  ctx.save();
+  ctx.fillStyle="#8a7f70"; ctx.font="13px Georgia";
+  var nCol=5, x0=42, colW=(W-140)/(nCol-1);
+  for(var c=0;c<nCol;c++) ctx.fillText(String(c+1), x0+c*colW-3, H-8);
+  ctx.fillText("druk", 6, H-8);
+  ctx.restore();
+}
+
+/* ============================================================
+   MENGTECHNIEKEN (custom paint-functies)
+   ============================================================ */
+
+var GRADES=["4H","2H","H","HB","B","2B","4B","6B"];
+
+/* Potloodgradaties: toonladder van hard (licht) naar zacht (donker) */
+function paintGradaties(ctx,p,prog,mul){
+  var m=(mul==null)?1:mul;
+  var n=clamp(Math.round(p.count),4,8);
+  var start=Math.floor((GRADES.length-n)/2);
+  var sel=GRADES.slice(start,start+n);
+  var rowH=(H-16)/n;
+  for(var i=0;i<n;i++){
+    var y0=i*rowH+5;
+    var hh=rowH-10;
+    /* label */
+    ctx.save();
+    ctx.fillStyle="#8a7f70";
+    ctx.globalAlpha=0.9*m;
+    ctx.font="13px Georgia";
+    ctx.textBaseline="middle";
+    ctx.fillText(sel[i], 14, y0+hh/2);
+    ctx.restore();
+    /* gedeelte dat al zichtbaar is (animatie per rij) */
+    var shown=Math.floor(prog*n+1e-6);
+    var fr=prog*n-shown;
+    var rp=(i<shown)?1:(i===shown?fr:0);
+    if(rp<=0) continue;
+    var t=n>1? i/(n-1):0;
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(50, y0, W-70, hh);
+    ctx.clip();
+    hatchLines(ctx,[50,y0,W-70,hh], 0,
+      lerp(15,6,t),          /* gap: zachter = dichter */
+      lerp(1.1,2.6,t),       /* dikker */
+      lerp(0.22,0.72,t),     /* donkerder */
+      rp, m);
+    ctx.restore();
+  }
+}
+
+/* Uitwissen met stompe/zakdoek: links ruwe arcering, rechts glad uitgewist */
+function paintUitwissen(ctx,p,prog,mul){
+  var m=(mul==null)?1:mul;
+  var mix=clamp(p.mix,0,100)/100;
+  var zoneX=Math.round(W*0.44);
+  var progL=clamp(prog*2,0,1);
+  var progR=clamp(prog*2-1,0,1);
+  /* links: ruwe arcering */
+  ctx.save();
+  ctx.beginPath(); ctx.rect(0,0,zoneX,H-16); ctx.clip();
+  hatchLines(ctx,[8,12,zoneX-16,H-28], 20, 9, 2, 0.5, progL, m, TERRA, true);
+  ctx.restore();
+  /* rechts: uitgewist (vervaging via blur, of Zachte imitatie zonder filter) */
+  ctx.save();
+  ctx.beginPath(); ctx.rect(zoneX,0,W,H-16); ctx.clip();
+  if(FILTER_OK){
+    ctx.filter="blur("+(1+9*mix).toFixed(1)+"px)";
+    hatchLines(ctx,[zoneX,12,W-zoneX-8,H-28], 20, 9, 2, 0.55, progR, m, TERRA, true);
+    ctx.filter="none";
+  }else{
+    hatchLines(ctx,[zoneX,12,W-zoneX-8,H-28], 20, 9, 2, 0.55, progR, m, TERRA, true);
+    hatchLines(ctx,[zoneX,12,W-zoneX-8,H-28], 20, 9, 4.5, 0.20*mix, progR, m, TERRA, true);
+  }
+  ctx.restore();
+  /* middenlijn + labels */
+  ctx.save();
+  ctx.strokeStyle="#8a7f70"; ctx.lineWidth=1.2; ctx.setLineDash([4,5]);
+  ctx.beginPath(); ctx.moveTo(zoneX,6); ctx.lineTo(zoneX,H-10); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle="#8a7f70"; ctx.globalAlpha=0.9*m; ctx.font="12px Georgia";
+  ctx.fillText("ruw", 10, H-2);
+  ctx.fillText("uitgewist", zoneX+10, H-2);
+  ctx.restore();
+}
+
+/* Verbranden / burnishing: laagjes polijsten met een blank potlood of harde druk */
+function paintBurnish(ctx,p,prog,mul){
+  var m=(mul==null)?1:mul;
+  var layers=clamp(Math.round(p.layers),2,8);
+  var zoneX=Math.round(W*0.5);
+  var baseProg=clamp(prog/0.6,0,1);
+  var burnProg=clamp((prog-0.6)/0.4,0,1);
+  /* basislaagjes over de volle breedte, laag voor laag */
+  for(var L=0;L<layers;L++){
+    var shown=Math.floor(baseProg*layers+1e-6);
+    var fr=baseProg*layers-shown;
+    var lp=(L<shown)?1:(L===shown?fr:0);
+    if(lp<=0) continue;
+    ctx.save();
+    ctx.beginPath(); ctx.rect(10,14,W-20,H-34); ctx.clip();
+    hatchLines(ctx,[10,14,W-20,H-34], -28+L*7, 11, 1.6, 0.24, lp, m, GRAPH, true);
+    ctx.restore();
+  }
+  /* rechts: polish-laag (dichte, gladde toevoeging) */
+  ctx.save();
+  ctx.beginPath(); ctx.rect(zoneX,14,W-zoneX-10,H-34); ctx.clip();
+  hatchLines(ctx,[zoneX,14,W-zoneX-10,H-34], 90, 3.5, 2.4, 0.30, burnProg, m, GRAPH, false);
+  hatchLines(ctx,[zoneX,14,W-zoneX-10,H-34], 0, 5, 2.6, 0.26, burnProg, m, GRAPH, false);
+  if(FILTER_OK && burnProg>0){
+    ctx.filter="blur(2px)";
+    hatchLines(ctx,[zoneX,14,W-zoneX-10,H-34], 45, 4, 3, 0.22, burnProg, m, GRAPH, false);
+    ctx.filter="none";
+  }
+  /* subtiele glans als het polijsten klaar is */
+  if(burnProg>0.9){
+    ctx.save();
+    ctx.fillStyle="#ffffff";
+    ctx.globalAlpha=0.10*m;
+    ctx.beginPath();
+    ctx.ellipse(zoneX+(W-zoneX)/2, H/2-6, (W-zoneX)*0.30, 22, 0.35, 0, Math.PI*2);
+    ctx.fill();
+    ctx.restore();
+  }
+  ctx.restore();
+  /* labels */
+  ctx.save();
+  ctx.strokeStyle="#8a7f70"; ctx.lineWidth=1.2; ctx.setLineDash([4,5]);
+  ctx.beginPath(); ctx.moveTo(zoneX,6); ctx.lineTo(zoneX,H-10); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle="#8a7f70"; ctx.globalAlpha=0.9*m; ctx.font="12px Georgia";
+  ctx.fillText("ruwe laagjes", 10, H-2);
+  ctx.fillText("gepolijst (verbrand)", zoneX+10, H-2);
+  ctx.restore();
+}
+
+/* Laagjes mengen: twee potloden over elkaar in het midden */
+function paintMixLayers(ctx,p,prog,mul){
+  var m=(mul==null)?1:mul;
+  var overlap=clamp(p.overlap,5,50);
+  var ovW=W*overlap/100;
+  var cxA=W*0.5-ovW/2;
+  var cxB=W*0.5+ovW/2;
+  var progA=clamp(prog*2,0,1);
+  var progB=clamp(prog*2-1,0,1);
+  /* potlood A (terra): linkerdeel + overlapzone */
+  ctx.save();
+  ctx.beginPath(); ctx.rect(14,16,cxA-14,H-40); ctx.clip();
+  hatchLines(ctx,[14,16,cxA-14,H-40], -20, 9, 2.2, 0.5, progA, m, TERRA, true);
+  ctx.restore();
+  ctx.save();
+  ctx.beginPath(); ctx.rect(cxA,16,ovW,H-40); ctx.clip();
+  hatchLines(ctx,[cxA,16,ovW,H-40], -20, 9, 2.2, 0.5, progA, m, TERRA, true);
+  ctx.restore();
+  /* potlood B (grafiet): rechterdeel + overlapzone,半doorzichtig zodat A doorschemert */
+  ctx.save();
+  ctx.beginPath(); ctx.rect(cxB,16,W-cxB-14,H-40); ctx.clip();
+  hatchLines(ctx,[cxB,16,W-cxB-14,H-40], -20, 9, 2.2, 0.5, progB, m, GRAPH, true);
+  ctx.restore();
+  ctx.save();
+  ctx.beginPath(); ctx.rect(cxA,16,ovW,H-40); ctx.clip();
+  hatchLines(ctx,[cxA,16,ovW,H-40], -20, 9, 2.2, 0.36, progB, m, GRAPH, true);
+  ctx.restore();
+  /* grenzen + labels */
+  ctx.save();
+  ctx.strokeStyle="#8a7f70"; ctx.lineWidth=1.2; ctx.setLineDash([4,5]);
+  ctx.beginPath(); ctx.moveTo(cxA,8); ctx.lineTo(cxA,H-12); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(cxB,8); ctx.lineTo(cxB,H-12); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle="#8a7f70"; ctx.globalAlpha=0.9*m; ctx.font="12px Georgia";
+  ctx.textAlign="center";
+  ctx.fillText("potlood A", (14+cxA)/2, H-2);
+  ctx.fillText("gemengd", (cxA+cxB)/2, H-2);
+  ctx.fillText("potlood B", (cxB+W-14)/2, H-2);
+  ctx.restore();
+}
+
+/* ============================================================
+   TAB-DEFINITIES
+   ============================================================ */
+
+var TABS_ARCEER=[
+ {id:"dakpan", name:"Dakpan-arcering", sub:"schubben",
+  desc:"Rijtjes halve boogjes die elkaar half overlappen, zoals dakpannen of schubben. Mooi voor veren, vis of organische vlakken.",
+  hint:"Houd de boogjes even groot en de afstand gelijkmatig. Elk boogje begint net onder de rij erboven.",
+  params:[
+    {k:"size", label:"Booggrootte", min:7, max:22, val:13, unit:"px"},
+    {k:"step", label:"Afstand tussen rijen", min:6, max:22, val:11, unit:"px"}
+  ],
+  build:buildDakpan, decor:null},
+
+ {id:"contour", name:"Contourarcering", sub:"volume",
+  desc:"Laat je arceringslijnen meebuigen met de vorm van het object. Bij een bol buigen de lijnen mee met de ronding, waardoor het vlak driedimensionaal gaat ogen.",
+  hint:"De stippellijn is de bolsilhouet. Zet de buiging groter voor meer ronding, en teken daarna zelf mee over de denkbeeldige bol.",
+  params:[
+    {k:"curve", label:"Hoeveelheid buiging", min:5, max:55, val:24, unit:"%"}
+  ],
+  build:buildContour, decor:decorContour},
+
+ {id:"waier", name:"Waierarcering", sub:"vinstralen",
+  desc:"Straal lijnen waaierend uit vanuit één punt, zoals de stralen van een vin of de gloed om een lichtbron. Wissel de lengtes af voor een levendig effect.",
+  hint:"Verander de waaierhoek en het aantal stralen. Kortere stralen aan de randen en langere in het midden geeft rust.",
+  params:[
+    {k:"spread", label:"Waaierhoek", min:20, max:150, val:75, unit:"deg"},
+    {k:"count", label:"Aantal stralen", min:8, max:36, val:18, unit:""}
+  ],
+  build:buildWaier, decor:null},
+
+ {id:"druk", name:"Drukopbouw", sub:"druk 1 t/m 5",
+  desc:"Bouw toon op door de druk op je potlood te verhogen: van vlokkig licht (1) naar dicht en donker (5). Elke kolom gebruikt meer laagjes en een dikkere streek.",
+  hint:"Begin op papier altijd licht: laagjes kun je altijd méér toevoegen, nooit minder. Speel hier met het aantal slagen per kolom.",
+  params:[
+    {k:"strokes", label:"Slagen per kolom", min:3, max:12, val:7, unit:""}
+  ],
+  build:buildDruk, decor:decorDruk},
+
+ {id:"recht", name:"Rechte arcering", sub:"basis",
+  desc:"Evenwijdige lijnen naast elkaar in één richting. Ideaal voor gladde vlakken en licht-tot-middel-toneel.",
+  hint:"Let op gelijkmatige afstand tussen de lijnen. Draai aan de hoek en de lijnafstand om het effect te verkennen.",
+  params:[
+    {k:"angle", label:"Richting", min:0, max:180, val:35, unit:"deg"},
+    {k:"gap", label:"Lijnafstand", min:6, max:26, val:13, unit:"px"}
+  ],
+  build:buildRecht, decor:null},
+
+ {id:"kruis", name:"Kruisarcering", sub:"diepte & toon",
+  desc:"Lijnen in twee (of drie) richtingen kruisen elkaar. Hoe dichter het raster, hoe donkerder de toon — de klassieke techniek voor schaduw en diepte.",
+  hint:"Probeer de kruishoek te veranderen. Vink 'derde richting' aan voor extra toonverdieping.",
+  params:[
+    {k:"angle1", label:"Eerste richting", min:0, max:90, val:25, unit:"deg"},
+    {k:"cross", label:"Kruishoek", min:20, max:120, val:65, unit:"deg"},
+    {k:"third", label:"Derde richting", type:"bool", val:0},
+    {k:"gap", label:"Lijnafstand", min:6, max:22, val:13, unit:"px"}
+  ],
+  build:buildKruis, decor:null},
+
+ {id:"stip", name:"Stiparcering", sub:"stippleren",
+  desc:"Zet puntjes dicht bij elkaar om toon te suggereren: hoe dichter de stippen, hoe donkerder. Geschikt voor zachte overgangen en textuur.",
+  hint:"De bol is hier automatisch donkerder in het midden. Probeer zelf een gradiënt van licht naar donker met alleen stippen.",
+  params:[
+    {k:"gap", label:"Stipafstand", min:4, max:14, val:7, unit:"px"}
+  ],
+  build:buildStip, decor:decorContour},
+
+ {id:"scrumble", name:"Scrumbling", sub:"krabbelen",
+  desc:"Losse, ronddraaiende krabbeltjes zonder vaste richting. Geeft een zacht, fluwelig toonverloop — mooi voor wol, haar of organische schaduw.",
+  hint:"Meer krabbels = donkerder toon. Maak in het oefenveld kleine cirkelende bewegingen en bouw in laagjes op.",
+  params:[
+    {k:"amount", label:"Aantal krabbels", min:10, max:140, val:60, unit:""},
+    {k:"ring", label:"Grootte krabbel", min:5, max:24, val:11, unit:"px"}
+  ],
+  build:buildScrumble, decor:null},
+
+ {id:"visgraat", name:"Visgraat-arcering", sub:"zigzag",
+  desc:"Zigzaglijnen naast elkaar vormen een visgraatpatroon. Levendige textuur voor ruiten, stof, vleugels of achtergronden.",
+  hint:"Verander de zigzagbreedte en de afstand tussen de rijen. Hoe smaller, hoe fijnmaziger het patroon.",
+  params:[
+    {k:"zig", label:"Zigzagbreedte", min:10, max:60, val:26, unit:"px"},
+    {k:"gap", label:"Rijafstand", min:8, max:30, val:15, unit:"px"}
+  ],
+  build:buildVisgraat, decor:null},
+
+ {id:"weef", name:"Weefarcering", sub:"raster",
+  desc:"Korte horizontale en verticale streepjes die een raamwerk vormen, als geweven stof. Gestructureerde textuur voor bakstenen, manden of ribbelig papier.",
+  hint:"Verklein het raster voor een fijnere 'weefsel'-look. Probeer in het oefenveld een vlak te vullen met dit raamwerk.",
+  params:[
+    {k:"cell", label:"Rastergrootte", min:12, max:44, val:22, unit:"px"}
+  ],
+  build:buildWeef, decor:null}
+];
+
+var TABS_MENG=[
+ {id:"gradaties", name:"Potloodgradaties", sub:"4H t/m 6B",
+  desc:"Elke potloodhardheid geeft een eigen toon: harde H-potloden licht en strak, zachte B-potloden donker en vlokrijk. Zo bouw je een toonladder.",
+  hint:"Kijk hoe de streep van hard naar zacht donker én vlotter wordt. Probeer zelf een ladder met de potloden die je hebt.",
+  params:[
+    {k:"count", label:"Aantal gradaties", min:4, max:8, val:8, unit:""}
+  ],
+  paint:paintGradaties},
+
+ {id:"uitwissen", name:"Uitwissen", sub:"stompe / zakdoek",
+  desc:"Arcering glad wrijven met een papieren stompe, wattenstaartje of zakdoek maakt losse strepen één egale, zachte toon. Ideaal voor luchten en zachte schaduwen.",
+  hint:"Schuif aan 'hoeveel uitwissing' om te zien wat het verschil maakt. Let op: eerst arceren, dan pas wrijven — en wrijf in de richting van de vorm.",
+  params:[
+    {k:"mix", label:"Hoeveel uitwissing", min:0, max:100, val:70, unit:"%"}
+  ],
+  paint:paintUitwissen},
+
+ {id:"burnish", name:"Verbranden (burnishing)", sub:"polijsten",
+  desc:"Stevig doorpersen met een blank potlood (colourless blender) of hard H-potlood over bestaande laagjes 'verbrandt' ze tot één glad, dicht vlak met een lichte glans.",
+  hint:"Eerst meerdere lichte laagjes opbouwen, pas daarna polijsten — anders wrijf je de toon weg. Links ruw, rechts gepolijst.",
+  params:[
+    {k:"layers", label:"Aantal onderlaagjes", min:2, max:8, val:5, unit:""}
+  ],
+  paint:paintBurnish},
+
+ {id:"mixlagen", name:"Laagjes mengen", sub:"twee potloden",
+  desc:"Twee potloden (bijv. terracotta + grafiet) over elkaar arceren mengt hun tonen in de overlapzone. Zo maak je tussenkleuren zonder andere potloden.",
+  hint:"Verbreed de overlapzone om het mengsel te zien. Op papier: licht beginnen, lichte kleur onderop, donkere kleur erbovenop.",
+  params:[
+    {k:"overlap", label:"Overlapzone", min:5, max:50, val:22, unit:"%"}
+  ],
+  paint:paintMixLayers}
+];
+
+var TABS=TABS_ARCEER.concat(TABS_MENG);
+
+/* ============================================================
+   STATE
+   ============================================================ */
+
+var state={};
+var TABMAP={};
+TABS.forEach(function(t){
+  TABMAP[t.id]=t;
+  var params={};
+  t.params.forEach(function(p){ params[p.k]=p.val; });
+  state[t.id]={
+    params:params, strokes:[], user:[],
+    progress:1, anim:false, speed:1, guide:true,
+    dctx:null, pctx:null
+  };
+});
+var cur=TABS_ARCEER[0].id;
+
+function rebuild(t){
+  if(t.build) state[t.id].strokes=t.build(state[t.id].params);
+}
+TABS.forEach(rebuild);
+
+function renderTab(t,ctx,prog,mul){
+  var st=state[t.id];
+  if(t.paint){ t.paint(ctx, st.params, prog, mul); }
+  else{ renderStrokes(ctx, st.strokes, prog, mul); }
+}
+
+/* ============================================================
+   DOM
+   ============================================================ */
+
+var tabsArceerEl=document.getElementById("tabs-arceer");
+var tabsMengEl=document.getElementById("tabs-meng");
+var panelsEl=document.getElementById("panels");
+
+function addTabButton(container,t){
+  var b=document.createElement("button");
+  b.className="tab";
+  b.setAttribute("data-id",t.id);
+  b.innerHTML=t.name+"<small>"+t.sub+"</small>";
+  b.addEventListener("click", function(){ selectTab(t.id); });
+  container.appendChild(b);
+}
+
+function buildPanel(t){
+  var el=document.createElement("div");
+  el.className="panel";
+  el.setAttribute("data-id",t.id);
+  el.innerHTML=
+    '<div class="grid">'+
+     '<div class="card">'+
+      '<h2>'+t.name+' <span class="sub">('+t.sub+')</span></h2>'+
+      '<p class="hint">'+t.desc+'</p>'+
+      '<canvas id="demo-'+t.id+'" width="'+W+'" height="'+H+'"></canvas>'+
+      '<div class="ctls" id="ctls-'+t.id+'"></div>'+
+      '<div class="row">'+
+       '<button class="play" data-replay="'+t.id+'">&#9654; Opnieuw afspelen</button>'+
+       '<div class="ctl"><label>Snelheid</label>'+
+        '<input type="range" class="speed" min="30" max="300" value="100">'+
+        '<output class="speedOut">1.0&times;</output></div>'+
+      '</div>'+
+     '</div>'+
+     '<div class="card">'+
+      '<h2>Oefenveld</h2>'+
+      '<p class="hint">'+t.hint+'</p>'+
+      '<canvas id="prac-'+t.id+'" width="'+W+'" height="'+H+'"></canvas>'+
+      '<div class="row">'+
+       '<button class="ghost" data-clear="'+t.id+'">Oefenveld wissen</button>'+
+       '<button class="ghost" data-guide="'+t.id+'">Voorbeeld: aan</button>'+
+       '<span class="tipTxt">Teken met muis of vinger</span>'+
+      '</div>'+
+     '</div>'+
+    '</div>';
+  panelsEl.appendChild(el);
+
+  var st=state[t.id];
+
+  /* parameters */
+  var ctls=el.querySelector("#ctls-"+t.id);
+  t.params.forEach(function(p){
+    var d=document.createElement("div");
+    d.className="ctl";
+    var lab=document.createElement("label");
+    lab.textContent=p.label;
+
+    if(p.type==="bool"){
+      var cb=document.createElement("input");
+      cb.type="checkbox";
+      cb.checked=!!p.val;
+      cb.addEventListener("change", function(){
+        st.params[p.k]=cb.checked?1:0;
+        rebuild(t);
+        st.progress=1; st.anim=false;
+        drawDemo(t); drawPractice(t);
+      });
+      d.appendChild(lab); d.appendChild(cb);
+    }else{
+      var inp=document.createElement("input");
+      inp.type="range"; inp.min=p.min; inp.max=p.max; inp.value=p.val;
+      var out=document.createElement("output");
+      out.textContent=inp.value+(p.unit?(" "+p.unit):"");
+      inp.addEventListener("input", function(){
+        st.params[p.k]=parseFloat(inp.value);
+        out.textContent=inp.value+(p.unit?(" "+p.unit):"");
+        rebuild(t);
+        st.progress=1; st.anim=false;
+        drawDemo(t); drawPractice(t);
+      });
+      d.appendChild(lab); d.appendChild(inp); d.appendChild(out);
+    }
+    ctls.appendChild(d);
+  });
+
+  /* replay */
+  el.querySelector("[data-replay]").addEventListener("click", function(){
+    st.progress=0; st.anim=true;
+  });
+
+  /* snelheid — met unieke output-selector (bugfix) */
+  var sp=el.querySelector(".speed");
+  var spOut=el.querySelector(".speedOut");
+  sp.addEventListener("input", function(){
+    st.speed=parseFloat(sp.value)/100;
+    spOut.innerHTML=st.speed.toFixed(1)+"&times;";
+  });
+
+  /* wissen */
+  el.querySelector("[data-clear]").addEventListener("click", function(){
+    st.user=[];
+    drawPractice(t);
+  });
+
+  /* richtlijn aan/uit */
+  var guideBtn=el.querySelector("[data-guide]");
+  guideBtn.addEventListener("click", function(){
+    st.guide=!st.guide;
+    guideBtn.textContent=st.guide ? "Voorbeeld: aan" : "Voorbeeld: uit";
+    drawPractice(t);
+  });
+
+  /* tekenen op oefenveld (muis + touch) */
+  var cv=el.querySelector("#prac-"+t.id);
+  cv.addEventListener("mousedown", function(e){
+    e.preventDefault();
+    pen.active=true;
+    pen.tabId=t.id;
+    pen.cv=cv;
+    pen.last=getPos(cv,e);
+    st.user.push([pen.last]);
+    drawPractice(t);
+  });
+  cv.addEventListener("touchstart", function(e){
+    e.preventDefault();
+    pen.active=true;
+    pen.tabId=t.id;
+    pen.cv=cv;
+    pen.last=getPos(cv,e);
+    st.user.push([pen.last]);
+    drawPractice(t);
+  },{passive:false});
+  cv.addEventListener("touchmove", function(e){
+    if(!pen.active||pen.tabId!==t.id) return;
+    e.preventDefault();
+    penMove(t,e);
+  },{passive:false});
+  cv.addEventListener("touchend", function(){ pen.active=false; });
+  cv.addEventListener("mouseleave", function(){ if(pen.tabId===t.id){} });
+}
+
+function getPos(cv,e){
+  var r=cv.getBoundingClientRect();
+  var sx=(e.touches?e.touches[0].clientX:e.clientX);
+  var sy=(e.touches?e.touches[0].clientY:e.clientY);
+  return [ (sx-r.left)*W/r.width, (sy-r.top)*H/r.height ];
+}
+
+/* één globale pen-status (bugfix: geen dubbele window-listeners) */
+var pen={active:false, tabId:null, cv:null, last:null};
+
+function penMove(t,e){
+  var st=state[t.id];
+  var pt=getPos(pen.cv,e);
+  var dx=pt[0]-pen.last[0], dy=pt[1]-pen.last[1];
+  if(dx*dx+dy*dy<4) return;
+  st.user[st.user.length-1].push(pt);
+  pen.last=pt;
+  drawPractice(t);
+}
+
+window.addEventListener("mousemove", function(e){
+  if(!pen.active||e.touches) return;
+  penMove(TABMAP[pen.tabId],e);
+});
+window.addEventListener("mouseup", function(){ pen.active=false; });
+
+TABS_ARCEER.forEach(function(t){ addTabButton(tabsArceerEl,t); });
+TABS_MENG.forEach(function(t){ addTabButton(tabsMengEl,t); });
+TABS.forEach(buildPanel);
+
+/* ============================================================
+   CANVAS
+   ============================================================ */
+
+function setup(id){
+  var c=document.getElementById(id);
+  if(!c) return null;
+  var dpr=window.devicePixelRatio||1;
+  c.width=Math.round(W*dpr);
+  c.height=Math.round(H*dpr);
+  var ctx=c.getContext("2d");
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  return ctx;
+}
+TABS.forEach(function(t){
+  state[t.id].dctx=setup("demo-"+t.id);
+  state[t.id].pctx=setup("prac-"+t.id);
+});
+
+/* ============================================================
+   RENDER
+   ============================================================ */
+
+function clearBg(ctx){
+  ctx.save();
+  ctx.setTransform(1,0,0,1,0,0);
+  ctx.clearRect(0,0,ctx.canvas.width,ctx.canvas.height);
+  ctx.restore();
+  ctx.fillStyle="#fffdf8";
+  ctx.fillRect(0,0,W,H);
+}
+
+function renderStrokes(ctx,strokes,progress,mul){
+  var N=strokes.length;
+  var m=(mul==null)?1:mul;
+  if(!N) return;
+  var upto=Math.min(N, Math.floor(progress*N));
+  for(var i=0;i<upto;i++){
+    var s=strokes[i];
+    if(s.segs) drawSegs(ctx,s,m);
+    else strokeLine(ctx, s.pts, s.w, s.a*m);
+  }
+  if(upto<N && progress>0){
+    var s2=strokes[upto];
+    if(s2.segs){
+      if(progress>0.5) drawSegs(ctx,s2,m);
+      return;
+    }
+    var frac=progress*N-upto;
+    if(frac>0){
+      var pts=s2.pts, n=pts.length;
+      var endF=(n-1)*frac, k=Math.floor(endF), fr=endF-k;
+      var out=pts.slice(0,k+1);
+      if(k+1<n && fr>0){
+        out.push([ lerp(pts[k][0],pts[k+1][0],fr), lerp(pts[k][1],pts[k+1][1],fr) ]);
+      }
+      strokeLine(ctx, out, s2.w, s2.a*m);
+    }
+  }
+}
+
+function drawDemo(t){
+  var st=state[t.id];
+  if(!st.dctx) return;
+  clearBg(st.dctx);
+  if(t.decor) t.decor(st.dctx);
+  renderTab(t, st.dctx, st.progress, 1);
+}
+
+function drawPractice(t){
+  var st=state[t.id];
+  if(!st.pctx) return;
+  clearBg(st.pctx);
+  if(st.guide){
+    if(t.decor) t.decor(st.pctx);
+    renderTab(t, st.pctx, 1, 0.14);
+  }
+  for(var i=0;i<st.user.length;i++){
+    strokeLine(st.pctx, st.user[i], 2.6, 0.8, USER_COL);
+  }
+}
+
+/* ============================================================
+   TABS & LOOP
+   ============================================================ */
+
+function selectTab(id){
+  cur=id;
+  var bs=document.querySelectorAll(".tab");
+  for(var i=0;i<bs.length;i++){
+    bs[i].classList.toggle("active", bs[i].getAttribute("data-id")===id);
+  }
+  var ps=panelsEl.children;
+  for(var j=0;j<ps.length;j++){
+    ps[j].classList.toggle("active", ps[j].getAttribute("data-id")===id);
+  }
+  var t=TABMAP[id];
+  if(t){ drawDemo(t); drawPractice(t); }
+}
+
+var last=null;
+function frame(ts){
+  if(last===null) last=ts;
+  var dt=Math.min(0.05,(ts-last)/1000);
+  last=ts;
+  var st=state[cur];
+  if(st && st.anim){
+    st.progress+=dt*st.speed/3.2;
+    if(st.progress>=1){ st.progress=1; st.anim=false; }
+    drawDemo(TABMAP[cur]);
+  }
+  requestAnimationFrame(frame);
+}
+
+selectTab(cur);
+requestAnimationFrame(frame);
+
+/* resize met debounce (bugfix: geen flikkerend herbouwen) */
+var resizeTimer=null;
+window.addEventListener("resize", function(){
+  clearTimeout(resizeTimer);
+  resizeTimer=setTimeout(function(){
+    TABS.forEach(function(t){
+      state[t.id].dctx=setup("demo-"+t.id);
+      state[t.id].pctx=setup("prac-"+t.id);
+      drawDemo(t);
+      drawPractice(t);
+    });
+  },150);
+});
+
+})();
+</script>
+</body>
+</html>
