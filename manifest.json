@@ -1,6 +1,6 @@
 {
   "base": "https://lichtsystemen.vercel.app/",
-  "updated": "2026-12-27T09:31:24.991Z",
+  "updated": "2026-12-27T12:41:21.236Z",
   "external": [
     {
       "title": "Uitgebreid Leerblad: C2PA Content Credentials",
@@ -242,6 +242,11 @@
     {
       "name": "roodbaars.html",
       "href": "./roodbaars.html",
+      "format": "text/html"
+    },
+    {
+      "name": "social.html",
+      "href": "./social.html",
       "format": "text/html"
     },
     {

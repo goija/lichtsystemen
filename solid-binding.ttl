@@ -8,7 +8,7 @@
 
 <> a ldp:BasicContainer, ldp:Container ;
    dct:title "Lichtsystemen — Automatische Solid Pod Binding" ;
-   dct:modified "2026-12-27T09:31:24.991Z"^^xsd:dateTime ;
+   dct:modified "2026-12-27T12:41:21.236Z"^^xsd:dateTime ;
    dct:license "Alleen voor particulier en persoonlijk gebruik. Bedrijven en overheid hebben geen toestemming." ;
    ldp:contains
      <Arcering%20%26%20Kleurstudie%20%E2%80%94%20Raaf%2C%20Vissen%2C%20Vuurtorens%20%28A4%29.html>,
@@ -58,6 +58,7 @@
      <rene%20margerite%20.jpeg>,
      <renemargarite%20meetkundig.jpeg>,
      <roodbaars.html>,
+     <social.html>,
      <studiogids_techniekenatlas_alle_technieken_met_kleurpotloden.html>,
      <studiogids_techniekenatlas_kleurpotloodtechnieken.html>,
      <tafelbergheide_grote_panorama_svg_3200_620.html>,
