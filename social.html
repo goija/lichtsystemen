@@ -1,0 +1,1839 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Social Fetch — Lokale Twitter/X API-Client &amp; Profiel-Inspector</title>
+  <style>
+    /* =========================================================================
+       SOCIAL FETCH LOKALE INSPECTOR — ZERO-DEPENDENCY CSS3
+       WCAG 2.2 AAA Hoog Contrast • Helderwit (#FFFFFF) & Ivoor (#FFF4D8)
+       Accent: Meekrab-rood (#A31C1C) • Tekst: Diep Antraciet (#141414)
+       ========================================================================= */
+    :root {
+      --bg-page: #FFF4D8;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #FBF0D2;
+      --bg-code: #FAF6EC;
+      --text-main: #141414;
+      --text-muted: #3A352E;
+      --accent: #A31C1C;
+      --accent-hover: #7F1313;
+      --accent-tint: #FDF2F2;
+      --border-strong: #141414;
+      --border-soft: #B8A98A;
+      --ok-bg: #EDF7ED;
+      --ok-text: #114A18;
+      --warn-bg: #FFF4E5;
+      --warn-text: #663C00;
+      --err-bg: #FDF2F2;
+      --err-text: #7F1313;
+      --radius: 8px;
+      --font-size-base: 16px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      font-size: var(--font-size-base);
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      line-height: 1.55;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+    }
+
+    /* Toegankelijke skip-link */
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: var(--accent);
+      color: #FFFFFF;
+      padding: 0.75rem 1.25rem;
+      font-weight: 700;
+      z-index: 1000;
+      text-decoration: none;
+    }
+    .skip-link:focus {
+      left: 1rem;
+      top: 1rem;
+      outline: 3px solid var(--text-main);
+      outline-offset: 2px;
+    }
+
+    /* Duidelijke WCAG 2.2 AAA focus-ringen */
+    :focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* =========================================================================
+       KOPBALK (HEADER)
+       ========================================================================= */
+    .app-header {
+      background-color: var(--bg-surface);
+      border-bottom: 3px solid var(--accent);
+      padding: 1rem 1.25rem;
+    }
+
+    .header-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .brand-badge {
+      display: inline-block;
+      background-color: var(--accent);
+      color: #FFFFFF;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.15rem 0.5rem;
+      border-radius: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .brand-sub {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .header-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .font-control {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      background-color: var(--bg-page);
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 0.35rem 0.75rem;
+    }
+
+    .font-control label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .font-control input[type="range"] {
+      width: 110px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .font-size-readout {
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      font-weight: 700;
+      min-width: 3ch;
+      text-align: right;
+    }
+
+    /* =========================================================================
+       HOOFDINDELING (MULTI-VIEWPORT)
+       ========================================================================= */
+    .app-main {
+      flex: 1 1 auto;
+      width: 100%;
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 1.25rem;
+      display: grid;
+      grid-template-columns: minmax(320px, 430px) minmax(0, 1fr);
+      gap: 1.25rem;
+      align-items: start;
+    }
+
+    @media (max-width: 980px) {
+      .app-main {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background-color: var(--bg-surface);
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 1.15rem;
+      box-shadow: 0 3px 0 rgba(20, 20, 20, 0.12);
+    }
+
+    .panel-title {
+      margin: 0 0 0.9rem 0;
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: var(--text-main);
+      border-bottom: 2px solid var(--bg-page);
+      padding-bottom: 0.45rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    /* =========================================================================
+       FORMULIEREN & KNOPPEN
+       ========================================================================= */
+    .field {
+      margin-bottom: 0.95rem;
+    }
+
+    .field label {
+      display: block;
+      font-weight: 700;
+      font-size: 0.9rem;
+      margin-bottom: 0.3rem;
+      color: var(--text-main);
+    }
+
+    .field-hint {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 0.25rem;
+    }
+
+    input[type="text"],
+    input[type="password"],
+    input[type="url"],
+    input[type="search"],
+    select {
+      width: 100%;
+      padding: 0.6rem 0.75rem;
+      font-family: var(--font-sans);
+      font-size: 0.95rem;
+      color: var(--text-main);
+      background-color: var(--bg-surface);
+      border: 2px solid var(--border-strong);
+      border-radius: 6px;
+    }
+
+    input.mono-input,
+    select.mono-input {
+      font-family: var(--font-mono);
+      font-size: 0.88rem;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 0.45rem;
+      align-items: stretch;
+    }
+
+    .input-row input {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    button {
+      font-family: var(--font-sans);
+      font-size: 0.9rem;
+      font-weight: 700;
+      padding: 0.6rem 0.95rem;
+      border-radius: 6px;
+      border: 2px solid var(--border-strong);
+      background-color: var(--bg-surface);
+      color: var(--text-main);
+      cursor: pointer;
+      transition: background-color 0.12s ease, color 0.12s ease;
+      min-height: 44px; /* WCAG touch target */
+    }
+
+    button:hover {
+      background-color: var(--bg-page);
+    }
+
+    button.btn-primary {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+    }
+
+    button.btn-primary:hover {
+      background-color: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    button.btn-secondary {
+      background-color: var(--bg-page);
+      border-color: var(--border-strong);
+      color: var(--text-main);
+    }
+
+    button.btn-secondary:hover {
+      background-color: #F3E2B8;
+    }
+
+    button.btn-danger {
+      background-color: var(--bg-surface);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    button.btn-danger:hover {
+      background-color: var(--accent-tint);
+    }
+
+    button.btn-sm {
+      min-height: 36px;
+      padding: 0.35rem 0.7rem;
+      font-size: 0.82rem;
+    }
+
+    .btn-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+      margin-top: 1rem;
+    }
+
+    .btn-actions button {
+      flex: 1 1 auto;
+    }
+
+    /* Uitklapbare Base URL / Proxy */
+    details.proxy-box {
+      background-color: var(--bg-page);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 6px;
+      padding: 0.6rem 0.75rem;
+      margin-bottom: 0.95rem;
+    }
+
+    details.proxy-box summary {
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      color: var(--text-main);
+    }
+
+    details.proxy-box[open] summary {
+      margin-bottom: 0.65rem;
+    }
+
+    /* cURL Preview blok */
+    .curl-box {
+      margin-top: 1.15rem;
+      padding-top: 0.95rem;
+      border-top: 2px solid var(--bg-page);
+    }
+
+    .curl-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.45rem;
+    }
+
+    .curl-header h3 {
+      margin: 0;
+      font-size: 0.92rem;
+      font-weight: 800;
+    }
+
+    .checkbox-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .checkbox-inline input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+    }
+
+    pre.code-block {
+      margin: 0;
+      padding: 0.75rem;
+      background-color: var(--bg-code);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      line-height: 1.45;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-all;
+      color: var(--text-main);
+    }
+
+    /* =========================================================================
+       STATUSBALK & FOUTMELDINGEN (ARIA-LIVE)
+       ========================================================================= */
+    .status-banner {
+      margin-bottom: 1rem;
+      padding: 0.85rem 1rem;
+      border-radius: 6px;
+      border: 2px solid var(--border-strong);
+      background-color: var(--bg-page);
+      font-size: 0.9rem;
+    }
+
+    .status-banner.status-ok {
+      background-color: var(--ok-bg);
+      border-color: var(--ok-text);
+      color: var(--ok-text);
+    }
+
+    .status-banner.status-warn {
+      background-color: var(--warn-bg);
+      border-color: var(--warn-text);
+      color: var(--warn-text);
+    }
+
+    .status-banner.status-err {
+      background-color: var(--err-bg);
+      border-color: var(--err-text);
+      color: var(--err-text);
+    }
+
+    .status-banner p {
+      margin: 0.35rem 0 0 0;
+    }
+
+    .status-banner p:first-child {
+      margin-top: 0;
+    }
+
+    /* =========================================================================
+       TABBLADEN (RESULTAAT-VIEWPORTS)
+       ========================================================================= */
+    .tablist {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      border-bottom: 2px solid var(--border-strong);
+      padding-bottom: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .tab-btn {
+      background-color: var(--bg-page);
+      border: 2px solid var(--border-strong);
+      color: var(--text-main);
+      padding: 0.5rem 0.9rem;
+      font-weight: 700;
+      border-radius: 6px;
+    }
+
+    .tab-btn[aria-selected="true"] {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+    }
+
+    .tabpanel[hidden] {
+      display: none;
+    }
+
+    /* =========================================================================
+       PROFIELOVERZICHT & KAARTEN
+       ========================================================================= */
+    .empty-state {
+      padding: 2rem 1rem;
+      text-align: center;
+      background-color: var(--bg-page);
+      border: 2px dashed var(--border-soft);
+      border-radius: var(--radius);
+      color: var(--text-muted);
+    }
+
+    .profile-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      padding-bottom: 1rem;
+      border-bottom: 2px solid var(--bg-page);
+    }
+
+    .profile-identity {
+      display: flex;
+      gap: 0.9rem;
+      align-items: center;
+    }
+
+    .avatar-monogram {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background-color: var(--accent);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.45rem;
+      font-weight: 800;
+      flex-shrink: 0;
+      border: 2px solid var(--border-strong);
+    }
+
+    .profile-name {
+      margin: 0;
+      font-size: 1.3rem;
+      font-weight: 800;
+    }
+
+    .profile-handle {
+      margin: 0.1rem 0 0 0;
+      font-family: var(--font-mono);
+      font-size: 0.92rem;
+      color: var(--text-muted);
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      align-items: center;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      border: 1.5px solid var(--border-strong);
+      background-color: var(--bg-page);
+      color: var(--text-main);
+    }
+
+    .pill-ok {
+      background-color: var(--ok-bg);
+      border-color: var(--ok-text);
+      color: var(--ok-text);
+    }
+
+    .pill-accent {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+    }
+
+    .profile-bio {
+      margin: 0.9rem 0;
+      font-size: 0.98rem;
+      white-space: pre-wrap;
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 0.65rem;
+      margin: 0.9rem 0;
+    }
+
+    .meta-item {
+      background-color: var(--bg-page);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 6px;
+      padding: 0.55rem 0.75rem;
+    }
+
+    .meta-label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .meta-value {
+      display: block;
+      font-size: 0.95rem;
+      font-weight: 700;
+      word-break: break-word;
+      margin-top: 0.15rem;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 0.65rem;
+      margin: 1rem 0;
+    }
+
+    .stat-card {
+      background-color: var(--bg-surface);
+      border: 2px solid var(--border-strong);
+      border-radius: 6px;
+      padding: 0.65rem;
+      text-align: center;
+    }
+
+    .stat-num {
+      display: block;
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--accent);
+      font-family: var(--font-mono);
+    }
+
+    .stat-label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-top: 0.15rem;
+    }
+
+    /* Berichtenlijst (/tweets) & overige lijsten */
+    .feed-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      margin-top: 0.75rem;
+    }
+
+    .feed-card {
+      background-color: var(--bg-page);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 6px;
+      padding: 0.85rem;
+    }
+
+    .feed-card-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 0.45rem;
+      font-family: var(--font-mono);
+    }
+
+    .feed-card-body {
+      margin: 0 0 0.55rem 0;
+      white-space: pre-wrap;
+    }
+
+    .feed-card-metrics {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    /* =========================================================================
+       JSON-INSPECTOR (VEILIGE DOM-HIGHLIGHTING)
+       ========================================================================= */
+    .inspector-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+      align-items: center;
+      margin-bottom: 0.75rem;
+    }
+
+    .inspector-toolbar input[type="search"] {
+      flex: 1 1 220px;
+    }
+
+    .json-tree {
+      margin: 0;
+      padding: 0.9rem;
+      background-color: var(--bg-code);
+      border: 2px solid var(--border-strong);
+      border-radius: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      line-height: 1.5;
+      max-height: 540px;
+      overflow: auto;
+      white-space: pre;
+    }
+
+    .tok-key { color: #7F1313; font-weight: 700; }
+    .tok-str { color: #114A18; }
+    .tok-num { color: #0B3D91; font-weight: 700; }
+    .tok-bool { color: #663C00; font-weight: 700; }
+    .tok-null { color: #4A4A4A; font-style: italic; }
+    .tok-match {
+      background-color: #FFE066;
+      color: #141414;
+      outline: 1px solid #141414;
+    }
+
+    /* =========================================================================
+       INTEGRITEIT & EXPORT
+       ========================================================================= */
+    .hash-box {
+      background-color: var(--bg-page);
+      border: 2px solid var(--border-strong);
+      border-radius: 6px;
+      padding: 0.9rem;
+      margin-bottom: 1rem;
+    }
+
+    .hash-value {
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      font-weight: 700;
+      word-break: break-all;
+      background-color: var(--bg-surface);
+      padding: 0.55rem 0.7rem;
+      border: 1.5px solid var(--border-soft);
+      border-radius: 4px;
+      margin: 0.45rem 0;
+    }
+
+    /* =========================================================================
+       SESSIELOGBOEK TABEL
+       ========================================================================= */
+    .table-wrap {
+      overflow-x: auto;
+      border: 2px solid var(--border-strong);
+      border-radius: 6px;
+    }
+
+    table.log-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+      background-color: var(--bg-surface);
+    }
+
+    table.log-table th,
+    table.log-table td {
+      padding: 0.6rem 0.75rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    table.log-table thead th {
+      background-color: var(--bg-page);
+      font-weight: 800;
+      border-bottom: 2px solid var(--border-strong);
+    }
+
+    table.log-table tbody tr:hover {
+      background-color: var(--bg-subtle);
+    }
+
+    /* =========================================================================
+       VOETTEKST
+       ========================================================================= */
+    .app-footer {
+      background-color: var(--bg-surface);
+      border-top: 2px solid var(--border-strong);
+      padding: 0.9rem 1.25rem;
+      margin-top: auto;
+    }
+
+    .footer-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      font-size: 0.85rem;
+    }
+
+    .footer-legal {
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .footer-status {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--text-main);
+      background-color: var(--bg-page);
+      border: 1.5px solid var(--border-strong);
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Direct naar hoofdinhoud</a>
+
+  <!-- KOPBALK -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <h1 class="brand-title">
+          Social Fetch Inspector
+          <span class="brand-badge">Lokaal • RAM-only</span>
+        </h1>
+        <p class="brand-sub">Offline-eerst API-client voor <code>GET /v1/twitter/profiles/{handle}</code></p>
+      </div>
+
+      <div class="header-controls">
+        <div class="font-control">
+          <label for="font-size-slider">Tekengrootte</label>
+          <input id="font-size-slider" type="range" min="12" max="20" step="1" value="16" aria-describedby="font-size-value">
+          <span id="font-size-value" class="font-size-readout">16px</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- HOOFDINHOUD: MULTI-VIEWPORT -->
+  <main id="main-content" class="app-main">
+
+    <!-- LINKERKOLOM: VERZOEK-BUILDER (REQUEST WORKBENCH) -->
+    <section class="panel" aria-labelledby="workbench-heading">
+      <h2 id="workbench-heading" class="panel-title">1. Verzoek-builder (Workbench)</h2>
+
+      <form id="request-form" novalidate>
+        <div class="field">
+          <label for="endpoint-select">Social Fetch Endpoint (GET)</label>
+          <select id="endpoint-select" class="mono-input">
+            <option value="/v1/twitter/profiles/{handle}">GET /v1/twitter/profiles/{handle}</option>
+            <option value="/v1/twitter/profiles/{handle}/tweets">GET /v1/twitter/profiles/{handle}/tweets</option>
+            <option value="/v1/twitter/profiles/{handle}/about">GET /v1/twitter/profiles/{handle}/about</option>
+            <option value="/v1/twitter/profiles/{handle}/followers">GET /v1/twitter/profiles/{handle}/followers</option>
+            <option value="/v1/twitter/profiles/{handle}/following">GET /v1/twitter/profiles/{handle}/following</option>
+            <option value="/v1/twitter/profiles/{handle}/media">GET /v1/twitter/profiles/{handle}/media</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="handle-input">Twitter/X Handle of Profiel-URL</label>
+          <input id="handle-input" type="text" class="mono-input" placeholder="bijv. elonmusk of https://x.com/rijksmuseum" value="rijksmuseum" autocomplete="off" spellcheck="false">
+          <span id="handle-normalized-hint" class="field-hint">Genormaliseerde handle: <strong>rijksmuseum</strong></span>
+        </div>
+
+        <div class="field">
+          <label for="apikey-input">Social Fetch API-sleutel (header <code>x-api-key</code>)</label>
+          <div class="input-row">
+            <input id="apikey-input" type="password" class="mono-input" placeholder="sfk_..." autocomplete="off" spellcheck="false">
+            <button id="toggle-key-btn" type="button" class="btn-secondary" aria-pressed="false" aria-label="Toon of maskeer API-sleutel">Toon</button>
+          </div>
+          <span class="field-hint">Blijft strikt in RAM-geheugen. Wordt nooit opgeslagen in localStorage of cookies.</span>
+        </div>
+
+        <details class="proxy-box">
+          <summary>Geavanceerd: Aangepaste Base URL / Lokale Proxy</summary>
+          <div class="field" style="margin-bottom: 0;">
+            <label for="baseurl-input">Base URL</label>
+            <input id="baseurl-input" type="url" class="mono-input" value="https://api.socialfetch.dev" autocomplete="off" spellcheck="false">
+            <span class="field-hint">Standaard <code>https://api.socialfetch.dev</code>. Wijzig naar bijv. <code>http://localhost:8787</code> bij CORS-beperkingen in de browser.</span>
+          </div>
+        </details>
+
+        <div class="btn-actions">
+          <button id="btn-fetch-live" type="submit" class="btn-primary">Live ophalen (GET)</button>
+          <button id="btn-load-demo" type="button" class="btn-secondary">Demo-respons laden</button>
+          <button id="btn-clear-ram" type="button" class="btn-danger">Wis RAM</button>
+        </div>
+      </form>
+
+      <!-- Live cURL-commando -->
+      <div class="curl-box">
+        <div class="curl-header">
+          <h3>Live cURL-commando</h3>
+          <div style="display:flex; align-items:center; gap:0.6rem;">
+            <label class="checkbox-inline">
+              <input id="curl-mask-checkbox" type="checkbox" checked>
+              Sleutel maskeren
+            </label>
+            <button id="btn-copy-curl" type="button" class="btn-secondary btn-sm">Kopieer cURL</button>
+          </div>
+        </div>
+        <pre id="curl-output" class="code-block" aria-label="Gegenereerd cURL-commando"></pre>
+      </div>
+    </section>
+
+    <!-- RECHTERKOLOM: RESULTAAT-VIEWPORTS -->
+    <section class="panel" aria-labelledby="results-heading">
+      <h2 id="results-heading" class="panel-title">
+        <span>2. Resultaat-viewports</span>
+        <span id="response-meta-badge" class="pill" hidden></span>
+      </h2>
+
+      <!-- ARIA-LIVE STATUS & FOUTMELDINGEN -->
+      <div id="status-banner" class="status-banner" role="status" aria-live="polite">
+        Klaar voor gebruik. Kies <strong>Demo-respons laden</strong> om direct offline te testen, of vul een <code>x-api-key</code> in voor een live GET-verzoek.
+      </div>
+
+      <!-- TABBLADEN -->
+      <div class="tablist" role="tablist" aria-label="Resultaatweergaven">
+        <button id="tab-overview" class="tab-btn" role="tab" type="button" aria-selected="true" aria-controls="panel-overview">Profieloverzicht</button>
+        <button id="tab-json" class="tab-btn" role="tab" type="button" aria-selected="false" aria-controls="panel-json">JSON-inspector</button>
+        <button id="tab-integrity" class="tab-btn" role="tab" type="button" aria-selected="false" aria-controls="panel-integrity">Integriteit &amp; Export</button>
+        <button id="tab-log" class="tab-btn" role="tab" type="button" aria-selected="false" aria-controls="panel-log">Sessielogboek (RAM) <span id="log-count">(0)</span></button>
+      </div>
+
+      <!-- TAB 1: PROFIELOVERZICHT -->
+      <div id="panel-overview" class="tabpanel" role="tabpanel" aria-labelledby="tab-overview">
+        <div class="empty-state">
+          Nog geen respons geladen. Klik links op <strong>Demo-respons laden</strong> of <strong>Live ophalen (GET)</strong>.
+        </div>
+      </div>
+
+      <!-- TAB 2: JSON-INSPECTOR -->
+      <div id="panel-json" class="tabpanel" role="tabpanel" aria-labelledby="tab-json" hidden>
+        <div class="inspector-toolbar">
+          <label for="json-search-input" class="skip-link">Zoek in JSON</label>
+          <input id="json-search-input" type="search" placeholder="Zoek sleutel of waarde in JSON..." autocomplete="off">
+          <span id="json-match-count" class="pill">0 treffers</span>
+          <button id="btn-copy-json" type="button" class="btn-secondary btn-sm">Kopieer JSON</button>
+        </div>
+        <pre id="json-output" class="json-tree" aria-label="JSON-respons">// Geen JSON geladen</pre>
+      </div>
+
+      <!-- TAB 3: INTEGRITEIT & EXPORT -->
+      <div id="panel-integrity" class="tabpanel" role="tabpanel" aria-labelledby="tab-integrity" hidden>
+        <div id="integrity-content">
+          <div class="empty-state">
+            Laad eerst een API- of demo-respons om de SHA-256 hash te berekenen en te exporteren naar JSON of RDF/Turtle (.ttl).
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 4: SESSIELOGBOEK (RAM) -->
+      <div id="panel-log" class="tabpanel" role="tabpanel" aria-labelledby="tab-log" hidden>
+        <div id="log-content">
+          <div class="empty-state">
+            Nog geen aanvragen in deze sessie. Alle logregels worden uitsluitend in RAM bewaard.
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- VOETTEKST -->
+  <footer class="app-footer">
+    <div class="footer-inner">
+      <span class="footer-legal">Alleen voor persoonlijk gebruik — verboden voor bedrijven en overheid.</span>
+      <span class="footer-status">Zero-cloud • RAM-only • SHA-256</span>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =======================================================================
+      // 1. RAM-ONLY APPLICATIESTATUS (GEEN LOCALSTORAGE, GEEN COOKIES)
+      // =======================================================================
+      const state = {
+        apiKey: '',
+        currentEntry: null, // { id, timestampUtc, endpoint, handle, url, isDemo, durationMs, httpStatus, payload, rawJson, sha256 }
+        sessionLog: []
+      };
+
+      // =======================================================================
+      // 2. DOM-REFERENTIES
+      // =======================================================================
+      const fontSizeSlider = document.getElementById('font-size-slider');
+      const fontSizeValue = document.getElementById('font-size-value');
+
+      const requestForm = document.getElementById('request-form');
+      const endpointSelect = document.getElementById('endpoint-select');
+      const handleInput = document.getElementById('handle-input');
+      const handleNormalizedHint = document.getElementById('handle-normalized-hint');
+      const apikeyInput = document.getElementById('apikey-input');
+      const toggleKeyBtn = document.getElementById('toggle-key-btn');
+      const baseurlInput = document.getElementById('baseurl-input');
+
+      const btnFetchLive = document.getElementById('btn-fetch-live');
+      const btnLoadDemo = document.getElementById('btn-load-demo');
+      const btnClearRam = document.getElementById('btn-clear-ram');
+
+      const curlMaskCheckbox = document.getElementById('curl-mask-checkbox');
+      const btnCopyCurl = document.getElementById('btn-copy-curl');
+      const curlOutput = document.getElementById('curl-output');
+
+      const statusBanner = document.getElementById('status-banner');
+      const responseMetaBadge = document.getElementById('response-meta-badge');
+
+      const tabButtons = Array.from(document.querySelectorAll('[role="tab"]'));
+      const tabPanels = Array.from(document.querySelectorAll('[role="tabpanel"]'));
+
+      const panelOverview = document.getElementById('panel-overview');
+      const jsonSearchInput = document.getElementById('json-search-input');
+      const jsonMatchCount = document.getElementById('json-match-count');
+      const btnCopyJson = document.getElementById('btn-copy-json');
+      const jsonOutput = document.getElementById('json-output');
+      const integrityContent = document.getElementById('integrity-content');
+      const logContent = document.getElementById('log-content');
+      const logCount = document.getElementById('log-count');
+
+      // =======================================================================
+      // 3. HULPFUNCTIES (VEILIG DOM-BEHEER, NORMALISATIE, KLEMBOARD, SHA-256)
+      // =======================================================================
+      function el(tag, attrs, text) {
+        const node = document.createElement(tag);
+        if (attrs) {
+          for (const [k, v] of Object.entries(attrs)) {
+            if (k === 'className') {
+              node.className = v;
+            } else if (v !== undefined && v !== null) {
+              node.setAttribute(k, String(v));
+            }
+          }
+        }
+        if (text !== undefined && text !== null) {
+          node.textContent = String(text);
+        }
+        return node;
+      }
+
+      function normalizeHandle(raw) {
+        let s = String(raw || '').trim();
+        s = s.replace(/^https?:\/\/(www\.)?(x\.com|twitter\.com)\//i, '');
+        s = s.replace(/^@+/, '');
+        s = s.split(/[/?#]/)[0];
+        return s.trim();
+      }
+
+      function getCleanBaseUrl() {
+        let base = String(baseurlInput.value || '').trim();
+        if (!base) base = 'https://api.socialfetch.dev';
+        return base.replace(/\/+$/, '');
+      }
+
+      function buildRequestUrl() {
+        const handle = normalizeHandle(handleInput.value) || 'handle';
+        const path = endpointSelect.value.replace('{handle}', encodeURIComponent(handle));
+        return getCleanBaseUrl() + path;
+      }
+
+      function buildCurlCommand(maskKey) {
+        const url = buildRequestUrl();
+        const keyVal = state.apiKey
+          ? (maskKey ? (state.apiKey.slice(0, 4) + '••••••••••••') : state.apiKey)
+          : 'sfk_UW_API_SLEUTEL';
+        return `curl -X GET "${url}" \\\n  -H "x-api-key: ${keyVal}" \\\n  -H "Accept: application/json"`;
+      }
+
+      function updateCurlAndHint() {
+        const norm = normalizeHandle(handleInput.value);
+        handleNormalizedHint.replaceChildren(
+          document.createTextNode('Genormaliseerde handle: '),
+          el('strong', null, norm || '(leeg)')
+        );
+        curlOutput.textContent = buildCurlCommand(curlMaskCheckbox.checked);
+      }
+
+      // Klembord-kopie via document.execCommand('copy') voor maximale compatibiliteit
+      function copyTextSafe(text, successMsg) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.left = '-9999px';
+          document.body.appendChild(ta);
+          ta.select();
+          const ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+          if (ok) {
+            setStatus('ok', successMsg);
+          } else {
+            setStatus('warn', 'Kopiëren mislukt. Selecteer de tekst handmatig om te kopiëren.');
+          }
+        } catch (err) {
+          setStatus('warn', 'Kopiëren niet toegestaan in deze browseromgeving.');
+        }
+      }
+
+      function setStatus(type, titleText, detailLines) {
+        statusBanner.className = 'status-banner';
+        if (type === 'ok') statusBanner.classList.add('status-ok');
+        if (type === 'warn') statusBanner.classList.add('status-warn');
+        if (type === 'err') statusBanner.classList.add('status-err');
+
+        const nodes = [el('p', null, '')];
+        nodes[0].appendChild(el('strong', null, titleText));
+
+        if (Array.isArray(detailLines)) {
+          detailLines.forEach(line => {
+            nodes.push(el('p', null, line));
+          });
+        }
+        statusBanner.replaceChildren(...nodes);
+      }
+
+      function formatNumber(n) {
+        if (typeof n !== 'number' || Number.isNaN(n)) return '—';
+        return new Intl.NumberFormat('nl-NL').format(n);
+      }
+
+      async function computeSha256Hex(str) {
+        const encoder = new TextEncoder();
+        const data = encoder.encode(str);
+        if (window.crypto && window.crypto.subtle && window.crypto.subtle.digest) {
+          const hashBuffer = await window.crypto.subtle.digest('SHA-256', data);
+          const hashArray = Array.from(new Uint8Array(hashBuffer));
+          return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+        return 'Web Crypto API niet beschikbaar in deze context (vereist HTTPS of localhost).';
+      }
+
+      // =======================================================================
+      // 4. REALISTISCHE DEMO-RESPONSEN ({ data, meta } SOCIAL FETCH FORMAAT)
+      // =======================================================================
+      function createDemoResponse(endpoint, rawHandle) {
+        const handle = normalizeHandle(rawHandle) || 'rijksmuseum';
+        const nowIso = new Date().toISOString();
+        const reqId = 'req_demo_' + Math.random().toString(36).slice(2, 10);
+
+        const baseMeta = {
+          requestId: reqId,
+          creditsCharged: 1,
+          lookupStatus: 'found',
+          endpoint: endpoint,
+          fetchedAt: nowIso,
+          source: 'demo-offline'
+        };
+
+        if (endpoint === '/v1/twitter/profiles/{handle}/tweets') {
+          return {
+            data: {
+              handle: handle,
+              tweets: [
+                {
+                  id: '1894012233445566771',
+                  createdAt: '2026-12-20T14:22:00Z',
+                  text: 'Nieuwe hoge-resolutie scans van 17e-eeuwse landschapstekeningen zijn vandaag vrijgegeven in het openbare archief.',
+                  lang: 'nl',
+                  metrics: { likes: 1420, retweets: 318, replies: 47, views: 48200 }
+                },
+                {
+                  id: '1893110099887766552',
+                  createdAt: '2026-12-14T09:05:00Z',
+                  text: 'Wist je dat arceringen met ijzer-galnoteninkt na eeuwen nog steeds scherp leesbaar blijven onder strijklicht?',
+                  lang: 'nl',
+                  metrics: { likes: 985, retweets: 194, replies: 29, views: 31900 }
+                },
+                {
+                  id: '1891998877665544333',
+                  createdAt: '2026-12-08T17:40:00Z',
+                  text: 'Open data en publiek domein: alle metadata is beschikbaar in JSON en Linked Data.',
+                  lang: 'nl',
+                  metrics: { likes: 612, retweets: 112, replies: 18, views: 19450 }
+                }
+              ]
+            },
+            meta: baseMeta
+          };
+        }
+
+        if (endpoint === '/v1/twitter/profiles/{handle}/about') {
+          return {
+            data: {
+              id: '42833391',
+              handle: handle,
+              name: handle.charAt(0).toUpperCase() + handle.slice(1),
+              accountBasedIn: 'Nederland',
+              verifiedType: 'organization',
+              isProtected: false,
+              createdAt: '2011-04-12T10:15:00Z',
+              category: 'Kunst & Cultuur'
+            },
+            meta: baseMeta
+          };
+        }
+
+        if (endpoint === '/v1/twitter/profiles/{handle}/followers' || endpoint === '/v1/twitter/profiles/{handle}/following') {
+          const isFollowers = endpoint.endsWith('/followers');
+          return {
+            data: {
+              handle: handle,
+              relation: isFollowers ? 'followers' : 'following',
+              users: [
+                { handle: 'kb_nederland', name: 'KB Nationale Bibliotheek', verified: true, followersCount: 41200 },
+                { handle: 'mauritshuis', name: 'Mauritshuis', verified: true, followersCount: 68500 },
+                { handle: 'vangoghmuseum', name: 'Van Gogh Museum', verified: true, followersCount: 1540000 }
+              ]
+            },
+            meta: baseMeta
+          };
+        }
+
+        if (endpoint === '/v1/twitter/profiles/{handle}/media') {
+          return {
+            data: {
+              handle: handle,
+              media: [
+                { id: 'med_001', type: 'photo', altText: 'Landschapstekening met arceringen', width: 2048, height: 1365, createdAt: '2026-12-20T14:22:00Z' },
+                { id: 'med_002', type: 'photo', altText: 'Detail van pentekening op geschept papier', width: 1920, height: 1080, createdAt: '2026-12-14T09:05:00Z' }
+              ]
+            },
+            meta: baseMeta
+          };
+        }
+
+        // Standaard: GET /v1/twitter/profiles/{handle}
+        return {
+          data: {
+            id: '42833391',
+            handle: handle,
+            name: handle.charAt(0).toUpperCase() + handle.slice(1) + ' (Demo)',
+            bio: 'Nationaal museum voor kunst en geschiedenis. Open collectie, hoge-resolutie tekeningen en erfgoeddata.',
+            location: 'Amsterdam, Nederland',
+            website: 'https://www.rijksmuseum.nl',
+            joinedAt: '2011-04-12T10:15:00Z',
+            verified: true,
+            verifiedType: 'blue',
+            isProtected: false,
+            metrics: {
+              followers: 428950,
+              following: 612,
+              tweets: 18420,
+              media: 6340,
+              listed: 3190
+            }
+          },
+          meta: baseMeta
+        };
+      }
+
+      // =======================================================================
+      // 5. RENDERING: TAB 1 (PROFIELOVERZICHT / ENDPOINT-WEERGAVE)
+      // =======================================================================
+      function renderOverview(entry) {
+        panelOverview.replaceChildren();
+        const payload = entry.payload || {};
+        const data = payload.data || payload;
+        const meta = payload.meta || {};
+
+        // Meta-balk bovenaan
+        const metaStrip = el('div', { className: 'meta-grid' });
+        const lookupStatus = meta.lookupStatus || (data && data.lookupStatus) || 'found';
+        const credits = meta.creditsCharged !== undefined ? meta.creditsCharged : '—';
+        const reqId = meta.requestId || '—';
+
+        const metaFields = [
+          ['Lookup Status', lookupStatus],
+          ['Credits', String(credits)],
+          ['Request ID', reqId],
+          ['Responstijd', entry.durationMs + ' ms (' + (entry.isDemo ? 'Demo' : 'HTTP ' + entry.httpStatus) + ')']
+        ];
+
+        metaFields.forEach(([label, val]) => {
+          const box = el('div', { className: 'meta-item' });
+          box.appendChild(el('span', { className: 'meta-label' }, label));
+          box.appendChild(el('span', { className: 'meta-value' }, val));
+          metaStrip.appendChild(box);
+        });
+
+        // Als /tweets endpoint: toon berichtenlijst
+        if (entry.endpoint.endsWith('/tweets') && Array.isArray(data.tweets)) {
+          panelOverview.appendChild(el('h3', { style: 'margin:0 0 0.5rem 0;' }, 'Berichten van @' + (data.handle || entry.handle)));
+          panelOverview.appendChild(metaStrip);
+
+          const list = el('div', { className: 'feed-list' });
+          data.tweets.forEach(tw => {
+            const card = el('article', { className: 'feed-card' });
+            const head = el('div', { className: 'feed-card-head' });
+            head.appendChild(el('span', null, 'ID: ' + (tw.id || '—')));
+            head.appendChild(el('span', null, tw.createdAt || '—'));
+            card.appendChild(head);
+            card.appendChild(el('p', { className: 'feed-card-body' }, tw.text || ''));
+
+            if (tw.metrics) {
+              const mRow = el('div', { className: 'feed-card-metrics' });
+              mRow.appendChild(el('span', null, 'Likes: ' + formatNumber(tw.metrics.likes)));
+              mRow.appendChild(el('span', null, 'Retweets: ' + formatNumber(tw.metrics.retweets)));
+              mRow.appendChild(el('span', null, 'Reacties: ' + formatNumber(tw.metrics.replies)));
+              if (tw.metrics.views !== undefined) {
+                mRow.appendChild(el('span', null, 'Weergaven: ' + formatNumber(tw.metrics.views)));
+              }
+              card.appendChild(mRow);
+            }
+            list.appendChild(card);
+          });
+          panelOverview.appendChild(list);
+          return;
+        }
+
+        // Als /followers of /following
+        if ((entry.endpoint.endsWith('/followers') || entry.endpoint.endsWith('/following')) && Array.isArray(data.users)) {
+          const title = entry.endpoint.endsWith('/followers') ? 'Volgers' : 'Volgend';
+          panelOverview.appendChild(el('h3', { style: 'margin:0 0 0.5rem 0;' }, title + ' van @' + (data.handle || entry.handle)));
+          panelOverview.appendChild(metaStrip);
+
+          const list = el('div', { className: 'feed-list' });
+          data.users.forEach(u => {
+            const card = el('article', { className: 'feed-card' });
+            card.appendChild(el('strong', null, (u.name || u.handle) + ' (@' + (u.handle || '') + ')'));
+            card.appendChild(el('p', { className: 'feed-card-body', style: 'margin-top:0.3rem;' },
+              'Geverifieerd: ' + (u.verified ? 'Ja' : 'Nee') + ' • Volgers: ' + formatNumber(u.followersCount)));
+            list.appendChild(card);
+          });
+          panelOverview.appendChild(list);
+          return;
+        }
+
+        // Als /media
+        if (entry.endpoint.endsWith('/media') && Array.isArray(data.media)) {
+          panelOverview.appendChild(el('h3', { style: 'margin:0 0 0.5rem 0;' }, 'Media-items van @' + (data.handle || entry.handle)));
+          panelOverview.appendChild(metaStrip);
+
+          const list = el('div', { className: 'feed-list' });
+          data.media.forEach(m => {
+            const card = el('article', { className: 'feed-card' });
+            card.appendChild(el('strong', null, (m.type || 'media').toUpperCase() + ' — ' + (m.id || '')));
+            card.appendChild(el('p', { className: 'feed-card-body', style: 'margin-top:0.3rem;' },
+              (m.altText || 'Geen alt-tekst') + (m.width ? ` (${m.width}×${m.height})` : '')));
+            list.appendChild(card);
+          });
+          panelOverview.appendChild(list);
+          return;
+        }
+
+        // Standaard profielkaart (/profiles/{handle} en /about)
+        const displayName = data.name || data.displayName || entry.handle;
+        const handleStr = data.handle || data.username || entry.handle;
+        const initials = String(displayName).slice(0, 2).toUpperCase();
+
+        const header = el('div', { className: 'profile-header' });
+        const ident = el('div', { className: 'profile-identity' });
+        ident.appendChild(el('div', { className: 'avatar-monogram', 'aria-hidden': 'true' }, initials));
+
+        const nameWrap = el('div');
+        nameWrap.appendChild(el('h3', { className: 'profile-name' }, displayName));
+        nameWrap.appendChild(el('p', { className: 'profile-handle' }, '@' + handleStr));
+        ident.appendChild(nameWrap);
+        header.appendChild(ident);
+
+        const badges = el('div', { className: 'badge-row' });
+        badges.appendChild(el('span', { className: lookupStatus === 'found' ? 'pill pill-ok' : 'pill' }, 'Status: ' + lookupStatus));
+        if (data.verified) {
+          badges.appendChild(el('span', { className: 'pill pill-accent' }, 'Geverifieerd' + (data.verifiedType ? ' (' + data.verifiedType + ')' : '')));
+        }
+        if (data.isProtected) {
+          badges.appendChild(el('span', { className: 'pill' }, 'Afgeschermd'));
+        }
+        header.appendChild(badges);
+        panelOverview.appendChild(header);
+
+        if (data.bio || data.description) {
+          panelOverview.appendChild(el('p', { className: 'profile-bio' }, data.bio || data.description));
+        }
+
+        // Kerncijfers
+        const m = data.metrics || data;
+        const statsData = [
+          ['Volgers', m.followers ?? m.followersCount],
+          ['Volgend', m.following ?? m.followingCount],
+          ['Berichten', m.tweets ?? m.statusesCount],
+          ['Media', m.media ?? m.mediaCount],
+          ['Lijsten', m.listed ?? m.listedCount]
+        ];
+
+        const statsGrid = el('div', { className: 'stats-grid' });
+        statsData.forEach(([label, val]) => {
+          const card = el('div', { className: 'stat-card' });
+          card.appendChild(el('span', { className: 'stat-num' }, formatNumber(val)));
+          card.appendChild(el('span', { className: 'stat-label' }, label));
+          statsGrid.appendChild(card);
+        });
+        panelOverview.appendChild(statsGrid);
+
+        // Profiel-details
+        const detailsGrid = el('div', { className: 'meta-grid' });
+        const detailItems = [
+          ['Locatie', data.location || data.accountBasedIn || '—'],
+          ['Website', data.website || data.url || '—'],
+          ['Aangemeld op', data.joinedAt || data.createdAt || '—'],
+          ['Profiel-ID', data.id || '—']
+        ];
+        detailItems.forEach(([label, val]) => {
+          const box = el('div', { className: 'meta-item' });
+          box.appendChild(el('span', { className: 'meta-label' }, label));
+          box.appendChild(el('span', { className: 'meta-value' }, val));
+          detailsGrid.appendChild(box);
+        });
+        panelOverview.appendChild(detailsGrid);
+        panelOverview.appendChild(metaStrip);
+      }
+
+      // =======================================================================
+      // 6. RENDERING: TAB 2 (VEILIGE JSON-INSPECTOR MET DOM-HIGHLIGHTING)
+      // =======================================================================
+      function appendHighlightedText(parent, text, className, queryLower, matchCounter) {
+        if (!queryLower) {
+          parent.appendChild(el('span', { className }, text));
+          return;
+        }
+        const lower = text.toLowerCase();
+        let idx = 0;
+        let pos = lower.indexOf(queryLower, idx);
+        if (pos === -1) {
+          parent.appendChild(el('span', { className }, text));
+          return;
+        }
+        const wrapper = el('span', { className });
+        while (pos !== -1) {
+          if (pos > idx) {
+            wrapper.appendChild(document.createTextNode(text.slice(idx, pos)));
+          }
+          wrapper.appendChild(el('mark', { className: 'tok-match' }, text.slice(pos, pos + queryLower.length)));
+          matchCounter.count++;
+          idx = pos + queryLower.length;
+          pos = lower.indexOf(queryLower, idx);
+        }
+        if (idx < text.length) {
+          wrapper.appendChild(document.createTextNode(text.slice(idx)));
+        }
+        parent.appendChild(wrapper);
+      }
+
+      function renderJsonInspector(rawJson, searchQuery) {
+        jsonOutput.replaceChildren();
+        if (!rawJson) {
+          jsonOutput.textContent = '// Geen JSON geladen';
+          jsonMatchCount.textContent = '0 treffers';
+          return;
+        }
+
+        const queryLower = String(searchQuery || '').trim().toLowerCase();
+        const matchCounter = { count: 0 };
+        const frag = document.createDocumentFragment();
+
+        // Tokenize formatted JSON safely without innerHTML
+        const tokenRegex = /("(?:\\u[a-fA-F0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(?:true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g;
+        let lastIndex = 0;
+        let match;
+
+        while ((match = tokenRegex.exec(rawJson)) !== null) {
+          if (match.index > lastIndex) {
+            frag.appendChild(document.createTextNode(rawJson.slice(lastIndex, match.index)));
+          }
+          const token = match[0];
+          let cls = 'tok-num';
+          if (token.startsWith('"')) {
+            cls = token.endsWith(':') ? 'tok-key' : 'tok-str';
+          } else if (token === 'true' || token === 'false') {
+            cls = 'tok-bool';
+          } else if (token === 'null') {
+            cls = 'tok-null';
+          }
+          appendHighlightedText(frag, token, cls, queryLower, matchCounter);
+          lastIndex = tokenRegex.lastIndex;
+        }
+
+        if (lastIndex < rawJson.length) {
+          frag.appendChild(document.createTextNode(rawJson.slice(lastIndex)));
+        }
+
+        jsonOutput.appendChild(frag);
+        jsonMatchCount.textContent = matchCounter.count + (matchCounter.count === 1 ? ' treffer' : ' treffers');
+      }
+
+      // =======================================================================
+      // 7. RENDERING: TAB 3 (INTEGRITEIT & EXPORT: SHA-256 + JSON + RDF/TURTLE)
+      // =======================================================================
+      function escapeTurtleLiteral(str) {
+        return String(str || '')
+          .replace(/\\/g, '\\\\')
+          .replace(/"/g, '\\"')
+          .replace(/\r/g, '\\r')
+          .replace(/\n/g, '\\n');
+      }
+
+      function buildRdfTurtle(entry) {
+        const data = (entry.payload && entry.payload.data) || {};
+        const meta = (entry.payload && entry.payload.meta) || {};
+        const handle = data.handle || entry.handle || 'onbekend';
+        const name = data.name || handle;
+        const bio = data.bio || '';
+        const location = data.location || '';
+        const website = data.website || '';
+        const subjectUri = `https://x.com/${encodeURIComponent(handle)}`;
+
+        const lines = [
+          '@prefix schema: <https://schema.org/> .',
+          '@prefix foaf:   <http://xmlns.com/foaf/0.1/> .',
+          '@prefix dcterms:<http://purl.org/dc/terms/> .',
+          '@prefix prov:   <http://www.w3.org/ns/prov#> .',
+          '@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .',
+          '',
+          `<${subjectUri}> a schema:Person, foaf:OnlineAccount ;`,
+          `  foaf:accountName "${escapeTurtleLiteral(handle)}" ;`,
+          `  schema:name "${escapeTurtleLiteral(name)}" ;`
+        ];
+
+        if (bio) lines.push(`  schema:description "${escapeTurtleLiteral(bio)}" ;`);
+        if (location) lines.push(`  schema:homeLocation "${escapeTurtleLiteral(location)}" ;`);
+        if (website) lines.push(`  schema:url <${website}> ;`);
+
+        lines.push(
+          `  prov:generatedAtTime "${entry.timestampUtc}"^^xsd:dateTime ;`,
+          `  dcterms:source <${entry.url}> ;`,
+          `  dcterms:identifier "${escapeTurtleLiteral(meta.requestId || entry.id)}" ;`,
+          `  schema:sha256 "${escapeTurtleLiteral(entry.sha256)}" .`,
+          ''
+        );
+        return lines.join('\n');
+      }
+
+      function triggerDownload(filename, content, mimeType) {
+        const blob = new Blob([content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      function renderIntegrity(entry) {
+        integrityContent.replaceChildren();
+
+        const hashBox = el('div', { className: 'hash-box' });
+        hashBox.appendChild(el('strong', null, 'Cryptografische SHA-256 Checksum (Web Crypto API)'));
+        hashBox.appendChild(el('div', { className: 'hash-value' }, entry.sha256));
+        hashBox.appendChild(el('span', { className: 'field-hint' }, 'Tijdstempel (UTC): ' + entry.timestampUtc + ' • Exacte hash van de JSON-respons.'));
+
+        const btnCopyHash = el('button', { type: 'button', className: 'btn-secondary btn-sm', style: 'margin-top:0.5rem;' }, 'Kopieer SHA-256');
+        btnCopyHash.addEventListener('click', () => copyTextSafe(entry.sha256, 'SHA-256 hash gekopieerd naar klembord.'));
+        hashBox.appendChild(btnCopyHash);
+        integrityContent.appendChild(hashBox);
+
+        const exportRow = el('div', { className: 'btn-actions', style: 'margin-bottom:1rem;' });
+        const btnJson = el('button', { type: 'button', className: 'btn-primary' }, 'Download als .json');
+        btnJson.addEventListener('click', () => {
+          triggerDownload(`socialfetch_${entry.handle}.json`, entry.rawJson, 'application/json;charset=utf-8');
+          setStatus('ok', 'JSON-bestand gedownload: socialfetch_' + entry.handle + '.json');
+        });
+
+        const ttlText = buildRdfTurtle(entry);
+        const btnTtl = el('button', { type: 'button', className: 'btn-secondary' }, 'Exporteer als RDF/Turtle (.ttl)');
+        btnTtl.addEventListener('click', () => {
+          triggerDownload(`socialfetch_${entry.handle}.ttl`, ttlText, 'text/turtle;charset=utf-8');
+          setStatus('ok', 'RDF/Turtle-bestand gedownload: socialfetch_' + entry.handle + '.ttl');
+        });
+
+        exportRow.appendChild(btnJson);
+        exportRow.appendChild(btnTtl);
+        integrityContent.appendChild(exportRow);
+
+        integrityContent.appendChild(el('h3', { style: 'margin:0 0 0.4rem 0; font-size:0.95rem;' }, 'Voorbeeld RDF/Turtle (schema.org / FOAF + SHA-256 provenance)'));
+        integrityContent.appendChild(el('pre', { className: 'code-block' }, ttlText));
+      }
+
+      // =======================================================================
+      // 8. RENDERING: TAB 4 (SESSIELOGBOEK IN RAM)
+      // =======================================================================
+      function renderSessionLog() {
+        logCount.textContent = `(${state.sessionLog.length})`;
+        logContent.replaceChildren();
+
+        if (state.sessionLog.length === 0) {
+          logContent.appendChild(el('div', { className: 'empty-state' }, 'Nog geen aanvragen in deze sessie. Alle logregels worden uitsluitend in RAM bewaard.'));
+          return;
+        }
+
+        const wrap = el('div', { className: 'table-wrap' });
+        const table = el('table', { className: 'log-table' });
+        const thead = el('thead');
+        const headRow = el('tr');
+        ['Tijd (UTC)', 'Endpoint', 'Handle', 'Status', 'Credits', 'Actie'].forEach(h => {
+          headRow.appendChild(el('th', { scope: 'col' }, h));
+        });
+        thead.appendChild(headRow);
+        table.appendChild(thead);
+
+        const tbody = el('tbody');
+        state.sessionLog.forEach(item => {
+          const tr = el('tr');
+          tr.appendChild(el('td', null, item.timestampUtc.slice(11, 19)));
+          tr.appendChild(el('td', { style: 'font-family:var(--font-mono); font-size:0.8rem;' }, item.endpoint));
+          tr.appendChild(el('td', null, '@' + item.handle));
+          tr.appendChild(el('td', null, item.isDemo ? 'Demo (200)' : 'HTTP ' + item.httpStatus));
+          const credits = item.payload && item.payload.meta && item.payload.meta.creditsCharged !== undefined
+            ? String(item.payload.meta.creditsCharged)
+            : '—';
+          tr.appendChild(el('td', null, credits));
+
+          const tdAct = el('td');
+          const openBtn = el('button', { type: 'button', className: 'btn-secondary btn-sm' }, 'Openen');
+          openBtn.addEventListener('click', () => {
+            displayEntry(item);
+            activateTab('tab-overview');
+            setStatus('ok', 'Eerdere sessie-aanvraag heropend uit RAM (@' + item.handle + ').');
+          });
+          tdAct.appendChild(openBtn);
+          tr.appendChild(tdAct);
+          tbody.appendChild(tr);
+        });
+
+        table.appendChild(tbody);
+        wrap.appendChild(table);
+        logContent.appendChild(wrap);
+      }
+
+      // =======================================================================
+      // 9. CENTRALE WEERGAVE-UPDATE & NETWERKVERZOEKEN
+      // =======================================================================
+      function displayEntry(entry) {
+        state.currentEntry = entry;
+        responseMetaBadge.hidden = false;
+        responseMetaBadge.textContent = (entry.isDemo ? 'DEMO' : 'HTTP ' + entry.httpStatus) + ' • ' + entry.durationMs + ' ms';
+        renderOverview(entry);
+        renderJsonInspector(entry.rawJson, jsonSearchInput.value);
+        renderIntegrity(entry);
+      }
+
+      async function recordAndDisplay({ endpoint, handle, url, isDemo, durationMs, httpStatus, payload }) {
+        const rawJson = JSON.stringify(payload, null, 2);
+        const sha256 = await computeSha256Hex(rawJson);
+        const entry = {
+          id: 'entry_' + Date.now(),
+          timestampUtc: new Date().toISOString(),
+          endpoint,
+          handle,
+          url,
+          isDemo,
+          durationMs,
+          httpStatus,
+          payload,
+          rawJson,
+          sha256
+        };
+        state.sessionLog.unshift(entry);
+        renderSessionLog();
+        displayEntry(entry);
+      }
+
+      async function handleLiveFetch(event) {
+        event.preventDefault();
+        const handle = normalizeHandle(handleInput.value);
+        if (!handle) {
+          setStatus('warn', 'Vul eerst een geldige Twitter/X-handle of profiel-URL in.');
+          handleInput.focus();
+          return;
+        }
+        if (!state.apiKey) {
+          setStatus('warn', 'Geen API-sleutel ingevuld.', [
+            'Vul een Social Fetch API-sleutel (sfk_...) in het veld x-api-key in, of gebruik "Demo-respons laden" om offline te testen.'
+          ]);
+          apikeyInput.focus();
+          return;
+        }
+
+        const endpoint = endpointSelect.value;
+        const url = buildRequestUrl();
+        const t0 = performance.now();
+        setStatus('warn', 'Bezig met ophalen van ' + url + ' ...');
+
+        try {
+          const response = await fetch(url, {
+            method: 'GET',
+            headers: {
+              'x-api-key': state.apiKey,
+              'Accept': 'application/json'
+            }
+          });
+          const durationMs = Math.round(performance.now() - t0);
+          const text = await response.text();
+          let payload;
+          try {
+            payload = JSON.parse(text);
+          } catch (parseErr) {
+            payload = { rawText: text, meta: { parseError: true } };
+          }
+
+          await recordAndDisplay({
+            endpoint,
+            handle,
+            url,
+            isDemo: false,
+            durationMs,
+            httpStatus: response.status,
+            payload
+          });
+
+          if (response.ok) {
+            setStatus('ok', `Live respons ontvangen (HTTP ${response.status}) in ${durationMs} ms.`);
+          } else {
+            setStatus('err', `API gaf foutstatus HTTP ${response.status} terug.`, [
+              'Controleer de JSON-inspector voor de exacte foutmelding van Social Fetch.'
+            ]);
+          }
+        } catch (err) {
+          setStatus('err', 'Directe browser-aanvraag geblokkeerd (mogelijk CORS of netwerkfout).', [
+            'Browsers blokkeren soms directe cross-origin verzoeken naar api.socialfetch.dev.',
+            'Tip 1: Gebruik het live cURL-commando links om het verzoek direct via uw terminal uit te voeren.',
+            'Tip 2: Stel onder "Geavanceerd" een eigen lokale proxy in (bijv. http://localhost:8787) of klik op "Demo-respons laden".'
+          ]);
+        }
+      }
+
+      async function handleDemoLoad() {
+        const handle = normalizeHandle(handleInput.value) || 'rijksmuseum';
+        const endpoint = endpointSelect.value;
+        const url = buildRequestUrl();
+        const payload = createDemoResponse(endpoint, handle);
+        await recordAndDisplay({
+          endpoint,
+          handle,
+          url,
+          isDemo: true,
+          durationMs: 4,
+          httpStatus: 200,
+          payload
+        });
+        setStatus('ok', `Offline demo-respons geladen voor @${handle} (${endpoint}).`);
+      }
+
+      function handleClearRam() {
+        state.apiKey = '';
+        state.currentEntry = null;
+        state.sessionLog = [];
+        apikeyInput.value = '';
+        apikeyInput.type = 'password';
+        toggleKeyBtn.textContent = 'Toon';
+        toggleKeyBtn.setAttribute('aria-pressed', 'false');
+        jsonSearchInput.value = '';
+        responseMetaBadge.hidden = true;
+
+        panelOverview.replaceChildren(el('div', { className: 'empty-state' }, 'RAM gewist. Laad een nieuwe demo- of live-respons.'));
+        renderJsonInspector('', '');
+        integrityContent.replaceChildren(el('div', { className: 'empty-state' }, 'RAM gewist. Geen actieve hash of exportdata.'));
+        renderSessionLog();
+        updateCurlAndHint();
+        setStatus('ok', 'Alle gegevens (API-sleutel, huidige respons en sessielogboek) zijn uit het RAM-geheugen gewist.');
+      }
+
+      // =======================================================================
+      // 10. TABBLAD-NAVIGATIE (INCL. TOETSENBORDPIJLTJES)
+      // =======================================================================
+      function activateTab(tabId) {
+        tabButtons.forEach(btn => {
+          const isSelected = btn.id === tabId;
+          btn.setAttribute('aria-selected', isSelected ? 'true' : 'false');
+          btn.tabIndex = isSelected ? 0 : -1;
+        });
+        tabPanels.forEach(panel => {
+          panel.hidden = panel.getAttribute('aria-labelledby') !== tabId;
+        });
+      }
+
+      tabButtons.forEach((btn, idx) => {
+        btn.addEventListener('click', () => activateTab(btn.id));
+        btn.addEventListener('keydown', e => {
+          if (e.key === 'ArrowRight') {
+            const next = tabButtons[(idx + 1) % tabButtons.length];
+            activateTab(next.id);
+            next.focus();
+          } else if (e.key === 'ArrowLeft') {
+            const prev = tabButtons[(idx - 1 + tabButtons.length) % tabButtons.length];
+            activateTab(prev.id);
+            prev.focus();
+          }
+        });
+      });
+
+      // =======================================================================
+      // 11. EVENT LISTENERS & INITIALISATIE
+      // =======================================================================
+      fontSizeSlider.addEventListener('input', () => {
+        const px = fontSizeSlider.value + 'px';
+        document.documentElement.style.setProperty('--font-size-base', px);
+        fontSizeValue.textContent = px;
+      });
+
+      endpointSelect.addEventListener('change', updateCurlAndHint);
+      handleInput.addEventListener('input', updateCurlAndHint);
+      baseurlInput.addEventListener('input', updateCurlAndHint);
+      curlMaskCheckbox.addEventListener('change', updateCurlAndHint);
+
+      apikeyInput.addEventListener('input', () => {
+        state.apiKey = apikeyInput.value.trim();
+        updateCurlAndHint();
+      });
+
+      toggleKeyBtn.addEventListener('click', () => {
+        const isHidden = apikeyInput.type === 'password';
+        apikeyInput.type = isHidden ? 'text' : 'password';
+        toggleKeyBtn.textContent = isHidden ? 'Maskeer' : 'Toon';
+        toggleKeyBtn.setAttribute('aria-pressed', isHidden ? 'true' : 'false');
+      });
+
+      requestForm.addEventListener('submit', handleLiveFetch);
+      btnLoadDemo.addEventListener('click', handleDemoLoad);
+      btnClearRam.addEventListener('click', handleClearRam);
+
+      btnCopyCurl.addEventListener('click', () => {
+        copyTextSafe(curlOutput.textContent, 'cURL-commando gekopieerd naar klembord.');
+      });
+
+      btnCopyJson.addEventListener('click', () => {
+        if (!state.currentEntry) {
+          setStatus('warn', 'Geen JSON beschikbaar om te kopiëren.');
+          return;
+        }
+        copyTextSafe(state.currentEntry.rawJson, 'Volledige JSON-respons gekopieerd naar klembord.');
+      });
+
+      jsonSearchInput.addEventListener('input', () => {
+        if (state.currentEntry) {
+          renderJsonInspector(state.currentEntry.rawJson, jsonSearchInput.value);
+        }
+      });
+
+      // Initieel cURL-commando en hint tonen
+      updateCurlAndHint();
+    })();
+  </script>
+</body>
+</html>
