@@ -1,0 +1,1549 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Raaf — Meetkundig Verdeelraster (Corvus corax)</title>
+  <style>
+    /* =========================================================================
+       RAAF — MEETKUNDIG VERDEELRASTER (CORVUS CORAX)
+       Zero-dependency CSS3 • WCAG 2.2 Level AAA hoog contrast
+       Hoofdpapier #FFFFFF | Zijbalk #F7F6F4 | Tekst #111111 | Accent #A31C1C
+       ========================================================================= */
+    :root {
+      --font-size-base: 17px;
+      --bg-page: #FFFFFF;
+      --bg-panel: #F7F6F4;
+      --bg-subtle: #EDEBE6;
+      --text-main: #111111;
+      --text-muted: #3D3B38;
+      --accent: #A31C1C;
+      --accent-hover: #7A1212;
+      --accent-soft: #FDF1F1;
+      --ok-bg: #EBF7EC;
+      --ok-text: #0F4716;
+      --border-strong: #111111;
+      --border-soft: #C6C2B9;
+      --radius: 8px;
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      font-size: var(--font-size-base);
+      font-family: var(--font-sans);
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.5;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+    }
+
+    /* Toegankelijke skip-link */
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background-color: var(--accent);
+      color: #FFFFFF;
+      padding: 0.7rem 1.2rem;
+      font-weight: 700;
+      text-decoration: none;
+      z-index: 1000;
+      border-radius: 0 0 6px 0;
+    }
+    .skip-link:focus {
+      left: 0;
+      top: 0;
+      outline: 3px solid var(--text-main);
+      outline-offset: 2px;
+    }
+
+    /* Duidelijke WCAG 2.2 AAA focusringen */
+    :focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* =========================================================================
+       KOPBALK (HEADER)
+       ========================================================================= */
+    .topbar {
+      background-color: var(--bg-page);
+      border-bottom: 3px solid var(--accent);
+      padding: 0.85rem 1.25rem;
+    }
+
+    .topbar-inner {
+      max-width: 1580px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem 1.25rem;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.32rem;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.2;
+    }
+
+    .brand h1 em {
+      font-weight: 500;
+      color: var(--text-muted);
+      font-size: 1.06rem;
+    }
+
+    .brand p {
+      margin: 0.18rem 0 0 0;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .topbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      align-items: center;
+    }
+
+    .btn-group {
+      display: inline-flex;
+      border: 2px solid var(--border-strong);
+      border-radius: 6px;
+      overflow: hidden;
+      background-color: var(--bg-page);
+    }
+
+    .btn-group button {
+      border: none;
+      border-radius: 0;
+      min-height: 44px;
+      padding: 0.35rem 0.65rem;
+    }
+
+    .btn-group button + button {
+      border-left: 2px solid var(--border-strong);
+    }
+
+    /* =========================================================================
+       KNOPPEN & FORMULIERELEMENTEN
+       ========================================================================= */
+    button, .file-btn {
+      font-family: var(--font-sans);
+      font-size: 0.84rem;
+      font-weight: 700;
+      padding: 0.45rem 0.8rem;
+      min-height: 44px;
+      border-radius: 6px;
+      border: 2px solid var(--border-strong);
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      text-decoration: none;
+      transition: background-color 0.12s ease, color 0.12s ease;
+    }
+
+    button:hover, .file-btn:hover {
+      background-color: var(--bg-subtle);
+    }
+
+    button.btn-primary {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+    }
+
+    button.btn-primary:hover {
+      background-color: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    button.btn-active,
+    button[aria-pressed="true"] {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+    }
+
+    button.btn-sm, .file-btn.btn-sm {
+      min-height: 38px;
+      padding: 0.28rem 0.62rem;
+      font-size: 0.8rem;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+      min-height: 24px;
+    }
+
+    input[type="number"], select {
+      width: 100%;
+      padding: 0.32rem 0.45rem;
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      border: 2px solid var(--border-strong);
+      border-radius: 6px;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      min-height: 36px;
+    }
+
+    /* =========================================================================
+       HOOFDINDELING
+       ========================================================================= */
+    .workspace {
+      flex: 1 1 auto;
+      max-width: 1580px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1.15rem 1.25rem 2rem 1.25rem;
+      display: grid;
+      grid-template-columns: minmax(320px, 375px) minmax(0, 1fr);
+      gap: 1.25rem;
+      align-items: start;
+    }
+
+    @media (max-width: 1080px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .sidebar {
+      background-color: var(--bg-panel);
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.95rem;
+    }
+
+    .control-section {
+      border-bottom: 1.5px solid var(--border-soft);
+      padding-bottom: 0.85rem;
+    }
+
+    .control-section:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .section-label {
+      margin: 0 0 0.5rem 0;
+      font-size: 0.82rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+    }
+
+    .seg-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.35rem;
+      margin-bottom: 0.45rem;
+    }
+
+    .seg-row button {
+      padding: 0.3rem 0.25rem;
+      font-size: 0.8rem;
+      min-height: 38px;
+    }
+
+    .layer-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.38rem;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.52rem;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .check-item input[type="checkbox"] {
+      width: 19px;
+      height: 19px;
+      margin-top: 2px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .slider-field {
+      margin-top: 0.42rem;
+    }
+
+    .slider-field label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-bottom: 0.1rem;
+    }
+
+    /* Arceerdekkings-rekenhulp */
+    .calc-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 0.4rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .calc-grid label {
+      display: block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      margin-bottom: 0.18rem;
+    }
+
+    .calc-preview-row {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      padding: 0.5rem;
+      background-color: var(--bg-page);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 6px;
+    }
+
+    #hatch-patch-svg {
+      width: 58px;
+      height: 58px;
+      border: 1.5px solid var(--border-strong);
+      background-color: #FFFFFF;
+      flex-shrink: 0;
+    }
+
+    .calc-readout {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      line-height: 1.38;
+    }
+
+    .range-badge {
+      display: inline-block;
+      margin-top: 0.25rem;
+      padding: 0.1rem 0.4rem;
+      border-radius: 4px;
+      font-family: var(--font-sans);
+      font-size: 0.73rem;
+      font-weight: 700;
+      border: 1.5px solid var(--border-strong);
+    }
+
+    .range-badge.in-range {
+      background-color: var(--ok-bg);
+      border-color: var(--ok-text);
+      color: var(--ok-text);
+    }
+
+    .range-badge.out-range {
+      background-color: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* =========================================================================
+       RECHTERKOLOM: TELEMETRIE, SVG, MAATTABEL & STAPPENPLAN
+       ========================================================================= */
+    .stage-column {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      min-width: 0;
+    }
+
+    .telemetry-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.65rem 0.9rem;
+      background-color: var(--bg-panel);
+      border: 2px solid var(--border-strong);
+      border-left: 6px solid var(--accent);
+      border-radius: var(--radius);
+      font-size: 0.82rem;
+    }
+
+    .telemetry-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      align-items: center;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 0.16rem 0.48rem;
+      border-radius: 4px;
+      border: 1.5px solid var(--border-strong);
+      background-color: #FFFFFF;
+      font-family: var(--font-mono);
+      font-size: 0.77rem;
+      font-weight: 700;
+    }
+
+    .pill-accent {
+      background-color: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .svg-card {
+      background-color: #FFFFFF;
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 0.7rem;
+      overflow-x: auto;
+    }
+
+    .print-title-strip {
+      display: none;
+    }
+
+    .svg-stage-wrap {
+      width: 100%;
+      max-width: 1080px;
+      margin: 0 auto;
+    }
+
+    #raven-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      background-color: #FFFFFF;
+      cursor: crosshair;
+      user-select: none;
+    }
+
+    /* Kaarten onder het raster */
+    .card-box {
+      background-color: #FFFFFF;
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 1rem;
+    }
+
+    .card-box h2 {
+      margin: 0 0 0.65rem 0;
+      font-size: 1.04rem;
+      font-weight: 800;
+      border-left: 4px solid var(--accent);
+      padding-left: 0.6rem;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table.specs {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+
+    table.specs th,
+    table.specs td {
+      padding: 0.45rem 0.62rem;
+      border-bottom: 1px solid var(--border-soft);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    table.specs thead th {
+      background-color: var(--bg-panel);
+      border-top: 2px solid var(--border-strong);
+      border-bottom: 2px solid var(--border-strong);
+      font-weight: 800;
+    }
+
+    .steps-list {
+      margin: 0;
+      padding-left: 1.25rem;
+      font-size: 0.9rem;
+    }
+
+    .steps-list li {
+      margin-bottom: 0.45rem;
+    }
+
+    .steps-list li strong {
+      color: var(--accent);
+    }
+
+    /* Voettekst */
+    .site-footer {
+      border-top: 2px solid var(--border-strong);
+      background-color: var(--bg-panel);
+      padding: 0.85rem 1.25rem;
+      margin-top: auto;
+      font-size: 0.84rem;
+      text-align: center;
+      font-weight: 700;
+    }
+
+    /* =========================================================================
+       PRINT 1:1 OP LIGGEND A4 — EXACT 240mm × 160mm + COMPACTE TITELREGEL
+       ========================================================================= */
+    @media print {
+      @page {
+        size: A4 landscape;
+        margin: 10mm;
+      }
+
+      html, body {
+        background-color: #FFFFFF !important;
+        margin: 0;
+        padding: 0;
+      }
+
+      .topbar,
+      .sidebar,
+      .telemetry-bar,
+      .card-box,
+      .site-footer {
+        display: none !important;
+      }
+
+      .workspace {
+        display: block;
+        padding: 0;
+        margin: 0;
+        max-width: none;
+      }
+
+      .svg-card {
+        border: none;
+        padding: 0;
+        margin: 0;
+        overflow: visible;
+      }
+
+      .print-title-strip {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        width: 240mm;
+        margin: 0 auto 2mm auto;
+        padding-bottom: 1mm;
+        border-bottom: 0.5mm solid #111111;
+        font-family: var(--font-sans);
+        font-size: 9.5pt;
+        font-weight: 700;
+        color: #111111;
+      }
+
+      .svg-stage-wrap {
+        max-width: none;
+        width: 240mm;
+        height: 160mm;
+        margin: 0 auto;
+      }
+
+      #raven-svg {
+        width: 240mm !important;
+        height: 160mm !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-stage" class="skip-link">Direct naar verdeelraster</a>
+
+  <!-- KOPBALK -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <h1>Raaf — Meetkundig Verdeelraster <em>(Corvus corax)</em></h1>
+        <p>Exact 1:1 Metrisch SVG (240 mm × 160 mm) · H/L = 0,52 · Hoofdas −40° · Rompellips 2,10:1 · Offline-first</p>
+      </div>
+
+      <div class="topbar-actions" role="toolbar" aria-label="Tekstgrootte, spraak en export">
+        <div class="btn-group" role="group" aria-label="Tekstgrootte aanpassen">
+          <button id="btn-font-dec" type="button" aria-label="Tekst verkleinen">A−</button>
+          <button id="btn-font-reset" type="button" aria-label="Standaard tekstgrootte">A</button>
+          <button id="btn-font-inc" type="button" aria-label="Tekst vergroten">A+</button>
+        </div>
+        <button id="btn-speak" type="button" aria-pressed="false">Lees bouwplan voor</button>
+        <button id="btn-download-svg" type="button" class="btn-primary">Download 1:1 SVG</button>
+        <button id="btn-print-a4" type="button">Print 1:1 A4 (Liggend)</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- HOOFDWERKRUIMTE -->
+  <div class="workspace">
+
+    <!-- LINKER ZIJBALK -->
+    <aside class="sidebar" aria-label="Schaal, lagen, arceerdekking en referentiefoto">
+
+      <!-- 1. Totale lichaamslengte L -->
+      <div class="control-section">
+        <h2 class="section-label">1. Lichaamslengte (L)</h2>
+        <div class="seg-row" role="group" aria-label="Snelknoppen lengte L">
+          <button type="button" class="len-btn" data-len="120">12,0 cm</button>
+          <button type="button" class="len-btn btn-active" data-len="160">16,0 cm</button>
+          <button type="button" class="len-btn" data-len="200">20,0 cm</button>
+        </div>
+        <div class="slider-field">
+          <label for="len-slider"><span>Traploos (100–215 mm)</span><span id="val-len" class="mono">160 mm</span></label>
+          <input id="len-slider" type="range" min="100" max="215" step="1" value="160">
+        </div>
+      </div>
+
+      <!-- 2. Zeven schakelbare SVG-lagen -->
+      <div class="control-section">
+        <h2 class="section-label">2. Zeven SVG-lagen</h2>
+        <div class="layer-list">
+          <label class="check-item"><input id="chk-l1" type="checkbox" checked> 1. Metrisch raster (1/5/10 mm) &amp; 50 mm ijkbalk</label>
+          <label class="check-item"><input id="chk-l2" type="checkbox" checked> 2. Hoofdassen (−40°) &amp; hoeklijnen (24°, −44°)</label>
+          <label class="check-item"><input id="chk-l3" type="checkbox" checked> 3. Meetkundige basisvolumes (ellipsen &amp; kegel)</label>
+          <label class="check-item"><input id="chk-l4" type="checkbox" checked> 4. Contouren &amp; veergroepen (Bézier + tak)</label>
+          <label class="check-item"><input id="chk-l5" type="checkbox" checked> 5. Arceer- &amp; glansgids (kruisarcering &amp; wit)</label>
+          <label class="check-item"><input id="chk-l6" type="checkbox" checked> 6. Dynamische maatvoering &amp; labels (mm)</label>
+          <label class="check-item"><input id="chk-l7" type="checkbox" checked> 7. Iriserende 4-staps kleurverloopbalk</label>
+        </div>
+      </div>
+
+      <!-- 3. Arceerdekkings-rekenhulp -->
+      <div class="control-section">
+        <h2 class="section-label">3. Arceerdekking (Dₙ = 1 − ∏(1 − w/s))</h2>
+        <div class="calc-grid">
+          <div>
+            <label for="calc-w">Dikte w (mm)</label>
+            <input id="calc-w" type="number" min="0.10" max="0.50" step="0.05" value="0.25">
+          </div>
+          <div>
+            <label for="calc-s">Afstand s (mm)</label>
+            <input id="calc-s" type="number" min="0.30" max="1.20" step="0.05" value="0.60">
+          </div>
+          <div>
+            <label for="calc-n">Lagen (1–3)</label>
+            <select id="calc-n">
+              <option value="1">1 laag</option>
+              <option value="2">2 lagen</option>
+              <option value="3" selected>3 lagen</option>
+            </select>
+          </div>
+        </div>
+        <div class="calc-preview-row">
+          <svg id="hatch-patch-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 60" role="img" aria-label="Voorbeeld van berekende kruisarcering"></svg>
+          <div class="calc-readout">
+            <div id="calc-d-lines">D₁: 41,7% · D₂: 66,0% · D₃: 80,2%</div>
+            <div id="calc-total" style="font-weight:800; color:var(--accent);">Totaal (3 lagen): 80,2%</div>
+            <span id="calc-badge" class="range-badge in-range">Binnen raaf-schaduw (55%–92%)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. Eigen referentieafbeelding in RAM -->
+      <div class="control-section">
+        <h2 class="section-label">4. Eigen referentieafbeelding (RAM)</h2>
+        <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
+          <label for="ref-file-input" class="file-btn btn-sm" style="flex:1;">Kies foto / schets</label>
+          <input id="ref-file-input" type="file" accept="image/*" class="sr-only">
+          <button id="btn-clear-ref" type="button" class="btn-sm">Afbeelding verwijderen</button>
+        </div>
+        <div class="slider-field">
+          <label for="ref-opacity"><span>Dekking</span><span id="val-ref-op" class="mono">35%</span></label>
+          <input id="ref-opacity" type="range" min="0" max="100" step="5" value="35">
+        </div>
+        <div class="slider-field">
+          <label for="ref-scale"><span>Schaal</span><span id="val-ref-sc" class="mono">100%</span></label>
+          <input id="ref-scale" type="range" min="50" max="200" step="5" value="100">
+        </div>
+        <div class="slider-field">
+          <label for="ref-x"><span>X-verschuiving</span><span id="val-ref-x" class="mono">0 mm</span></label>
+          <input id="ref-x" type="range" min="-80" max="80" step="1" value="0">
+        </div>
+        <div class="slider-field">
+          <label for="ref-y"><span>Y-verschuiving</span><span id="val-ref-y" class="mono">0 mm</span></label>
+          <input id="ref-y" type="range" min="-60" max="60" step="1" value="0">
+        </div>
+      </div>
+
+    </aside>
+
+    <!-- RECHTERKOLOM -->
+    <main id="main-stage" class="stage-column">
+
+      <!-- Digitale Verdeelpasser & Gradenboog -->
+      <div class="telemetry-bar" role="status" aria-live="polite">
+        <div class="telemetry-group">
+          <button id="btn-measure-toggle" type="button" class="btn-sm" aria-pressed="true">Verdeelpasser: Aan</button>
+          <span id="rd-dist" class="pill pill-accent">Klik punt A &amp; B op het raster</span>
+          <span id="rd-deltas" class="pill">Δx: — · Δy: — · θ: —°</span>
+        </div>
+        <div class="telemetry-group">
+          <span id="rd-cursor" class="pill">Cursor: —</span>
+          <button id="btn-clear-measure" type="button" class="btn-sm">Meting wissen</button>
+        </div>
+      </div>
+
+      <!-- Exact Metrisch 1:1 Vector-SVG (240 mm × 160 mm) -->
+      <section class="svg-card" aria-label="Metrisch 1 op 1 vector-SVG verdeelraster Raaf">
+        <div class="print-title-strip">
+          <span>Raaf — Meetkundig Verdeelraster (Corvus corax)</span>
+          <span id="print-scale-info" class="mono">Schaal 1:1 · L = 160,0 mm (16,0 cm) · H = 83,2 mm</span>
+        </div>
+        <div class="svg-stage-wrap">
+          <svg id="raven-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 160" width="240mm" height="160mm" role="img" aria-label="Meetkundig 1:1 verdeelraster voor de Raaf (Corvus corax)"></svg>
+        </div>
+      </section>
+
+      <!-- Dynamische Maattabel -->
+      <section class="card-box" aria-labelledby="specs-heading">
+        <h2 id="specs-heading">Dynamische Maattabel — <em>Corvus corax</em> (<span id="table-scale-lbl" class="mono">L = 160,0 mm</span>)</h2>
+        <div class="table-wrap">
+          <table class="specs">
+            <thead>
+              <tr>
+                <th scope="col">Anatomisch onderdeel</th>
+                <th scope="col">Verhouding / Hoek</th>
+                <th scope="col">Exact (mm)</th>
+                <th scope="col">Exact (cm)</th>
+                <th scope="col">Constructie-aanwijzing</th>
+              </tr>
+            </thead>
+            <tbody id="specs-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Beknopt 5-stappen teken- en arceerplan -->
+      <section class="card-box" aria-labelledby="steps-heading">
+        <h2 id="steps-heading">5-Stappen Teken- &amp; Arceerplan voor de Raaf</h2>
+        <ol class="steps-list">
+          <li><strong>Hoofdas en begrenzingskader (2H-potlood):</strong> Zet de horizontale nullijn door de snavelpunt en trek de schuine hoofdas op −40° (dalend naar rechtsonder) binnen het kader L × 0,52 L.</li>
+          <li><strong>Basisvolumes construeren (passer &amp; verdeelpasser):</strong> Plaats de snavelkegel (0,14 L, tophoek 24°), de kopellips (r₁ = 0,11 L), het oog op x = 0,18 L (∅ 0,026 L) en de geroteerde rompellips (a:b = 2,10:1) langs −40°.</li>
+          <li><strong>Evenwicht, poten en tak (HB-potlood):</strong> Laat de loodlijn vanuit het zwaartepunt van de rompellips zakken naar de oplopende tak (+22°) voor de stevige loopbenen en grijpende klauwen.</li>
+          <li><strong>Veergroepen en silhouet:</strong> Teken de ruige keelbaard (hackles) onder de snavel, dakpansgewijze schouder- en vleugeldekveren, parallelle handpennen (−38° tot −42°) en de wigstaart op −44°.</li>
+          <li><strong>Zwart verenkleed arceren zonder dicht te smeren:</strong> Bouw 2–3 lagen organische kruisarcering op (kruishoek 30°–55°, dekking 55%–92%). Spaar heldere witte glansbanden uit op de snavelrug, oogstip en vleugelboog, en glaceer optioneel met staalblauw (#1E2D40) en violet (#3B2D4A).</li>
+        </ol>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- VOETTEKST -->
+  <footer class="site-footer">
+    Uitsluitend voor persoonlijk en niet-commercieel gebruik door particulieren. Reproductie of gebruik door bedrijven en overheden is niet toegestaan.
+  </footer>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const SVG_NS = 'http://www.w3.org/2000/svg';
+      const XLINK_NS = 'http://www.w3.org/1999/xlink';
+
+      // =======================================================================
+      // 1. RAM-ONLY APPLICATIESTATUS
+      // =======================================================================
+      const state = {
+        fontSize: 17,
+        L: 160, // mm (100–215)
+        speaking: false,
+        measureMode: true,
+        measure: { ptA: null, ptB: null },
+        layers: {
+          l1: true, // Metrisch raster & 50 mm ijkbalk
+          l2: true, // Hoofdassen & hoeklijnen
+          l3: true, // Meetkundige basisvolumes
+          l4: true, // Contouren & veergroepen
+          l5: true, // Arceer- & glansgids
+          l6: true, // Dynamische maatvoering
+          l7: true  // Iriserende 4-staps kleurverloopbalk
+        },
+        calc: { w: 0.25, s: 0.60, n: 3 },
+        refImage: { url: null, opacity: 0.35, scale: 1.0, x: 0, y: 0 }
+      };
+
+      // Metrisch tekenkader binnen 240×160 mm SVG:
+      // 10 mm marge links/rechts/boven => x: 10..230 (220 mm), y: 10..140 (130 mm)
+      // Onderste strook y: 142..158 voor 50 mm ijkbalk & iriserende kleurverloopbalk
+      const GRID = { x0: 10, y0: 10, w: 220, h: 130 };
+
+      // =======================================================================
+      // 2. VEILIGE DOM- & SVG-HULPFUNCTIES (ZERO innerHTML)
+      // =======================================================================
+      function svgEl(tag, attrs, text) {
+        const node = document.createElementNS(SVG_NS, tag);
+        if (attrs) {
+          for (const [k, v] of Object.entries(attrs)) {
+            if (v !== undefined && v !== null) node.setAttribute(k, String(v));
+          }
+        }
+        if (text !== undefined && text !== null) node.textContent = String(text);
+        return node;
+      }
+
+      function el(tag, attrs, text) {
+        const node = document.createElement(tag);
+        if (attrs) {
+          for (const [k, v] of Object.entries(attrs)) {
+            if (k === 'className') node.className = v;
+            else if (v !== undefined && v !== null) node.setAttribute(k, String(v));
+          }
+        }
+        if (text !== undefined && text !== null) node.textContent = String(text);
+        return node;
+      }
+
+      function fmt(n, dec = 1) {
+        return Number(n).toFixed(dec).replace('.', ',');
+      }
+
+      // =======================================================================
+      // 3. EXACT MEETKUNDIG MODEL VAN DE RAAF (CORVUS CORAX)
+      //    Genormaliseerd op L = 1,00; gecentreerd binnen 220×130 mm kader
+      // =======================================================================
+      function computeRavenGeometry(L) {
+        const H = 0.52 * L;       // Hoogte-lengteverhouding zithouding
+        const beakLen = 0.14 * L; // Zware gekromde snavel
+        const rHead = 0.11 * L;   // Kopellips straal r1
+        const xEyeRel = 0.18 * L; // Oogpositie vanaf snavelpunt
+        const dEye = 0.026 * L;   // Oogdiameter
+
+        // Gecentreerde oorsprong (snavelpunt linksboven in het kader)
+        // Breedte van snavelpunt (0) tot staartpunt (1,00 L) = L
+        // Totale hoogte incl. kopbovenkant (-0,08 L) en klauwen/tak (+0,56 L) = ~0,64 L
+        // Voor L = 215 mm is 0,64 * 215 = 137,6 mm -> we houden top op -0,05 L en onderkant op +0,52 L (totaal 0,57 L <= 122,5 mm)
+        const ox = GRID.x0 + (GRID.w - L) / 2;
+        const oy = GRID.y0 + (GRID.h - H) / 2 + 0.05 * L; // Snavelpunt Y
+
+        const boxTop = oy - 0.06 * L;
+        const boxBot = boxTop + H;
+
+        // Kopellips centrum achter de snavel
+        const headCx = ox + 0.21 * L;
+        const headCy = oy + 0.015 * L;
+        const headRx = rHead * 1.12;
+        const headRy = rHead * 0.92;
+
+        // Oogpositie exact op x = 0,18 L
+        const eyeX = ox + xEyeRel;
+        const eyeY = oy - 0.012 * L;
+
+        // Rompellips: a : b = 2,10 : 1, geroteerd op +40° (dalend naar rechtsonder)
+        const bodyCx = ox + 0.48 * L;
+        const bodyCy = oy + 0.225 * L;
+        const bodyA = 0.275 * L;
+        const bodyB = bodyA / 2.10;
+
+        // Staartpunt op x = 1,00 L (langs hoofdas / wigstaart -44°)
+        const tailTipX = ox + L;
+        const tailTipY = oy + 0.49 * L;
+
+        // Evenwichtspunt / tak onder zwaartepunt van de rompellips (tak ~22° oplopend)
+        const perchX = bodyCx - 0.03 * L;
+        const perchY = boxBot - 0.02 * L;
+
+        return {
+          L, H, beakLen, rHead, xEyeRel, dEye,
+          ox, oy, boxTop, boxBot,
+          headCx, headCy, headRx, headRy,
+          eyeX, eyeY,
+          bodyCx, bodyCy, bodyA, bodyB,
+          tailTipX, tailTipY,
+          perchX, perchY
+        };
+      }
+
+      // =======================================================================
+      // 4. VECTOR-SVG RENDERING (240 mm × 160 mm, 7 SCHAKELBARE LAGEN)
+      // =======================================================================
+      const svg = document.getElementById('raven-svg');
+
+      function renderSvg(includeMeasure = true) {
+        svg.replaceChildren();
+        const g = computeRavenGeometry(state.L);
+        const L = g.L;
+
+        // Witte achtergrond
+        svg.appendChild(svgEl('rect', { x: 0, y: 0, width: 240, height: 160, fill: '#FFFFFF' }));
+
+        // Defs: ClipPath & Iriserend 4-staps kleurverloop
+        const defs = svgEl('defs');
+        const gridClip = svgEl('clipPath', { id: 'grid-clip' });
+        gridClip.appendChild(svgEl('rect', { x: GRID.x0, y: GRID.y0, width: GRID.w, height: GRID.h }));
+        defs.appendChild(gridClip);
+
+        const grad = svgEl('linearGradient', { id: 'raven-irid-grad', x1: '0%', y1: '0%', x2: '100%', y2: '0%' });
+        grad.appendChild(svgEl('stop', { offset: '0%', 'stop-color': '#0F1218' }));
+        grad.appendChild(svgEl('stop', { offset: '33%', 'stop-color': '#1E2D40' }));
+        grad.appendChild(svgEl('stop', { offset: '66%', 'stop-color': '#3B2D4A' }));
+        grad.appendChild(svgEl('stop', { offset: '100%', 'stop-color': '#7D8894' }));
+        defs.appendChild(grad);
+        svg.appendChild(defs);
+
+        // LAAG 0: Eigen referentieafbeelding in RAM
+        if (state.refImage.url) {
+          const imgG = svgEl('g', { 'clip-path': 'url(#grid-clip)' });
+          const rw = GRID.w * state.refImage.scale;
+          const rh = GRID.h * state.refImage.scale;
+          const ix = GRID.x0 + (GRID.w - rw) / 2 + state.refImage.x;
+          const iy = GRID.y0 + (GRID.h - rh) / 2 + state.refImage.y;
+          const img = svgEl('image', {
+            x: ix, y: iy, width: rw, height: rh,
+            opacity: state.refImage.opacity,
+            preserveAspectRatio: 'xMidYMid meet'
+          });
+          img.setAttributeNS(XLINK_NS, 'href', state.refImage.url);
+          img.setAttribute('href', state.refImage.url);
+          imgG.appendChild(img);
+          svg.appendChild(imgG);
+        }
+
+        // LAAG 1: Metrisch raster (1 mm, 5 mm, 10 mm) & 50 mm fysieke ijkbalk
+        if (state.layers.l1) {
+          const g1 = svgEl('g', { id: 'layer-1-grid' });
+          const mm1 = svgEl('g', { stroke: '#EBE9E4', 'stroke-width': '0.12' });
+          for (let x = GRID.x0; x <= GRID.x0 + GRID.w; x += 1) {
+            if ((x - GRID.x0) % 5 !== 0) mm1.appendChild(svgEl('line', { x1: x, y1: GRID.y0, x2: x, y2: GRID.y0 + GRID.h }));
+          }
+          for (let y = GRID.y0; y <= GRID.y0 + GRID.h; y += 1) {
+            if ((y - GRID.y0) % 5 !== 0) mm1.appendChild(svgEl('line', { x1: GRID.x0, y1: y, x2: GRID.x0 + GRID.w, y2: y }));
+          }
+          g1.appendChild(mm1);
+
+          const mm5 = svgEl('g', { stroke: '#D5D2CA', 'stroke-width': '0.22' });
+          for (let x = GRID.x0; x <= GRID.x0 + GRID.w; x += 5) {
+            if ((x - GRID.x0) % 10 !== 0) mm5.appendChild(svgEl('line', { x1: x, y1: GRID.y0, x2: x, y2: GRID.y0 + GRID.h }));
+          }
+          for (let y = GRID.y0; y <= GRID.y0 + GRID.h; y += 5) {
+            if ((y - GRID.y0) % 10 !== 0) mm5.appendChild(svgEl('line', { x1: GRID.x0, y1: y, x2: GRID.x0 + GRID.w, y2: y }));
+          }
+          g1.appendChild(mm5);
+
+          const mm10 = svgEl('g', { stroke: '#A8A49B', 'stroke-width': '0.34' });
+          for (let x = GRID.x0; x <= GRID.x0 + GRID.w; x += 10) {
+            mm10.appendChild(svgEl('line', { x1: x, y1: GRID.y0, x2: x, y2: GRID.y0 + GRID.h }));
+          }
+          for (let y = GRID.y0; y <= GRID.y0 + GRID.h; y += 10) {
+            mm10.appendChild(svgEl('line', { x1: GRID.x0, y1: y, x2: GRID.x0 + GRID.w, y2: y }));
+          }
+          g1.appendChild(mm10);
+
+          // Buitenkader
+          g1.appendChild(svgEl('rect', {
+            x: GRID.x0, y: GRID.y0, width: GRID.w, height: GRID.h,
+            fill: 'none', stroke: '#111111', 'stroke-width': '0.55'
+          }));
+
+          // Randlinialen (cm boven, mm links)
+          const rTxt = svgEl('g', { 'font-family': 'monospace', 'font-size': '2.3', fill: '#3D3B38' });
+          for (let x = 0; x <= GRID.w; x += 20) {
+            rTxt.appendChild(svgEl('text', { x: GRID.x0 + x, y: 7.8, 'text-anchor': 'middle' }, `${x / 10}cm`));
+          }
+          for (let y = 0; y <= GRID.h; y += 20) {
+            rTxt.appendChild(svgEl('text', { x: 8.4, y: GRID.y0 + y + 0.8, 'text-anchor': 'end' }, `${y}`));
+          }
+          g1.appendChild(rTxt);
+          svg.appendChild(g1);
+        }
+
+        // LAAG 2: Hoofdassen & hoeklijnen (kader L×H, nullijn, -40°, 24°, -38°..-42°, -44°)
+        if (state.layers.l2) {
+          const g2 = svgEl('g', { id: 'layer-2-axes', 'clip-path': 'url(#grid-clip)' });
+
+          // Begrenzingskader L × H
+          g2.appendChild(svgEl('rect', {
+            x: g.ox, y: g.boxTop, width: L, height: g.H,
+            fill: 'none', stroke: '#A31C1C', 'stroke-width': '0.4', 'stroke-dasharray': '3 2'
+          }));
+
+          // Horizontale nullijn door snavelpunt
+          g2.appendChild(svgEl('line', {
+            x1: g.ox - 5, y1: g.oy, x2: g.ox + L + 5, y2: g.oy,
+            stroke: '#A31C1C', 'stroke-width': '0.35', 'stroke-dasharray': '2.5 2'
+          }));
+
+          // Schuine hoofdas (-40° => +40° in SVG y-down)
+          const rad40 = (40 * Math.PI) / 180;
+          const axLen = L * 0.92;
+          g2.appendChild(svgEl('line', {
+            x1: g.headCx - Math.cos(rad40) * 14, y1: g.headCy - Math.sin(rad40) * 14,
+            x2: g.headCx + Math.cos(rad40) * axLen, y2: g.headCy + Math.sin(rad40) * axLen,
+            stroke: '#A31C1C', 'stroke-width': '0.55', 'stroke-dasharray': '4.5 2'
+          }));
+
+          // Snavelhoek 24° geleidelijnen vanaf snavelpunt
+          const rad12 = (12 * Math.PI) / 180;
+          g2.appendChild(svgEl('line', {
+            x1: g.ox, y1: g.oy,
+            x2: g.ox + Math.cos(rad12) * (g.beakLen * 1.4), y2: g.oy - Math.sin(rad12) * (g.beakLen * 1.4),
+            stroke: '#A31C1C', 'stroke-width': '0.38'
+          }));
+          g2.appendChild(svgEl('line', {
+            x1: g.ox, y1: g.oy,
+            x2: g.ox + Math.cos(rad12) * (g.beakLen * 1.4), y2: g.oy + Math.sin(rad12) * (g.beakLen * 1.4),
+            stroke: '#A31C1C', 'stroke-width': '0.38'
+          }));
+          // Hoekboog 24°
+          const bArcR = g.beakLen * 0.85;
+          g2.appendChild(svgEl('path', {
+            d: `M ${g.ox + Math.cos(rad12) * bArcR} ${g.oy - Math.sin(rad12) * bArcR} A ${bArcR} ${bArcR} 0 0 1 ${g.ox + Math.cos(rad12) * bArcR} ${g.oy + Math.sin(rad12) * bArcR}`,
+            fill: 'none', stroke: '#A31C1C', 'stroke-width': '0.42'
+          }));
+
+          // Handpennen geleidelijnen (-38° tot -42°)
+          [38, 40, 42].forEach((deg, idx) => {
+            const rad = (deg * Math.PI) / 180;
+            const sx = g.bodyCx + 0.06 * L;
+            const sy = g.bodyCy - 0.03 * L + idx * 3.5;
+            g2.appendChild(svgEl('line', {
+              x1: sx, y1: sy,
+              x2: sx + Math.cos(rad) * (0.42 * L), y2: sy + Math.sin(rad) * (0.42 * L),
+              stroke: '#A31C1C', 'stroke-opacity': '0.55', 'stroke-width': '0.35', 'stroke-dasharray': '2.5 1.8'
+            }));
+          });
+
+          // Wigstaart-as (-44°)
+          const rad44 = (44 * Math.PI) / 180;
+          const stX = g.bodyCx + 0.14 * L;
+          const stY = g.bodyCy + 0.11 * L;
+          g2.appendChild(svgEl('line', {
+            x1: stX, y1: stY,
+            x2: stX + Math.cos(rad44) * (0.48 * L), y2: stY + Math.sin(rad44) * (0.48 * L),
+            stroke: '#A31C1C', 'stroke-width': '0.45', 'stroke-dasharray': '3 1.5'
+          }));
+
+          svg.appendChild(g2);
+        }
+
+        // LAAG 3: Meetkundige basisvolumes (kopellips, rompellips, snavelkegel, oog, keeldriehoek, poot/tak)
+        if (state.layers.l3) {
+          const g3 = svgEl('g', { id: 'layer-3-volumes', 'clip-path': 'url(#grid-clip)', fill: 'none', stroke: '#4A5568' });
+
+          // Kopellips (r1 = 0,11 L)
+          g3.appendChild(svgEl('ellipse', {
+            cx: g.headCx, cy: g.headCy, rx: g.headRx, ry: g.headRy,
+            'stroke-width': '0.48', 'stroke-dasharray': '2.5 1.5'
+          }));
+
+          // Geroteerde rompellips (a:b = 2,10:1 op +40°)
+          g3.appendChild(svgEl('ellipse', {
+            cx: g.bodyCx, cy: g.bodyCy, rx: g.bodyA, ry: g.bodyB,
+            transform: `rotate(40 ${g.bodyCx} ${g.bodyCy})`,
+            'stroke-width': '0.55', 'stroke-dasharray': '3 1.8'
+          }));
+          // Nevenas rompellips (loodrecht op 40°)
+          const rad130 = (130 * Math.PI) / 180;
+          g3.appendChild(svgEl('line', {
+            x1: g.bodyCx - Math.cos(rad130) * g.bodyB, y1: g.bodyCy - Math.sin(rad130) * g.bodyB,
+            x2: g.bodyCx + Math.cos(rad130) * g.bodyB, y2: g.bodyCy + Math.sin(rad130) * g.bodyB,
+            'stroke-width': '0.35', 'stroke-dasharray': '1.8 1.5'
+          }));
+
+          // Snavelkegel (0,14 L)
+          g3.appendChild(svgEl('path', {
+            d: `M ${g.ox} ${g.oy} L ${g.ox + g.beakLen} ${g.oy - 0.032 * L} L ${g.ox + g.beakLen} ${g.oy + 0.026 * L} Z`,
+            'stroke-width': '0.45'
+          }));
+
+          // Keel-driehoek (baard / hackles)
+          g3.appendChild(svgEl('path', {
+            d: `M ${g.ox + 0.13 * L} ${g.oy + 0.025 * L} L ${g.ox + 0.25 * L} ${g.oy + 0.175 * L} L ${g.ox + 0.30 * L} ${g.oy + 0.08 * L} Z`,
+            'stroke-width': '0.4', 'stroke-dasharray': '2 1.5'
+          }));
+
+          // Zwaartepunt-loodlijn naar de tak
+          g3.appendChild(svgEl('line', {
+            x1: g.bodyCx, y1: g.bodyCy, x2: g.bodyCx, y2: g.perchY,
+            stroke: '#A31C1C', 'stroke-width': '0.35', 'stroke-dasharray': '2 2'
+          }));
+          g3.appendChild(svgEl('circle', { cx: g.bodyCx, cy: g.bodyCy, r: 1.0, fill: '#A31C1C', stroke: 'none' }));
+
+          // Oogcirkel (d = 0,026 L)
+          g3.appendChild(svgEl('circle', { cx: g.eyeX, cy: g.eyeY, r: g.dEye / 2, stroke: '#111111', 'stroke-width': '0.5' }));
+
+          svg.appendChild(g3);
+        }
+
+        // LAAG 4: Contouren & veergroepen (wetenschappelijke Bézier-contouren)
+        if (state.layers.l4) {
+          const g4 = svgEl('g', { id: 'layer-4-contours', 'clip-path': 'url(#grid-clip)', fill: 'none', stroke: '#111111', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+
+          // Knoestige tak (+22° oplopend van linksonder naar middenonder)
+          const rad22 = (22 * Math.PI) / 180;
+          const bX1 = g.perchX - 0.24 * L;
+          const bY1 = g.perchY + Math.tan(rad22) * (0.24 * L);
+          const bX2 = g.perchX + 0.24 * L;
+          const bY2 = g.perchY - Math.tan(rad22) * (0.24 * L);
+          g4.appendChild(svgEl('path', {
+            d: `M ${bX1} ${bY1} Q ${g.perchX - 0.08 * L} ${g.perchY + 0.02 * L} ${bX2} ${bY2}`,
+            'stroke-width': '1.05'
+          }));
+          g4.appendChild(svgEl('path', {
+            d: `M ${bX1 + 2} ${bY1 + 3.2} Q ${g.perchX - 0.06 * L} ${g.perchY + 0.042 * L} ${bX2 + 1} ${bY2 + 2.8}`,
+            'stroke-width': '0.85'
+          }));
+
+          // Stevige loopbenen en grijpende klauwen op de tak
+          const leg1TopX = g.bodyCx - 0.04 * L;
+          const leg1TopY = g.bodyCy + 0.12 * L;
+          g4.appendChild(svgEl('path', {
+            d: `M ${leg1TopX} ${leg1TopY} L ${g.perchX - 0.04 * L} ${g.perchY + 0.015 * L} M ${g.perchX - 0.04 * L} ${g.perchY + 0.015 * L} Q ${g.perchX - 0.07 * L} ${g.perchY + 0.03 * L} ${g.perchX - 0.05 * L} ${g.perchY + 0.048 * L}`,
+            'stroke-width': '0.95'
+          }));
+          const leg2TopX = g.bodyCx + 0.04 * L;
+          const leg2TopY = g.bodyCy + 0.15 * L;
+          g4.appendChild(svgEl('path', {
+            d: `M ${leg2TopX} ${leg2TopY} L ${g.perchX + 0.045 * L} ${g.perchY - 0.015 * L} M ${g.perchX + 0.045 * L} ${g.perchY - 0.015 * L} Q ${g.perchX + 0.02 * L} ${g.perchY + 0.005 * L} ${g.perchX + 0.04 * L} ${g.perchY + 0.022 * L}`,
+            'stroke-width': '0.95'
+          }));
+
+          // Zware gekromde snavel (0,14 L) met culmen en neusborstels
+          g4.appendChild(svgEl('path', {
+            d: `M ${g.ox} ${g.oy} C ${g.ox + 0.045 * L} ${g.oy - 0.035 * L}, ${g.ox + 0.10 * L} ${g.oy - 0.038 * L}, ${g.ox + g.beakLen} ${g.oy - 0.03 * L}`,
+            'stroke-width': '1.05'
+          }));
+          g4.appendChild(svgEl('path', {
+            d: `M ${g.ox} ${g.oy} Q ${g.ox + 0.065 * L} ${g.oy + 0.01 * L} ${g.ox + g.beakLen} ${g.oy + 0.022 * L}`,
+            'stroke-width': '0.95'
+          }));
+          // Snavelspleet & neusborstels
+          g4.appendChild(svgEl('path', {
+            d: `M ${g.ox + 0.008 * L} ${g.oy + 0.002 * L} Q ${g.ox + 0.075 * L} ${g.oy - 0.004 * L} ${g.ox + 0.145 * L} ${g.oy + 0.004 * L}`,
+            'stroke-width': '0.65'
+          }));
+          g4.appendChild(svgEl('path', {
+            d: `M ${g.ox + 0.08 * L} ${g.oy - 0.022 * L} L ${g.ox + 0.135 * L} ${g.oy - 0.028 * L} M ${g.ox + 0.09 * L} ${g.oy - 0.016 * L} L ${g.ox + 0.138 * L} ${g.oy - 0.02 * L}`,
+            'stroke-width': '0.45'
+          }));
+
+          // Kop-, nek-, rug- en buikcontour (vloeiende Bézier)
+          g4.appendChild(svgEl('path', {
+            d: `M ${g.ox + g.beakLen} ${g.oy - 0.03 * L} C ${g.ox + 0.19 * L} ${g.oy - 0.075 * L}, ${g.ox + 0.28 * L} ${g.oy - 0.06 * L}, ${g.ox + 0.34 * L} ${g.oy + 0.02 * L} C ${g.ox + 0.44 * L} ${g.oy + 0.06 * L}, ${g.ox + 0.62 * L} ${g.oy + 0.15 * L}, ${g.ox + 0.80 * L} ${g.oy + 0.31 * L}`,
+            'stroke-width': '1.05'
+          }));
+
+          // Ruige keelbaard (hackles) onder snavel/keel
+          g4.appendChild(svgEl('path', {
+            d: `M ${g.ox + g.beakLen} ${g.oy + 0.022 * L} Q ${g.ox + 0.16 * L} ${g.oy + 0.09 * L} ${g.ox + 0.21 * L} ${g.oy + 0.17 * L} Q ${g.ox + 0.28 * L} ${g.oy + 0.26 * L} ${g.bodyCx - 0.04 * L} ${g.bodyCy + 0.13 * L}`,
+            'stroke-width': '0.95'
+          }));
+
+          // Vleugelcontour (schouder, dekveren en lange handpennen)
+          g4.appendChild(svgEl('path', {
+            d: `M ${g.ox + 0.32 * L} ${g.oy + 0.11 * L} C ${g.ox + 0.42 * L} ${g.oy + 0.06 * L}, ${g.ox + 0.60 * L} ${g.oy + 0.16 * L}, ${g.ox + 0.89 * L} ${g.oy + 0.37 * L} L ${g.ox + 0.72 * L} ${g.oy + 0.36 * L} C ${g.ox + 0.54 * L} ${g.oy + 0.34 * L}, ${g.ox + 0.34 * L} ${g.oy + 0.23 * L}, ${g.ox + 0.32 * L} ${g.oy + 0.11 * L} Z`,
+            'stroke-width': '0.95'
+          }));
+
+          // Dakpansgewijze dekveren-scheidingen op de vleugel
+          g4.appendChild(svgEl('path', {
+            d: `M ${g.ox + 0.36 * L} ${g.oy + 0.16 * L} Q ${g.ox + 0.48 * L} ${g.oy + 0.14 * L} ${g.ox + 0.61 * L} ${g.oy + 0.23 * L}`,
+            'stroke-width': '0.6'
+          }));
+          g4.appendChild(svgEl('path', {
+            d: `M ${g.ox + 0.42 * L} ${g.oy + 0.22 * L} Q ${g.ox + 0.56 * L} ${g.oy + 0.22 * L} ${g.ox + 0.73 * L} ${g.oy + 0.31 * L}`,
+            'stroke-width': '0.6'
+          }));
+
+          // Wigstaart (-44° as, eindigend op x = 1,00 L)
+          g4.appendChild(svgEl('path', {
+            d: `M ${g.ox + 0.74 * L} ${g.oy + 0.34 * L} L ${g.tailTipX} ${g.tailTipY} L ${g.ox + 0.94 * L} ${g.oy + 0.50 * L} L ${g.ox + 0.63 * L} ${g.oy + 0.34 * L}`,
+            'stroke-width': '0.95'
+          }));
+
+          // Oog met zwarte pupil en witte glansstip
+          const er = g.dEye / 2;
+          g4.appendChild(svgEl('circle', { cx: g.eyeX, cy: g.eyeY, r: er, fill: '#111111', stroke: '#111111', 'stroke-width': '0.5' }));
+          g4.appendChild(svgEl('circle', { cx: g.eyeX - er * 0.28, cy: g.eyeY - er * 0.28, r: er * 0.28, fill: '#FFFFFF', stroke: 'none' }));
+
+          svg.appendChild(g4);
+        }
+
+        // LAAG 5: Arceer- & glansgids (veerstreepjes, dakpanbogen, kruisarcering & witte glans)
+        if (state.layers.l5) {
+          const g5 = svgEl('g', { id: 'layer-5-hatching', 'clip-path': 'url(#grid-clip)' });
+
+          // Taps toelopende veerstreepjes op de keelbaard (hackles)
+          const hackG = svgEl('g', { stroke: '#111111', 'stroke-width': '0.35', 'stroke-linecap': 'round' });
+          for (let i = 0; i < 8; i++) {
+            const hx = g.ox + (0.17 + i * 0.015) * L;
+            const hy = g.oy + (0.055 + i * 0.014) * L;
+            hackG.appendChild(svgEl('line', { x1: hx, y1: hy, x2: hx + 0.012 * L, y2: hy + 0.042 * L }));
+          }
+          g5.appendChild(hackG);
+
+          // Dakpan-boogarcering op schouder/dekveren
+          const covG = svgEl('g', { fill: 'none', stroke: '#3D3B38', 'stroke-width': '0.32' });
+          for (let r = 0; r < 3; r++) {
+            for (let c = 0; c < 4; c++) {
+              const cx = g.ox + (0.37 + c * 0.045 + r * 0.025) * L;
+              const cy = g.oy + (0.13 + r * 0.032 + c * 0.018) * L;
+              covG.appendChild(svgEl('path', { d: `M ${cx} ${cy} Q ${cx + 3.2} ${cy + 2.8} ${cx + 6} ${cy + 1.2}` }));
+            }
+          }
+          g5.appendChild(covG);
+
+          // Uitgespaarde witte glansbanden (aangeduid met fijne stippel-omlijning)
+          g5.appendChild(svgEl('line', {
+            x1: g.ox + 0.025 * L, y1: g.oy - 0.018 * L,
+            x2: g.ox + 0.11 * L, y2: g.oy - 0.026 * L,
+            stroke: '#A31C1C', 'stroke-width': '0.45', 'stroke-dasharray': '1.2 1.2'
+          }));
+          g5.appendChild(svgEl('text', {
+            x: g.ox + 0.02 * L, y: g.oy - 0.048 * L,
+            'font-family': 'sans-serif', 'font-size': '2.1', 'font-weight': '700', fill: '#A31C1C'
+          }, 'Wit hooglicht'));
+
+          svg.appendChild(g5);
+        }
+
+        // LAAG 6: Dynamische maatvoering & labels in mm
+        if (state.layers.l6) {
+          const g6 = svgEl('g', { id: 'layer-6-dims', 'font-family': 'monospace', 'font-size': '2.4', 'font-weight': '700', fill: '#A31C1C' });
+
+          // Totale lengte L boven het kader
+          const yDimTop = Math.max(GRID.y0 + 3.5, g.boxTop - 3.2);
+          g6.appendChild(svgEl('line', { x1: g.ox, y1: yDimTop + 1, x2: g.ox + L, y2: yDimTop + 1, stroke: '#111111', 'stroke-width': '0.4' }));
+          g6.appendChild(svgEl('text', { x: g.ox + L / 2, y: yDimTop - 0.2, 'text-anchor': 'middle', fill: '#111111' }, `L = ${fmt(L, 1)} mm (${fmt(L / 10, 1)} cm) · H = ${fmt(g.H, 1)} mm`));
+
+          // Snavel & oog labels
+          g6.appendChild(svgEl('text', { x: g.ox, y: g.oy + 0.055 * L }, `Snavel ${fmt(g.beakLen)} mm (24°)`));
+          g6.appendChild(svgEl('text', { x: g.eyeX + 3, y: g.eyeY - 3 }, `Oog x=${fmt(g.xEyeRel)} mm · ∅${fmt(g.dEye)} mm`));
+
+          // Hoeken en rompellips
+          g6.appendChild(svgEl('text', { x: g.bodyCx + 4, y: g.bodyCy - 8 }, 'a:b = 2,10:1 · θ = −40°'));
+          g6.appendChild(svgEl('text', { x: g.ox + 0.72 * L, y: g.oy + 0.22 * L }, 'Handpennen −38°..−42°'));
+          g6.appendChild(svgEl('text', { x: g.tailTipX - 24, y: g.tailTipY + 4.5 }, 'Wigstaart −44°'));
+
+          svg.appendChild(g6);
+        }
+
+        // FYSIEKE 50 MM IJKBALK (altijd onderaan bij Laag 1)
+        const calX = 10, calY = 146;
+        const calG = svgEl('g', { id: 'calibration-bar' });
+        calG.appendChild(svgEl('rect', { x: calX, y: calY, width: 50, height: 3.2, fill: '#FFFFFF', stroke: '#111111', 'stroke-width': '0.45' }));
+        for (let i = 0; i < 5; i++) {
+          if (i % 2 === 0) calG.appendChild(svgEl('rect', { x: calX + i * 10, y: calY, width: 10, height: 3.2, fill: '#111111' }));
+        }
+        calG.appendChild(svgEl('text', { x: calX, y: calY - 1.2, 'font-family': 'monospace', 'font-size': '2.2', 'font-weight': '700', fill: '#111111' }, '0'));
+        calG.appendChild(svgEl('text', { x: calX + 50, y: calY - 1.2, 'text-anchor': 'end', 'font-family': 'monospace', 'font-size': '2.2', 'font-weight': '700', fill: '#111111' }, '50 mm'));
+        calG.appendChild(svgEl('text', { x: calX, y: calY + 6.4, 'font-family': 'sans-serif', 'font-size': '2.4', 'font-weight': '700', fill: '#111111' }, 'IJKBALK 1:1 (exact 50 mm · 5,0 cm)'));
+        svg.appendChild(calG);
+
+        // LAAG 7: Iriserende 4-staps kleurverloopbalk (zwart-blauw raafverenkleed)
+        if (state.layers.l7) {
+          const g7 = svgEl('g', { id: 'layer-7-iridescent', 'font-family': 'monospace', 'font-size': '2.2', fill: '#111111' });
+          const sx = 78;
+          g7.appendChild(svgEl('text', { x: sx, y: 144.6, 'font-family': 'sans-serif', 'font-weight': '700', 'font-size': '2.4' }, 'Iriserend raafverenkleed (4-staps glaceren):'));
+          // Vloeiende verloopbalk
+          g7.appendChild(svgEl('rect', { x: sx, y: 146, width: 152, height: 3.2, fill: 'url(#raven-irid-grad)', stroke: '#111111', 'stroke-width': '0.35' }));
+          const stops = [
+            ['#0F1218', 't=0,00 Inktzwart'],
+            ['#1E2D40', 't=0,33 Staalblauw'],
+            ['#3B2D4A', 't=0,66 Violet'],
+            ['#7D8894', 't=1,00 Glansgrijs']
+          ];
+          stops.forEach(([hex, lbl], idx) => {
+            const bx = sx + idx * 38;
+            g7.appendChild(svgEl('rect', { x: bx, y: 150.5, width: 4.5, height: 3, fill: hex, stroke: '#111111', 'stroke-width': '0.25' }));
+            g7.appendChild(svgEl('text', { x: bx + 5.8, y: 152.9 }, `${hex} ${lbl.split(' ')[1]}`));
+          });
+          svg.appendChild(g7);
+        }
+
+        // Digitale Verdeelpasser & Gradenboog meetlaag
+        if (includeMeasure && state.measure.ptA) {
+          const mG = svgEl('g', { id: 'layer-measure' });
+          const a = state.measure.ptA;
+          mG.appendChild(svgEl('circle', { cx: a.x, cy: a.y, r: 1.5, fill: '#A31C1C' }));
+          if (state.measure.ptB) {
+            const b = state.measure.ptB;
+            mG.appendChild(svgEl('line', { x1: a.x, y1: a.y, x2: b.x, y2: b.y, stroke: '#A31C1C', 'stroke-width': '0.8' }));
+            mG.appendChild(svgEl('circle', { cx: b.x, cy: b.y, r: 1.5, fill: '#A31C1C' }));
+            // Horizontale hulplijn + hoekboog bij A
+            mG.appendChild(svgEl('line', { x1: a.x, y1: a.y, x2: a.x + 12, y2: a.y, stroke: '#A31C1C', 'stroke-width': '0.35', 'stroke-dasharray': '1.5 1.2' }));
+            const dist = Math.hypot(b.x - a.x, b.y - a.y);
+            const ang = (Math.atan2(a.y - b.y, b.x - a.x) * 180) / Math.PI;
+            mG.appendChild(svgEl('text', {
+              x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 - 2.2, 'text-anchor': 'middle',
+              'font-family': 'monospace', 'font-size': '2.8', 'font-weight': '700', fill: '#A31C1C'
+            }, `${fmt(dist, 1)} mm (${fmt(ang, 1)}°)`));
+          }
+          svg.appendChild(mG);
+        }
+      }
+
+      // =======================================================================
+      // 5. DYNAMISCHE MAATTABEL & ARCEERDEKKINGS-REKENHULP (MET LIVE SVG PATCH)
+      // =======================================================================
+      function renderSpecsTable() {
+        const g = computeRavenGeometry(state.L);
+        document.getElementById('table-scale-lbl').textContent = `L = ${fmt(g.L, 1)} mm (${fmt(g.L / 10, 1)} cm)`;
+        document.getElementById('print-scale-info').textContent = `Schaal 1:1 · L = ${fmt(g.L, 1)} mm (${fmt(g.L / 10, 1)} cm) · H = ${fmt(g.H, 1)} mm`;
+
+        const rows = [
+          ['Totale lichaamslengte (L)', '1,00 L (snavel → staart)', g.L, 'Liniaal — van snavelpunt linksboven tot wigstaartpunt'],
+          ['Hoogte zithouding (H)', 'H / L = 0,52', g.H, 'Geodriehoek — verticaal begrenzingskader'],
+          ['Hoofdas-helling (θ)', '−40° (dalend)', g.L * 0.92, 'Gradenboog — rug- tot staartas'],
+          ['Kopellips (r₁)', 'r₁ ≈ 0,11 L', g.rHead, 'Passer — gecentreerd achter de snavelbasis'],
+          ['Rompellips (lange as 2a)', 'a : b = 2,10 : 1 (−40°)', g.bodyA * 2, `Korte as 2b = ${fmt(g.bodyB * 2)} mm`],
+          ['Zware gekromde snavel', '0,14 L · tophoek 24°', g.beakLen, 'Gebogen bovenkant (culmen) + neusborstels'],
+          ['Oogpositie & oogdiameter', 'x = 0,18 L · d = 0,026 L', g.dEye, `Op x = ${fmt(g.xEyeRel)} mm met witte glansstip`],
+          ['Handpennen & wigstaart', '−38°..−42° · staart −44°', 0.42 * g.L, 'Parallelle slagpennen; wigstaart op −44°']
+        ];
+
+        const tbody = document.getElementById('specs-tbody');
+        tbody.replaceChildren();
+        rows.forEach(([name, ratio, mmVal, note]) => {
+          const tr = el('tr');
+          tr.appendChild(el('td', { style: 'font-weight:700;' }, name));
+          tr.appendChild(el('td', { className: 'mono' }, ratio));
+          tr.appendChild(el('td', { className: 'mono' }, `${fmt(mmVal, 1)} mm`));
+          tr.appendChild(el('td', { className: 'mono' }, `${fmt(mmVal / 10, 2)} cm`));
+          tr.appendChild(el('td', null, note));
+          tbody.appendChild(tr);
+        });
+      }
+
+      function renderHatchPatch() {
+        const w = Math.max(0.05, Number(document.getElementById('calc-w').value) || 0.25);
+        const s = Math.max(0.20, Number(document.getElementById('calc-s').value) || 0.60);
+        const n = Number(document.getElementById('calc-n').value) || 3;
+        state.calc = { w, s, n };
+
+        const d1 = Math.min(1, w / s);
+        const d2 = 1 - Math.pow(1 - d1, 2);
+        const d3 = 1 - Math.pow(1 - d1, 3);
+        const dTot = n === 1 ? d1 : (n === 2 ? d2 : d3);
+        const pct = dTot * 100;
+
+        document.getElementById('calc-d-lines').textContent = `D₁: ${fmt(d1 * 100, 1)}% · D₂: ${fmt(d2 * 100, 1)}% · D₃: ${fmt(d3 * 100, 1)}%`;
+        document.getElementById('calc-total').textContent = `Totaal (${n} ${n === 1 ? 'laag' : 'lagen'}): ${fmt(pct, 1)}%`;
+
+        const badge = document.getElementById('calc-badge');
+        const inRange = pct >= 55 && pct <= 92;
+        badge.className = 'range-badge ' + (inRange ? 'in-range' : 'out-range');
+        badge.textContent = inRange ? 'Binnen raaf-schaduw (55%–92%)' : (pct < 55 ? 'Te licht (< 55%)' : 'Zeer dicht (> 92%)');
+
+        // Live SVG-voorbeeldpatch (35°, +40° => 75°, +25° => 100°)
+        const patchSvg = document.getElementById('hatch-patch-svg');
+        patchSvg.replaceChildren();
+        const angles = [35, 75, 100].slice(0, n);
+        const stepPx = Math.max(3, s * 10);
+        const strokePx = Math.max(0.6, w * 8);
+
+        angles.forEach(deg => {
+          const grp = svgEl('g', { transform: `rotate(${deg} 30 30)`, stroke: '#111111', 'stroke-width': strokePx.toFixed(2) });
+          for (let y = -30; y <= 90; y += stepPx) {
+            grp.appendChild(svgEl('line', { x1: -30, y1: y, x2: 90, y2: y }));
+          }
+          patchSvg.appendChild(grp);
+        });
+      }
+
+      // =======================================================================
+      // 6. DIGITALE VERDEELPASSER & GRADENBOOG
+      // =======================================================================
+      function getSvgCoords(e) {
+        const rect = svg.getBoundingClientRect();
+        return {
+          x: ((e.clientX - rect.left) / rect.width) * 240,
+          y: ((e.clientY - rect.top) / rect.height) * 160
+        };
+      }
+
+      svg.addEventListener('mousemove', (e) => {
+        const pt = getSvgCoords(e);
+        const g = computeRavenGeometry(state.L);
+        const rx = pt.x - g.ox;
+        const ry = g.oy - pt.y;
+        document.getElementById('rd-cursor').textContent = `Cursor: x=${fmt(rx, 1)} mm, y=${fmt(ry, 1)} mm`;
+      });
+
+      svg.addEventListener('click', (e) => {
+        if (!state.measureMode) return;
+        const pt = getSvgCoords(e);
+        if (!state.measure.ptA || (state.measure.ptA && state.measure.ptB)) {
+          state.measure.ptA = pt;
+          state.measure.ptB = null;
+          document.getElementById('rd-dist').textContent = 'Punt A geplaatst — klik punt B';
+          document.getElementById('rd-deltas').textContent = 'Δx: — · Δy: — · θ: —°';
+        } else {
+          state.measure.ptB = pt;
+          const dx = pt.x - state.measure.ptA.x;
+          const dy = state.measure.ptA.y - pt.y;
+          const dist = Math.hypot(dx, dy);
+          const ang = (Math.atan2(dy, dx) * 180) / Math.PI;
+          document.getElementById('rd-dist').textContent = `d = ${fmt(dist, 1)} mm (${fmt(dist / 10, 2)} cm · ${fmt(dist / state.L, 3)} L)`;
+          document.getElementById('rd-deltas').textContent = `Δx: ${fmt(dx, 1)} mm · Δy: ${fmt(dy, 1)} mm · θ: ${fmt(ang, 1)}°`;
+        }
+        renderSvg(true);
+      });
+
+      const btnMeasureToggle = document.getElementById('btn-measure-toggle');
+      btnMeasureToggle.addEventListener('click', () => {
+        state.measureMode = !state.measureMode;
+        btnMeasureToggle.setAttribute('aria-pressed', state.measureMode ? 'true' : 'false');
+        btnMeasureToggle.textContent = state.measureMode ? 'Verdeelpasser: Aan' : 'Verdeelpasser: Uit';
+      });
+
+      document.getElementById('btn-clear-measure').addEventListener('click', () => {
+        state.measure.ptA = null;
+        state.measure.ptB = null;
+        document.getElementById('rd-dist').textContent = 'Klik punt A & B op het raster';
+        document.getElementById('rd-deltas').textContent = 'Δx: — · Δy: — · θ: —°';
+        renderSvg(true);
+      });
+
+      // =======================================================================
+      // 7. EVENT LISTENERS (SCHAAL, LAGEN, TEKSTGROOTTE, FOTO, SPRAAK, EXPORT)
+      // =======================================================================
+      function setLength(val) {
+        state.L = Math.max(100, Math.min(215, Number(val)));
+        document.getElementById('len-slider').value = String(state.L);
+        document.getElementById('val-len').textContent = `${state.L} mm`;
+        document.querySelectorAll('.len-btn').forEach(b => b.classList.toggle('btn-active', Number(b.dataset.len) === state.L));
+        renderSvg(true);
+        renderSpecsTable();
+      }
+
+      document.querySelectorAll('.len-btn').forEach(btn => btn.addEventListener('click', () => setLength(btn.dataset.len)));
+      document.getElementById('len-slider').addEventListener('input', e => setLength(e.target.value));
+
+      ['l1', 'l2', 'l3', 'l4', 'l5', 'l6', 'l7'].forEach(k => {
+        document.getElementById('chk-' + k).addEventListener('change', e => {
+          state.layers[k] = e.target.checked;
+          renderSvg(true);
+        });
+      });
+
+      ['calc-w', 'calc-s', 'calc-n'].forEach(id => {
+        document.getElementById(id).addEventListener('input', renderHatchPatch);
+      });
+
+      // Tekstgrootte A- / A / A+
+      function applyFont() { document.documentElement.style.setProperty('--font-size-base', `${state.fontSize}px`); }
+      document.getElementById('btn-font-dec').addEventListener('click', () => { state.fontSize = Math.max(14, state.fontSize - 1); applyFont(); });
+      document.getElementById('btn-font-reset').addEventListener('click', () => { state.fontSize = 17; applyFont(); });
+      document.getElementById('btn-font-inc').addEventListener('click', () => { state.fontSize = Math.min(22, state.fontSize + 1); applyFont(); });
+
+      // Referentieafbeelding strikt in RAM
+      document.getElementById('ref-file-input').addEventListener('change', e => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        if (state.refImage.url) URL.revokeObjectURL(state.refImage.url);
+        state.refImage.url = URL.createObjectURL(file);
+        renderSvg(true);
+      });
+      document.getElementById('btn-clear-ref').addEventListener('click', () => {
+        if (state.refImage.url) URL.revokeObjectURL(state.refImage.url);
+        state.refImage.url = null;
+        document.getElementById('ref-file-input').value = '';
+        renderSvg(true);
+      });
+      document.getElementById('ref-opacity').addEventListener('input', e => { state.refImage.opacity = Number(e.target.value) / 100; document.getElementById('val-ref-op').textContent = `${e.target.value}%`; renderSvg(true); });
+      document.getElementById('ref-scale').addEventListener('input', e => { state.refImage.scale = Number(e.target.value) / 100; document.getElementById('val-ref-sc').textContent = `${e.target.value}%`; renderSvg(true); });
+      document.getElementById('ref-x').addEventListener('input', e => { state.refImage.x = Number(e.target.value); document.getElementById('val-ref-x').textContent = `${e.target.value} mm`; renderSvg(true); });
+      document.getElementById('ref-y').addEventListener('input', e => { state.refImage.y = Number(e.target.value); document.getElementById('val-ref-y').textContent = `${e.target.value} mm`; renderSvg(true); });
+
+      // Web Speech API ("Lees bouwplan voor" / "Stop voorlezen")
+      const btnSpeak = document.getElementById('btn-speak');
+      btnSpeak.addEventListener('click', () => {
+        if (!('speechSynthesis' in window)) return;
+        if (state.speaking) {
+          window.speechSynthesis.cancel();
+          state.speaking = false;
+          btnSpeak.setAttribute('aria-pressed', 'false');
+          btnSpeak.textContent = 'Lees bouwplan voor';
+          return;
+        }
+        const g = computeRavenGeometry(state.L);
+        const txt = `Bouwplan voor de Raaf op schaal L is ${fmt(g.L / 10, 1)} centimeter. ` +
+          `Stap 1: Zet de horizontale nullijn door de snavelpunt en trek de schuine hoofdas op min 40 graden binnen het kader van ${fmt(g.L, 1)} bij ${fmt(g.H, 1)} millimeter. ` +
+          `Stap 2: Teken de snavelkegel van ${fmt(g.beakLen, 1)} millimeter met tophoek 24 graden, de kopellips, het oog op ${fmt(g.xEyeRel, 1)} millimeter en de rompellips met verhouding 2,10 staat tot 1. ` +
+          `Stap 3: Zet de poten onder het zwaartepunt op de oplopende tak van 22 graden. ` +
+          `Stap 4: Werk de ruige keelbaard, dakpansgewijze dekveren, handpennen op min 38 tot min 42 graden en de wigstaart op min 44 graden uit. ` +
+          `Stap 5: Arceer in 2 tot 3 lagen kruisarcering met 55 tot 92 procent dekking, spaar witte glansbanden uit en glaceer met staalblauw en violet.`;
+        const u = new SpeechSynthesisUtterance(txt);
+        u.lang = 'nl-NL';
+        u.onend = () => {
+          state.speaking = false;
+          btnSpeak.setAttribute('aria-pressed', 'false');
+          btnSpeak.textContent = 'Lees bouwplan voor';
+        };
+        state.speaking = true;
+        btnSpeak.setAttribute('aria-pressed', 'true');
+        btnSpeak.textContent = 'Stop voorlezen';
+        window.speechSynthesis.speak(u);
+      });
+
+      // Download 1:1 SVG (zonder tijdelijke meetlijn)
+      document.getElementById('btn-download-svg').addEventListener('click', () => {
+        renderSvg(false);
+        const xml = '<?xml version="1.0" encoding="UTF-8"?>\n' + new XMLSerializer().serializeToString(svg);
+        renderSvg(true);
+        const blob = new Blob([xml], { type: 'image/svg+xml;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'raaf_verdeelraster_1op1.svg';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      });
+
+      // Print 1:1 A4 (Liggend)
+      document.getElementById('btn-print-a4').addEventListener('click', () => window.print());
+
+      // Initialisatie
+      renderSvg(true);
+      renderSpecsTable();
+      renderHatchPatch();
+    })();
+  </script>
+</body>
+</html>

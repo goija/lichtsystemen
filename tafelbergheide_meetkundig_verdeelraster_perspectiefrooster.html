@@ -1,0 +1,1367 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tafelbergheide — Meetkundig Verdeelraster &amp; Perspectiefrooster (Blaricum, Het Gooi)</title>
+  <style>
+    /* =========================================================================
+       TAFELBERGHEIDE — MEETKUNDIG VERDEELRASTER & PERSPECTIEFROOSTER
+       Zero-dependency CSS3 • WCAG 2.2 Level AAA hoog contrast
+       Hoofdachtergrond: #FFFFFF | Tekst: #111111 | Accent: #A31C1C | Paneel: #F6F4F0
+       ========================================================================= */
+    :root {
+      --font-size-base: 17px;
+      --bg-page: #FFFFFF;
+      --bg-panel: #F6F4F0;
+      --bg-subtle: #ECE8E0;
+      --text-main: #111111;
+      --text-muted: #3D3934;
+      --accent: #A31C1C;
+      --accent-hover: #7D1313;
+      --accent-soft: #FDF2F2;
+      --border-strong: #111111;
+      --border-soft: #C7C1B5;
+      --radius: 8px;
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      font-size: var(--font-size-base);
+      font-family: var(--font-sans);
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.55;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+    }
+
+    /* Toegankelijke skip-link */
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background-color: var(--accent);
+      color: #FFFFFF;
+      padding: 0.7rem 1.2rem;
+      font-weight: 700;
+      text-decoration: none;
+      z-index: 1000;
+      border-radius: 0 0 6px 0;
+    }
+    .skip-link:focus {
+      left: 0;
+      top: 0;
+      outline: 3px solid var(--text-main);
+      outline-offset: 2px;
+    }
+
+    /* Duidelijke WCAG 2.2 AAA focusranden */
+    :focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* =========================================================================
+       KOPBALK (HEADER)
+       ========================================================================= */
+    .topbar {
+      background-color: var(--bg-page);
+      border-bottom: 3px solid var(--accent);
+      padding: 0.9rem 1.25rem;
+    }
+
+    .topbar-inner {
+      max-width: 1580px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem 1.25rem;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.32rem;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.2;
+    }
+
+    .brand p {
+      margin: 0.2rem 0 0 0;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .topbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    /* =========================================================================
+       KNOPPEN & FORMULIERELEMENTEN (MIN. 44PX KLIKDOEL)
+       ========================================================================= */
+    button, .file-btn {
+      font-family: var(--font-sans);
+      font-size: 0.86rem;
+      font-weight: 700;
+      padding: 0.5rem 0.85rem;
+      min-height: 44px;
+      border-radius: 6px;
+      border: 2px solid var(--border-strong);
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      text-decoration: none;
+      transition: background-color 0.12s ease, color 0.12s ease;
+    }
+
+    button:hover, .file-btn:hover {
+      background-color: var(--bg-subtle);
+    }
+
+    button.btn-primary {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+    }
+
+    button.btn-primary:hover {
+      background-color: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    button.btn-active,
+    button[aria-pressed="true"] {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+    }
+
+    button.btn-sm, .file-btn.btn-sm {
+      min-height: 44px;
+      padding: 0.35rem 0.65rem;
+      font-size: 0.82rem;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+      min-height: 28px;
+    }
+
+    /* =========================================================================
+       HOOFDINDELING
+       ========================================================================= */
+    .workspace {
+      flex: 1 1 auto;
+      max-width: 1580px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1.2rem;
+      display: grid;
+      grid-template-columns: minmax(320px, 375px) minmax(0, 1fr);
+      gap: 1.25rem;
+      align-items: start;
+    }
+
+    @media (max-width: 1080px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .sidebar {
+      background-color: var(--bg-panel);
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .control-section {
+      border-bottom: 1.5px solid var(--border-soft);
+      padding-bottom: 0.9rem;
+    }
+
+    .control-section:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .section-label {
+      margin: 0 0 0.55rem 0;
+      font-size: 0.82rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+    }
+
+    .seg-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.35rem;
+      margin-bottom: 0.55rem;
+    }
+
+    .seg-row button {
+      padding: 0.35rem 0.3rem;
+      font-size: 0.8rem;
+      min-height: 44px;
+    }
+
+    .slider-field {
+      margin-top: 0.45rem;
+    }
+
+    .slider-field label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.84rem;
+      font-weight: 700;
+      margin-bottom: 0.15rem;
+    }
+
+    .layer-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.55rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      min-height: 30px;
+    }
+
+    .check-item input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      margin-top: 0.1rem;
+      accent-color: var(--accent);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* =========================================================================
+       RECHTERKOLOM: TELEMETRIE, SVG, MAATTABEL & STAPPENPLAN
+       ========================================================================= */
+    .stage-column {
+      display: flex;
+      flex-direction: column;
+      gap: 1.15rem;
+      min-width: 0;
+    }
+
+    .telemetry-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+      padding: 0.7rem 0.95rem;
+      background-color: var(--bg-panel);
+      border: 2px solid var(--border-strong);
+      border-left: 6px solid var(--accent);
+      border-radius: var(--radius);
+      font-size: 0.85rem;
+    }
+
+    .telemetry-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      align-items: center;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 0.2rem 0.52rem;
+      border-radius: 4px;
+      border: 1.5px solid var(--border-strong);
+      background-color: #FFFFFF;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .pill-accent {
+      background-color: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .svg-card {
+      background-color: #FFFFFF;
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 0.75rem;
+      overflow-x: auto;
+    }
+
+    .svg-stage-wrap {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    #tafelberg-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      background-color: #FFFFFF;
+      cursor: crosshair;
+      user-select: none;
+    }
+
+    .card-box {
+      background-color: #FFFFFF;
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 1rem;
+    }
+
+    .card-box h2 {
+      margin: 0 0 0.75rem 0;
+      font-size: 1.05rem;
+      font-weight: 800;
+      border-left: 4px solid var(--accent);
+      padding-left: 0.6rem;
+    }
+
+    /* Live Maattabel */
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table.specs {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+
+    table.specs th,
+    table.specs td {
+      padding: 0.48rem 0.65rem;
+      border-bottom: 1px solid var(--border-soft);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    table.specs thead th {
+      background-color: var(--bg-panel);
+      border-top: 2px solid var(--border-strong);
+      border-bottom: 2px solid var(--border-strong);
+      font-weight: 800;
+    }
+
+    /* 5-stappen tekeninstructie */
+    .steps-list {
+      margin: 0;
+      padding-left: 1.3rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      font-size: 0.9rem;
+    }
+
+    .steps-list li strong {
+      color: var(--accent);
+    }
+
+    /* Voettekst */
+    .site-footer {
+      border-top: 2px solid var(--border-strong);
+      background-color: var(--bg-panel);
+      padding: 0.85rem 1.25rem;
+      margin-top: auto;
+      font-size: 0.84rem;
+      text-align: center;
+    }
+
+    .footer-legal {
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    /* =========================================================================
+       PRINT 1:1 A4 (LIGGEND) — EXACT 260mm × 160mm
+       ========================================================================= */
+    @media print {
+      @page {
+        size: A4 landscape;
+        margin: 10mm;
+      }
+
+      html, body {
+        background-color: #FFFFFF !important;
+        font-size: 10pt;
+      }
+
+      .topbar,
+      .sidebar,
+      .telemetry-bar,
+      .steps-section,
+      .site-footer {
+        display: none !important;
+      }
+
+      .workspace {
+        display: block;
+        padding: 0;
+        margin: 0;
+        max-width: none;
+      }
+
+      .svg-card {
+        border: none;
+        padding: 0;
+        margin: 0 auto 2mm auto;
+        overflow: visible;
+      }
+
+      .svg-stage-wrap {
+        max-width: none;
+        width: 260mm;
+        height: 160mm;
+        margin: 0 auto;
+      }
+
+      #tafelberg-svg {
+        width: 260mm !important;
+        height: 160mm !important;
+      }
+
+      .table-section {
+        border: 1px solid #111111;
+        padding: 2mm 3.5mm;
+        margin: 0 auto;
+        width: 260mm;
+        break-inside: avoid;
+      }
+
+      .table-section h2 {
+        font-size: 9pt;
+        margin-bottom: 1.5mm;
+      }
+
+      table.specs {
+        font-size: 7.2pt;
+      }
+
+      table.specs th,
+      table.specs td {
+        padding: 1.8px 4px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-stage" class="skip-link">Direct naar verdeelraster</a>
+
+  <!-- KOPBALK -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <h1>Tafelbergheide — Meetkundig Verdeelraster &amp; Perspectiefrooster</h1>
+        <p>Blaricum, Het Gooi (36,4 m NAP) · 1:1 Metrisch SVG (260 × 160 mm) · Offline-first · Zero-dependency</p>
+      </div>
+
+      <div class="topbar-actions" role="toolbar" aria-label="Hoofdacties">
+        <button id="btn-speak" type="button" aria-pressed="false">Lees voor (NL)</button>
+        <button id="btn-download-svg" type="button" class="btn-primary">Download 1:1 SVG</button>
+        <button id="btn-print-a4" type="button">Print 1:1 op A4 (liggend)</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- HOOFDWERKRUMTE -->
+  <div class="workspace">
+
+    <!-- LINKER ZIJBALK -->
+    <aside class="sidebar" aria-label="Instellingen, lagen en referentiefoto">
+
+      <!-- 1. Kaderbreedte L -->
+      <div class="control-section">
+        <h2 class="section-label">1. Kaderbreedte (L) &amp; Verhouding (H = 0,55 L)</h2>
+        <div class="seg-row" role="group" aria-label="Snelkeuze kaderbreedte">
+          <button type="button" class="len-btn" data-len="160">16,0 cm</button>
+          <button type="button" class="len-btn btn-active" data-len="200">20,0 cm</button>
+          <button type="button" class="len-btn" data-len="240">24,0 cm</button>
+        </div>
+        <div class="slider-field">
+          <label for="len-slider"><span>Traploos (120–240 mm)</span><span id="len-readout" class="mono">200 mm</span></label>
+          <input id="len-slider" type="range" min="120" max="240" step="2" value="200">
+        </div>
+      </div>
+
+      <!-- 2. Horizonhoogte & Reliëffactor -->
+      <div class="control-section">
+        <h2 class="section-label">2. Horizonhoogte &amp; Stuwwalreliëf</h2>
+        <div class="seg-row" role="group" aria-label="Horizonhoogte kiezen">
+          <button type="button" class="hor-btn" data-hor="0.333">1/3 (0,333 H)</button>
+          <button type="button" class="hor-btn btn-active" data-hor="0.382">Gulden (0,382)</button>
+          <button type="button" class="hor-btn" data-hor="0.500">1/2 (0,500 H)</button>
+        </div>
+        <div class="slider-field">
+          <label for="relief-slider"><span>Reliëf- / hellingsfactor</span><span id="relief-readout" class="mono">1,0×</span></label>
+          <input id="relief-slider" type="range" min="0.8" max="1.8" step="0.05" value="1.0">
+        </div>
+      </div>
+
+      <!-- 3. 7 Schakelbare SVG-lagen -->
+      <div class="control-section">
+        <h2 class="section-label">3. Lagenbeheer (7 SVG-lagen)</h2>
+        <div class="layer-list">
+          <label class="check-item"><input id="chk-l1" type="checkbox" checked> 1. Metrisch mm/cm-raster (5 mm + 10 mm + 1 mm rand)</label>
+          <label class="check-item"><input id="chk-l2" type="checkbox" checked> 2. Horizon, gulden snede (0,382 / 0,618 L) &amp; derden</label>
+          <label class="check-item"><input id="chk-l3" type="checkbox" checked> 3. Perspectief- &amp; vluchtlijnen vanuit VP (0,618 L)</label>
+          <label class="check-item"><input id="chk-l4" type="checkbox" checked> 4. Tafelberg-stuwwalprofiel, oriëntatietafel &amp; zandpad</label>
+          <label class="check-item"><input id="chk-l5" type="checkbox" checked> 5. Arceer- &amp; textuurzones (lucht, flank, heide, stippel)</label>
+          <label class="check-item"><input id="chk-l6" type="checkbox" checked> 6. Maatlijnen (mm) &amp; berekende hellingshoeken</label>
+          <label class="check-item"><input id="chk-l7" type="checkbox" checked> 7. Kleurverloopreferentie (avondlucht &amp; heidepalet)</label>
+        </div>
+      </div>
+
+      <!-- 4. Eigen referentiefoto in RAM -->
+      <div class="control-section">
+        <h2 class="section-label">4. Eigen referentiefoto (alleen RAM)</h2>
+        <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
+          <label for="ref-file-input" class="file-btn btn-sm" style="flex:1;">Kies foto / schets</label>
+          <input id="ref-file-input" type="file" accept="image/*" class="sr-only">
+          <button id="btn-clear-ref" type="button" class="btn-sm">Verwijder uit RAM</button>
+        </div>
+        <div class="slider-field">
+          <label for="ref-opacity"><span>Dekking</span><span id="val-opacity" class="mono">40%</span></label>
+          <input id="ref-opacity" type="range" min="0" max="100" step="5" value="40">
+        </div>
+        <div class="slider-field">
+          <label for="ref-scale"><span>Schaal</span><span id="val-scale" class="mono">100%</span></label>
+          <input id="ref-scale" type="range" min="50" max="200" step="5" value="100">
+        </div>
+        <div class="slider-field">
+          <label for="ref-x"><span>Verschuif X</span><span id="val-x" class="mono">0 mm</span></label>
+          <input id="ref-x" type="range" min="-80" max="80" step="1" value="0">
+        </div>
+        <div class="slider-field">
+          <label for="ref-y"><span>Verschuif Y</span><span id="val-y" class="mono">0 mm</span></label>
+          <input id="ref-y" type="range" min="-60" max="60" step="1" value="0">
+        </div>
+      </div>
+    </aside>
+
+    <!-- RECHTERKOLOM -->
+    <main id="main-stage" class="stage-column">
+
+      <!-- Digitale Verdeelpasser & Gradenboog -->
+      <div class="telemetry-bar" role="status" aria-live="polite">
+        <div class="telemetry-group">
+          <button id="btn-measure-mode" type="button" class="btn-sm" aria-pressed="true">Verdeelpasser: Aan</button>
+          <span id="readout-dist" class="pill pill-accent">Klik punt A &amp; B op het raster</span>
+          <span id="readout-deltas" class="pill">Δx: — · Δy: —</span>
+          <span id="readout-angle" class="pill">θ: —° · Helling: —%</span>
+        </div>
+        <div class="telemetry-group">
+          <span id="readout-cursor" class="pill">Cursor: —</span>
+          <button id="btn-clear-measure" type="button" class="btn-sm">Meting wissen</button>
+        </div>
+      </div>
+
+      <!-- Exact Metrisch 1:1 Vector-SVG Rooster (260 mm × 160 mm) -->
+      <section class="svg-card" aria-label="Metrisch vector-SVG verdeelraster Tafelbergheide">
+        <div class="svg-stage-wrap">
+          <svg id="tafelberg-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 160" width="260mm" height="160mm" role="img" aria-label="Meetkundig verdeelraster en perspectiefrooster van de Tafelbergheide op 1:1 schaal"></svg>
+        </div>
+      </section>
+
+      <!-- Dynamische Meetkundige Maattabel -->
+      <section class="card-box table-section" aria-labelledby="specs-heading">
+        <h2 id="specs-heading">Dynamische Meetkundige Maattabel — Tafelbergheide (<span id="table-scale-label" class="mono">L = 20,0 cm · H = 11,0 cm</span>)</h2>
+        <div class="table-wrap">
+          <table class="specs">
+            <thead>
+              <tr>
+                <th scope="col">Element / Ankerpunt</th>
+                <th scope="col">Genormaliseerd (x/L ; y/H)</th>
+                <th scope="col">Exact (mm)</th>
+                <th scope="col">Exact (cm)</th>
+                <th scope="col">Constructie &amp; meetgereedschap</th>
+              </tr>
+            </thead>
+            <tbody id="specs-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 5-Stappen Tekeninstructie -->
+      <section class="card-box steps-section" aria-labelledby="steps-heading">
+        <h2 id="steps-heading">Stapsgewijze Tekeninstructie (5 stappen)</h2>
+        <ol class="steps-list">
+          <li><strong>Basisframe &amp; horizon (T-liniaal &amp; 2H-potlood):</strong> Zet het kader <em>L × H</em> uit, trek de horizonlijn op <em>h<sub>H</sub></em> (standaard gulden snede 0,382 H) en markeer de verticale gulden-snedelijnen op 0,382 L (topplateau) en 0,618 L (verdwijnpunt).</li>
+          <li><strong>Stuwwalprofiel &amp; hoeken (geodriehoek &amp; gradenboog):</strong> Zet het afgeplatte topplateau (36,4 m NAP) uit van 0,332 L tot 0,432 L met het oriëntatietafel-symbool in het midden. Verbind de westelijke helling (links) en de langere oostelijke glooiing (rechts) met zachte S-curven.</li>
+          <li><strong>Verdwijnpunt &amp; zandpad (liniaal):</strong> Trek vanuit het verdwijnpunt (0,618 L; h<sub>H</sub>) uitwaaierende perspectieflijnen naar de voorgrond (0–0,18 H) en plaats de kronkelende randen van het voorgrond-zandpad.</li>
+          <li><strong>Arceerlagen (fineliner / HB–2B):</strong> Zet open parallelle luchtlijnen boven de stuwwal (12–18% dekking), vormvolgende hellingarcering parallel aan de stuwwalflanken, onderbroken horizontale streepjes voor de kale heide en spaarzame stippeling langs de zandpadranden.</li>
+          <li><strong>Kleurverloop met brugtoon:</strong> Bouw de avondlucht op van zongeel (#FFF0B8) via warm amber (#F2A74B) en de terracotta-paarse brugtoon (#9E4A47) naar schemerblauw (#1C2A3A) om een doffe modderzone te voorkomen.</li>
+        </ol>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- VOETTEKST -->
+  <footer class="site-footer">
+    <span class="footer-legal">Alleen voor persoonlijk, niet-commercieel gebruik door particulieren. Gebruik of reproductie door bedrijven en overheden is niet toegestaan.</span>
+  </footer>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const SVG_NS = 'http://www.w3.org/2000/svg';
+      const XLINK_NS = 'http://www.w3.org/1999/xlink';
+
+      // =======================================================================
+      // 1. RAM-ONLY APPLICATIESTATUS
+      // =======================================================================
+      const state = {
+        L: 200,              // Kaderbreedte in mm (120–240)
+        horizonRatio: 0.382, // 0.333 | 0.382 | 0.500
+        reliefFactor: 1.0,   // 0.8 – 1.8
+        layers: {
+          l1Grid: true,
+          l2Golden: true,
+          l3Persp: true,
+          l4Profile: true,
+          l5Hatch: true,
+          l6Dims: true,
+          l7Colors: true
+        },
+        measureActive: true,
+        measure: { ptA: null, ptB: null },
+        refImage: {
+          url: null,
+          opacity: 0.40,
+          scale: 1.0,
+          x: 0,
+          y: 0
+        },
+        speaking: false
+      };
+
+      // =======================================================================
+      // 2. VEILIGE DOM- & SVG-HULPFUNCTIES (GEEN innerHTML)
+      // =======================================================================
+      function svgEl(tag, attrs, text) {
+        const node = document.createElementNS(SVG_NS, tag);
+        if (attrs) {
+          for (const [k, v] of Object.entries(attrs)) {
+            if (v !== undefined && v !== null) node.setAttribute(k, String(v));
+          }
+        }
+        if (text !== undefined && text !== null) node.textContent = String(text);
+        return node;
+      }
+
+      function el(tag, attrs, text) {
+        const node = document.createElement(tag);
+        if (attrs) {
+          for (const [k, v] of Object.entries(attrs)) {
+            if (k === 'className') node.className = v;
+            else if (v !== undefined && v !== null) node.setAttribute(k, String(v));
+          }
+        }
+        if (text !== undefined && text !== null) node.textContent = String(text);
+        return node;
+      }
+
+      function fmt(num, dec = 1) {
+        return Number(num).toFixed(dec).replace('.', ',');
+      }
+
+      // =======================================================================
+      // 3. EXACT MEETKUNDIG MODEL VAN DE TAFELBERGHEIDE
+      //    Oorsprong (0,0) = linksonder van tekenkader; H = 0,55 L
+      // =======================================================================
+      function computeGeometry() {
+        const L = state.L;
+        const H = 0.55 * L;
+        const x0 = (260 - L) / 2;
+        const yBottom = 141; // Ruimte onderaan (19 mm) voor 50 mm ijkbalk + kleurenbalk
+        const yTopFrame = yBottom - H;
+
+        const hH = state.horizonRatio * H;
+        const yHorizon = yBottom - hH;
+
+        // Topplateau (ca. 36,4 m NAP): gecentreerd op 0,382 L, breedte 0,10 L
+        const xTopCenter = x0 + 0.382 * L;
+        const xTopLeft = x0 + 0.332 * L;
+        const xTopRight = x0 + 0.432 * L;
+        const yTopRelH = Math.min(0.95 * H, hH + 0.24 * H * state.reliefFactor);
+        const yTopSvg = yBottom - yTopRelH;
+        const riseMm = yTopRelH - hH;
+
+        // Westelijke helling (links): 0,06 L tot 0,332 L
+        const xWestFoot = x0 + 0.06 * L;
+        const runWestMm = (0.332 - 0.06) * L;
+        const alphaWestDeg = (Math.atan2(riseMm, runWestMm) * 180) / Math.PI;
+
+        // Oostelijke glooiing (rechts): 0,432 L tot 0,88 L
+        const xEastFoot = x0 + 0.88 * L;
+        const runEastMm = (0.88 - 0.432) * L;
+        const alphaEastDeg = (Math.atan2(riseMm, runEastMm) * 180) / Math.PI;
+
+        // Verdwijnpunt (VP): (0,618 L ; hH)
+        const xVP = x0 + 0.618 * L;
+        const yVP = yHorizon;
+
+        // Dieptevlakken
+        const yFgTop = yBottom - 0.18 * H;
+
+        return {
+          L, H, x0, yBottom, yTopFrame,
+          hH, yHorizon,
+          xTopCenter, xTopLeft, xTopRight, yTopRelH, yTopSvg, riseMm,
+          xWestFoot, runWestMm, alphaWestDeg,
+          xEastFoot, runEastMm, alphaEastDeg,
+          xVP, yVP, yFgTop
+        };
+      }
+
+      // =======================================================================
+      // 4. VECTOR-SVG RENDERING (260 mm × 160 mm)
+      // =======================================================================
+      const svg = document.getElementById('tafelberg-svg');
+
+      function renderSvg(includeMeasure = true) {
+        svg.replaceChildren();
+        const g = computeGeometry();
+        const L = g.L;
+        const H = g.H;
+
+        // Witte achtergrond
+        svg.appendChild(svgEl('rect', { x: 0, y: 0, width: 260, height: 160, fill: '#FFFFFF' }));
+
+        // ClipPath voor het tekenkader en voor de stuwwal-arcering
+        const defs = svgEl('defs');
+        const frameClip = svgEl('clipPath', { id: 'frame-clip' });
+        frameClip.appendChild(svgEl('rect', { x: g.x0, y: g.yTopFrame, width: L, height: H }));
+        defs.appendChild(frameClip);
+
+        // Stuwwal contour pad (kubische Bézier-krommen)
+        const hillPathD = [
+          `M${g.x0},${g.yHorizon}`,
+          `L${g.xWestFoot},${g.yHorizon}`,
+          `C${g.xWestFoot + 0.09 * L},${g.yHorizon} ${g.xTopLeft - 0.08 * L},${g.yTopSvg + 0.03 * H} ${g.xTopLeft},${g.yTopSvg}`,
+          `L${g.xTopRight},${g.yTopSvg}`,
+          `C${g.xTopRight + 0.11 * L},${g.yTopSvg + 0.02 * H} ${g.xEastFoot - 0.14 * L},${g.yHorizon - 0.02 * H} ${g.xEastFoot},${g.yHorizon}`,
+          `L${g.x0 + L},${g.yHorizon}`,
+          `L${g.x0 + L},${g.yBottom}`,
+          `L${g.x0},${g.yBottom} Z`
+        ].join(' ');
+
+        const hillClip = svgEl('clipPath', { id: 'hill-clip' });
+        hillClip.appendChild(svgEl('path', {
+          d: [
+            `M${g.xWestFoot},${g.yHorizon}`,
+            `C${g.xWestFoot + 0.09 * L},${g.yHorizon} ${g.xTopLeft - 0.08 * L},${g.yTopSvg + 0.03 * H} ${g.xTopLeft},${g.yTopSvg}`,
+            `L${g.xTopRight},${g.yTopSvg}`,
+            `C${g.xTopRight + 0.11 * L},${g.yTopSvg + 0.02 * H} ${g.xEastFoot - 0.14 * L},${g.yHorizon - 0.02 * H} ${g.xEastFoot},${g.yHorizon} Z`
+          ].join(' ')
+        }));
+        defs.appendChild(hillClip);
+
+        const skyClip = svgEl('clipPath', { id: 'sky-clip' });
+        skyClip.appendChild(svgEl('path', {
+          d: [
+            `M${g.x0},${g.yTopFrame} L${g.x0 + L},${g.yTopFrame} L${g.x0 + L},${g.yHorizon}`,
+            `L${g.xEastFoot},${g.yHorizon}`,
+            `C${g.xEastFoot - 0.14 * L},${g.yHorizon - 0.02 * H} ${g.xTopRight + 0.11 * L},${g.yTopSvg + 0.02 * H} ${g.xTopRight},${g.yTopSvg}`,
+            `L${g.xTopLeft},${g.yTopSvg}`,
+            `C${g.xTopLeft - 0.08 * L},${g.yTopSvg + 0.03 * H} ${g.xWestFoot + 0.09 * L},${g.yHorizon} ${g.xWestFoot},${g.yHorizon}`,
+            `L${g.x0},${g.yHorizon} Z`
+          ].join(' ')
+        }));
+        defs.appendChild(skyClip);
+        svg.appendChild(defs);
+
+        // LAAG 0: Eigen referentiefoto in RAM (binnen tekenkader)
+        if (state.refImage.url) {
+          const refG = svgEl('g', { 'clip-path': 'url(#frame-clip)' });
+          const rw = L * state.refImage.scale;
+          const rh = H * state.refImage.scale;
+          const rx = g.x0 + (L - rw) / 2 + state.refImage.x;
+          const ry = g.yTopFrame + (H - rh) / 2 + state.refImage.y;
+          const img = svgEl('image', {
+            x: rx, y: ry, width: rw, height: rh,
+            opacity: state.refImage.opacity,
+            preserveAspectRatio: 'xMidYMid meet'
+          });
+          img.setAttributeNS(XLINK_NS, 'href', state.refImage.url);
+          img.setAttribute('href', state.refImage.url);
+          refG.appendChild(img);
+          svg.appendChild(refG);
+        }
+
+        // LAAG 1: Metrisch mm/cm-raster (5 mm sub, 10 mm hoofd, 1 mm randverdeling)
+        if (state.layers.l1Grid) {
+          const g1 = svgEl('g', { id: 'layer-1-grid' });
+          const sub = svgEl('g', { stroke: '#E5E7EB', 'stroke-width': '0.16' });
+          for (let dx = 0; dx <= L + 0.01; dx += 5) {
+            sub.appendChild(svgEl('line', { x1: g.x0 + dx, y1: g.yTopFrame, x2: g.x0 + dx, y2: g.yBottom }));
+          }
+          for (let dy = 0; dy <= H + 0.01; dy += 5) {
+            sub.appendChild(svgEl('line', { x1: g.x0, y1: g.yBottom - dy, x2: g.x0 + L, y2: g.yBottom - dy }));
+          }
+          g1.appendChild(sub);
+
+          const main = svgEl('g', { stroke: '#9CA3AF', 'stroke-width': '0.30' });
+          for (let dx = 0; dx <= L + 0.01; dx += 10) {
+            main.appendChild(svgEl('line', { x1: g.x0 + dx, y1: g.yTopFrame, x2: g.x0 + dx, y2: g.yBottom }));
+          }
+          for (let dy = 0; dy <= H + 0.01; dy += 10) {
+            main.appendChild(svgEl('line', { x1: g.x0, y1: g.yBottom - dy, x2: g.x0 + L, y2: g.yBottom - dy }));
+          }
+          g1.appendChild(main);
+
+          // 1 mm randverdeling op X- en Y-as (linksonder = oorsprong 0,0)
+          const ticks = svgEl('g', { stroke: '#111111', 'stroke-width': '0.2' });
+          for (let mm = 0; mm <= L + 0.01; mm += 1) {
+            const len = mm % 10 === 0 ? 2.2 : (mm % 5 === 0 ? 1.5 : 0.8);
+            ticks.appendChild(svgEl('line', { x1: g.x0 + mm, y1: g.yBottom, x2: g.x0 + mm, y2: g.yBottom + len }));
+          }
+          for (let mm = 0; mm <= H + 0.01; mm += 1) {
+            const len = mm % 10 === 0 ? 2.2 : (mm % 5 === 0 ? 1.5 : 0.8);
+            ticks.appendChild(svgEl('line', { x1: g.x0, y1: g.yBottom - mm, x2: g.x0 - len, y2: g.yBottom - mm }));
+          }
+          g1.appendChild(ticks);
+
+          // Cm-labels om de 20 mm
+          const lbl = svgEl('g', { 'font-family': 'monospace', 'font-size': '2.3', fill: '#374151' });
+          for (let mm = 0; mm <= L + 0.01; mm += 20) {
+            lbl.appendChild(svgEl('text', { x: g.x0 + mm, y: g.yBottom + 4.8, 'text-anchor': 'middle' }, `${mm / 10}`));
+          }
+          for (let mm = 0; mm <= H + 0.01; mm += 20) {
+            lbl.appendChild(svgEl('text', { x: g.x0 - 3.0, y: g.yBottom - mm + 0.8, 'text-anchor': 'end' }, `${mm / 10}`));
+          }
+          g1.appendChild(lbl);
+          svg.appendChild(g1);
+        }
+
+        // LAAG 5: Arceer- & textuurzones (vectorpatronen, achter contourlijnen)
+        if (state.layers.l5Hatch) {
+          const g5 = svgEl('g', { id: 'layer-5-hatch' });
+
+          // 1) Open parallelle luchtlijnen boven stuwwal (dekkingsgraad ~14%)
+          const skyG = svgEl('g', { 'clip-path': 'url(#sky-clip)', stroke: '#64748B', 'stroke-width': '0.22', 'stroke-opacity': '0.55' });
+          for (let y = g.yTopFrame + 3; y < g.yHorizon; y += 2.2) {
+            skyG.appendChild(svgEl('line', { x1: g.x0, y1: y, x2: g.x0 + L, y2: y }));
+          }
+          g5.appendChild(skyG);
+
+          // 2) Vormvolgende hellingarcering langs de stuwwalflank
+          const hillG = svgEl('g', { 'clip-path': 'url(#hill-clip)', stroke: '#334155', 'stroke-width': '0.26', 'stroke-opacity': '0.65' });
+          const radW = (g.alphaWestDeg * Math.PI) / 180;
+          const radE = (g.alphaEastDeg * Math.PI) / 180;
+          // Westflank parallelle hellinglijnen
+          for (let offset = 2; offset < g.riseMm + 16; offset += 2.4) {
+            const y1 = g.yHorizon - offset + 12;
+            const x1 = g.xWestFoot;
+            const x2 = g.xTopCenter;
+            const y2 = y1 - (x2 - x1) * Math.tan(radW);
+            hillG.appendChild(svgEl('line', { x1, y1, x2, y2 }));
+          }
+          // Oostflank parallelle hellinglijnen
+          for (let offset = 2; offset < g.riseMm + 16; offset += 2.6) {
+            const y1 = g.yTopSvg + offset;
+            const x1 = g.xTopCenter;
+            const x2 = g.xEastFoot;
+            const y2 = y1 + (x2 - x1) * Math.tan(radE);
+            hillG.appendChild(svgEl('line', { x1, y1, x2, y2 }));
+          }
+          g5.appendChild(hillG);
+
+          // 3) Onderbroken/trillende horizontale streepjes voor kale heide op voorgrond (0..0,18 H)
+          const heathG = svgEl('g', { 'clip-path': 'url(#frame-clip)', stroke: '#4B5563', 'stroke-width': '0.26' });
+          for (let row = 0; row < 6; row++) {
+            const hy = g.yBottom - 2 - row * (0.18 * H / 6);
+            for (let x = g.x0 + 3 + (row % 2) * 4; x < g.x0 + L - 5; x += 9) {
+              heathG.appendChild(svgEl('line', { x1: x, y1: hy, x2: x + 4.5, y2: hy + ((x % 3) - 1) * 0.35 }));
+            }
+          }
+          g5.appendChild(heathG);
+
+          // 4) Spaarzame stippeling langs de randen van het zandpad
+          const stippleG = svgEl('g', { 'clip-path': 'url(#frame-clip)', fill: '#111111' });
+          for (let i = 0; i < 24; i++) {
+            const t = i / 23;
+            const py = g.yBottom - t * (g.yBottom - g.yHorizon);
+            const leftX = (g.x0 + 0.16 * L) * (1 - t) + g.xVP * t - Math.sin(t * Math.PI) * 5;
+            const rightX = (g.x0 + 0.36 * L) * (1 - t) + g.xVP * t - Math.sin(t * Math.PI) * 3;
+            stippleG.appendChild(svgEl('circle', { cx: leftX - 1.5 - (i % 3) * 0.8, cy: py, r: 0.32 }));
+            stippleG.appendChild(svgEl('circle', { cx: rightX + 1.5 + (i % 2) * 0.9, cy: py, r: 0.32 }));
+          }
+          g5.appendChild(stippleG);
+
+          svg.appendChild(g5);
+        }
+
+        // LAAG 2: Horizon, gulden snede (0,382 & 0,618 L) & derden-verdeling
+        if (state.layers.l2Golden) {
+          const g2 = svgEl('g', { id: 'layer-2-golden' });
+          // Horizonlijn
+          g2.appendChild(svgEl('line', {
+            x1: g.x0, y1: g.yHorizon, x2: g.x0 + L, y2: g.yHorizon,
+            stroke: '#A31C1C', 'stroke-width': '0.55', 'stroke-dasharray': '4 2'
+          }));
+          // Verticale derden (1/3, 2/3)
+          [1 / 3, 2 / 3].forEach(r => {
+            g2.appendChild(svgEl('line', {
+              x1: g.x0 + r * L, y1: g.yTopFrame, x2: g.x0 + r * L, y2: g.yBottom,
+              stroke: '#64748B', 'stroke-width': '0.3', 'stroke-dasharray': '2 2'
+            }));
+          });
+          // Gulden-snedelijnen (0,382 L & 0,618 L)
+          [0.382, 0.618].forEach(r => {
+            g2.appendChild(svgEl('line', {
+              x1: g.x0 + r * L, y1: g.yTopFrame, x2: g.x0 + r * L, y2: g.yBottom,
+              stroke: '#A31C1C', 'stroke-width': '0.42', 'stroke-dasharray': '3.5 2'
+            }));
+          });
+          // Dieptevlak-grens (voorgrond 0,18 H)
+          g2.appendChild(svgEl('line', {
+            x1: g.x0, y1: g.yFgTop, x2: g.x0 + L, y2: g.yFgTop,
+            stroke: '#94A3B8', 'stroke-width': '0.28', 'stroke-dasharray': '1.5 2'
+          }));
+          svg.appendChild(g2);
+        }
+
+        // LAAG 3: Perspectief- & vluchtlijnen vanuit VP (0,618 L ; hH)
+        if (state.layers.l3Persp) {
+          const g3 = svgEl('g', { id: 'layer-3-perspective', 'clip-path': 'url(#frame-clip)' });
+          const targets = [0.0, 0.16, 0.36, 0.60, 0.85, 1.0];
+          targets.forEach(frac => {
+            g3.appendChild(svgEl('line', {
+              x1: g.xVP, y1: g.yVP,
+              x2: g.x0 + frac * L, y2: g.yBottom,
+              stroke: '#A31C1C', 'stroke-width': '0.32', 'stroke-opacity': '0.65', 'stroke-dasharray': '2.5 1.8'
+            }));
+          });
+          // Verdwijnpunt markering
+          g3.appendChild(svgEl('circle', { cx: g.xVP, cy: g.yVP, r: 1.4, fill: '#FFFFFF', stroke: '#A31C1C', 'stroke-width': '0.6' }));
+          g3.appendChild(svgEl('circle', { cx: g.xVP, cy: g.yVP, r: 0.45, fill: '#A31C1C' }));
+          svg.appendChild(g3);
+        }
+
+        // LAAG 4: Tafelberg-stuwwalprofiel, oriëntatietafel, secundaire heidekam & zandpad
+        if (state.layers.l4Profile) {
+          const g4 = svgEl('g', { id: 'layer-4-profile', 'clip-path': 'url(#frame-clip)', fill: 'none', stroke: '#111111' });
+
+          // Hoofdcontour Tafelberg-stuwwal (kubische Bézier-krommen)
+          g4.appendChild(svgEl('path', {
+            d: [
+              `M${g.x0},${g.yHorizon}`,
+              `L${g.xWestFoot},${g.yHorizon}`,
+              `C${g.xWestFoot + 0.09 * L},${g.yHorizon} ${g.xTopLeft - 0.08 * L},${g.yTopSvg + 0.03 * H} ${g.xTopLeft},${g.yTopSvg}`,
+              `L${g.xTopRight},${g.yTopSvg}`,
+              `C${g.xTopRight + 0.11 * L},${g.yTopSvg + 0.02 * H} ${g.xEastFoot - 0.14 * L},${g.yHorizon - 0.02 * H} ${g.xEastFoot},${g.yHorizon}`,
+              `L${g.x0 + L},${g.yHorizon}`
+            ].join(' '),
+            'stroke-width': '0.95', 'stroke-linejoin': 'round'
+          }));
+
+          // Oriëntatietafel-symbool op het topplateau (0,382 L)
+          g4.appendChild(svgEl('line', { x1: g.xTopCenter, y1: g.yTopSvg, x2: g.xTopCenter, y2: g.yTopSvg - 3.2, 'stroke-width': '0.65' }));
+          g4.appendChild(svgEl('line', { x1: g.xTopCenter - 2.2, y1: g.yTopSvg - 3.2, x2: g.xTopCenter + 2.2, y2: g.yTopSvg - 3.2, 'stroke-width': '0.75' }));
+          g4.appendChild(svgEl('circle', { cx: g.xTopCenter, cy: g.yTopSvg - 4.3, r: 0.7, fill: '#A31C1C', stroke: 'none' }));
+
+          // Secundaire heideheuvel & boomgrens-silhouet rechts (0,72 L tot 1,00 L)
+          g4.appendChild(svgEl('path', {
+            d: `M${g.x0 + 0.72 * L},${g.yHorizon} Q${g.x0 + 0.82 * L},${g.yHorizon - 0.06 * H} ${g.x0 + 0.90 * L},${g.yHorizon - 0.04 * H} Q${g.x0 + 0.96 * L},${g.yHorizon - 0.07 * H} ${g.x0 + L},${g.yHorizon - 0.02 * H}`,
+            stroke: '#374151', 'stroke-width': '0.55'
+          }));
+
+          // Voorgrond-zandpad (twee vloeiende Bézier-randen richting VP)
+          g4.appendChild(svgEl('path', {
+            d: `M${g.x0 + 0.16 * L},${g.yBottom} C${g.x0 + 0.25 * L},${g.yFgTop} ${g.x0 + 0.45 * L},${g.yHorizon + 0.14 * H} ${g.xVP},${g.yVP}`,
+            'stroke-width': '0.7'
+          }));
+          g4.appendChild(svgEl('path', {
+            d: `M${g.x0 + 0.36 * L},${g.yBottom} C${g.x0 + 0.42 * L},${g.yFgTop} ${g.x0 + 0.52 * L},${g.yHorizon + 0.14 * H} ${g.xVP},${g.yVP}`,
+            'stroke-width': '0.7'
+          }));
+
+          svg.appendChild(g4);
+        }
+
+        // Buitenkader tekenvlak (altijd scherp)
+        svg.appendChild(svgEl('rect', {
+          x: g.x0, y: g.yTopFrame, width: L, height: H,
+          fill: 'none', stroke: '#111111', 'stroke-width': '0.65'
+        }));
+
+        // LAAG 6: Maatlijnen (mm) & berekende hellingshoeken
+        if (state.layers.l6Dims) {
+          const g6 = svgEl('g', { id: 'layer-6-dims', 'font-family': 'monospace', 'font-size': '2.5', 'font-weight': '700', fill: '#A31C1C' });
+
+          // Topplateau & 36,4 m NAP label
+          g6.appendChild(svgEl('text', { x: g.xTopCenter, y: g.yTopSvg - 6.2, 'text-anchor': 'middle' }, `Tafelberg 36,4 m NAP (0,382 L · y=${fmt(g.yTopRelH)} mm)`));
+          // VP label
+          g6.appendChild(svgEl('text', { x: g.xVP + 2.2, y: g.yVP - 2.0 }, `VP (0,618 L)`));
+          // Horizon label rechts
+          g6.appendChild(svgEl('text', { x: g.x0 + L + 1.5, y: g.yHorizon + 0.8 }, `hH=${fmt(g.hH)}mm`));
+          // West- & Oosthelling hoeken
+          g6.appendChild(svgEl('text', { x: (g.xWestFoot + g.xTopLeft) / 2 - 4, y: (g.yHorizon + g.yTopSvg) / 2 - 2, 'text-anchor': 'end' }, `α_west = ${fmt(g.alphaWestDeg, 1)}°`));
+          g6.appendChild(svgEl('text', { x: (g.xTopRight + g.xEastFoot) / 2 + 4, y: (g.yHorizon + g.yTopSvg) / 2 - 2, 'text-anchor': 'start' }, `α_oost = ${fmt(g.alphaEastDeg, 1)}°`));
+          // Bovenste maatlijn L
+          g6.appendChild(svgEl('text', { x: g.x0 + L / 2, y: g.yTopFrame - 2.2, 'text-anchor': 'middle', fill: '#111111' }, `L = ${fmt(L, 0)} mm (${fmt(L / 10, 1)} cm) · H = ${fmt(H, 1)} mm`));
+
+          svg.appendChild(g6);
+        }
+
+        // 50 mm IJKBALK linksonder (altijd zichtbaar voor 1:1 printcontrole)
+        const calX = 10;
+        const calY = 151.5;
+        const calG = svgEl('g', { id: 'calibration-bar' });
+        calG.appendChild(svgEl('rect', { x: calX, y: calY, width: 50, height: 2.8, fill: '#FFFFFF', stroke: '#111111', 'stroke-width': '0.45' }));
+        for (let i = 0; i < 10; i++) {
+          if (i % 2 === 0) {
+            calG.appendChild(svgEl('rect', { x: calX + i * 5, y: calY, width: 5, height: 2.8, fill: '#111111' }));
+          }
+        }
+        calG.appendChild(svgEl('text', { x: calX, y: calY - 1.2, 'font-family': 'monospace', 'font-size': '2.3', 'font-weight': '700', fill: '#111111' }, '0'));
+        calG.appendChild(svgEl('text', { x: calX + 25, y: calY - 1.2, 'text-anchor': 'middle', 'font-family': 'monospace', 'font-size': '2.3', 'font-weight': '700', fill: '#111111' }, '25'));
+        calG.appendChild(svgEl('text', { x: calX + 50, y: calY - 1.2, 'text-anchor': 'end', 'font-family': 'monospace', 'font-size': '2.3', 'font-weight': '700', fill: '#111111' }, '50 mm'));
+        calG.appendChild(svgEl('text', { x: calX, y: calY + 5.6, 'font-family': 'sans-serif', 'font-size': '2.4', 'font-weight': '700', fill: '#111111' }, 'IJKBALK 1:1 (exact 50 mm)'));
+        svg.appendChild(calG);
+
+        // LAAG 7: Kleurverloopreferentie (4-staps avondlucht & Tafelbergheide) rechtsonder
+        if (state.layers.l7Colors) {
+          const g7 = svgEl('g', { id: 'layer-7-colors', 'font-family': 'monospace', 'font-size': '2.1', fill: '#111111' });
+          const skySwatches = ['#FFF0B8', '#F2A74B', '#9E4A47', '#1C2A3A'];
+          const heathSwatches = ['#C8B08A', '#8B6D5C', '#6B4C3B', '#3A4A35'];
+
+          // Avondlucht
+          const sx = 72;
+          g7.appendChild(svgEl('text', { x: sx, y: 150.3, 'font-family': 'sans-serif', 'font-weight': '700', 'font-size': '2.3' }, 'Avondlucht (zon → brugtoon → schemer):'));
+          skySwatches.forEach((hex, idx) => {
+            const bx = sx + idx * 21;
+            g7.appendChild(svgEl('rect', { x: bx, y: 151.3, width: 19, height: 3.0, fill: hex, stroke: '#111111', 'stroke-width': '0.3' }));
+            g7.appendChild(svgEl('text', { x: bx + 9.5, y: 156.9, 'text-anchor': 'middle' }, hex));
+          });
+
+          // Tafelbergheide
+          const hx = 166;
+          g7.appendChild(svgEl('text', { x: hx, y: 150.3, 'font-family': 'sans-serif', 'font-weight': '700', 'font-size': '2.3' }, 'Tafelbergheide (zand → bosrand):'));
+          heathSwatches.forEach((hex, idx) => {
+            const bx = hx + idx * 21;
+            g7.appendChild(svgEl('rect', { x: bx, y: 151.3, width: 19, height: 3.0, fill: hex, stroke: '#111111', 'stroke-width': '0.3' }));
+            g7.appendChild(svgEl('text', { x: bx + 9.5, y: 156.9, 'text-anchor': 'middle' }, hex));
+          });
+
+          svg.appendChild(g7);
+        }
+
+        // Digitale Verdeelpasser & Gradenboog meetlaag
+        if (includeMeasure && state.measure.ptA) {
+          const mG = svgEl('g', { id: 'layer-measure' });
+          const a = state.measure.ptA;
+          mG.appendChild(svgEl('circle', { cx: a.x, cy: a.y, r: 1.5, fill: '#A31C1C' }));
+          if (state.measure.ptB) {
+            const b = state.measure.ptB;
+            mG.appendChild(svgEl('line', { x1: a.x, y1: a.y, x2: a.x + 15, y2: a.y, stroke: '#A31C1C', 'stroke-width': '0.35', 'stroke-dasharray': '1.5 1' }));
+            mG.appendChild(svgEl('line', { x1: a.x, y1: a.y, x2: b.x, y2: b.y, stroke: '#A31C1C', 'stroke-width': '0.75' }));
+            mG.appendChild(svgEl('circle', { cx: b.x, cy: b.y, r: 1.5, fill: '#A31C1C' }));
+
+            const dx = b.x - a.x;
+            const dy = b.y - a.y;
+            const dist = Math.hypot(dx, dy);
+            const ang = (Math.atan2(-dy, dx) * 180) / Math.PI;
+            mG.appendChild(svgEl('text', {
+              x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 - 2.2, 'text-anchor': 'middle',
+              'font-family': 'monospace', 'font-size': '2.8', 'font-weight': '700', fill: '#A31C1C'
+            }, `${fmt(dist, 1)} mm (${fmt(ang, 1)}°)`));
+          }
+          svg.appendChild(mG);
+        }
+      }
+
+      // =======================================================================
+      // 5. DYNAMISCHE MEETKUNDIGE MAATTABEL
+      // =======================================================================
+      function renderSpecsTable() {
+        const g = computeGeometry();
+        document.getElementById('table-scale-label').textContent = `L = ${fmt(g.L / 10, 1)} cm · H = ${fmt(g.H / 10, 1)} cm`;
+
+        const rows = [
+          ['Tekenkader (L × H)', '1,000 L × 0,550 L', `${fmt(g.L, 1)} × ${fmt(g.H, 1)}`, `${fmt(g.L / 10, 2)} × ${fmt(g.H / 10, 2)}`, 'T-liniaal & geodriehoek'],
+          ['Horizonlijn (hH)', `y = ${fmt(state.horizonRatio, 3)} H`, `${fmt(g.hH, 1)} mm`, `${fmt(g.hH / 10, 2)} cm`, 'Horizontale hoofdas over volle breedte'],
+          ['Tafelberg-topplateau (36,4 m NAP)', `x = 0,382 L · y = ${fmt(g.yTopRelH / g.H, 3)} H`, `x=${fmt(0.382 * g.L, 1)} · y=${fmt(g.yTopRelH, 1)}`, `x=${fmt(0.382 * g.L / 10, 2)} · y=${fmt(g.yTopRelH / 10, 2)}`, `Breedte 0,10 L (${fmt(0.10 * g.L, 1)} mm) + oriëntatietafel`],
+          ['Westelijke helling (links)', '0,060 L → 0,332 L', `Δx=${fmt(g.runWestMm, 1)} · Δy=${fmt(g.riseMm, 1)}`, `α_west = ${fmt(g.alphaWestDeg, 1)}°`, `Hellingspercentage: ${fmt((g.riseMm / g.runWestMm) * 100, 1)}%`],
+          ['Oostelijke glooiing (rechts)', '0,432 L → 0,880 L', `Δx=${fmt(g.runEastMm, 1)} · Δy=${fmt(g.riseMm, 1)}`, `α_oost = ${fmt(g.alphaEastDeg, 1)}°`, `Hellingspercentage: ${fmt((g.riseMm / g.runEastMm) * 100, 1)}%`],
+          ['Verdwijnpunt (VP)', `x = 0,618 L · y = ${fmt(state.horizonRatio, 3)} H`, `x=${fmt(0.618 * g.L, 1)} · y=${fmt(g.hH, 1)}`, `x=${fmt(0.618 * g.L / 10, 2)} · y=${fmt(g.hH / 10, 2)}`, 'Tegenovergestelde gulden snede voor zandpad'],
+          ['Voorgrondvlak (kale heide)', 'y = 0,000 → 0,180 H', `${fmt(0.18 * g.H, 1)} mm`, `${fmt(0.18 * g.H / 10, 2)} cm`, 'Onderbroken horizontale heidestreepjes']
+        ];
+
+        const tbody = document.getElementById('specs-tbody');
+        tbody.replaceChildren();
+        rows.forEach(([name, norm, mm, cm, note]) => {
+          const tr = el('tr');
+          tr.appendChild(el('td', { style: 'font-weight:700;' }, name));
+          tr.appendChild(el('td', { className: 'mono' }, norm));
+          tr.appendChild(el('td', { className: 'mono' }, mm));
+          tr.appendChild(el('td', { className: 'mono' }, cm));
+          tr.appendChild(el('td', null, note));
+          tbody.appendChild(tr);
+        });
+      }
+
+      // =======================================================================
+      // 6. DIGITALE VERDEELPASSER & GRADENBOOG
+      // =======================================================================
+      function getSvgCoords(e) {
+        const rect = svg.getBoundingClientRect();
+        return {
+          x: ((e.clientX - rect.left) / rect.width) * 260,
+          y: ((e.clientY - rect.top) / rect.height) * 160
+        };
+      }
+
+      svg.addEventListener('mousemove', (e) => {
+        const pt = getSvgCoords(e);
+        const g = computeGeometry();
+        const rx = pt.x - g.x0;
+        const ry = g.yBottom - pt.y;
+        if (rx >= 0 && rx <= g.L && ry >= 0 && ry <= g.H) {
+          document.getElementById('readout-cursor').textContent = `Cursor: x=${fmt(rx, 1)} mm, y=${fmt(ry, 1)} mm`;
+        }
+      });
+
+      svg.addEventListener('click', (e) => {
+        if (!state.measureActive) return;
+        const pt = getSvgCoords(e);
+        if (!state.measure.ptA || (state.measure.ptA && state.measure.ptB)) {
+          state.measure.ptA = pt;
+          state.measure.ptB = null;
+          document.getElementById('readout-dist').textContent = 'Punt A gezet — klik punt B';
+          document.getElementById('readout-deltas').textContent = 'Δx: — · Δy: —';
+          document.getElementById('readout-angle').textContent = 'θ: —° · Helling: —%';
+        } else {
+          state.measure.ptB = pt;
+          const dx = pt.x - state.measure.ptA.x;
+          const dy = state.measure.ptA.y - pt.y; // y omhoog positief
+          const dist = Math.hypot(dx, dy);
+          const ang = (Math.atan2(dy, dx) * 180) / Math.PI;
+          const slopePct = Math.abs(dx) > 0.1 ? (Math.abs(dy / dx) * 100) : 0;
+
+          document.getElementById('readout-dist').textContent =
+            `${fmt(dist, 1)} mm (${fmt(dist / 10, 2)} cm · ${fmt(dist / state.L, 3)} L)`;
+          document.getElementById('readout-deltas').textContent = `Δx: ${fmt(dx, 1)} mm · Δy: ${fmt(dy, 1)} mm`;
+          document.getElementById('readout-angle').textContent = `θ: ${fmt(ang, 1)}° · Helling: ${fmt(slopePct, 1)}%`;
+        }
+        renderSvg(true);
+      });
+
+      const btnMeasureMode = document.getElementById('btn-measure-mode');
+      btnMeasureMode.addEventListener('click', () => {
+        state.measureActive = !state.measureActive;
+        btnMeasureMode.setAttribute('aria-pressed', state.measureActive ? 'true' : 'false');
+        btnMeasureMode.textContent = state.measureActive ? 'Verdeelpasser: Aan' : 'Verdeelpasser: Uit';
+      });
+
+      document.getElementById('btn-clear-measure').addEventListener('click', () => {
+        state.measure.ptA = null;
+        state.measure.ptB = null;
+        document.getElementById('readout-dist').textContent = 'Klik punt A & B op het raster';
+        document.getElementById('readout-deltas').textContent = 'Δx: — · Δy: —';
+        document.getElementById('readout-angle').textContent = 'θ: —° · Helling: —%';
+        renderSvg(true);
+      });
+
+      // =======================================================================
+      // 7. EVENT LISTENERS (SCHAAL, HORIZON, RELIËF, LAGEN, FOTO, SPRAAK, EXPORT)
+      // =======================================================================
+      function setLength(val) {
+        state.L = Math.max(120, Math.min(240, Number(val)));
+        document.getElementById('len-slider').value = String(state.L);
+        document.getElementById('len-readout').textContent = `${state.L} mm`;
+        document.querySelectorAll('.len-btn').forEach(b => {
+          b.classList.toggle('btn-active', Number(b.dataset.len) === state.L);
+        });
+        renderSvg(true);
+        renderSpecsTable();
+      }
+
+      document.querySelectorAll('.len-btn').forEach(btn => btn.addEventListener('click', () => setLength(btn.dataset.len)));
+      document.getElementById('len-slider').addEventListener('input', (e) => setLength(e.target.value));
+
+      document.querySelectorAll('.hor-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.horizonRatio = Number(btn.dataset.hor);
+          document.querySelectorAll('.hor-btn').forEach(b => b.classList.toggle('btn-active', b === btn));
+          renderSvg(true);
+          renderSpecsTable();
+        });
+      });
+
+      document.getElementById('relief-slider').addEventListener('input', (e) => {
+        state.reliefFactor = Number(e.target.value);
+        document.getElementById('relief-readout').textContent = `${fmt(state.reliefFactor, 2)}×`;
+        renderSvg(true);
+        renderSpecsTable();
+      });
+
+      const layerMap = [
+        ['chk-l1', 'l1Grid'],
+        ['chk-l2', 'l2Golden'],
+        ['chk-l3', 'l3Persp'],
+        ['chk-l4', 'l4Profile'],
+        ['chk-l5', 'l5Hatch'],
+        ['chk-l6', 'l6Dims'],
+        ['chk-l7', 'l7Colors']
+      ];
+      layerMap.forEach(([id, key]) => {
+        document.getElementById(id).addEventListener('change', (e) => {
+          state.layers[key] = e.target.checked;
+          renderSvg(true);
+        });
+      });
+
+      // Eigen referentiefoto in RAM
+      document.getElementById('ref-file-input').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        if (state.refImage.url) URL.revokeObjectURL(state.refImage.url);
+        state.refImage.url = URL.createObjectURL(file);
+        renderSvg(true);
+      });
+
+      document.getElementById('btn-clear-ref').addEventListener('click', () => {
+        if (state.refImage.url) URL.revokeObjectURL(state.refImage.url);
+        state.refImage.url = null;
+        document.getElementById('ref-file-input').value = '';
+        renderSvg(true);
+      });
+
+      document.getElementById('ref-opacity').addEventListener('input', (e) => {
+        state.refImage.opacity = Number(e.target.value) / 100;
+        document.getElementById('val-opacity').textContent = `${e.target.value}%`;
+        renderSvg(true);
+      });
+      document.getElementById('ref-scale').addEventListener('input', (e) => {
+        state.refImage.scale = Number(e.target.value) / 100;
+        document.getElementById('val-scale').textContent = `${e.target.value}%`;
+        renderSvg(true);
+      });
+      document.getElementById('ref-x').addEventListener('input', (e) => {
+        state.refImage.x = Number(e.target.value);
+        document.getElementById('val-x').textContent = `${e.target.value} mm`;
+        renderSvg(true);
+      });
+      document.getElementById('ref-y').addEventListener('input', (e) => {
+        state.refImage.y = Number(e.target.value);
+        document.getElementById('val-y').textContent = `${e.target.value} mm`;
+        renderSvg(true);
+      });
+
+      // Web Speech API voorleesfunctie (nl-NL)
+      const btnSpeak = document.getElementById('btn-speak');
+      btnSpeak.addEventListener('click', () => {
+        if (!('speechSynthesis' in window)) return;
+        if (state.speaking) {
+          window.speechSynthesis.cancel();
+          state.speaking = false;
+          btnSpeak.setAttribute('aria-pressed', 'false');
+          btnSpeak.textContent = 'Lees voor (NL)';
+          return;
+        }
+        const g = computeGeometry();
+        const text = `Tafelbergheide meetkundig verdeelraster op breedte ${fmt(g.L / 10, 1)} centimeter en hoogte ${fmt(g.H / 10, 1)} centimeter. ` +
+          `Stap 1: Zet het basisframe en de horizonlijn uit op ${fmt(g.hH, 1)} millimeter hoogte. ` +
+          `Stap 2: Plaats het topplateau van de Tafelberg op 0,382 L met westelijke helling ${fmt(g.alphaWestDeg, 1)} graden en oostelijke glooiing ${fmt(g.alphaEastDeg, 1)} graden. ` +
+          `Stap 3: Trek perspectieflijnen vanuit het verdwijnpunt op 0,618 L naar het voorgrond-zandpad. ` +
+          `Stap 4: Arceer de lucht open parallel, de stuwwalflank vormvolgend en de voorgrondheide met onderbroken horizontale streepjes. ` +
+          `Stap 5: Bouw het kleurverloop van de avondlucht op via een terracotta-paarse brugtoon.`;
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = 'nl-NL';
+        u.onend = () => {
+          state.speaking = false;
+          btnSpeak.setAttribute('aria-pressed', 'false');
+          btnSpeak.textContent = 'Lees voor (NL)';
+        };
+        state.speaking = true;
+        btnSpeak.setAttribute('aria-pressed', 'true');
+        btnSpeak.textContent = 'Stop voorlezen';
+        window.speechSynthesis.speak(u);
+      });
+
+      // Download 1:1 SVG (zonder meet-overlay)
+      document.getElementById('btn-download-svg').addEventListener('click', () => {
+        renderSvg(false);
+        const xml = '<?xml version="1.0" encoding="UTF-8"?>\n' + new XMLSerializer().serializeToString(svg);
+        renderSvg(true);
+        const blob = new Blob([xml], { type: 'image/svg+xml;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'tafelberg_verdeelraster_1op1.svg';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      });
+
+      // Print 1:1 A4 (liggend)
+      document.getElementById('btn-print-a4').addEventListener('click', () => window.print());
+
+      // Initialisatie
+      renderSvg(true);
+      renderSpecsTable();
+    })();
+  </script>
+</body>
+</html>
