@@ -1,6 +1,6 @@
 {
   "base": "https://lichtsystemen.vercel.app/",
-  "updated": "2026-12-28T05:43:42.729Z",
+  "updated": "2026-12-28T06:24:10.694Z",
   "external": [
     {
       "title": "Uitgebreid Leerblad: C2PA Content Credentials",
@@ -88,6 +88,11 @@
       "name": "How_Your_Brain_Actively_Edits_Reality.mp4",
       "href": "./How_Your_Brain_Actively_Edits_Reality.mp4",
       "format": "video/mp4"
+    },
+    {
+      "name": "huismus_meetkundig_verdeelraster_passer_domesticus.html",
+      "href": "./huismus_meetkundig_verdeelraster_passer_domesticus.html",
+      "format": "text/html"
     },
     {
       "name": "image_6725d36c.jpeg",
@@ -225,6 +230,11 @@
       "format": "application/octet-stream"
     },
     {
+      "name": "raaf_meetkundig_verdeelraster_corvus_corax.html",
+      "href": "./raaf_meetkundig_verdeelraster_corvus_corax.html",
+      "format": "text/html"
+    },
+    {
       "name": "raaf.html",
       "href": "./raaf.html",
       "format": "text/html"
@@ -243,6 +253,16 @@
       "name": "renemargarite meetkundig.jpeg",
       "href": "./renemargarite%20meetkundig.jpeg",
       "format": "application/octet-stream"
+    },
+    {
+      "name": "roodbaars_meetkundig_verdeelraster_sebastes_norvegicus.html",
+      "href": "./roodbaars_meetkundig_verdeelraster_sebastes_norvegicus.html",
+      "format": "text/html"
+    },
+    {
+      "name": "roodbaars_meetkundig_verdeelraster_sebastes_norvegicus(1).html",
+      "href": "./roodbaars_meetkundig_verdeelraster_sebastes_norvegicus%281%29.html",
+      "format": "text/html"
     },
     {
       "name": "roodbaars.html",
@@ -265,8 +285,28 @@
       "format": "text/html"
     },
     {
+      "name": "Tafelbergheide — Arceringen en Kleurtonen.pdf",
+      "href": "./Tafelbergheide%20%E2%80%94%20Arceringen%20en%20Kleurtonen.pdf",
+      "format": "application/pdf"
+    },
+    {
+      "name": "tafelbergheide_12_augustus_8_kleurtonen.svg",
+      "href": "./tafelbergheide_12_augustus_8_kleurtonen.svg",
+      "format": "application/octet-stream"
+    },
+    {
+      "name": "tafelbergheide_12_augustus_8_kleurtonen(1).svg",
+      "href": "./tafelbergheide_12_augustus_8_kleurtonen%281%29.svg",
+      "format": "application/octet-stream"
+    },
+    {
       "name": "tafelbergheide_grote_panorama_svg_3200_620.html",
       "href": "./tafelbergheide_grote_panorama_svg_3200_620.html",
+      "format": "text/html"
+    },
+    {
+      "name": "tafelbergheide_meetkundig_verdeelraster_perspectiefrooster.html",
+      "href": "./tafelbergheide_meetkundig_verdeelraster_perspectiefrooster.html",
       "format": "text/html"
     },
     {

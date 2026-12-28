@@ -8,7 +8,7 @@
 
 <> a ldp:BasicContainer, ldp:Container ;
    dct:title "Lichtsystemen — Automatische Solid Pod Binding" ;
-   dct:modified "2026-12-28T05:43:42.729Z"^^xsd:dateTime ;
+   dct:modified "2026-12-28T06:24:10.694Z"^^xsd:dateTime ;
    dct:license "Alleen voor particulier en persoonlijk gebruik. Bedrijven en overheid hebben geen toestemming." ;
    ldp:contains
      <ansjovis_teken_arceeroefeningen.html>,
@@ -27,6 +27,7 @@
      <henri%20rouso.jpeg>,
      <Het_verenkleed_van_de_raaf_%E2%80%94_Kleurpotlood___444-Model.html>,
      <How_Your_Brain_Actively_Edits_Reality.mp4>,
+     <huismus_meetkundig_verdeelraster_passer_domesticus.html>,
      <image_6725d36c.jpeg>,
      <image_895cfe7a.jpeg>,
      <image_99d8ff80.jpeg>,
@@ -54,15 +55,22 @@
      <picassomeetkundig.jpeg>,
      <Raaf%20Arcering%20Werkblad.html>,
      <raaf_corvus_q6_studie.png>,
+     <raaf_meetkundig_verdeelraster_corvus_corax.html>,
      <raaf.html>,
      <raaf.webp>,
      <rene%20margerite%20.jpeg>,
      <renemargarite%20meetkundig.jpeg>,
+     <roodbaars_meetkundig_verdeelraster_sebastes_norvegicus.html>,
+     <roodbaars_meetkundig_verdeelraster_sebastes_norvegicus%281%29.html>,
      <roodbaars.html>,
      <social.html>,
      <studiogids_techniekenatlas_alle_technieken_met_kleurpotloden.html>,
      <studiogids_techniekenatlas_kleurpotloodtechnieken.html>,
+     <Tafelbergheide%20%E2%80%94%20Arceringen%20en%20Kleurtonen.pdf>,
+     <tafelbergheide_12_augustus_8_kleurtonen.svg>,
+     <tafelbergheide_12_augustus_8_kleurtonen%281%29.svg>,
      <tafelbergheide_grote_panorama_svg_3200_620.html>,
+     <tafelbergheide_meetkundig_verdeelraster_perspectiefrooster.html>,
      <techniek.html>,
      <tessellatie.html>,
      <totaalcockpit_v17_lichtsystemen_vortex_xerte_pro_solid_lws_suite%281%29.html>,
