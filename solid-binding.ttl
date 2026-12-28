@@ -8,7 +8,7 @@
 
 <> a ldp:BasicContainer, ldp:Container ;
    dct:title "Lichtsystemen — Automatische Solid Pod Binding" ;
-   dct:modified "2026-12-28T06:57:14.421Z"^^xsd:dateTime ;
+   dct:modified "2026-12-28T07:08:47.073Z"^^xsd:dateTime ;
    dct:license "Alleen voor particulier en persoonlijk gebruik. Bedrijven en overheid hebben geen toestemming." ;
    ldp:contains
      <ansjovis_teken_arceeroefeningen.html>,
@@ -19,6 +19,9 @@
      <De_Architectuur_van_het_Zichtbare_%E2%80%94_Observatorium_voor_Ste%281%29.html>,
      <document.pdf>,
      <eshervuurtoenen.jpeg>,
+     <Gemini_Generated_Image_46da4d399e80036b.jpeg>,
+     <Gemini_Generated_Image_46da4d399e80036b%281%29.jpeg>,
+     <Gemini_Generated_Image_46da4d399e80036b%282%29.jpeg>,
      <gemini-code-1798271486879.html>,
      <gemini-code-1798271709349.html>,
      <gemini-code-1798271753446.html>,
@@ -48,6 +51,7 @@
      <miromeetkundig.jpeg>,
      <monderiaanschema.jpeg>,
      <Naamloos.jpeg>,
+     <Naamloos.webp>,
      <oefenblad-kleurpotlood-4x4.pdf>,
      <paulklee%20meetkundig.jpeg>,
      <paulklee.jpeg>,
