@@ -1,6 +1,6 @@
 {
   "base": "https://lichtsystemen.vercel.app/",
-  "updated": "2026-12-28T06:30:07.047Z",
+  "updated": "2026-12-28T06:57:14.421Z",
   "external": [
     {
       "title": "Uitgebreid Leerblad: C2PA Content Credentials",
@@ -342,6 +342,11 @@
     {
       "name": "Vuurtorens,_schaal___metriek_—_Kleurpotlood___444-Model.html",
       "href": "./Vuurtorens%2C_schaal___metriek_%E2%80%94_Kleurpotlood___444-Model.html",
+      "format": "text/html"
+    },
+    {
+      "name": "vuurtorenverdeelpasser.html",
+      "href": "./vuurtorenverdeelpasser.html",
       "format": "text/html"
     },
     {
