@@ -1,6 +1,6 @@
 {
   "base": "https://lichtsystemen.vercel.app/",
-  "updated": "2026-12-28T07:08:47.073Z",
+  "updated": "2026-12-28T07:22:04.910Z",
   "external": [
     {
       "title": "Uitgebreid Leerblad: C2PA Content Credentials",
@@ -50,6 +50,11 @@
       "format": "application/octet-stream"
     },
     {
+      "name": "Gemini_Generated_Image_28b0b5f45c05a346.jpeg",
+      "href": "./Gemini_Generated_Image_28b0b5f45c05a346.jpeg",
+      "format": "application/octet-stream"
+    },
+    {
       "name": "Gemini_Generated_Image_46da4d399e80036b.jpeg",
       "href": "./Gemini_Generated_Image_46da4d399e80036b.jpeg",
       "format": "application/octet-stream"
@@ -62,6 +67,11 @@
     {
       "name": "Gemini_Generated_Image_46da4d399e80036b(2).jpeg",
       "href": "./Gemini_Generated_Image_46da4d399e80036b%282%29.jpeg",
+      "format": "application/octet-stream"
+    },
+    {
+      "name": "Gemini_Generated_Image_46da4d399e80036b(3).jpeg",
+      "href": "./Gemini_Generated_Image_46da4d399e80036b%283%29.jpeg",
       "format": "application/octet-stream"
     },
     {
