@@ -1,6 +1,6 @@
 {
   "base": "https://lichtsystemen.vercel.app/",
-  "updated": "2026-12-27T12:41:21.236Z",
+  "updated": "2026-12-28T05:43:42.729Z",
   "external": [
     {
       "title": "Uitgebreid Leerblad: C2PA Content Credentials",
@@ -9,6 +9,11 @@
     }
   ],
   "files": [
+    {
+      "name": "ansjovis_teken_arceeroefeningen.html",
+      "href": "./ansjovis_teken_arceeroefeningen.html",
+      "format": "text/html"
+    },
     {
       "name": "Arcering & Kleurstudie — Raaf, Vissen, Vuurtorens (A4).html",
       "href": "./Arcering%20%26%20Kleurstudie%20%E2%80%94%20Raaf%2C%20Vissen%2C%20Vuurtorens%20%28A4%29.html",

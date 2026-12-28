@@ -6,6 +6,7 @@
    acl:agent <https://jouw-pod.example/profile/card#me> ;
    acl:accessTo
      <solid-binding.ttl>,
+     <ansjovis_teken_arceeroefeningen.html>,
      <Arcering%20%26%20Kleurstudie%20%E2%80%94%20Raaf%2C%20Vissen%2C%20Vuurtorens%20%28A4%29.html>,
      <bind.html>,
      <dali%20.jpeg>,
