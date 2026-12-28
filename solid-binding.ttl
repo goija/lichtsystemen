@@ -8,7 +8,7 @@
 
 <> a ldp:BasicContainer, ldp:Container ;
    dct:title "Lichtsystemen — Automatische Solid Pod Binding" ;
-   dct:modified "2026-12-28T06:24:10.694Z"^^xsd:dateTime ;
+   dct:modified "2026-12-28T06:30:07.047Z"^^xsd:dateTime ;
    dct:license "Alleen voor particulier en persoonlijk gebruik. Bedrijven en overheid hebben geen toestemming." ;
    ldp:contains
      <ansjovis_teken_arceeroefeningen.html>,
@@ -76,6 +76,7 @@
      <totaalcockpit_v17_lichtsystemen_vortex_xerte_pro_solid_lws_suite%281%29.html>,
      <Vissen%20%26%20Vuurtorens%20Arcering.html>,
      <Vissen%2C_schubben___vinnen_%E2%80%94_Kleurpotlood___444-Model.html>,
+     <vuurtoren_meetkundig_verdeelraster_1_1_op_a4.html>,
      <Vuurtorens%2C_schaal___metriek_%E2%80%94_Kleurpotlood___444-Model.html>,
      <werkblad_kandinsky_detail.png>,
      <werkblad_miro_detail.png>,

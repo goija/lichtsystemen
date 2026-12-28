@@ -1,6 +1,6 @@
 {
   "base": "https://lichtsystemen.vercel.app/",
-  "updated": "2026-12-28T06:24:10.694Z",
+  "updated": "2026-12-28T06:30:07.047Z",
   "external": [
     {
       "title": "Uitgebreid Leerblad: C2PA Content Credentials",
@@ -332,6 +332,11 @@
     {
       "name": "Vissen,_schubben___vinnen_—_Kleurpotlood___444-Model.html",
       "href": "./Vissen%2C_schubben___vinnen_%E2%80%94_Kleurpotlood___444-Model.html",
+      "format": "text/html"
+    },
+    {
+      "name": "vuurtoren_meetkundig_verdeelraster_1_1_op_a4.html",
+      "href": "./vuurtoren_meetkundig_verdeelraster_1_1_op_a4.html",
       "format": "text/html"
     },
     {
