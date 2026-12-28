@@ -1,0 +1,1467 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vuurtoren — Meetkundig Verdeelraster op Schaal 1:166,66667 (1:1 op A4)</title>
+  <style>
+    /* =========================================================================
+       VUURTOREN — MEETKUNDIG VERDEELRASTER OP SCHAAL 1:166,66667 (3:500)
+       Zero-dependency CSS3 • WCAG 2.2 Level AAA (>= 7:1 contrast)
+       Helder wit (#FFFFFF) • Meekraprood (#A31C1C / #7A1212) • Inktzwart (#111111)
+       ========================================================================= */
+    :root {
+      --font-size-base: 17px;
+      --bg-page: #FFFFFF;
+      --bg-panel: #F9F8F6;
+      --bg-subtle: #F0EEEA;
+      --text-main: #111111;
+      --text-muted: #3A3835;
+      --accent: #A31C1C;
+      --accent-dark: #7A1212;
+      --accent-soft: #FDF2F2;
+      --border-strong: #111111;
+      --border-soft: #D8D4CE;
+      --radius: 8px;
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      font-size: var(--font-size-base);
+      font-family: var(--font-sans);
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.5;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+    }
+
+    /* Toegankelijke skip-link */
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background-color: var(--accent-dark);
+      color: #FFFFFF;
+      padding: 0.7rem 1.2rem;
+      font-weight: 700;
+      text-decoration: none;
+      z-index: 1000;
+      border-radius: 0 0 6px 0;
+    }
+    .skip-link:focus {
+      left: 0;
+      top: 0;
+      outline: 3px solid var(--text-main);
+      outline-offset: 2px;
+    }
+
+    /* WCAG 2.2 AAA focusringen */
+    :focus-visible {
+      outline: 3px solid var(--accent-dark);
+      outline-offset: 2px;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* =========================================================================
+       KOPBALK (HEADER)
+       ========================================================================= */
+    .topbar {
+      background-color: var(--bg-page);
+      border-bottom: 3px solid var(--accent);
+      padding: 0.85rem 1.25rem;
+    }
+
+    .topbar-inner {
+      max-width: 1580px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem 1.25rem;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.2;
+    }
+
+    .brand p {
+      margin: 0.2rem 0 0 0;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .scale-chip {
+      display: inline-block;
+      background-color: var(--accent-dark);
+      color: #FFFFFF;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 0.12rem 0.48rem;
+      border-radius: 4px;
+      vertical-align: middle;
+      margin-left: 0.35rem;
+    }
+
+    .topbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      align-items: center;
+    }
+
+    /* =========================================================================
+       KNOPPEN & FORMULIERELEMENTEN
+       ========================================================================= */
+    button, .file-btn {
+      font-family: var(--font-sans);
+      font-size: 0.84rem;
+      font-weight: 700;
+      padding: 0.45rem 0.8rem;
+      min-height: 44px;
+      border-radius: 6px;
+      border: 2px solid var(--border-strong);
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      text-decoration: none;
+      transition: background-color 0.12s ease, color 0.12s ease;
+    }
+
+    button:hover, .file-btn:hover {
+      background-color: var(--bg-subtle);
+    }
+
+    button.btn-primary {
+      background-color: var(--accent-dark);
+      border-color: var(--accent-dark);
+      color: #FFFFFF;
+    }
+
+    button.btn-primary:hover {
+      background-color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    button.btn-active,
+    button[aria-pressed="true"] {
+      background-color: var(--accent-dark);
+      border-color: var(--accent-dark);
+      color: #FFFFFF;
+    }
+
+    button.btn-sm, .file-btn.btn-sm {
+      min-height: 38px;
+      padding: 0.28rem 0.62rem;
+      font-size: 0.8rem;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent-dark);
+      cursor: pointer;
+      min-height: 24px;
+    }
+
+    input[type="number"] {
+      width: 100%;
+      padding: 0.38rem 0.5rem;
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+      border: 2px solid var(--border-strong);
+      border-radius: 6px;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      min-height: 40px;
+    }
+
+    /* =========================================================================
+       HOOFDINDELING
+       ========================================================================= */
+    .workspace {
+      flex: 1 1 auto;
+      max-width: 1580px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1.15rem 1.25rem 2rem 1.25rem;
+      display: grid;
+      grid-template-columns: 375px minmax(0, 1fr);
+      gap: 1.25rem;
+      align-items: start;
+    }
+
+    @media (max-width: 1060px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .sidebar {
+      background-color: var(--bg-panel);
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.95rem;
+    }
+
+    .control-section {
+      border-bottom: 1.5px solid var(--border-soft);
+      padding-bottom: 0.85rem;
+    }
+
+    .control-section:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .section-label {
+      margin: 0 0 0.5rem 0;
+      font-size: 0.82rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent-dark);
+    }
+
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 0.3rem;
+      margin-bottom: 0.45rem;
+    }
+
+    .preset-grid button {
+      padding: 0.25rem 0.15rem;
+      font-size: 0.78rem;
+      min-height: 38px;
+    }
+
+    .seg-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.35rem;
+      margin-top: 0.35rem;
+    }
+
+    .seg-row-2 button {
+      min-height: 38px;
+      padding: 0.28rem 0.4rem;
+      font-size: 0.8rem;
+    }
+
+    .slider-field {
+      margin-top: 0.45rem;
+    }
+
+    .slider-field label {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.4rem;
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-bottom: 0.1rem;
+    }
+
+    .live-pill {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--accent-dark);
+      font-weight: 800;
+    }
+
+    /* Schaal-omrekenhulp */
+    .conv-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.5rem;
+    }
+
+    .conv-grid label {
+      display: block;
+      font-size: 0.76rem;
+      font-weight: 700;
+      margin-bottom: 0.18rem;
+    }
+
+    .conv-note {
+      margin: 0.45rem 0 0 0;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      background-color: var(--bg-page);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 5px;
+      padding: 0.35rem 0.5rem;
+      color: var(--text-main);
+    }
+
+    /* Lagenlijst */
+    .layer-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.38rem;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.52rem;
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .check-item input[type="checkbox"] {
+      width: 19px;
+      height: 19px;
+      margin-top: 2px;
+      accent-color: var(--accent-dark);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* =========================================================================
+       RECHTERKOLOM: TELEMETRIE, SVG & SCHAALTABEL
+       ========================================================================= */
+    .stage-column {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      min-width: 0;
+    }
+
+    .telemetry-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.65rem 0.9rem;
+      background-color: var(--bg-panel);
+      border: 2px solid var(--border-strong);
+      border-left: 6px solid var(--accent);
+      border-radius: var(--radius);
+      font-size: 0.82rem;
+    }
+
+    .telemetry-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      align-items: center;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 0.16rem 0.48rem;
+      border-radius: 4px;
+      border: 1.5px solid var(--border-strong);
+      background-color: #FFFFFF;
+      font-family: var(--font-mono);
+      font-size: 0.77rem;
+      font-weight: 700;
+    }
+
+    .pill-accent {
+      background-color: var(--accent-soft);
+      border-color: var(--accent-dark);
+      color: var(--accent-dark);
+    }
+
+    .svg-card {
+      background-color: #FFFFFF;
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 0.75rem;
+      overflow-x: auto;
+    }
+
+    .svg-stage-wrap {
+      width: 680px;
+      max-width: 100%;
+      margin: 0 auto;
+    }
+
+    #lighthouse-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      background-color: #FFFFFF;
+      cursor: crosshair;
+      user-select: none;
+      border: 1px solid var(--border-soft);
+    }
+
+    /* Schaaltabel */
+    .card-box {
+      background-color: #FFFFFF;
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 1rem;
+    }
+
+    .card-box h2 {
+      margin: 0 0 0.65rem 0;
+      font-size: 1.04rem;
+      font-weight: 800;
+      border-left: 4px solid var(--accent);
+      padding-left: 0.6rem;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table.specs {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+
+    table.specs th,
+    table.specs td {
+      padding: 0.45rem 0.62rem;
+      border-bottom: 1px solid var(--border-soft);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    table.specs thead th {
+      background-color: var(--bg-panel);
+      border-top: 2px solid var(--border-strong);
+      border-bottom: 2px solid var(--border-strong);
+      font-weight: 800;
+    }
+
+    /* Voettekst */
+    .site-footer {
+      border-top: 2px solid var(--border-strong);
+      background-color: var(--bg-panel);
+      padding: 0.85rem 1.25rem;
+      margin-top: auto;
+      font-size: 0.84rem;
+      text-align: center;
+      font-weight: 700;
+    }
+
+    /* =========================================================================
+       PRINT 1:1 OP STAAND A4 — UITSLUITEND HET EXACTE 180mm × 250mm SVG-BLAD
+       ========================================================================= */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 10mm;
+      }
+
+      html, body {
+        background-color: #FFFFFF !important;
+        margin: 0;
+        padding: 0;
+      }
+
+      .topbar,
+      .sidebar,
+      .telemetry-bar,
+      .card-box,
+      .site-footer {
+        display: none !important;
+      }
+
+      .workspace {
+        display: block;
+        padding: 0;
+        margin: 0;
+        max-width: none;
+      }
+
+      .svg-card {
+        border: none;
+        padding: 0;
+        margin: 0;
+        overflow: visible;
+      }
+
+      .svg-stage-wrap {
+        width: 180mm !important;
+        height: 250mm !important;
+        max-width: none !important;
+        margin: 0 auto;
+      }
+
+      #lighthouse-svg {
+        width: 180mm !important;
+        height: 250mm !important;
+        border: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-stage" class="skip-link">Direct naar verdeelraster</a>
+
+  <!-- KOPBALK -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <h1>
+          Vuurtoren — Meetkundig Verdeelraster
+          <span class="scale-chip">Schaal 1:166,66667 (3:500)</span>
+        </h1>
+        <p>Exacte schaalfactor k = 0,006 · 1,00 m = 6,00 mm op papier · 1:1 op staand A4 (180 × 250 mm) · RAM-only</p>
+      </div>
+
+      <div class="topbar-actions" role="toolbar" aria-label="Hoofdacties">
+        <button id="btn-font-toggle" type="button" aria-pressed="false">Tekst A / A+</button>
+        <button id="btn-speak" type="button" aria-pressed="false">Voorlezen (NL)</button>
+        <button id="btn-download-svg" type="button" class="btn-primary">Download 1:1 SVG</button>
+        <button id="btn-print-a4" type="button">Print 1:1 op A4</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- HOOFDWERKRUIMTE -->
+  <div class="workspace">
+
+    <!-- LINKER ZIJPANEEL -->
+    <aside class="sidebar" aria-label="Schaal, parameters, omrekenhulp en vectorlagen">
+
+      <!-- 1. Werkelijke vuurtorenhoogte H_real -->
+      <div class="control-section">
+        <h2 class="section-label">1. Werkelijke vuurtorenhoogte (H)</h2>
+        <div class="preset-grid" role="group" aria-label="Voorkeurshoogtes in meters">
+          <button type="button" class="h-btn" data-m="25">25 m</button>
+          <button type="button" class="h-btn btn-active" data-m="30">30 m</button>
+          <button type="button" class="h-btn" data-m="35">35 m</button>
+          <button type="button" class="h-btn" data-m="38">38 m</button>
+          <button type="button" class="h-btn" data-m="40">40 m</button>
+        </div>
+        <div class="slider-field">
+          <label for="h-slider">
+            <span>Hoogte (15,0–40,0 m)</span>
+            <span id="val-h" class="live-pill">30,0 m = 180,0 mm (18,0 cm)</span>
+          </label>
+          <input id="h-slider" type="range" min="15" max="40" step="0.5" value="30">
+        </div>
+      </div>
+
+      <!-- 2. Geometrische parameters -->
+      <div class="control-section">
+        <h2 class="section-label">2. Geometrie &amp; Perspectief</h2>
+        <div class="slider-field">
+          <label for="diam-slider">
+            <span>Basisdiameter (5,0–12,0 m)</span>
+            <span id="val-diam" class="live-pill">8,0 m = 48,0 mm</span>
+          </label>
+          <input id="diam-slider" type="range" min="5" max="12" step="0.2" value="8">
+        </div>
+        <div class="slider-field">
+          <label for="taper-slider">
+            <span>Tapsheid top/basis (0,50–0,90)</span>
+            <span id="val-taper" class="live-pill">0,68</span>
+          </label>
+          <input id="taper-slider" type="range" min="0.50" max="0.90" step="0.01" value="0.68">
+        </div>
+        <div class="slider-field">
+          <label for="hor-slider">
+            <span>Ooghoogte / horizon (m)</span>
+            <span id="val-hor" class="live-pill">1,8 m = 10,8 mm</span>
+          </label>
+          <input id="hor-slider" type="range" min="0" max="30" step="0.2" value="1.8">
+        </div>
+        <div style="margin-top:0.5rem;">
+          <span style="display:block; font-size:0.78rem; font-weight:700;">Lichtrichting (cilindrische arcering)</span>
+          <div class="seg-row-2" role="group" aria-label="Lichtrichting">
+            <button id="btn-light-left" type="button" class="btn-active">Links</button>
+            <button id="btn-light-right" type="button">Rechts</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. Tweerichtings schaal-omrekenhulp -->
+      <div class="control-section">
+        <h2 class="section-label">3. Schaal-omrekenhulp (1:166,66667)</h2>
+        <div class="conv-grid">
+          <div>
+            <label for="conv-m">Werkelijk (meter)</label>
+            <input id="conv-m" type="number" step="0.1" value="10.0">
+          </div>
+          <div>
+            <label for="conv-mm">Papier (mm)</label>
+            <input id="conv-mm" type="number" step="0.5" value="60.0">
+          </div>
+        </div>
+        <p id="conv-readout" class="conv-note" aria-live="polite">10,00 m = 60,00 mm (6,00 cm) · 10 mm = 1,6667 m</p>
+      </div>
+
+      <!-- 4. Zeven schakelbare vectorlagen -->
+      <div class="control-section">
+        <h2 class="section-label">4. Zeven SVG-lagen</h2>
+        <div class="layer-list">
+          <label class="check-item"><input id="chk-l1" type="checkbox" checked> 1. Dubbel schaalraster (6 mm = 1 m, 30 mm = 5 m)</label>
+          <label class="check-item"><input id="chk-l2" type="checkbox" checked> 2. Hoofdloodas, tapsheid-lijnen (α) &amp; horizon</label>
+          <label class="check-item"><input id="chk-l3" type="checkbox" checked> 3. Basisvolumes &amp; perspectivische ellipsen</label>
+          <label class="check-item"><input id="chk-l4" type="checkbox" checked> 4. Silhouet &amp; bouwdetails (ramen, galerij, banden)</label>
+          <label class="check-item"><input id="chk-l5" type="checkbox" checked> 5. Cilindrische arceer- &amp; toonwaarde-indicatie</label>
+          <label class="check-item"><input id="chk-l6" type="checkbox" checked> 6. Maatlijnen (m &amp; mm) + dubbele ijkbalk</label>
+          <label class="check-item"><input id="chk-l7" type="checkbox" checked> 7. Referentieafbeelding (RAM)</label>
+        </div>
+      </div>
+
+      <!-- 5. Referentieafbeelding in RAM -->
+      <div class="control-section">
+        <h2 class="section-label">5. Referentieafbeelding (alleen RAM)</h2>
+        <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
+          <label for="ref-file-input" class="file-btn btn-sm" style="flex:1;">Kies afbeelding</label>
+          <input id="ref-file-input" type="file" accept="image/*" class="sr-only">
+          <button id="btn-clear-ref" type="button" class="btn-sm">Wis uit RAM</button>
+        </div>
+        <div class="slider-field">
+          <label for="ref-opacity"><span>Transparantie</span><span id="val-ref-op" class="mono">35%</span></label>
+          <input id="ref-opacity" type="range" min="0" max="100" step="5" value="35">
+        </div>
+        <div class="slider-field">
+          <label for="ref-scale"><span>Schaal</span><span id="val-ref-sc" class="mono">100%</span></label>
+          <input id="ref-scale" type="range" min="40" max="200" step="5" value="100">
+        </div>
+        <div class="slider-field">
+          <label for="ref-x"><span>Verschuiving X</span><span id="val-ref-x" class="mono">0 mm</span></label>
+          <input id="ref-x" type="range" min="-60" max="60" step="1" value="0">
+        </div>
+        <div class="slider-field">
+          <label for="ref-y"><span>Verschuiving Y</span><span id="val-ref-y" class="mono">0 mm</span></label>
+          <input id="ref-y" type="range" min="-80" max="80" step="1" value="0">
+        </div>
+      </div>
+
+    </aside>
+
+    <!-- RECHTERKOLOM -->
+    <main id="main-stage" class="stage-column">
+
+      <!-- Digitale Verdeelpasser & Gradenboog -->
+      <div class="telemetry-bar" role="status" aria-live="polite">
+        <div class="telemetry-group">
+          <button id="btn-measure-toggle" type="button" class="btn-sm" aria-pressed="true">Verdeelpasser: Aan</button>
+          <span id="rd-dist" class="pill pill-accent">Klik punt A &amp; B op het SVG-werkblad</span>
+          <span id="rd-deltas" class="pill">Δx: — · Δy: — · θ: —°</span>
+        </div>
+        <div class="telemetry-group">
+          <span id="rd-cursor" class="pill">Cursor: —</span>
+          <button id="btn-clear-measure" type="button" class="btn-sm">Meting wissen</button>
+        </div>
+      </div>
+
+      <!-- Exact Metrisch 1:1 SVG-werkblad (180 mm × 250 mm) -->
+      <section class="svg-card" aria-label="Metrisch 1 op 1 vector-SVG verdeelraster Vuurtoren schaal 1 op 166,66667">
+        <div class="svg-stage-wrap">
+          <svg id="lighthouse-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 250" width="180mm" height="250mm" role="img" aria-label="Meetkundig verdeelraster voor de vuurtoren op schaal 1 op 166,66667"></svg>
+        </div>
+      </section>
+
+      <!-- Strakke Schaaltabel onder het werkblad -->
+      <section class="card-box" aria-labelledby="specs-heading">
+        <h2 id="specs-heading">Schaaltabel 1:166,66667 (k = 3/500 · 1 m = 6,00 mm) — <span id="table-h-lbl" class="mono">H = 30,0 m (180,0 mm)</span></h2>
+        <div class="table-wrap">
+          <table class="specs">
+            <thead>
+              <tr>
+                <th scope="col">Onderdeel / Referentie</th>
+                <th scope="col">Werkelijk (m)</th>
+                <th scope="col">Papier (mm)</th>
+                <th scope="col">Papier (cm)</th>
+                <th scope="col">Controle met liniaal / geodriehoek</th>
+              </tr>
+            </thead>
+            <tbody id="specs-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- VOETTEKST -->
+  <footer class="site-footer">
+    Alleen voor persoonlijk, niet-commercieel gebruik. Gebruik of reproductie door bedrijven en overheden is niet toegestaan.
+  </footer>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const SVG_NS = 'http://www.w3.org/2000/svg';
+      const XLINK_NS = 'http://www.w3.org/1999/xlink';
+
+      // Exacte schaalfactor: 1 : 166,66667 = 3 : 500 = 0,006
+      // 1,00 m werkelijk = 6,00 mm op papier
+      const MM_PER_M = 6.0;
+
+      // =======================================================================
+      // 1. RAM-ONLY APPLICATIESTATUS (GEEN LOCALSTORAGE / COOKIES)
+      // =======================================================================
+      const state = {
+        H_real: 30.0,       // Werkelijke hoogte in meters (15,0 – 40,0 m)
+        baseDiam_m: 8.0,    // Werkelijke basisdiameter in meters (5,0 – 12,0 m)
+        taper: 0.68,        // Top/basis-verhouding van de schacht (0,50 – 0,90)
+        hor_m: 1.8,         // Ooghoogte / horizonhoogte in meters (0 – H_real)
+        lightSide: 'left',  // 'left' | 'right'
+        largeFont: false,
+        speaking: false,
+        measureMode: true,
+        measure: { ptA: null, ptB: null },
+        layers: {
+          l1: true, // Dubbel schaalraster
+          l2: true, // Hoofdloodas, tapsheid (α) & horizon
+          l3: true, // Basisvolumes & perspectivische ellipsen
+          l4: true, // Silhouet & bouwdetails
+          l5: true, // Cilindrische arceer- & toonwaarde-indicatie
+          l6: true, // Maatlijnen + dubbele ijkbalk
+          l7: true  // Referentieafbeelding (RAM)
+        },
+        refImage: { url: null, opacity: 0.35, scale: 1.0, x: 0, y: 0 }
+      };
+
+      // Werkbladkader binnen 180×250 mm:
+      // Links 12 mm voor mm-randverdeling, rechts 14 mm voor meter-randverdeling
+      // Boven 4 mm marge, onder ruimte voor dubbele ijkbalk (y = 236..249)
+      const GRID = { x0: 14, y0: 4, w: 152, h: 228 };
+      const CX = 86; // Centrale verticale hoofdloodas
+
+      // =======================================================================
+      // 2. VEILIGE DOM- & SVG-HULPFUNCTIES (ZERO innerHTML)
+      // =======================================================================
+      function svgEl(tag, attrs, text) {
+        const node = document.createElementNS(SVG_NS, tag);
+        if (attrs) {
+          for (const [k, v] of Object.entries(attrs)) {
+            if (v !== undefined && v !== null) node.setAttribute(k, String(v));
+          }
+        }
+        if (text !== undefined && text !== null) node.textContent = String(text);
+        return node;
+      }
+
+      function el(tag, attrs, text) {
+        const node = document.createElement(tag);
+        if (attrs) {
+          for (const [k, v] of Object.entries(attrs)) {
+            if (k === 'className') node.className = v;
+            else if (v !== undefined && v !== null) node.setAttribute(k, String(v));
+          }
+        }
+        if (text !== undefined && text !== null) node.textContent = String(text);
+        return node;
+      }
+
+      function fmt(n, dec = 1) {
+        return Number(n).toFixed(dec).replace('.', ',');
+      }
+
+      // =======================================================================
+      // 3. EXACT SCHAALMODEL (1 : 166,66667 => 1 m = 6,00 mm)
+      // =======================================================================
+      function computeModel() {
+        const H_m = state.H_real;
+        const H_mm = H_m * MM_PER_M;
+
+        // Basislijn yBase: bij H <= 37 m (222 mm) op y = 230 mm; bij 38–40 m schuift basis iets mee zodat 240 mm exact past
+        const yBase = H_mm <= 224 ? 230 : Math.min(244, H_mm + 3);
+        const yAtM = (meters) => yBase - meters * MM_PER_M;
+
+        // Verticale hoogtemerken in werkelijke meters
+        const hSock_m = 0.08 * H_m;   // Fundament / sokkel
+        const hShaftTop_m = 0.74 * H_m; // Top schacht / onderkant galerij
+        const hGalTop_m = 0.80 * H_m;   // Top galerijreling / lantaarnbasis
+        const hLantTop_m = 0.90 * H_m;  // Top lantaarnhuis / koepelrand
+        const hDomeTop_m = 0.96 * H_m;  // Top koepel / start bliksemafleider
+
+        const y0 = yAtM(0);
+        const y1 = yAtM(hSock_m);
+        const y2 = yAtM(hShaftTop_m);
+        const y3 = yAtM(hGalTop_m);
+        const y4 = yAtM(hLantTop_m);
+        const y5 = yAtM(hDomeTop_m);
+        const y6 = yAtM(H_m);
+        const yHor = yAtM(state.hor_m);
+
+        // Diameters in werkelijke meters en papier-mm
+        const dBase_m = state.baseDiam_m;
+        const dShaftBot_m = dBase_m * 0.90;
+        const dShaftTop_m = dShaftBot_m * state.taper;
+        const dGal_m = dShaftTop_m + 2.2; // Uitkragende galerij (+1,1 m rondom)
+        const dLant_m = Math.max(2.6, dShaftTop_m * 0.76);
+
+        const rBase = (dBase_m * MM_PER_M) / 2;
+        const rShaftBot = (dShaftBot_m * MM_PER_M) / 2;
+        const rShaftTop = (dShaftTop_m * MM_PER_M) / 2;
+        const rGal = (dGal_m * MM_PER_M) / 2;
+        const rLant = (dLant_m * MM_PER_M) / 2;
+
+        // Tapsheid-tophoek α (volledige tophoek van de verlengde schachtkegel)
+        const hShaft_mm = (hShaftTop_m - hSock_m) * MM_PER_M;
+        const dr_mm = rShaftBot - rShaftTop;
+        const halfAlphaRad = Math.atan2(dr_mm, hShaft_mm);
+        const alphaDeg = (2 * halfAlphaRad * 180) / Math.PI;
+        const apexY = dr_mm > 0.05 ? y1 - (rShaftBot / dr_mm) * hShaft_mm : null;
+
+        // Perspectivische ellips-hoogte ry op basis van afstand tot horizon
+        function ellipseRy(yRing, rx) {
+          const distM = Math.abs(yRing - yHor) / MM_PER_M;
+          const factor = Math.min(0.42, 0.03 + 0.011 * distM);
+          return rx * factor;
+        }
+
+        return {
+          H_m, H_mm, yBase, yAtM,
+          hSock_m, hShaftTop_m, hGalTop_m, hLantTop_m, hDomeTop_m,
+          y0, y1, y2, y3, y4, y5, y6, yHor,
+          dBase_m, dShaftBot_m, dShaftTop_m, dGal_m, dLant_m,
+          rBase, rShaftBot, rShaftTop, rGal, rLant,
+          alphaDeg, apexY, ellipseRy
+        };
+      }
+
+      // Tekent perspectivische ellipsring (voorboog vast, achterboog gestippeld)
+      function drawRing(parent, cx, y, rx, ry, yHor, color, width, showBack = true) {
+        if (ry < 0.25) {
+          parent.appendChild(svgEl('line', { x1: cx - rx, y1: y, x2: cx + rx, y2: y, stroke: color, 'stroke-width': width }));
+          return;
+        }
+        const frontSweep = y > yHor ? 0 : 1;
+        const backSweep = y > yHor ? 1 : 0;
+        if (showBack) {
+          parent.appendChild(svgEl('path', {
+            d: `M ${cx - rx} ${y} A ${rx} ${ry} 0 0 ${backSweep} ${cx + rx} ${y}`,
+            fill: 'none', stroke: color, 'stroke-width': (width * 0.72).toFixed(2),
+            'stroke-dasharray': '1.6 1.4', 'stroke-opacity': '0.5'
+          }));
+        }
+        parent.appendChild(svgEl('path', {
+          d: `M ${cx - rx} ${y} A ${rx} ${ry} 0 0 ${frontSweep} ${cx + rx} ${y}`,
+          fill: 'none', stroke: color, 'stroke-width': width
+        }));
+      }
+
+      // =======================================================================
+      // 4. SVG RENDERING (180 mm × 250 mm, 7 LAGEN)
+      // =======================================================================
+      const svg = document.getElementById('lighthouse-svg');
+
+      function renderSvg(includeMeasure = true) {
+        svg.replaceChildren();
+        const m = computeModel();
+        const lightDir = state.lightSide === 'left' ? 1 : -1; // +1 => licht links, schaduw rechts
+
+        svg.appendChild(svgEl('rect', { x: 0, y: 0, width: 180, height: 250, fill: '#FFFFFF' }));
+
+        const defs = svgEl('defs');
+        const gridClip = svgEl('clipPath', { id: 'grid-clip' });
+        gridClip.appendChild(svgEl('rect', { x: GRID.x0, y: GRID.y0, width: GRID.w, height: GRID.h }));
+        defs.appendChild(gridClip);
+
+        const shaftPath = `M ${CX - m.rShaftBot} ${m.y1} L ${CX - m.rShaftTop} ${m.y2} L ${CX + m.rShaftTop} ${m.y2} L ${CX + m.rShaftBot} ${m.y1} Z`;
+        const shaftClip = svgEl('clipPath', { id: 'shaft-clip' });
+        shaftClip.appendChild(svgEl('path', { d: shaftPath }));
+        defs.appendChild(shaftClip);
+        svg.appendChild(defs);
+
+        // LAAG 7: Referentieafbeelding in RAM (onderop)
+        if (state.layers.l7 && state.refImage.url) {
+          const imgG = svgEl('g', { id: 'layer-7-ref', 'clip-path': 'url(#grid-clip)' });
+          const rw = GRID.w * state.refImage.scale;
+          const rh = GRID.h * state.refImage.scale;
+          const ix = GRID.x0 + (GRID.w - rw) / 2 + state.refImage.x;
+          const iy = GRID.y0 + (GRID.h - rh) / 2 + state.refImage.y;
+          const img = svgEl('image', {
+            x: ix, y: iy, width: rw, height: rh,
+            opacity: state.refImage.opacity,
+            preserveAspectRatio: 'xMidYMid meet'
+          });
+          img.setAttributeNS(XLINK_NS, 'href', state.refImage.url);
+          img.setAttribute('href', state.refImage.url);
+          imgG.appendChild(img);
+          svg.appendChild(imgG);
+        }
+
+        // LAAG 1: Dubbel schaalraster (6 mm = 1 m hoofdraster, 30 mm = 5 m accent, randverdeling mm links & m rechts)
+        if (state.layers.l1) {
+          const g1 = svgEl('g', { id: 'layer-1-grid' });
+
+          // Verticale lijnen vanuit centrale as CX per 6 mm (= 1 m) en 30 mm (= 5 m)
+          const g1m = svgEl('g', { stroke: '#E5E2DC', 'stroke-width': '0.2' });
+          const g5m = svgEl('g', { stroke: '#B8B3AA', 'stroke-width': '0.38' });
+
+          for (let i = -14; i <= 14; i++) {
+            const x = CX + i * MM_PER_M;
+            if (x < GRID.x0 || x > GRID.x0 + GRID.w) continue;
+            (i % 5 === 0 ? g5m : g1m).appendChild(svgEl('line', { x1: x, y1: GRID.y0, x2: x, y2: GRID.y0 + GRID.h }));
+          }
+
+          // Horizontale lijnen vanaf yBase omhoog per 6 mm (= 1 m) en 30 mm (= 5 m)
+          for (let meter = 0; meter <= 42; meter++) {
+            const y = m.yBase - meter * MM_PER_M;
+            if (y < GRID.y0 || y > GRID.y0 + GRID.h) continue;
+            (meter % 5 === 0 ? g5m : g1m).appendChild(svgEl('line', { x1: GRID.x0, y1: y, x2: GRID.x0 + GRID.w, y2: y }));
+          }
+
+          g1.appendChild(g1m);
+          g1.appendChild(g5m);
+
+          // Buitenkader
+          g1.appendChild(svgEl('rect', {
+            x: GRID.x0, y: GRID.y0, width: GRID.w, height: GRID.h,
+            fill: 'none', stroke: '#111111', 'stroke-width': '0.55'
+          }));
+
+          // Linkerrand: 1 mm / 10 mm liniaalverdeling (vanaf yBase omhoog)
+          const leftTicks = svgEl('g', { stroke: '#111111', 'stroke-width': '0.22' });
+          const leftTxt = svgEl('g', { 'font-family': 'monospace', 'font-size': '2.1', fill: '#3A3835', 'text-anchor': 'end' });
+          for (let mm = 0; mm <= 225; mm += 1) {
+            const y = m.yBase - mm;
+            if (y < GRID.y0 || y > GRID.y0 + GRID.h) continue;
+            const len = mm % 10 === 0 ? 2.6 : (mm % 5 === 0 ? 1.6 : 0.8);
+            leftTicks.appendChild(svgEl('line', { x1: GRID.x0 - len, y1: y, x2: GRID.x0, y2: y }));
+            if (mm % 20 === 0) {
+              leftTxt.appendChild(svgEl('text', { x: GRID.x0 - 3.2, y: y + 0.7 }, `${mm}`));
+            }
+          }
+          g1.appendChild(leftTicks);
+          g1.appendChild(leftTxt);
+          g1.appendChild(svgEl('text', { x: GRID.x0 - 3.2, y: GRID.y0 + 2, 'text-anchor': 'end', 'font-family': 'monospace', 'font-size': '2.1', 'font-weight': '700', fill: '#111111' }, 'mm'));
+
+          // Rechterrand: werkelijke meters (0 m, 5 m, 10 m, ...)
+          const rightTxt = svgEl('g', { 'font-family': 'monospace', 'font-size': '2.2', 'font-weight': '700', fill: '#7A1212', 'text-anchor': 'start' });
+          for (let meter = 0; meter <= 40; meter += 5) {
+            const y = m.yBase - meter * MM_PER_M;
+            if (y < GRID.y0 || y > GRID.y0 + GRID.h) continue;
+            g1.appendChild(svgEl('line', { x1: GRID.x0 + GRID.w, y1: y, x2: GRID.x0 + GRID.w + 2.2, y2: y, stroke: '#7A1212', 'stroke-width': '0.4' }));
+            rightTxt.appendChild(svgEl('text', { x: GRID.x0 + GRID.w + 2.8, y: y + 0.75 }, `${meter}m`));
+          }
+          g1.appendChild(rightTxt);
+          svg.appendChild(g1);
+        }
+
+        // LAAG 5: Cilindrische arceer- & toonwaarde-indicatie (hooglicht, halftoon, kernschaduw, reflexlicht)
+        if (state.layers.l5) {
+          const g5 = svgEl('g', { id: 'layer-5-shading', 'clip-path': 'url(#shaft-clip)' });
+
+          // Halftoon & kernschaduwband (verschuift met lichtrichting)
+          const coreStartBot = CX + lightDir * (m.rShaftBot * 0.25);
+          const coreStartTop = CX + lightDir * (m.rShaftTop * 0.25);
+          const coreEndBot = CX + lightDir * (m.rShaftBot * 0.80);
+          const coreEndTop = CX + lightDir * (m.rShaftTop * 0.80);
+
+          // Kernschaduw (donkere strook)
+          g5.appendChild(svgEl('path', {
+            d: `M ${coreStartBot} ${m.y1} L ${coreStartTop} ${m.y2} L ${coreEndTop} ${m.y2} L ${coreEndBot} ${m.y1} Z`,
+            fill: '#111111', 'fill-opacity': '0.16'
+          }));
+
+          // Open parallelle arcering (halftoon) + vormvolgende contourbogen + kruisarcering in kernschaduw
+          for (let f = 0.14; f <= 0.70; f += 0.055) {
+            const yR = m.yAtM(f * m.H_m);
+            const t = (f - 0.08) / 0.66;
+            const rx = m.rShaftBot * (1 - t) + m.rShaftTop * t;
+            const ry = m.ellipseRy(yR, rx);
+            const sweep = yR > m.yHor ? 0 : 1;
+
+            // Vormvolgende contourboog over halftoon & kernschaduw
+            const ax1 = CX + lightDir * (rx * 0.05);
+            const ax2 = CX + lightDir * (rx * 0.86);
+            g5.appendChild(svgEl('path', {
+              d: `M ${ax1} ${yR} A ${rx} ${ry} 0 0 ${sweep} ${ax2} ${yR}`,
+              fill: 'none', stroke: '#111111', 'stroke-width': '0.28', 'stroke-opacity': '0.65'
+            }));
+
+            // Kruisarcering in kernschaduw (diagonale streepjes)
+            const kx = CX + lightDir * (rx * 0.52);
+            g5.appendChild(svgEl('line', {
+              x1: kx - 2.2, y1: yR - 2.2, x2: kx + 2.2, y2: yR + 2.2,
+              stroke: '#111111', 'stroke-width': '0.25', 'stroke-opacity': '0.7'
+            }));
+          }
+
+          // Uitgespaard hooglicht (lichtzijde)
+          const hiBot = CX - lightDir * (m.rShaftBot * 0.48);
+          const hiTop = CX - lightDir * (m.rShaftTop * 0.48);
+          g5.appendChild(svgEl('line', {
+            x1: hiBot, y1: m.y1 - 2, x2: hiTop, y2: m.y2 + 2,
+            stroke: '#FFFFFF', 'stroke-width': '2.4', 'stroke-opacity': '0.85'
+          }));
+          svg.appendChild(g5);
+        }
+
+        // LAAG 3: Meetkundige basisvolumes & perspectivische ellipsen
+        if (state.layers.l3) {
+          const g3 = svgEl('g', { id: 'layer-3-volumes' });
+          const rings = [
+            { y: m.y0, rx: m.rBase },
+            { y: m.y1, rx: m.rShaftBot },
+            { y: m.yAtM(0.30 * m.H_m), rx: m.rShaftBot * 0.67 + m.rShaftTop * 0.33 },
+            { y: m.yAtM(0.52 * m.H_m), rx: m.rShaftBot * 0.33 + m.rShaftTop * 0.67 },
+            { y: m.y2, rx: m.rShaftTop },
+            { y: m.y2, rx: m.rGal },
+            { y: m.y3, rx: m.rGal },
+            { y: m.y3, rx: m.rLant },
+            { y: m.y4, rx: m.rLant }
+          ];
+          rings.forEach(r => {
+            drawRing(g3, CX, r.y, r.rx, m.ellipseRy(r.y, r.rx), m.yHor, '#555555', 0.42, true);
+          });
+          svg.appendChild(g3);
+        }
+
+        // LAAG 4: Silhouet & bouwdetails (ramen, galerijhekwerk, lantaarnstijlen, kleurbanden)
+        if (state.layers.l4) {
+          const g4 = svgEl('g', { id: 'layer-4-details', fill: 'none', stroke: '#111111', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+
+          // Horizontale kleurbanden op de schacht (subtiele rood-witte vuurtorenbanden)
+          const band1Y1 = m.yAtM(0.30 * m.H_m), band1Y2 = m.yAtM(0.52 * m.H_m);
+          const b1r1 = m.rShaftBot * 0.67 + m.rShaftTop * 0.33;
+          const b1r2 = m.rShaftBot * 0.33 + m.rShaftTop * 0.67;
+          g4.appendChild(svgEl('path', {
+            d: `M ${CX - b1r1} ${band1Y1} L ${CX - b1r2} ${band1Y2} L ${CX + b1r2} ${band1Y2} L ${CX + b1r1} ${band1Y1} Z`,
+            fill: '#A31C1C', 'fill-opacity': '0.10', stroke: 'none'
+          }));
+
+          // Fundament / sokkel
+          g4.appendChild(svgEl('rect', { x: CX - m.rBase, y: m.y1, width: m.rBase * 2, height: m.y0 - m.y1, 'stroke-width': '0.85' }));
+
+          // Conische schachtwanden
+          g4.appendChild(svgEl('line', { x1: CX - m.rShaftBot, y1: m.y1, x2: CX - m.rShaftTop, y2: m.y2, 'stroke-width': '0.95' }));
+          g4.appendChild(svgEl('line', { x1: CX + m.rShaftBot, y1: m.y1, x2: CX + m.rShaftTop, y2: m.y2, 'stroke-width': '0.95' }));
+
+          // Ingangsdeur in de sokkel
+          const dw = Math.min(m.rBase * 0.38, 8);
+          const dh = Math.min(m.y0 - m.y1 + 4, 14);
+          g4.appendChild(svgEl('path', {
+            d: `M ${CX - dw / 2} ${m.y0} L ${CX - dw / 2} ${m.y0 - dh + dw / 2} A ${dw / 2} ${dw / 2} 0 0 1 ${CX + dw / 2} ${m.y0 - dh + dw / 2} L ${CX + dw / 2} ${m.y0}`,
+            'stroke-width': '0.7'
+          }));
+
+          // Ramen op gelijke hoogte-intervallen (0,24 H, 0,41 H, 0,58 H)
+          [0.24, 0.41, 0.58].forEach(f => {
+            const wy = m.yAtM(f * m.H_m);
+            const ww = Math.max(3.2, 0.024 * m.H_mm);
+            const wh = Math.max(5.5, 0.044 * m.H_mm);
+            g4.appendChild(svgEl('rect', { x: CX - ww / 2, y: wy - wh / 2, width: ww, height: wh, fill: '#FFFFFF', 'stroke-width': '0.6' }));
+            g4.appendChild(svgEl('line', { x1: CX, y1: wy - wh / 2, x2: CX, y2: wy + wh / 2, 'stroke-width': '0.35' }));
+          });
+
+          // Uitkragende galerij & hekwerk
+          g4.appendChild(svgEl('rect', { x: CX - m.rGal, y: m.y3, width: m.rGal * 2, height: m.y2 - m.y3, 'stroke-width': '0.85' }));
+          for (let i = 1; i < 8; i++) {
+            const rx = (CX - m.rGal) + ((m.rGal * 2) / 8) * i;
+            g4.appendChild(svgEl('line', { x1: rx, y1: m.y3, x2: rx, y2: m.y2, 'stroke-width': '0.38' }));
+          }
+
+          // Lantaarnhuis & diagonale lantaarnstijlen
+          g4.appendChild(svgEl('rect', { x: CX - m.rLant, y: m.y4, width: m.rLant * 2, height: m.y3 - m.y4, 'stroke-width': '0.85' }));
+          g4.appendChild(svgEl('line', { x1: CX - m.rLant, y1: m.y3, x2: CX + m.rLant, y2: m.y4, 'stroke-width': '0.38' }));
+          g4.appendChild(svgEl('line', { x1: CX + m.rLant, y1: m.y3, x2: CX - m.rLant, y2: m.y4, 'stroke-width': '0.38' }));
+          g4.appendChild(svgEl('line', { x1: CX, y1: m.y3, x2: CX, y2: m.y4, 'stroke-width': '0.45' }));
+
+          // Koepeldak & bliksemafleider
+          g4.appendChild(svgEl('path', {
+            d: `M ${CX - m.rLant} ${m.y4} C ${CX - m.rLant} ${m.y5}, ${CX + m.rLant} ${m.y5}, ${CX + m.rLant} ${m.y4}`,
+            'stroke-width': '0.9'
+          }));
+          g4.appendChild(svgEl('line', { x1: CX, y1: m.y5, x2: CX, y2: m.y6, 'stroke-width': '0.85' }));
+          g4.appendChild(svgEl('circle', { cx: CX, cy: m.y5 - 1.2, r: 1.1, fill: '#111111' }));
+
+          svg.appendChild(g4);
+        }
+
+        // LAAG 2: Hoofdloodas, tapsheid-constructielijnen (met tophoek α) en horizonlijn
+        if (state.layers.l2) {
+          const g2 = svgEl('g', { id: 'layer-2-axes', 'clip-path': 'url(#grid-clip)' });
+
+          // Hoofdloodas
+          g2.appendChild(svgEl('line', {
+            x1: CX, y1: Math.max(GRID.y0, m.y6 - 4), x2: CX, y2: m.y0 + 2,
+            stroke: '#7A1212', 'stroke-width': '0.45', 'stroke-dasharray': '4 2'
+          }));
+
+          // Verlengde tapsheid-constructielijnen
+          if (m.apexY !== null) {
+            const topY = Math.max(GRID.y0, m.apexY);
+            const tClip = (m.y1 - topY) / (m.y1 - m.apexY);
+            const xL = (CX - m.rShaftBot) + tClip * m.rShaftBot;
+            const xR = (CX + m.rShaftBot) - tClip * m.rShaftBot;
+            g2.appendChild(svgEl('line', { x1: CX - m.rShaftBot, y1: m.y1, x2: xL, y2: topY, stroke: '#A31C1C', 'stroke-width': '0.32', 'stroke-dasharray': '2 2' }));
+            g2.appendChild(svgEl('line', { x1: CX + m.rShaftBot, y1: m.y1, x2: xR, y2: topY, stroke: '#A31C1C', 'stroke-width': '0.32', 'stroke-dasharray': '2 2' }));
+          }
+
+          // Horizonlijn (ooghoogte)
+          g2.appendChild(svgEl('line', {
+            x1: GRID.x0, y1: m.yHor, x2: GRID.x0 + GRID.w, y2: m.yHor,
+            stroke: '#111111', 'stroke-width': '0.5', 'stroke-dasharray': '3.5 1.8'
+          }));
+          g2.appendChild(svgEl('text', {
+            x: GRID.x0 + 2, y: m.yHor - 1.2,
+            'font-family': 'monospace', 'font-size': '2.2', 'font-weight': '700', fill: '#111111'
+          }, `Horizon: ${fmt(state.hor_m, 1)} m (${fmt(state.hor_m * MM_PER_M, 1)} mm)`));
+
+          svg.appendChild(g2);
+        }
+
+        // LAAG 6: Maatlijnen & annotaties (m en mm) + dubbele ijkbalk (60 mm = 10 m én 50 mm)
+        if (state.layers.l6) {
+          const g6 = svgEl('g', { id: 'layer-6-dims', 'font-family': 'monospace', 'font-size': '2.2', 'font-weight': '700', fill: '#7A1212' });
+
+          const xAnno = 122;
+          const marks = [
+            { y: m.y0, lbl: `0,0 m (0 mm)` },
+            { y: m.y2, lbl: `${fmt(m.hShaftTop_m, 1)} m (${fmt(m.hShaftTop_m * MM_PER_M, 0)} mm)` },
+            { y: m.y4, lbl: `${fmt(m.hLantTop_m, 1)} m (${fmt(m.hLantTop_m * MM_PER_M, 0)} mm)` },
+            { y: m.y6, lbl: `Top ${fmt(m.H_m, 1)} m (${fmt(m.H_mm, 0)} mm)` }
+          ];
+          marks.forEach(mk => {
+            g6.appendChild(svgEl('line', { x1: CX + m.rBase + 2, y1: mk.y, x2: xAnno, y2: mk.y, stroke: '#7A1212', 'stroke-width': '0.28', 'stroke-dasharray': '1.5 1.5' }));
+            g6.appendChild(svgEl('text', { x: xAnno + 1.2, y: mk.y + 0.7 }, mk.lbl));
+          });
+
+          // Tophoek α annotatie
+          g6.appendChild(svgEl('text', { x: GRID.x0 + 2, y: GRID.y0 + 4, fill: '#111111' }, `Schaal 1:166,66667 (1 m = 6 mm) · α = ${fmt(m.alphaDeg, 1)}°`));
+
+          // DUBBELE IJKBALK ONDERAAN (y = 238..248)
+          // 1) 60 mm = 10,00 m op schaal 1:166,66667 (10 vakken van 6 mm = 1 m)
+          const cal1X = 14, calY = 239.5;
+          g6.appendChild(svgEl('rect', { x: cal1X, y: calY, width: 60, height: 3, fill: '#FFFFFF', stroke: '#111111', 'stroke-width': '0.45' }));
+          for (let i = 0; i < 10; i++) {
+            if (i % 2 === 0) g6.appendChild(svgEl('rect', { x: cal1X + i * 6, y: calY, width: 6, height: 3, fill: '#7A1212' }));
+          }
+          g6.appendChild(svgEl('text', { x: cal1X, y: calY - 1.1, fill: '#7A1212' }, '0 m'));
+          g6.appendChild(svgEl('text', { x: cal1X + 30, y: calY - 1.1, 'text-anchor': 'middle', fill: '#7A1212' }, '5 m (30 mm)'));
+          g6.appendChild(svgEl('text', { x: cal1X + 60, y: calY - 1.1, 'text-anchor': 'end', fill: '#7A1212' }, '10 m (60 mm)'));
+          g6.appendChild(svgEl('text', { x: cal1X, y: calY + 6.0, fill: '#111111' }, 'SCHAALBAL: 60 mm = 10,00 m (per 6 mm = 1 m)'));
+
+          // 2) 50 mm liniaal-ijkbalk (5 vakken van 10 mm)
+          const cal2X = 116;
+          g6.appendChild(svgEl('rect', { x: cal2X, y: calY, width: 50, height: 3, fill: '#FFFFFF', stroke: '#111111', 'stroke-width': '0.45' }));
+          for (let i = 0; i < 5; i++) {
+            if (i % 2 === 0) g6.appendChild(svgEl('rect', { x: cal2X + i * 10, y: calY, width: 10, height: 3, fill: '#111111' }));
+          }
+          g6.appendChild(svgEl('text', { x: cal2X, y: calY - 1.1, fill: '#111111' }, '0'));
+          g6.appendChild(svgEl('text', { x: cal2X + 50, y: calY - 1.1, 'text-anchor': 'end', fill: '#111111' }, '50 mm'));
+          g6.appendChild(svgEl('text', { x: cal2X, y: calY + 6.0, fill: '#111111' }, 'LINIAAL-IJKBALK: exact 50 mm'));
+
+          svg.appendChild(g6);
+        }
+
+        // Digitale Verdeelpasser & Gradenboog meetlaag
+        if (includeMeasure && state.measure.ptA) {
+          const mG = svgEl('g', { id: 'layer-measure' });
+          const a = state.measure.ptA;
+          mG.appendChild(svgEl('circle', { cx: a.x, cy: a.y, r: 1.5, fill: '#7A1212' }));
+          if (state.measure.ptB) {
+            const b = state.measure.ptB;
+            mG.appendChild(svgEl('line', { x1: a.x, y1: a.y, x2: b.x, y2: b.y, stroke: '#7A1212', 'stroke-width': '0.8' }));
+            mG.appendChild(svgEl('circle', { cx: b.x, cy: b.y, r: 1.5, fill: '#7A1212' }));
+            const distMm = Math.hypot(b.x - a.x, b.y - a.y);
+            const distM = distMm / MM_PER_M;
+            mG.appendChild(svgEl('text', {
+              x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 - 2.2, 'text-anchor': 'middle',
+              'font-family': 'monospace', 'font-size': '2.7', 'font-weight': '700', fill: '#7A1212'
+            }, `${fmt(distMm, 1)} mm = ${fmt(distM, 2)} m`));
+          }
+          svg.appendChild(mG);
+        }
+      }
+
+      // =======================================================================
+      // 5. SCHAALTABEL ONDER HET WERKBLAD
+      // =======================================================================
+      function renderSpecsTable() {
+        const m = computeModel();
+        document.getElementById('table-h-lbl').textContent = `H = ${fmt(m.H_m, 1)} m (${fmt(m.H_mm, 1)} mm)`;
+
+        const rows = [
+          ['Totale vuurtorenhoogte (H)', m.H_m, 'Basislijn (0 m) tot spits; 1 m = 6,00 mm'],
+          ['Basisdiameter (fundament)', m.dBase_m, 'Sokkelhoogte 0,08 H; symmetrisch om hoofdloodas'],
+          ['Schachtdiameter onder / top', m.dShaftBot_m, `Top = ${fmt(m.dShaftTop_m, 2)} m (${fmt(m.dShaftTop_m * MM_PER_M, 1)} mm) · tophoek α = ${fmt(m.alphaDeg, 1)}°`],
+          ['Galerijhoogte (0,74 H) & diameter', m.hShaftTop_m, `Galerijdiameter = ${fmt(m.dGal_m, 2)} m (${fmt(m.dGal_m * MM_PER_M, 1)} mm)`],
+          ['Lantaarnhuis (0,80 → 0,90 H)', m.hLantTop_m - m.hGalTop_m, `Diameter = ${fmt(m.dLant_m, 2)} m (${fmt(m.dLant_m * MM_PER_M, 1)} mm)`],
+          ['Ooghoogte / horizon', state.hor_m, 'Bepaalt perspectivische ellips-bolling van alle ringen'],
+          ['Referentiemaat: 5,00 meter', 5.0, 'Accentlijn in het raster = exact 30,00 mm (3,00 cm)'],
+          ['Referentiemaat: 10,00 meter', 10.0, 'Schaalijkbalk onderaan = exact 60,00 mm (6,00 cm)']
+        ];
+
+        const tbody = document.getElementById('specs-tbody');
+        tbody.replaceChildren();
+        rows.forEach(([name, meters, note]) => {
+          const mm = meters * MM_PER_M;
+          const tr = el('tr');
+          tr.appendChild(el('td', { style: 'font-weight:700;' }, name));
+          tr.appendChild(el('td', { className: 'mono' }, `${fmt(meters, 2)} m`));
+          tr.appendChild(el('td', { className: 'mono' }, `${fmt(mm, 2)} mm`));
+          tr.appendChild(el('td', { className: 'mono' }, `${fmt(mm / 10, 2)} cm`));
+          tr.appendChild(el('td', null, note));
+          tbody.appendChild(tr);
+        });
+      }
+
+      // =======================================================================
+      // 6. DIGITALE VERDEELPASSER & GRADENBOOG
+      // =======================================================================
+      function getSvgCoords(e) {
+        const rect = svg.getBoundingClientRect();
+        return {
+          x: ((e.clientX - rect.left) / rect.width) * 180,
+          y: ((e.clientY - rect.top) / rect.height) * 250
+        };
+      }
+
+      svg.addEventListener('mousemove', (e) => {
+        const pt = getSvgCoords(e);
+        const m = computeModel();
+        const rxMm = pt.x - CX;
+        const ryMm = m.yBase - pt.y;
+        document.getElementById('rd-cursor').textContent =
+          `x=${fmt(rxMm, 1)} mm (${fmt(rxMm / MM_PER_M, 2)} m) · y=${fmt(ryMm, 1)} mm (${fmt(ryMm / MM_PER_M, 2)} m)`;
+      });
+
+      svg.addEventListener('click', (e) => {
+        if (!state.measureMode) return;
+        const pt = getSvgCoords(e);
+        if (!state.measure.ptA || (state.measure.ptA && state.measure.ptB)) {
+          state.measure.ptA = pt;
+          state.measure.ptB = null;
+          document.getElementById('rd-dist').textContent = 'Punt A gezet — klik punt B';
+          document.getElementById('rd-deltas').textContent = 'Δx: — · Δy: — · θ: —°';
+        } else {
+          state.measure.ptB = pt;
+          const dx = pt.x - state.measure.ptA.x;
+          const dy = state.measure.ptA.y - pt.y;
+          const distMm = Math.hypot(dx, dy);
+          const distM = distMm / MM_PER_M;
+          const ang = (Math.atan2(dy, dx) * 180) / Math.PI;
+          document.getElementById('rd-dist').textContent = `${fmt(distMm, 1)} mm = ${fmt(distM, 2)} m (1:166,66667)`;
+          document.getElementById('rd-deltas').textContent = `Δx: ${fmt(dx, 1)} mm · Δy: ${fmt(dy, 1)} mm · θ: ${fmt(ang, 1)}°`;
+        }
+        renderSvg(true);
+      });
+
+      const btnMeasureToggle = document.getElementById('btn-measure-toggle');
+      btnMeasureToggle.addEventListener('click', () => {
+        state.measureMode = !state.measureMode;
+        btnMeasureToggle.setAttribute('aria-pressed', state.measureMode ? 'true' : 'false');
+        btnMeasureToggle.textContent = state.measureMode ? 'Verdeelpasser: Aan' : 'Verdeelpasser: Uit';
+      });
+
+      document.getElementById('btn-clear-measure').addEventListener('click', () => {
+        state.measure.ptA = null;
+        state.measure.ptB = null;
+        document.getElementById('rd-dist').textContent = 'Klik punt A & B op het SVG-werkblad';
+        document.getElementById('rd-deltas').textContent = 'Δx: — · Δy: — · θ: —°';
+        renderSvg(true);
+      });
+
+      // =======================================================================
+      // 7. EVENT LISTENERS (HOOGTE, GEOMETRIE, OMREKENHULP, LAGEN, FOTO, SPRAAK)
+      // =======================================================================
+      function setHeightMeters(mVal) {
+        state.H_real = Math.max(15, Math.min(40, Number(mVal)));
+        const mm = state.H_real * MM_PER_M;
+        document.getElementById('h-slider').value = String(state.H_real);
+        document.getElementById('val-h').textContent = `${fmt(state.H_real, 1)} m = ${fmt(mm, 1)} mm (${fmt(mm / 10, 1)} cm)`;
+        document.querySelectorAll('.h-btn').forEach(b => b.classList.toggle('btn-active', Number(b.dataset.m) === state.H_real));
+
+        const horSlider = document.getElementById('hor-slider');
+        horSlider.max = String(state.H_real);
+        if (state.hor_m > state.H_real) {
+          state.hor_m = state.H_real;
+          horSlider.value = String(state.hor_m);
+          document.getElementById('val-hor').textContent = `${fmt(state.hor_m, 1)} m = ${fmt(state.hor_m * MM_PER_M, 1)} mm`;
+        }
+        renderSvg(true);
+        renderSpecsTable();
+      }
+
+      document.querySelectorAll('.h-btn').forEach(b => b.addEventListener('click', () => setHeightMeters(b.dataset.m)));
+      document.getElementById('h-slider').addEventListener('input', e => setHeightMeters(e.target.value));
+
+      document.getElementById('diam-slider').addEventListener('input', e => {
+        state.baseDiam_m = Number(e.target.value);
+        document.getElementById('val-diam').textContent = `${fmt(state.baseDiam_m, 1)} m = ${fmt(state.baseDiam_m * MM_PER_M, 1)} mm`;
+        renderSvg(true);
+        renderSpecsTable();
+      });
+
+      document.getElementById('taper-slider').addEventListener('input', e => {
+        state.taper = Number(e.target.value);
+        document.getElementById('val-taper').textContent = fmt(state.taper, 2);
+        renderSvg(true);
+        renderSpecsTable();
+      });
+
+      document.getElementById('hor-slider').addEventListener('input', e => {
+        state.hor_m = Number(e.target.value);
+        document.getElementById('val-hor').textContent = `${fmt(state.hor_m, 1)} m = ${fmt(state.hor_m * MM_PER_M, 1)} mm`;
+        renderSvg(true);
+        renderSpecsTable();
+      });
+
+      document.getElementById('btn-light-left').addEventListener('click', () => {
+        state.lightSide = 'left';
+        document.getElementById('btn-light-left').classList.add('btn-active');
+        document.getElementById('btn-light-right').classList.remove('btn-active');
+        renderSvg(true);
+      });
+      document.getElementById('btn-light-right').addEventListener('click', () => {
+        state.lightSide = 'right';
+        document.getElementById('btn-light-right').classList.add('btn-active');
+        document.getElementById('btn-light-left').classList.remove('btn-active');
+        renderSvg(true);
+      });
+
+      // Tweerichtings schaal-omrekenhulp (k = 3/500 = 0,006 => 1 m = 6 mm)
+      const convM = document.getElementById('conv-m');
+      const convMm = document.getElementById('conv-mm');
+      const convReadout = document.getElementById('conv-readout');
+
+      convM.addEventListener('input', () => {
+        const mVal = parseFloat(convM.value);
+        if (Number.isNaN(mVal)) return;
+        const mmVal = mVal * MM_PER_M;
+        convMm.value = mmVal.toFixed(2);
+        convReadout.textContent = `${fmt(mVal, 2)} m = ${fmt(mmVal, 2)} mm (${fmt(mmVal / 10, 2)} cm)`;
+      });
+
+      convMm.addEventListener('input', () => {
+        const mmVal = parseFloat(convMm.value);
+        if (Number.isNaN(mmVal)) return;
+        const mVal = mmVal / MM_PER_M;
+        convM.value = mVal.toFixed(4);
+        convReadout.textContent = `${fmt(mmVal, 2)} mm (${fmt(mmVal / 10, 2)} cm) = ${fmt(mVal, 4)} m`;
+      });
+
+      // Lagen
+      ['l1', 'l2', 'l3', 'l4', 'l5', 'l6', 'l7'].forEach(k => {
+        document.getElementById('chk-' + k).addEventListener('change', e => {
+          state.layers[k] = e.target.checked;
+          renderSvg(true);
+        });
+      });
+
+      // Tekst A / A+
+      const btnFont = document.getElementById('btn-font-toggle');
+      btnFont.addEventListener('click', () => {
+        state.largeFont = !state.largeFont;
+        document.documentElement.style.setProperty('--font-size-base', state.largeFont ? '19px' : '17px');
+        btnFont.setAttribute('aria-pressed', state.largeFont ? 'true' : 'false');
+      });
+
+      // Referentieafbeelding strikt in RAM
+      document.getElementById('ref-file-input').addEventListener('change', e => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        if (state.refImage.url) URL.revokeObjectURL(state.refImage.url);
+        state.refImage.url = URL.createObjectURL(file);
+        renderSvg(true);
+      });
+      document.getElementById('btn-clear-ref').addEventListener('click', () => {
+        if (state.refImage.url) URL.revokeObjectURL(state.refImage.url);
+        state.refImage.url = null;
+        document.getElementById('ref-file-input').value = '';
+        renderSvg(true);
+      });
+      document.getElementById('ref-opacity').addEventListener('input', e => { state.refImage.opacity = Number(e.target.value) / 100; document.getElementById('val-ref-op').textContent = `${e.target.value}%`; renderSvg(true); });
+      document.getElementById('ref-scale').addEventListener('input', e => { state.refImage.scale = Number(e.target.value) / 100; document.getElementById('val-ref-sc').textContent = `${e.target.value}%`; renderSvg(true); });
+      document.getElementById('ref-x').addEventListener('input', e => { state.refImage.x = Number(e.target.value); document.getElementById('val-ref-x').textContent = `${e.target.value} mm`; renderSvg(true); });
+      document.getElementById('ref-y').addEventListener('input', e => { state.refImage.y = Number(e.target.value); document.getElementById('val-ref-y').textContent = `${e.target.value} mm`; renderSvg(true); });
+
+      // Web Speech API (NL)
+      const btnSpeak = document.getElementById('btn-speak');
+      btnSpeak.addEventListener('click', () => {
+        if (!('speechSynthesis' in window)) return;
+        if (state.speaking) {
+          window.speechSynthesis.cancel();
+          state.speaking = false;
+          btnSpeak.setAttribute('aria-pressed', 'false');
+          btnSpeak.textContent = 'Voorlezen (NL)';
+          return;
+        }
+        const m = computeModel();
+        const txt = `Vuurtoren op schaal 1 op 166 komma 66667, waarbij 1 meter gelijk is aan precies 6 millimeter op papier. ` +
+          `De werkelijke hoogte is ${fmt(m.H_m, 1)} meter, dat is ${fmt(m.H_mm, 1)} millimeter op papier. ` +
+          `De basisdiameter is ${fmt(m.dBase_m, 1)} meter of ${fmt(m.dBase_m * MM_PER_M, 1)} millimeter, met een tapsheid van ${fmt(m.taper, 2)} en een tophoek van ${fmt(m.alphaDeg, 1)} graden. ` +
+          `De horizon ligt op ${fmt(state.hor_m, 1)} meter hoogte. Controleer uw afdruk met de dubbele ijkbalk van 60 millimeter voor 10 meter en 50 millimeter.`;
+        const u = new SpeechSynthesisUtterance(txt);
+        u.lang = 'nl-NL';
+        u.onend = () => {
+          state.speaking = false;
+          btnSpeak.setAttribute('aria-pressed', 'false');
+          btnSpeak.textContent = 'Voorlezen (NL)';
+        };
+        state.speaking = true;
+        btnSpeak.setAttribute('aria-pressed', 'true');
+        btnSpeak.textContent = 'Stop voorlezen';
+        window.speechSynthesis.speak(u);
+      });
+
+      // Download 1:1 SVG
+      document.getElementById('btn-download-svg').addEventListener('click', () => {
+        renderSvg(false);
+        const xml = '<?xml version="1.0" encoding="UTF-8"?>\n' + new XMLSerializer().serializeToString(svg);
+        renderSvg(true);
+        const blob = new Blob([xml], { type: 'image/svg+xml;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'vuurtoren_schaal_1_166_66667.svg';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      });
+
+      // Print 1:1 op A4
+      document.getElementById('btn-print-a4').addEventListener('click', () => window.print());
+
+      // Initialisatie
+      renderSvg(true);
+      renderSpecsTable();
+    })();
+  </script>
+</body>
+</html>
