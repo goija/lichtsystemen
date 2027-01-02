@@ -1,6 +1,6 @@
 {
   "base": "https://lichtsystemen.vercel.app/",
-  "updated": "2026-12-28T07:22:04.910Z",
+  "updated": "2027-01-02T10:08:55.121Z",
   "external": [
     {
       "title": "Uitgebreid Leerblad: C2PA Content Credentials",
@@ -23,6 +23,11 @@
       "name": "bind.html",
       "href": "./bind.html",
       "format": "text/html"
+    },
+    {
+      "name": "BOZ009002243.jpg",
+      "href": "./BOZ009002243.jpg",
+      "format": "application/octet-stream"
     },
     {
       "name": "dali .jpeg",
@@ -55,6 +60,11 @@
       "format": "application/octet-stream"
     },
     {
+      "name": "Gemini_Generated_Image_435860cea454b8ca.jpeg",
+      "href": "./Gemini_Generated_Image_435860cea454b8ca.jpeg",
+      "format": "application/octet-stream"
+    },
+    {
       "name": "Gemini_Generated_Image_46da4d399e80036b.jpeg",
       "href": "./Gemini_Generated_Image_46da4d399e80036b.jpeg",
       "format": "application/octet-stream"
@@ -72,6 +82,21 @@
     {
       "name": "Gemini_Generated_Image_46da4d399e80036b(3).jpeg",
       "href": "./Gemini_Generated_Image_46da4d399e80036b%283%29.jpeg",
+      "format": "application/octet-stream"
+    },
+    {
+      "name": "Gemini_Generated_Image_7c10b20be4a93af7.jpeg",
+      "href": "./Gemini_Generated_Image_7c10b20be4a93af7.jpeg",
+      "format": "application/octet-stream"
+    },
+    {
+      "name": "Gemini_Generated_Image_e2832612389bda60.jpeg",
+      "href": "./Gemini_Generated_Image_e2832612389bda60.jpeg",
+      "format": "application/octet-stream"
+    },
+    {
+      "name": "Gemini_Generated_Image_fde08301b612794f.jpeg",
+      "href": "./Gemini_Generated_Image_fde08301b612794f.jpeg",
       "format": "application/octet-stream"
     },
     {
